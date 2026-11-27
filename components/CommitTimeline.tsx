@@ -17,6 +17,18 @@ type Range = "recent" | "all";
 const RECENT_MONTHS = 8;
 const MAX_SERIES = 8;
 const OTHER = "Other";
+/** Groups shown in the month breakdown before "Show all". */
+const BREAKDOWN_LIMIT = 6;
+
+// Colour slots --c1 … --c8 in globals.css. The first three match the chart in
+// the GitHub profile README (blue, orange, teal); violet is held for semantic-cache.
+const SLOTS = [1, 2, 3, 4, 5, 6, 7, 8];
+const RESERVED = [
+  { label: "claude-tracker", slot: 1 },
+  { label: "semantic-cache", slot: 7 },
+  { label: "DealProof (ContextCon)", slot: 3 },
+  { label: "OpsPilot (Vayu AI hackathon)", slot: 2 },
+];
 
 const MONTH_NAMES = [
   "January", "February", "March", "April", "May", "June",
@@ -77,6 +89,7 @@ export default function CommitTimeline() {
   const [range, setRange] = useState<Range>("recent");
   const [selected, setSelected] = useState<string | null>(null);
   const [hovered, setHovered] = useState<string | null>(null);
+  const [showAll, setShowAll] = useState(false);
   const colRefs = useRef(new Map<string, HTMLButtonElement>());
 
   useEffect(() => {
@@ -104,7 +117,36 @@ export default function CommitTimeline() {
     return range === "recent" ? data.months.slice(-RECENT_MONTHS) : data.months;
   }, [data, range]);
 
-  // Rank groups over the visible range; the top eight get a colour, the rest fold into "Other".
+  // One label-to-colour map for both views, so switching range never recolours a
+  // group. Reserved labels keep their slots whenever they have commits anywhere
+  // in the data; the remaining slots go to the largest groups of the default
+  // (recent) window. In full history, groups without a slot fold into "Other".
+  const palette = useMemo(() => {
+    const sum = (list: Month[]) => {
+      const totals = new Map<string, number>();
+      for (const m of list) {
+        for (const g of m.groups) totals.set(g.label, (totals.get(g.label) ?? 0) + g.commits);
+      }
+      return totals;
+    };
+    const all = sum(data?.months ?? []);
+    const recent = sum((data?.months ?? []).slice(-RECENT_MONTHS));
+    const reserved = RESERVED.filter((r) => (all.get(r.label) ?? 0) > 0);
+    const taken = new Set(reserved.map((r) => r.label));
+    const free = SLOTS.filter((slot) => !reserved.some((r) => r.slot === slot));
+    const ranked = [...recent.entries()]
+      .filter(([label, commits]) => !taken.has(label) && commits > 0)
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .slice(0, Math.min(free.length, MAX_SERIES - reserved.length))
+      .map(([label], i) => ({ label, slot: free[i] }));
+    const order = [...reserved, ...ranked].map((s) => ({
+      label: s.label,
+      color: `var(--c${s.slot})`,
+    }));
+    return { order, colorOf: new Map(order.map((s) => [s.label, s.color])) };
+  }, [data]);
+
+  // Legend for the visible range: coloured series that have commits in it, plus "Other".
   const series = useMemo(() => {
     const totals = new Map<string, { commits: number; url?: string }>();
     for (const m of months) {
@@ -115,17 +157,19 @@ export default function CommitTimeline() {
         totals.set(g.label, entry);
       }
     }
-    const ranked = [...totals.entries()].sort((a, b) => b[1].commits - a[1].commits);
-    const top = ranked.slice(0, MAX_SERIES).map(([label, v], i) => ({
-      label,
-      commits: v.commits,
-      url: v.url,
-      color: `var(--c${i + 1})`,
-    }));
-    const otherCommits = ranked.slice(MAX_SERIES).reduce((sum, [, v]) => sum + v.commits, 0);
-    const colorOf = new Map(top.map((s) => [s.label, s.color]));
-    return { top, otherCommits, otherCount: Math.max(0, ranked.length - MAX_SERIES), colorOf };
-  }, [months]);
+    const top = palette.order
+      .filter((s) => (totals.get(s.label)?.commits ?? 0) > 0)
+      .map((s) => ({ ...s, ...totals.get(s.label)! }));
+    const others = [...totals.entries()].filter(
+      ([label, v]) => !palette.colorOf.has(label) && v.commits > 0,
+    );
+    return {
+      top,
+      otherCommits: others.reduce((sum, [, v]) => sum + v.commits, 0),
+      otherCount: others.length,
+      colorOf: palette.colorOf,
+    };
+  }, [months, palette]);
 
   const scale = useMemo(() => axis(Math.max(0, ...months.map((m) => m.total))), [months]);
   const rangeTotal = months.reduce((sum, m) => sum + m.total, 0);
@@ -206,7 +250,7 @@ export default function CommitTimeline() {
     const { year, index } = parts(m.month);
     if (dense) return index === 0 ? `’${String(year).slice(2)}` : "";
     const name = MONTH_NAMES[index].slice(0, 3);
-    return i === 0 || index === 0 ? `${name} ’${String(year).slice(2)}` : name;
+    return index === 0 ? `${name} ’${String(year).slice(2)}` : name;
   };
 
   return (
@@ -314,6 +358,7 @@ export default function CommitTimeline() {
               <li key={s.label}>
                 <span className="swatch" style={{ background: s.color }} aria-hidden="true" />
                 {s.url ? <a href={s.url}>{s.label}</a> : <span>{s.label}</span>}
+                <span className="n">{fmt(s.commits)}</span>
               </li>
             ))}
             {series.otherCommits > 0 && (
@@ -322,47 +367,10 @@ export default function CommitTimeline() {
                 <span>
                   {OTHER} ({series.otherCount} smaller {series.otherCount === 1 ? "group" : "groups"})
                 </span>
+                <span className="n">{fmt(series.otherCommits)}</span>
               </li>
             )}
           </ul>
-          <details className="more">
-            <summary>Show these months as a table</summary>
-            <div className="tl-table-wrap" tabIndex={0} role="region" aria-label="Commit timeline table">
-              <table className="tl-table">
-                <caption>
-                  Commits per month, {shortName(first)} to {shortName(last)}, newest first.
-                </caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Month</th>
-                    <th scope="col">Commits</th>
-                    <th scope="col">Breakdown</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {[...months].reverse().map((m) => (
-                    <tr key={m.month}>
-                      <th scope="row">{shortName(m.month)}</th>
-                      <td className="num">{fmt(m.total)}</td>
-                      <td>
-                        {m.groups.length === 0
-                          ? "None"
-                          : [...m.groups]
-                              .sort((a, b) => b.commits - a.commits)
-                              .map((g) => `${g.label} ${fmt(g.commits)}`)
-                              .join("; ")}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </details>
-
-          <p className="footnote">
-            {timelineCopy.footnote} Data generated{" "}
-            <time dateTime={data.generatedAt}>{data.generatedAt.slice(0, 10)}</time>.
-          </p>
         </div>
 
         <div className="tl-detail" aria-live="polite">
@@ -378,6 +386,7 @@ export default function CommitTimeline() {
                 <ol>
                   {[...active.groups]
                     .sort((a, b) => b.commits - a.commits)
+                    .slice(0, showAll ? undefined : BREAKDOWN_LIMIT)
                     .map((g) => {
                       const url = safeUrl(g.url);
                       return (
@@ -397,11 +406,61 @@ export default function CommitTimeline() {
                     })}
                 </ol>
               )}
+              {active.groups.length > BREAKDOWN_LIMIT && (
+                <button
+                  type="button"
+                  className="tl-more"
+                  aria-expanded={showAll}
+                  onClick={() => setShowAll((v) => !v)}
+                >
+                  {showAll
+                    ? `Show the top ${BREAKDOWN_LIMIT} only`
+                    : `Show all ${active.groups.length} groups`}
+                </button>
+              )}
             </>
           )}
         </div>
       </div>
 
+      <details className="more">
+        <summary>Show these months as a table</summary>
+        <div className="tl-table-wrap" tabIndex={0} role="region" aria-label="Commit timeline table">
+          <table className="tl-table">
+            <caption>
+              Commits per month, {shortName(first)} to {shortName(last)}, newest first.
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Month</th>
+                <th scope="col">Commits</th>
+                <th scope="col">Breakdown</th>
+              </tr>
+            </thead>
+            <tbody>
+              {[...months].reverse().map((m) => (
+                <tr key={m.month}>
+                  <th scope="row">{shortName(m.month)}</th>
+                  <td className="num">{fmt(m.total)}</td>
+                  <td>
+                    {m.groups.length === 0
+                      ? "None"
+                      : [...m.groups]
+                          .sort((a, b) => b.commits - a.commits)
+                          .map((g) => `${g.label} ${fmt(g.commits)}`)
+                          .join("; ")}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </details>
+
+      <p className="footnote">
+        {timelineCopy.footnote} Data generated{" "}
+        <time dateTime={data.generatedAt}>{data.generatedAt.slice(0, 10)}</time>.
+      </p>
     </div>
   );
 }
