@@ -330,7 +330,7 @@ function Step({
       }`}
     >
       <p className="text-sm font-semibold text-ink">{title}</p>
-      {children && <div className="mt-1 space-y-1.5 text-sm text-muted">{children}</div>}
+      {children && <div className="mt-1 space-y-1.5 text-sm text-body">{children}</div>}
     </li>
   );
 }
@@ -349,7 +349,7 @@ function Flow({ label, accent }: { label?: string; accent?: boolean }) {
       </span>
       <span
         className={`min-h-7 py-1.5 text-sm ${
-          accent ? "font-semibold text-accent-ink" : "text-muted"
+          accent ? "font-semibold text-accent-ink" : "text-body"
         }`}
       >
         {label}
