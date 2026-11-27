@@ -26,7 +26,7 @@ export default function About() {
               <h1 className="font-display text-[1.75rem] font-semibold leading-tight tracking-[-0.01em] text-ink sm:text-4xl">
                 {config.fullName}
               </h1>
-              <p className="meta mt-1.5">{config.now.studying}</p>
+              <p className="meta mt-1.5">{config.studying}</p>
             </div>
           </div>
           <div className="mt-6 max-w-[68ch] space-y-4 leading-relaxed text-ink">

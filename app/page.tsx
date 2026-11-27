@@ -1,28 +1,25 @@
 import Link from "next/link";
 import CommitTimeline from "@/components/CommitTimeline";
 import Experience from "@/components/Experience";
-import ProjectCard from "@/components/ProjectCard";
+import FeaturedProjects from "@/components/FeaturedProjects";
 import { config, projects } from "@/config";
 
 export default function Home() {
-  const featured = projects.filter((p) => p.featured);
-  const more = projects.length - featured.length;
+  const more = projects.filter((p) => !p.featured).length;
 
   return (
     <div className="flex flex-col gap-4">
-      {/* Identity + current status */}
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_21rem]">
-        <section className="panel flex flex-col justify-between gap-8 p-5 sm:p-7">
-          <div>
-            <h1 className="font-mono text-sm text-muted">{config.fullName}</h1>
-            <p className="mt-3 max-w-[22ch] font-display text-[1.75rem] font-semibold leading-[1.15] tracking-[-0.01em] text-ink sm:text-[2.5rem]">
-              {config.hero.positioning}
-            </p>
-            <p className="mt-5 max-w-[64ch] leading-relaxed text-muted">
-              {config.hero.subline}
-            </p>
-          </div>
-          <ul className="flex flex-wrap items-center gap-2">
+      {/* Identity and actions */}
+      <section className="panel grid gap-x-10 gap-y-5 p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-start">
+        <div>
+          <h1 className="font-mono text-sm text-muted">{config.fullName}</h1>
+          <p className="mt-3 max-w-[22ch] font-display text-[1.75rem] font-semibold leading-[1.15] tracking-[-0.01em] text-ink sm:text-[2.5rem]">
+            {config.hero.positioning}
+          </p>
+        </div>
+        <div>
+          <p className="max-w-[64ch] leading-relaxed text-muted">{config.hero.subline}</p>
+          <ul className="mt-5 flex flex-wrap items-center gap-2">
             <li>
               <Link href="/projects/" className="btn btn-solid">
                 View projects
@@ -46,45 +43,11 @@ export default function Home() {
               </a>
             </li>
           </ul>
-        </section>
-
-        <section className="panel" aria-labelledby="now-title">
-          <div className="panel-head">
-            <h2 id="now-title" className="panel-title">
-              Now
-            </h2>
-          </div>
-          <dl className="divide-y divide-rule text-sm leading-relaxed">
-            {[
-              ["Currently", config.now.currently],
-              ["Exploring", config.now.exploring],
-              ["Studying", config.now.studying],
-            ].map(([term, value]) => (
-              <div key={term} className="px-4 py-3 sm:px-5">
-                <dt className="meta">{term}</dt>
-                <dd className="mt-1 text-ink">{value}</dd>
-              </div>
-            ))}
-            <div className="px-4 py-3 sm:px-5">
-              <dt className="meta">Focus</dt>
-              <dd className="mt-1.5">
-                <ul className="flex flex-wrap gap-1.5">
-                  {config.now.focus.map((f) => (
-                    <li key={f} className="token">
-                      {f}
-                    </li>
-                  ))}
-                </ul>
-              </dd>
-            </div>
-          </dl>
-        </section>
-      </div>
-
-      <CommitTimeline />
+        </div>
+      </section>
 
       {/* Featured projects */}
-      <section aria-labelledby="featured-title" className="mt-6">
+      <section aria-labelledby="featured-title" className="mt-4">
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
           <h2 id="featured-title" className="font-display text-xl font-semibold text-ink">
             Featured projects
@@ -93,15 +56,23 @@ export default function Home() {
             All projects, {more} more
           </Link>
         </div>
-        <div className="grid items-start gap-4 lg:grid-cols-2">
-          {featured.map((p) => (
-            <ProjectCard key={p.slug} project={p} />
-          ))}
-        </div>
+        <FeaturedProjects />
       </section>
 
-      {/* Experience */}
-      <section aria-labelledby="experience-title" className="panel mt-6">
+      {/* One "currently" line, then experience */}
+      <section
+        aria-labelledby="currently-title"
+        className="panel mt-4 grid gap-x-6 gap-y-1.5 px-4 py-4 text-sm leading-relaxed sm:grid-cols-[11.5rem_minmax(0,1fr)] sm:px-5"
+      >
+        <h2 id="currently-title" className="meta sm:pt-0.5">
+          Currently
+        </h2>
+        <p className="max-w-[80ch] text-ink">
+          {config.now.currently} {config.now.exploring}
+        </p>
+      </section>
+
+      <section aria-labelledby="experience-title" className="panel">
         <div className="panel-head">
           <h2 id="experience-title" className="panel-title">
             Experience
@@ -112,6 +83,10 @@ export default function Home() {
         </div>
         <Experience />
       </section>
+
+      <div className="mt-4">
+        <CommitTimeline />
+      </div>
     </div>
   );
 }

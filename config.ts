@@ -18,6 +18,8 @@ export type Project = {
   featured: boolean;
   areas: Area[];
   summary: string;
+  /** One verifiable line shown under the summary of a featured project. */
+  proof?: string;
   details: string[];
   stack: string[];
   links: { label: string; href: string }[];
@@ -40,6 +42,7 @@ const allProjects: Project[] = [
     areas: ["Developer tools", "Backend"],
     summary:
       "Tracks Claude Code plan usage across a team sharing Claude subscriptions, with a Rust CLI, Go API, Postgres storage, React dashboard, and a Claude Code plugin.",
+    proof: "Prompts, responses, and file contents never leave the machine.",
     details: [
       "Parses local Claude Code session transcripts in a standalone Rust CLI (`cctrack`) and uploads token counts, model usage, speed, and session metadata to a Go API backed by Neon Postgres. Prompts, responses, and file contents never leave the machine.",
       "Authenticates users through Google OAuth restricted to configured Workspace domains or allowlisted emails. A Claude Code plugin (hooks and skill) gates session work on active login and uploads usage after every turn.",
@@ -62,6 +65,8 @@ const allProjects: Project[] = [
     areas: ["Infrastructure"],
     summary:
       "An in-memory semantic cache in C++20 sitting in front of an OpenAI-compatible LLM API, built around contiguous SIMD vector search, cost-aware eviction, and checksummed snapshots.",
+    proof:
+      "On Apple Silicon (Release, NEON), scanning 100,000 768-d vectors takes ~10.9 ms (2.99× over scalar).",
     details: [
       "Checks normalized exact matches first, then runs a nearest-neighbor scan over prompt embeddings stored in `FlatVectorStore`, a single contiguous row-major `std::vector<float>` rather than per-entry heap allocations, using NEON and AVX2 dot-product kernels. On Apple Silicon (Release, NEON), scanning 100,000 768-d vectors takes ~10.9 ms (2.99× over scalar) and holds ~26.3 GiB/s from 1,000 to 100,000 vectors.",
       "Enforces a deterministic accounted memory budget with Greedy-Dual-Size (GDS) eviction weighted by generation latency and token count, transactionally removing evicted entries across the entry store, exact index, vector index, and priority heap.",
@@ -297,12 +302,17 @@ export const config = {
     subline:
       "Computer science student at BITS Pilani (2024–2028). Recent work spans a team Claude Code usage tracker in Rust and Go, a C++20 semantic cache with SIMD search, and production backends for university fests and campus administration.",
   },
+  studying: "B.E. Computer Science, BITS Pilani, 2024–2028",
+  agentProof: {
+    slug: "agent-harness",
+    lead: "For the agent side, see the",
+    link: "Self-Evolving Agent Harness",
+    tail: "(private): it iterates on an agent against paired noise-gated evals inside isolated sandboxes.",
+  },
   now: {
-    studying: "B.E. Computer Science, BITS Pilani, 2024–2028",
     currently:
       "Leading APOGEE '27 operations as a CoSTAAn, shipping internal campus portals at BITS Pilani, and building developer tooling and evaluated AI agents.",
     exploring: "Right now I'm exploring agentic engineering and MLOps.",
-    focus: ["Backend", "Infrastructure", "AI Agents"],
   },
   about: [
     "I am a computer science student at BITS Pilani (B.E., 2024–2028), previously based in Tokyo. I focus on backend services, the deployment and observability infrastructure around them, and AI agents constrained by deterministic rules and offline evals. Right now I'm exploring agentic engineering and MLOps.",

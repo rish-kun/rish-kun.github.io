@@ -17,6 +17,19 @@ type Range = "recent" | "all";
 const RECENT_MONTHS = 8;
 const MAX_SERIES = 8;
 const OTHER = "Other";
+const TOP_GROUPS = 5;
+/**
+ * Labels that always keep a colour, in legend order, with their palette slot
+ * (0-based index into --c1..--c8). Slots 0-2 match the chart in the GitHub
+ * profile README: blue, orange, teal. A label with no commits in the data is
+ * skipped and its slot goes back to the ranked groups.
+ */
+const RESERVED: [label: string, slot: number][] = [
+  ["claude-tracker", 0],
+  ["semantic-cache", 6],
+  ["DealProof (ContextCon)", 2],
+  ["OpsPilot (Vayu AI hackathon)", 1],
+];
 const MONTH_NAMES = [
   "January", "February", "March", "April", "May", "June",
   "July", "August", "September", "October", "November", "December",
@@ -94,6 +107,7 @@ export default function CommitTimeline() {
   // Spoken only when a month is chosen with the previous/next buttons; the
   // chart's own buttons already carry the full breakdown in their labels.
   const [announcement, setAnnouncement] = useState("");
+  const [showAllGroups, setShowAllGroups] = useState(false);
   const plotRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -126,17 +140,47 @@ export default function CommitTimeline() {
       months = data.months.slice(Math.max(first, 0));
     }
 
-    const totals = new Map<string, Group & { commits: number }>();
-    for (const m of months) {
-      for (const g of m.groups) {
-        const prev = totals.get(g.label);
-        totals.set(g.label, { ...g, ...prev, commits: (prev?.commits ?? 0) + g.commits });
+    const sum = (list: Month[]) => {
+      const totals = new Map<string, Group>();
+      for (const m of list) {
+        for (const g of m.groups) {
+          const prev = totals.get(g.label);
+          totals.set(g.label, { ...g, ...prev, commits: (prev?.commits ?? 0) + g.commits });
+        }
+      }
+      return totals;
+    };
+
+    // Colours are assigned once from the full history, so a group keeps its
+    // colour when the range changes: reserved labels first, then by rank.
+    const allTime = sum(data.months);
+    const byRank = [...allTime.values()].sort(
+      (a, b) => b.commits - a.commits || a.label.localeCompare(b.label),
+    );
+    const colorIndex = new Map<string, number>();
+    const order: string[] = [];
+    for (const [label, slot] of RESERVED) {
+      if ((allTime.get(label)?.commits ?? 0) > 0) {
+        colorIndex.set(label, slot);
+        order.push(label);
       }
     }
-    const ranked = [...totals.values()].sort((a, b) => b.commits - a.commits);
-    const series = ranked.slice(0, MAX_SERIES);
-    const rest = ranked.slice(MAX_SERIES);
-    const colorIndex = new Map(series.map((g, i) => [g.label, i]));
+    const freeSlots = Array.from({ length: MAX_SERIES }, (_, i) => i).filter(
+      (slot) => ![...colorIndex.values()].includes(slot),
+    );
+    for (const g of byRank) {
+      if (freeSlots.length === 0) break;
+      if (colorIndex.has(g.label)) continue;
+      colorIndex.set(g.label, freeSlots.shift()!);
+      order.push(g.label);
+    }
+    const orderIndex = new Map(order.map((label, i) => [label, i]));
+
+    // The legend lists only what has commits in the visible range.
+    const inRange = sum(months);
+    const series = order.filter((label) => inRange.has(label)).map((label) => inRange.get(label)!);
+    const rest = [...inRange.values()].filter((g) => !colorIndex.has(g.label));
+    const ranked = [...inRange.values()].sort((a, b) => b.commits - a.commits);
     const total = months.reduce((s, m) => s + m.total, 0);
     const busiest = months.reduce((a, b) => (b.total > a.total ? b : a), months[0]);
 
@@ -146,6 +190,7 @@ export default function CommitTimeline() {
       rest,
       otherTotal: rest.reduce((s, g) => s + g.commits, 0),
       colorIndex,
+      orderIndex,
       total,
       busiest,
       axisMax: niceMax(busiest.total),
@@ -190,12 +235,13 @@ export default function CommitTimeline() {
     );
   }
 
-  const { months, series, rest, colorIndex, axisMax } = view;
+  const { months, series, rest, colorIndex, orderIndex, axisMax } = view;
   const found = activeMonth ? months.findIndex((m) => m.month === activeMonth) : -1;
   const activeIdx = found === -1 ? months.length - 1 : found;
   const active = months[activeIdx];
   const dense = months.length > 16;
   const groupCap = Math.max(1, ...active.groups.map((g) => g.commits));
+  const shownGroups = showAllGroups ? active.groups : active.groups.slice(0, TOP_GROUPS);
 
   const select = (i: number, focus = false) => {
     const clamped = Math.min(months.length - 1, Math.max(0, i));
@@ -236,7 +282,7 @@ export default function CommitTimeline() {
     : null;
 
   const legend = [
-    ...series.map((g, i) => ({ key: g.label, label: g.label, commits: g.commits, i: i as number | undefined })),
+    ...series.map((g) => ({ key: g.label, label: g.label, commits: g.commits, i: colorIndex.get(g.label) })),
     ...(rest.length
       ? [{
           key: OTHER,
@@ -356,7 +402,7 @@ export default function CommitTimeline() {
                         >
                           {stacked
                             .slice()
-                            .sort((a, b) => colorIndex.get(a.label)! - colorIndex.get(b.label)!)
+                            .sort((a, b) => orderIndex.get(a.label)! - orderIndex.get(b.label)!)
                             .map((g) => (
                               <span
                                 key={g.label}
@@ -491,17 +537,12 @@ export default function CommitTimeline() {
             </div>
           </div>
 
-          <div
-            tabIndex={0}
-            role="region"
-            aria-label={`Breakdown for ${longMonth(active.month)}`}
-            className="mt-3 h-64 overflow-y-auto border-t border-rule px-4 py-2 sm:px-5 lg:h-auto lg:max-h-[26rem] lg:flex-1"
-          >
+          <div className="mt-3 border-t border-rule px-4 py-2 sm:px-5 lg:min-h-[11.5rem]">
             {active.groups.length === 0 ? (
               <p className="py-3 text-sm text-muted">No commits recorded this month.</p>
             ) : (
-              <ul>
-                {active.groups.map((g) => (
+              <ul id="timeline-breakdown" aria-label={`Breakdown for ${longMonth(active.month)}`}>
+                {shownGroups.map((g) => (
                   <li key={g.label} className="py-1.5">
                     <div className="flex items-baseline gap-2 text-[0.8125rem] leading-5">
                       <span
@@ -528,6 +569,21 @@ export default function CommitTimeline() {
               </ul>
             )}
           </div>
+          {active.groups.length > TOP_GROUPS && (
+            <div className="px-4 pb-4 sm:px-5">
+              <button
+                type="button"
+                className="btn w-full"
+                aria-expanded={showAllGroups}
+                aria-controls="timeline-breakdown"
+                onClick={() => setShowAllGroups((v) => !v)}
+              >
+                {showAllGroups
+                  ? `Show top ${TOP_GROUPS} only`
+                  : `Show all ${active.groups.length} groups`}
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
