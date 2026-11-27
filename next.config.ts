@@ -6,7 +6,6 @@ const nextConfig: NextConfig = {
     unoptimized: true,
   },
   trailingSlash: true,
-  transpilePackages: ["three"],
   turbopack: {},
   webpack: (config, { isServer }) => {
     if (!isServer) {

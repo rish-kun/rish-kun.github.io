@@ -2,18 +2,24 @@ import type { Config } from "tailwindcss";
 
 const config: Config = {
   content: [
-    "./pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./components/**/*.{js,ts,jsx,tsx,mdx}",
     "./app/**/*.{js,ts,jsx,tsx,mdx}",
   ],
   theme: {
     extend: {
       colors: {
-        accent: "#3b82f6",
-        "accent-light": "#eff6ff",
+        bg: "var(--bg)",
+        panel: "var(--panel)",
+        raised: "var(--raised)",
+        rule: "var(--rule)",
+        ink: "var(--ink)",
+        muted: "var(--muted)",
+        accent: "var(--accent)",
       },
       fontFamily: {
-        sans: ["var(--font-open-sans)", "ui-sans-serif", "system-ui", "sans-serif"],
+        sans: ["var(--font-text)", "ui-sans-serif", "system-ui", "sans-serif"],
+        display: ["var(--font-display)", "var(--font-text)", "system-ui", "sans-serif"],
+        mono: ["var(--font-mono)", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
       },
     },
   },
