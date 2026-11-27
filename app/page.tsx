@@ -1,21 +1,48 @@
+import Link from "next/link";
 import Hero from "@/components/Hero";
-import WireframeMeshClient from "@/components/WireframeMeshClient";
+import { StackList } from "@/components/ProjectParts";
+import { ArrowRightIcon } from "@/components/icons";
+import { config } from "@/config";
 
 export default function Home() {
   return (
-    <div className="flex flex-col overflow-hidden" style={{ height: "calc(100dvh - 65px)" }}>
-      {/* Main hero: left text + right 3D */}
-      <main className="flex-1 flex flex-col md:flex-row overflow-hidden">
-        {/* Left: hero content */}
-        <div className="flex-1 flex items-stretch">
-          <Hero />
+    <>
+      <Hero />
+
+      <section aria-labelledby="featured-heading" className="container-site pt-14 sm:pt-20">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+          <h2 id="featured-heading" className="text-h2 font-bold tracking-tight">
+            Featured projects
+          </h2>
+          <Link href="/projects" className="link inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold">
+            All projects
+            <ArrowRightIcon size={14} />
+          </Link>
         </div>
 
-        {/* Right: 3D wireframe mesh */}
-        <div className="w-full h-48 md:h-auto md:w-1/2 lg:w-[55%] flex-shrink-0">
-          <WireframeMeshClient />
-        </div>
-      </main>
-    </div>
+        <ul className="mt-4 grid gap-5 md:grid-cols-2">
+          {config.featuredProjects.map((project) => (
+            <li key={project.slug} className="flex">
+              <Link
+                href={`/projects#${project.slug}`}
+                className="group flex w-full flex-col gap-4 rounded-xl border border-line bg-surface p-5 transition-colors hover:border-line-strong sm:p-6"
+              >
+                <span className="flex items-baseline justify-between gap-4">
+                  <span className="text-h3 font-bold text-ink underline-offset-4 group-hover:underline">
+                    {project.title}
+                  </span>
+                  <span className="text-meta text-muted tabular-nums">{project.year}</span>
+                </span>
+                <span className="text-sm">{project.summary}</span>
+                <span className="mt-auto block">
+                  <StackList items={project.stack} />
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+    </>
   );
 }

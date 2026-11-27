@@ -1,6 +1,8 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Open_Sans } from "next/font/google";
 import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import { config } from "@/config";
 import "./globals.css";
 
 const openSans = Open_Sans({
@@ -10,14 +12,21 @@ const openSans = Open_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Rishit — CS Student",
-  description:
-    "Portfolio of Rishit — CS Student working on Backend, DevOps, and ML/Agentic systems.",
+  metadataBase: new URL(config.siteUrl),
+  title: config.meta.title,
+  description: config.meta.description,
   openGraph: {
-    title: "Rishit — CS Student",
-    description: "Backend · DevOps · ML",
+    title: config.meta.ogTitle,
+    description: config.meta.ogDescription,
     type: "website",
   },
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#faf8f4" },
+    { media: "(prefers-color-scheme: dark)", color: "#141311" },
+  ],
 };
 
 export default function RootLayout({
@@ -27,9 +36,18 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={openSans.variable}>
-      <body className="bg-[#faf8f4] text-neutral-900 font-sans antialiased">
+      <body>
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-page"
+        >
+          Skip to content
+        </a>
         <Navbar />
-        {children}
+        <main id="main" className="flex-1">
+          {children}
+        </main>
+        <Footer />
       </body>
     </html>
   );

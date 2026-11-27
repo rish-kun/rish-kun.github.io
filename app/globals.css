@@ -2,22 +2,159 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Colour tokens as space-separated RGB so Tailwind can apply alpha. */
 :root {
-  --font-playfair: "Playfair Display", Georgia, serif;
-  --bg: #faf8f4;
+  color-scheme: light;
+  --page: 250 248 244; /* #faf8f4 warm paper, the site's original ground */
+  --surface: 255 255 255;
+  --sunken: 242 239 232;
+  --ink: 23 23 23;
+  --body: 68 66 61;
+  --muted: 104 100 92;
+  --line: 229 225 216;
+  --line-strong: 199 194 183;
+  --accent: 37 99 235;
+  --accent-soft: 229 237 253;
+  --accent-ink: 29 78 216;
+
+  /* Commit timeline series (validated categorical order) + "Other". */
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --series-3: #00b894;
+  --series-4: #f2a600;
+  --series-5: #ee7fac;
+  --series-6: #008a17;
+  --series-7: #6a4ce2;
+  --series-8: #ec4647;
+  --series-other: #b3aea3;
 }
 
-html,
-body {
-  overflow: hidden;
-  height: 100%;
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: 20 19 17;
+    --surface: 27 26 24;
+    --sunken: 35 33 30;
+    --ink: 243 241 235;
+    --body: 204 200 191;
+    --muted: 156 151 141;
+    --line: 46 44 40;
+    --line-strong: 74 71 65;
+    --accent: 122 167 255;
+    --accent-soft: 28 40 66;
+    --accent-ink: 160 193 255;
+
+    --series-1: #338ced;
+    --series-2: #e76624;
+    --series-3: #00a888;
+    --series-4: #d28e05;
+    --series-5: #e24d8b;
+    --series-6: #0aac23;
+    --series-7: #9887ef;
+    --series-8: #eb6263;
+    --series-other: #6b675f;
+  }
 }
 
-* {
-  box-sizing: border-box;
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 1.5rem;
+  }
+
+  body {
+    @apply bg-page text-body font-sans text-base antialiased;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply text-ink;
+    text-wrap: balance;
+  }
+
+  p,
+  li {
+    text-wrap: pretty;
+  }
+
+  code {
+    @apply font-mono text-ink bg-sunken rounded px-1 py-0.5;
+    font-size: 0.875em;
+    overflow-wrap: anywhere;
+  }
+
+  :focus-visible {
+    outline: 2px solid rgb(var(--accent));
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  ::selection {
+    background: rgb(var(--accent) / 0.2);
+  }
 }
 
-/* Smooth scrolling for subpages */
-.allow-scroll {
-  overflow-y: auto;
+@layer components {
+  .container-site {
+    @apply mx-auto w-full max-w-site px-5 sm:px-8;
+  }
+
+  /* Small label that sits above a block of content. Sentence case, no tracking tricks. */
+  .label {
+    @apply text-meta font-semibold text-muted;
+  }
+
+  .link {
+    @apply text-accent-ink underline decoration-accent/40 underline-offset-4 transition-colors hover:decoration-accent;
+  }
+
+  .tag {
+    @apply inline-flex items-center rounded-md bg-sunken px-2 py-0.5 text-meta text-body;
+  }
+
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border px-4 text-sm font-semibold transition-colors;
+  }
+
+  .btn-primary {
+    @apply btn border-ink bg-ink text-page hover:bg-ink/85;
+  }
+
+  .btn-secondary {
+    @apply btn border-line-strong bg-transparent text-ink hover:border-ink;
+  }
+}
+
+/* Page enter: a short fade, replacing the old framer-motion template. */
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.page-in {
+  animation: page-in 240ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-in {
+    animation: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

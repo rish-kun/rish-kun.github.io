@@ -2,63 +2,70 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import MobileNav from "./MobileNav";
 import { config } from "@/config";
 
 const navLinks = [
   { href: "/projects", label: "Projects" },
   { href: "/about", label: "About" },
-  { href: "/blog", label: "Blog" },
 ];
 
+const linkClass =
+  "inline-flex min-h-11 items-center text-sm underline-offset-[6px] transition-colors hover:text-ink hover:underline";
+
 export default function Navbar() {
-  const pathname = usePathname();
+  // With trailingSlash the pathname is "/projects/"; compare without it.
+  const pathname = (usePathname() ?? "/").replace(/\/+$/, "") || "/";
 
   return (
-    <nav className="relative flex items-center justify-between px-8 py-5 lg:px-12">
-      {/* Left: logo */}
-      <Link
-        href="/"
-        className="text-base font-bold tracking-tight text-neutral-900 hover:text-accent transition-colors z-10"
+    <header className="border-b border-line">
+      <nav
+        aria-label="Primary"
+        className="container-site grid grid-cols-[auto_1fr] items-center gap-4 py-2 lg:grid-cols-[1fr_auto_1fr]"
       >
-        {config.name.toLowerCase()}.
-      </Link>
-
-      {/* Center: nav links — absolutely centered in full viewport width */}
-      <div className="hidden md:flex absolute left-1/2 -translate-x-1/2 items-center gap-8">
-        {navLinks.map((link) => (
-          <Link
-            key={link.href}
-            href={link.href}
-            className={`text-sm transition-colors ${
-              pathname === link.href
-                ? "text-neutral-900 font-medium"
-                : "text-neutral-400 hover:text-neutral-900 hover:underline underline-offset-4"
-            }`}
-          >
-            {link.label}
-          </Link>
-        ))}
-        <a
-          href={config.resumePath}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-sm text-neutral-400 hover:text-neutral-900 hover:underline underline-offset-4 transition-colors"
+        <Link
+          href="/"
+          aria-label={`${config.fullName}, home`}
+          className="inline-flex min-h-11 items-center justify-self-start text-lead font-bold tracking-tight text-ink transition-colors hover:text-accent-ink"
         >
-          Resume
+          {config.name.toLowerCase()}.
+        </Link>
+
+        <ul className="flex items-center gap-5 justify-self-end sm:gap-8 lg:justify-self-center">
+          {navLinks.map((link) => {
+            const active = pathname === link.href;
+            return (
+              <li key={link.href}>
+                <Link
+                  href={link.href}
+                  aria-current={active ? "page" : undefined}
+                  className={`${linkClass} ${
+                    active ? "font-semibold text-ink underline" : "text-muted"
+                  }`}
+                >
+                  {link.label}
+                </Link>
+              </li>
+            );
+          })}
+          <li>
+            <a
+              href={config.resumePath}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`${linkClass} text-muted`}
+            >
+              Resume
+            </a>
+          </li>
+        </ul>
+
+        <a
+          href={`mailto:${config.email}`}
+          className="hidden min-h-11 items-center justify-self-end text-sm text-muted transition-colors hover:text-ink lg:inline-flex"
+        >
+          {config.email}
         </a>
-      </div>
-
-      {/* Right: contact email */}
-      <a
-        href={`mailto:${config.email}`}
-        className="hidden md:block text-xs text-neutral-400 hover:text-neutral-900 transition-colors tracking-wide z-10"
-      >
-        {config.email}
-      </a>
-
-      {/* Mobile nav */}
-      <MobileNav links={navLinks} />
-    </nav>
+      </nav>
+    </header>
   );
 }
