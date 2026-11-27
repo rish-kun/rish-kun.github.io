@@ -7,46 +7,25 @@ export default function GlobalError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
-  const isChunkLoadError =
+  const stale =
     error.message?.includes("Loading chunk") ||
     error.message?.includes("ChunkLoadError");
 
-  if (isChunkLoadError) {
-    return (
-      <html lang="en">
-        <body>
-          <div className="min-h-screen flex items-center justify-center bg-[#faf8f4]">
-            <div className="text-center p-8">
-              <h2 className="text-xl font-semibold mb-4">
-                A new version is available
-              </h2>
-              <button
-                onClick={() => window.location.reload()}
-                className="px-4 py-2 bg-neutral-900 text-white rounded hover:bg-neutral-700"
-              >
-                Refresh Page
-              </button>
-            </div>
-          </div>
-        </body>
-      </html>
-    );
-  }
-
   return (
     <html lang="en">
-      <body>
-        <div className="min-h-screen flex items-center justify-center bg-[#faf8f4]">
-          <div className="text-center p-8">
-            <h2 className="text-xl font-semibold mb-4">Something went wrong</h2>
-            <button
-              onClick={() => reset()}
-              className="px-4 py-2 bg-neutral-900 text-white rounded hover:bg-neutral-700"
-            >
-              Try again
-            </button>
-          </div>
-        </div>
+      <body style={{ fontFamily: "Georgia, serif", padding: "4rem 1.5rem", maxWidth: "36rem", margin: "0 auto" }}>
+        <h1 style={{ fontSize: "1.5rem", fontWeight: 600 }}>
+          {stale ? "A newer version of this page is available" : "This page failed to render"}
+        </h1>
+        <p style={{ marginTop: "1rem" }}>
+          <button
+            type="button"
+            onClick={() => (stale ? window.location.reload() : reset())}
+            style={{ textDecoration: "underline", font: "inherit" }}
+          >
+            {stale ? "Reload the page" : "Try again"}
+          </button>
+        </p>
       </body>
     </html>
   );

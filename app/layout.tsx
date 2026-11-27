@@ -1,23 +1,41 @@
-import type { Metadata } from "next";
-import { Open_Sans } from "next/font/google";
-import Navbar from "@/components/Navbar";
+import type { Metadata, Viewport } from "next";
+import { STIX_Two_Text, IBM_Plex_Mono } from "next/font/google";
+import { site } from "@/config";
 import "./globals.css";
 
-const openSans = Open_Sans({
+const serif = STIX_Two_Text({
   subsets: ["latin"],
-  variable: "--font-open-sans",
+  style: ["normal", "italic"],
+  variable: "--font-serif",
   display: "swap",
+  fallback: ["Iowan Old Style", "Palatino Linotype", "Palatino", "Georgia", "serif"],
+});
+
+const mono = IBM_Plex_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-mono",
+  display: "swap",
+  fallback: ["ui-monospace", "SF Mono", "Menlo", "Consolas", "monospace"],
 });
 
 export const metadata: Metadata = {
-  title: "Rishit — CS Student",
-  description:
-    "Portfolio of Rishit — CS Student working on Backend, DevOps, and ML/Agentic systems.",
+  metadataBase: new URL(site.url),
+  title: site.title,
+  description: site.description,
   openGraph: {
-    title: "Rishit — CS Student",
-    description: "Backend · DevOps · ML",
+    title: site.ogTitle,
+    description: site.ogDescription,
     type: "website",
+    url: site.url,
   },
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f4f6f1" },
+    { media: "(prefers-color-scheme: dark)", color: "#12181d" },
+  ],
 };
 
 export default function RootLayout({
@@ -26,11 +44,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={openSans.variable}>
-      <body className="bg-[#faf8f4] text-neutral-900 font-sans antialiased">
-        <Navbar />
-        {children}
-      </body>
+    <html lang="en" className={`${serif.variable} ${mono.variable}`}>
+      <body>{children}</body>
     </html>
   );
 }
