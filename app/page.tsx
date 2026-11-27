@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Hero from "@/components/Hero";
+import CommitTimeline from "@/components/CommitTimeline";
 import { StackList } from "@/components/ProjectParts";
 import { ArrowRightIcon } from "@/components/icons";
 import { config } from "@/config";
@@ -43,6 +44,7 @@ export default function Home() {
         </ul>
       </section>
 
+      <CommitTimeline />
     </>
   );
 }
