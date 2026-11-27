@@ -151,10 +151,12 @@ export default function CommitTimeline() {
       return totals;
     };
 
-    // Colours are assigned once from the full history, so a group keeps its
-    // colour when the range changes: reserved labels first, then by rank.
+    // One label-to-colour map for both views, so switching range never
+    // repaints a group: reserved labels first (if they have any commits at
+    // all), then the remaining slots by rank over the default recent window.
+    // In full history, groups without a slot fold into "Other".
     const allTime = sum(data.months);
-    const byRank = [...allTime.values()].sort(
+    const byRank = [...sum(data.months.slice(-RECENT_MONTHS)).values()].sort(
       (a, b) => b.commits - a.commits || a.label.localeCompare(b.label),
     );
     const colorIndex = new Map<string, number>();
