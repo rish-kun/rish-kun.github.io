@@ -18,16 +18,16 @@
   --accent: #1f3fc4;
   --accent-wash: rgba(31, 63, 196, 0.08);
 
-  /* Timeline series, ranked by commits in the visible range. */
-  --c1: #2743c9;
-  --c2: #c43d4b;
-  --c3: #0f8f84;
-  --c4: #cf8717;
-  --c5: #7a4cc0;
-  --c6: #55892b;
-  --c7: #c2549a;
-  --c8: #7d6a55;
-  --c-other: #a7b0ab;
+  /* Timeline series slots. 1-3 match the chart in the GitHub profile README. */
+  --c1: #257de0;
+  --c2: #f47230;
+  --c3: #00b894;
+  --c4: #c48a00;
+  --c5: #d4558f;
+  --c6: #008a17;
+  --c7: #6a4ce2;
+  --c8: #d93a3b;
+  --c-other: #a3acb6;
 
   --serif: var(--font-serif), "STIX Two Text", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   --mono: var(--font-mono), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
@@ -48,15 +48,15 @@
     --accent: #9db1ff;
     --accent-wash: rgba(157, 177, 255, 0.1);
 
-    --c1: #8fa4ff;
-    --c2: #ef7f89;
-    --c3: #4fc7ba;
-    --c4: #e8b04f;
-    --c5: #b596ee;
-    --c6: #9ccb6a;
-    --c7: #e58cc4;
-    --c8: #b8a58e;
-    --c-other: #56636c;
+    --c1: #338ced;
+    --c2: #e76624;
+    --c3: #00a888;
+    --c4: #d28e05;
+    --c5: #e24d8b;
+    --c6: #0aac23;
+    --c7: #9887ef;
+    --c8: #eb6263;
+    --c-other: #6e7681;
   }
 }
 
@@ -233,7 +233,7 @@ code {
 /* ---------- Title block ---------- */
 
 .title-block {
-  padding: clamp(2.75rem, 8vw, 5.5rem) 0 clamp(2.5rem, 6vw, 4rem);
+  padding: clamp(2rem, 7vw, 5rem) 0 clamp(2.25rem, 6vw, 4rem);
 }
 
 .title-block h1 {
@@ -260,7 +260,7 @@ code {
 }
 
 .facts {
-  margin-top: clamp(2rem, 5vw, 3rem);
+  margin-top: clamp(1.75rem, 4vw, 2.5rem);
   border-top: 1px solid var(--rule);
 }
 
@@ -429,7 +429,7 @@ details.more > summary:hover {
 /* ---------- Featured projects: text beside a portrait figure ---------- */
 
 .figure {
-  margin-top: 1.75rem;
+  margin-top: 1.5rem;
   max-width: 27rem;
 }
 
@@ -467,26 +467,6 @@ figcaption b {
 @media (max-width: 480px) {
   .figure .plate {
     padding: 0.25rem;
-  }
-}
-
-@media (min-width: 1120px) {
-  .row.with-figure {
-    grid-template-columns: var(--margin-w) minmax(0, 1fr) 25.5rem;
-  }
-
-  .row.with-figure .figure {
-    margin-top: 0.4rem;
-    max-width: none;
-    position: sticky;
-    top: 1.5rem;
-    align-self: start;
-  }
-}
-
-@media (min-width: 820px) and (max-width: 1119.98px) {
-  .row.with-figure .figure {
-    grid-column: 2;
   }
 }
 
@@ -930,6 +910,271 @@ figcaption b {
   clip: rect(0 0 0 0);
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* ---------- Round 2: actions, compact entries, case studies, reflowing figures ---------- */
+
+.actions {
+  margin-top: 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.25rem;
+}
+
+.actions .primary,
+.actions .secondary {
+  display: inline-block;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--ink);
+  text-decoration: none;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.actions .primary {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.actions .primary:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--paper);
+}
+
+.actions .secondary:hover {
+  border-color: var(--accent);
+}
+
+@media (max-width: 819.98px) {
+  /* Keep both featured projects within a screen and a half on a phone. */
+  .running-head nav .optional,
+  .section-head .lede.optional {
+    display: none;
+  }
+
+  .title-block {
+    padding-bottom: 1.75rem;
+  }
+
+  #projects {
+    padding-top: 1.75rem;
+  }
+
+  #projects .entry:first-of-type {
+    margin-top: 1.5rem;
+  }
+
+  /* Section and entry numbers carry no information in a single column. */
+  .note.num,
+  .note > .num {
+    display: none;
+  }
+
+  .note > .num + span::before {
+    content: none;
+  }
+}
+
+.proof {
+  margin-top: 0.7rem;
+  padding-left: 0.85rem;
+  border-left: 2px solid var(--accent);
+  font-size: 0.94em;
+  line-height: 1.5;
+}
+
+.entry .proof + .link-list {
+  margin-top: 0.9rem;
+}
+
+.entry.compact {
+  margin-top: 1.75rem;
+}
+
+.entry.compact h3 {
+  font-size: 1.15rem;
+}
+
+.entry.compact .summary {
+  margin-top: 0.25rem;
+  font-size: 0.96em;
+}
+
+.entry.compact .link-list {
+  margin-top: 0.45rem;
+}
+
+details.more > .points {
+  margin-top: 0.8rem;
+}
+
+.after-featured {
+  margin-top: clamp(2rem, 5vw, 2.75rem);
+}
+
+.after-featured + .facts {
+  margin-top: 1.25rem;
+}
+
+details.case {
+  margin-top: 1rem;
+}
+
+details.case > summary {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration-color: var(--accent);
+  text-decoration-style: solid;
+}
+
+.case-grid {
+  display: grid;
+  gap: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+
+.plate.sketch {
+  display: none;
+}
+
+@media (min-width: 1120px) {
+  .case-grid {
+    grid-template-columns: minmax(0, 1fr) 25.5rem;
+    column-gap: var(--col-gap);
+    align-items: start;
+  }
+
+  .case-grid .figure {
+    margin-top: 0.9rem;
+    max-width: none;
+  }
+
+  .plate.sketch {
+    display: block;
+  }
+
+  .plate.reflow {
+    display: none;
+  }
+}
+
+/* HTML flow diagrams */
+.figure .plate.reflow {
+  padding: 0.9rem;
+}
+
+.flow,
+.flow ol {
+  display: grid;
+}
+
+.flow-step {
+  display: grid;
+  gap: 0.15rem;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  padding: 0.55rem 0.75rem 0.6rem;
+}
+
+.flow-title {
+  font-family: var(--mono);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.flow-text {
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.flow-exit {
+  margin-top: 0.3rem;
+  padding-top: 0.3rem;
+  border-top: 1px dashed var(--rule);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  font-style: italic;
+  color: var(--accent);
+}
+
+.flow-link {
+  position: relative;
+  min-height: 1.9rem;
+  margin-left: 1.25rem;
+  padding: 0.3rem 0 0.5rem 0.9rem;
+  border-left: 1px solid var(--ink);
+  font-family: var(--mono);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.flow-link::after {
+  content: "";
+  position: absolute;
+  left: -4.5px;
+  bottom: 0;
+  border: 4px solid transparent;
+  border-top: 7px solid var(--ink);
+  border-bottom: 0;
+}
+
+.flow-link.accent {
+  border-left-color: var(--accent);
+  border-left-width: 2px;
+  color: var(--ink);
+}
+
+.flow-link.accent::after {
+  left: -5px;
+  border-top-color: var(--accent);
+}
+
+.flow-link.dashed {
+  border-left-style: dashed;
+}
+
+.flow-bound {
+  border: 1px dashed var(--muted);
+  padding: 0.5rem 0.6rem 0.65rem;
+}
+
+.flow-bound-label {
+  display: block;
+  margin-bottom: 0.45rem;
+  font-family: var(--mono);
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.flow-pair > ol {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.tl-legend .n,
+.tl-more {
+  font-family: var(--mono);
+  font-size: 0.86em;
+  color: var(--muted);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.tl-more {
+  margin-top: 0.6rem;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 0.25em;
+}
+
+.tl-more:hover {
+  color: var(--accent);
 }
 
 @media (prefers-reduced-motion: reduce) {

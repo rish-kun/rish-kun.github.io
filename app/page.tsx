@@ -1,8 +1,10 @@
 import { Fragment } from "react";
 import CommitTimeline from "@/components/CommitTimeline";
 import { CacheFigure, TrackerFigure } from "@/components/Figures";
+import { CacheFlow, TrackerFlow } from "@/components/Flows";
 import {
   about,
+  agentPointer,
   contact,
   experience,
   featured,
@@ -21,16 +23,20 @@ const nav = [
   { href: "#contact", label: "Contact" },
 ];
 
-const figures: Record<string, { node: React.ReactNode; caption: string }> = {
+// Each featured project has one figure in two renderings: the detailed SVG
+// sketch where its labels fit, and an HTML flow that reflows on narrow screens.
+const figures: Record<string, { sketch: React.ReactNode; flow: React.ReactNode; caption: string }> = {
   "claude-tracker": {
-    node: <TrackerFigure />,
+    sketch: <TrackerFigure />,
+    flow: <TrackerFlow />,
     caption:
-      "What crosses the machine boundary in claude-tracker: usage counts go up, transcript contents stay local.",
+      "What crosses the machine boundary in claude-tracker: usage counts go up, transcript contents stay local. Older CLIs receive 426 Upgrade Required and hold usage locally until updated.",
   },
   "semantic-cache": {
-    node: <CacheFigure />,
+    sketch: <CacheFigure />,
+    flow: <CacheFlow />,
     caption:
-      "The semantic-cache lookup path, from exact match through the contiguous vector scan to insert and snapshot.",
+      "The semantic-cache lookup path, from exact match through the contiguous vector scan to insert and snapshot. Corrupt snapshots are left untouched, never overwritten.",
   },
 };
 
@@ -64,70 +70,85 @@ function ProjectLinks({ project }: { project: Project }) {
   );
 }
 
+function Meta({ project, number }: { project: Project; number: string }) {
+  return (
+    <p className="note">
+      <span className="num">{number}</span>
+      <span>{project.year}</span>
+      {project.isPrivate && <span>private</span>}
+    </p>
+  );
+}
+
+function Notes({ project }: { project: Project }) {
+  return (
+    <>
+      <ul className="points">
+        {project.notes.map((n) => (
+          <li key={n}>
+            <Rich text={n} />
+          </li>
+        ))}
+      </ul>
+      <p className="stack">{project.stack.join(", ")}</p>
+    </>
+  );
+}
+
 function Featured({ project, number }: { project: Project; number: string }) {
   const figure = figures[project.slug];
   const figNo = Object.keys(figures).indexOf(project.slug) + 1;
   return (
-    <article className="entry row with-figure" id={project.slug}>
-      <p className="note">
-        <span>{number}</span>
-        <span>{project.year}</span>
-      </p>
-      <div className="prose">
-        <h3>
-          {project.title}
-          {project.alias && <span className="alias">{project.alias}</span>}
-        </h3>
-        <p className="summary">{project.summary}</p>
-        <ul className="points">
-          {project.notes.map((n) => (
-            <li key={n}>
-              <Rich text={n} />
-            </li>
-          ))}
-        </ul>
-        <p className="stack">{project.stack.join(", ")}</p>
-        <ProjectLinks project={project} />
+    <article className="entry row" id={project.slug}>
+      <Meta project={project} number={number} />
+      <div>
+        <div className="prose">
+          <h3>
+            {project.title}
+            {project.alias && <span className="alias">{project.alias}</span>}
+          </h3>
+          <p className="summary">{project.summary}</p>
+          {project.proof && <p className="proof">{project.proof}</p>}
+          <ProjectLinks project={project} />
+        </div>
+        <details className="more case">
+          <summary>How it works: {project.notes.length} notes and a diagram</summary>
+          <div className="case-grid">
+            <div className="prose">
+              <Notes project={project} />
+            </div>
+            {figure && (
+              <figure className="figure">
+                <div className="plate sketch">{figure.sketch}</div>
+                <div className="plate reflow">{figure.flow}</div>
+                <figcaption>
+                  <b>Fig. {figNo}.</b> {figure.caption}
+                </figcaption>
+              </figure>
+            )}
+          </div>
+        </details>
       </div>
-      {figure && (
-        <figure className="figure">
-          <div className="plate">{figure.node}</div>
-          <figcaption>
-            <b>Fig. {figNo}.</b> {figure.caption}
-          </figcaption>
-        </figure>
-      )}
     </article>
   );
 }
 
 function Secondary({ project, number }: { project: Project; number: string }) {
   return (
-    <article className="entry row" id={project.slug}>
-      <p className="note">
-        <span>{number}</span>
-        <span>{project.year}</span>
-        {project.isPrivate && <span>private</span>}
-      </p>
+    <article className="entry compact row" id={project.slug}>
+      <Meta project={project} number={number} />
       <div className="prose">
         <h3>{project.title}</h3>
         <p className="summary">{project.summary}</p>
+        <ProjectLinks project={project} />
         <details className="more">
           <summary>
             {project.notes.length === 1
               ? "One implementation note"
               : `${project.notes.length} implementation notes`}
           </summary>
-          <ul className="points">
-            {project.notes.map((n) => (
-              <li key={n}>
-                <Rich text={n} />
-              </li>
-            ))}
-          </ul>
+          <Notes project={project} />
         </details>
-        <p className="stack">{project.stack.join(", ")}</p>
-        <ProjectLinks project={project} />
       </div>
     </article>
   );
@@ -147,7 +168,7 @@ export default function Home() {
         <nav aria-label="Sections">
           <ul>
             {nav.map((n) => (
-              <li key={n.href}>
+              <li key={n.href} className={n.href === "#contact" ? "optional" : undefined}>
                 <a href={n.href}>{n.label}</a>
               </li>
             ))}
@@ -168,6 +189,55 @@ export default function Home() {
               <h1 id="name">{site.name}</h1>
               <p className="thesis">{site.positioning}</p>
               <p className="subline">{site.subline}</p>
+              <ul className="actions">
+                <li>
+                  <a className="primary" href="#projects">
+                    View projects
+                  </a>
+                </li>
+                <li>
+                  <a className="secondary" href={site.resumePath}>
+                    Resume (PDF)
+                  </a>
+                </li>
+                <li>
+                  <a href={site.github} rel="noopener">
+                    GitHub
+                  </a>
+                </li>
+                <li>
+                  <a href={site.linkedin} rel="noopener">
+                    LinkedIn
+                  </a>
+                </li>
+                <li>
+                  <a href={`mailto:${site.email}`}>Email</a>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section className="section" id="projects" aria-labelledby="projects-h">
+          <div className="row section-head">
+            <p className="note num">§ 1</p>
+            <div className="prose">
+              <h2 id="projects-h">Projects</h2>
+              <p className="lede optional">{projectsIntro}</p>
+            </div>
+          </div>
+
+          {featured.map((p, i) => (
+            <Featured key={p.slug} project={p} number={`1.${i + 1}`} />
+          ))}
+
+          <div className="row after-featured">
+            <div className="prose wide">
+              <p>
+                {agentPointer.before}
+                <a href={agentPointer.href}>{agentPointer.label}</a>
+                {agentPointer.after}
+              </p>
             </div>
           </div>
 
@@ -178,53 +248,7 @@ export default function Home() {
                 {site.currently} {site.exploring}
               </dd>
             </div>
-            <div className="row">
-              <dt className="note">Focus</dt>
-              <dd>{site.focus.join(", ")}</dd>
-            </div>
-            <div className="row">
-              <dt className="note">Links</dt>
-              <dd>
-                <ul className="link-list">
-                  <li>
-                    <a className="primary" href="#projects">
-                      View projects
-                    </a>
-                  </li>
-                  <li>
-                    <a href={site.resumePath}>Resume (PDF)</a>
-                  </li>
-                  <li>
-                    <a href={site.github} rel="noopener">
-                      GitHub
-                    </a>
-                  </li>
-                  <li>
-                    <a href={site.linkedin} rel="noopener">
-                      LinkedIn
-                    </a>
-                  </li>
-                  <li>
-                    <a href={`mailto:${site.email}`}>Email</a>
-                  </li>
-                </ul>
-              </dd>
-            </div>
           </dl>
-        </section>
-
-        <section className="section" id="projects" aria-labelledby="projects-h">
-          <div className="row section-head">
-            <p className="note">§ 1</p>
-            <div className="prose">
-              <h2 id="projects-h">Projects</h2>
-              <p className="lede">{projectsIntro}</p>
-            </div>
-          </div>
-
-          {featured.map((p, i) => (
-            <Featured key={p.slug} project={p} number={`1.${i + 1}`} />
-          ))}
 
           <div className="row subhead-row">
             <p className="note" aria-hidden="true">
@@ -246,7 +270,7 @@ export default function Home() {
 
         <section className="section" id="experience" aria-labelledby="experience-h">
           <div className="row section-head">
-            <p className="note">§ 2</p>
+            <p className="note num">§ 2</p>
             <div className="prose">
               <h2 id="experience-h">Experience</h2>
             </div>
@@ -273,7 +297,7 @@ export default function Home() {
 
         <section className="section" id="timeline" aria-labelledby="timeline-h">
           <div className="row section-head">
-            <p className="note">§ 3</p>
+            <p className="note num">§ 3</p>
             <div className="prose">
               <h2 id="timeline-h">{timelineCopy.heading}</h2>
               <p className="lede">{timelineCopy.intro}</p>
@@ -291,7 +315,7 @@ export default function Home() {
 
         <section className="section" id="about" aria-labelledby="about-h">
           <div className="row section-head">
-            <p className="note">§ 4</p>
+            <p className="note num">§ 4</p>
             <div className="prose">
               <h2 id="about-h">About</h2>
             </div>
@@ -328,7 +352,7 @@ export default function Home() {
 
         <section className="section" id="contact" aria-labelledby="contact-h">
           <div className="row section-head">
-            <p className="note">§ 5</p>
+            <p className="note num">§ 5</p>
             <div className="prose">
               <h2 id="contact-h">{contact.heading}</h2>
               <p className="lede">{contact.line}</p>
