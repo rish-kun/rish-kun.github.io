@@ -149,11 +149,14 @@ export default function CommitTimeline() {
 
   // A colour belongs to a project, never to its rank in the current view.
   // Reserved labels take the same slots as the chart on the GitHub profile;
-  // the remaining slots go to the busiest groups over the full history, so
-  // switching range never repaints anything.
+  // the remaining slots go to the busiest groups of the default window. The
+  // one mapping serves both views, so switching range never repaints anything
+  // and older groups without a slot fold into Other.
   const colorByLabel = useMemo(() => {
+    const all = months ?? [];
+    const present = new Set(all.flatMap((month) => month.groups.map((g) => g.label)));
     const totals = new Map<string, number>();
-    for (const month of months ?? []) {
+    for (const month of all.slice(-RECENT_MONTHS)) {
       for (const group of month.groups) {
         totals.set(group.label, (totals.get(group.label) ?? 0) + group.commits);
       }
@@ -161,7 +164,7 @@ export default function CommitTimeline() {
     const assigned = new Map<string, string>();
     const freeSlots = new Set(Array.from({ length: MAX_SERIES }, (_, i) => i + 1));
     for (const [label, slot] of RESERVED_SERIES) {
-      if (!totals.has(label)) continue;
+      if (!present.has(label)) continue;
       assigned.set(label, `var(--series-${slot})`);
       freeSlots.delete(slot);
     }
