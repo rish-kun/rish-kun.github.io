@@ -130,31 +130,67 @@
   }
 }
 
-/* Page enter: a short fade, replacing the old framer-motion template. */
-@keyframes page-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-.page-in {
-  animation: page-in 240ms ease-out both;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .page-in {
-    animation: none;
-  }
-
   *,
   *::before,
   *::after {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Architecture figures (SVG version, used where its labels render at full size). */
+.fig-box {
+  fill: rgb(var(--surface));
+  stroke: rgb(var(--line-strong));
+  stroke-width: 1.2;
+}
+.fig-store {
+  fill: rgb(var(--sunken));
+  stroke: rgb(var(--line-strong));
+  stroke-width: 1.2;
+}
+.fig-line {
+  fill: none;
+  stroke: rgb(var(--muted));
+  stroke-width: 1.2;
+}
+.fig-bound {
+  fill: none;
+  stroke: rgb(var(--muted));
+  stroke-width: 1;
+  stroke-dasharray: 5 4;
+}
+.fig-accent {
+  fill: none;
+  stroke: rgb(var(--accent));
+  stroke-width: 1.5;
+}
+.fig-head {
+  fill: rgb(var(--muted));
+}
+.fig-head-accent {
+  fill: rgb(var(--accent));
+}
+.fig-cell {
+  fill: rgb(var(--accent-soft));
+  stroke: rgb(var(--accent));
+  stroke-width: 1;
+}
+.fig-t {
+  font-family: var(--font-open-sans), system-ui, sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  fill: rgb(var(--ink));
+}
+.fig-s {
+  font-family: var(--font-open-sans), system-ui, sans-serif;
+  font-size: 10.5px;
+  fill: rgb(var(--muted));
+}
+.fig-a {
+  font-family: var(--font-open-sans), system-ui, sans-serif;
+  font-size: 11.5px;
+  font-weight: 600;
+  fill: rgb(var(--accent-ink));
 }

@@ -28,6 +28,18 @@ const PLOT_HEIGHT = 240;
 const OTHER = "Other";
 const OTHER_COLOR = "var(--series-other)";
 
+/**
+ * Labels that always get the same colour slot, matching the chart in the
+ * GitHub profile README (blue, orange, teal) plus yellow for semantic-cache.
+ * Listed in legend order. A label with no commits in the data is skipped.
+ */
+const RESERVED_SERIES: [label: string, slot: number][] = [
+  ["claude-tracker", 1],
+  ["semantic-cache", 4],
+  ["DealProof (ContextCon)", 3],
+  ["OpsPilot (Vayu AI hackathon)", 2],
+];
+
 const MONTH_NAMES = [
   "January", "February", "March", "April", "May", "June",
   "July", "August", "September", "October", "November", "December",
@@ -135,19 +147,33 @@ export default function CommitTimeline() {
 
   const months = state.status === "ready" ? state.data.months : null;
 
-  // Colours belong to a project, not to its rank in the current view: the
-  // eight busiest groups of the default window keep their colour in both views.
+  // A colour belongs to a project, never to its rank in the current view.
+  // Reserved labels take the same slots as the chart on the GitHub profile;
+  // the remaining slots go to the busiest groups over the full history, so
+  // switching range never repaints anything.
   const colorByLabel = useMemo(() => {
     const totals = new Map<string, number>();
-    for (const month of (months ?? []).slice(-RECENT_MONTHS)) {
+    for (const month of months ?? []) {
       for (const group of month.groups) {
         totals.set(group.label, (totals.get(group.label) ?? 0) + group.commits);
       }
     }
+    const assigned = new Map<string, string>();
+    const freeSlots = new Set(Array.from({ length: MAX_SERIES }, (_, i) => i + 1));
+    for (const [label, slot] of RESERVED_SERIES) {
+      if (!totals.has(label)) continue;
+      assigned.set(label, `var(--series-${slot})`);
+      freeSlots.delete(slot);
+    }
     const ranked = [...totals.entries()]
-      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-      .slice(0, MAX_SERIES);
-    return new Map(ranked.map(([label], i) => [label, `var(--series-${i + 1})`]));
+      .filter(([label]) => !assigned.has(label))
+      .sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0]));
+    for (const slot of freeSlots) {
+      const next = ranked.shift();
+      if (!next) break;
+      assigned.set(next[0], `var(--series-${slot})`);
+    }
+    return assigned;
   }, [months]);
 
   const view = useMemo(() => {
@@ -232,10 +258,23 @@ export default function CommitTimeline() {
   const showMonthNames = view.length <= 14;
   const colorOf = (label: string) => colorByLabel.get(label) ?? OTHER_COLOR;
 
-  const legend = [...colorByLabel.entries()].filter(([label]) =>
-    view.some((m) => m.groups.some((g) => g.label === label))
-  );
-  const hasOther = view.some((m) => m.groups.some((g) => !colorByLabel.has(g.label)));
+  // Legend entries carry their total for the visible range; series with no
+  // commits in the range are left out.
+  const viewTotals = new Map<string, number>();
+  let otherTotal = 0;
+  for (const month of view) {
+    for (const group of month.groups) {
+      if (colorByLabel.has(group.label)) {
+        viewTotals.set(group.label, (viewTotals.get(group.label) ?? 0) + group.commits);
+      } else {
+        otherTotal += group.commits;
+      }
+    }
+  }
+  const legend = [...colorByLabel.entries()]
+    .filter(([label]) => viewTotals.has(label))
+    .map(([label, color]) => ({ label, color, total: viewTotals.get(label) ?? 0 }));
+  if (otherTotal > 0) legend.push({ label: OTHER, color: OTHER_COLOR, total: otherTotal });
 
   /** Stack order follows the legend, with everything else folded into Other on top. */
   const segmentsOf = (month: Month) => {
@@ -313,18 +352,13 @@ export default function CommitTimeline() {
         </p>
 
         <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 text-meta text-body" aria-label="Legend">
-          {legend.map(([label, color]) => (
-            <li key={label} className="inline-flex items-center gap-1.5">
-              <Swatch color={color} />
-              {label}
+          {legend.map((entry) => (
+            <li key={entry.label} className="inline-flex items-center gap-1.5">
+              <Swatch color={entry.color} />
+              {entry.label}
+              <span className="text-muted tabular-nums">{formatCount(entry.total)}</span>
             </li>
           ))}
-          {hasOther && (
-            <li className="inline-flex items-center gap-1.5">
-              <Swatch color={OTHER_COLOR} />
-              {OTHER}
-            </li>
-          )}
         </ul>
 
         <div className="mt-6 flex">

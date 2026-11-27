@@ -9,6 +9,8 @@ export type Project = {
   alias?: string;
   year: string;
   summary: string;
+  /** One verifiable line shown directly under the summary (featured projects). */
+  proof?: string;
   points: string[];
   stack: string[];
   /** Private work has no links. */
@@ -52,6 +54,8 @@ const featuredProjects: Project[] = [
     year: "2026",
     summary:
       "Tracks Claude Code plan usage across a team sharing Claude subscriptions, with a Rust CLI, Go API, Postgres storage, React dashboard, and a Claude Code plugin.",
+    proof:
+      "Transcripts are parsed locally: prompts, responses, and file contents never leave the machine.",
     points: [
       "Parses local Claude Code session transcripts in a standalone Rust CLI (`cctrack`) and uploads token counts, model usage, speed, and session metadata to a Go API backed by Neon Postgres. Prompts, responses, and file contents never leave the machine.",
       "Authenticates users through Google OAuth restricted to configured Workspace domains or allowlisted emails. A Claude Code plugin (hooks and skill) gates session work on active login and uploads usage after every turn.",
@@ -71,6 +75,8 @@ const featuredProjects: Project[] = [
     year: "2026",
     summary:
       "An in-memory semantic cache in C++20 sitting in front of an OpenAI-compatible LLM API, built around contiguous SIMD vector search, cost-aware eviction, and checksummed snapshots.",
+    proof:
+      "Scans 100,000 768-d vectors in ~10.9 ms on Apple Silicon (Release, NEON), 2.99× over scalar.",
     points: [
       "Checks normalized exact matches first, then runs a nearest-neighbor scan over prompt embeddings stored in `FlatVectorStore`, a single contiguous row-major `std::vector<float>` rather than per-entry heap allocations, using NEON and AVX2 dot-product kernels. On Apple Silicon (Release, NEON), scanning 100,000 768-d vectors takes ~10.9 ms (2.99× over scalar) and holds ~26.3 GiB/s from 1,000 to 100,000 vectors.",
       "Enforces a deterministic accounted memory budget with Greedy-Dual-Size (GDS) eviction weighted by generation latency and token count, transactionally removing evicted entries across the entry store, exact index, vector index, and priority heap.",
@@ -285,6 +291,13 @@ export const config = {
   social: {
     github: { label: "GitHub", href: "https://github.com/rish-kun" },
     linkedin: { label: "LinkedIn", href: "https://linkedin.com/in/rish-kun" },
+  },
+
+  // One line under the featured projects pointing at the agent work.
+  agentProof: {
+    slug: "agent-harness",
+    linkText: "Self-Evolving Agent Harness",
+    text: "(private): an agent loop improved against paired noise-gated evals inside isolated sandboxes.",
   },
 
   projectsIntro:

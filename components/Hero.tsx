@@ -11,7 +11,7 @@ export default function Hero() {
 
   return (
     <section aria-labelledby="hero-name" className="container-site">
-      <div className="grid items-center gap-x-12 gap-y-8 pb-10 pt-12 sm:pb-12 sm:pt-16 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,27rem)] lg:pb-14 lg:pt-20">
+      <div className="grid items-center gap-x-12 gap-y-8 pb-4 pt-10 sm:pb-8 sm:pt-16 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,27rem)] lg:pb-10 lg:pt-20">
         <div className="min-w-0">
           <p className="label">{hero.eyebrow}</p>
 
@@ -28,18 +28,7 @@ export default function Hero() {
 
           <p className="mt-4 max-w-[36rem]">{hero.subline}</p>
 
-          <ul className="mt-6 flex flex-wrap gap-2" aria-label="Focus areas">
-            {hero.focus.map((item) => (
-              <li
-                key={item}
-                className="rounded-full bg-accent-soft px-3 py-1 text-meta font-semibold text-accent-ink"
-              >
-                {item}
-              </li>
-            ))}
-          </ul>
-
-          <div className="mt-8 flex flex-wrap items-center gap-3">
+          <div className="mt-7 flex flex-wrap items-center gap-3">
             <Link href="/projects" className="btn-primary">
               View projects
               <ArrowRightIcon />
@@ -89,10 +78,6 @@ export default function Hero() {
         <HeroWireframe className="mx-auto hidden h-auto w-full max-w-[27rem] md:block" />
       </div>
 
-      <div className="grid gap-x-8 gap-y-1 border-t border-line py-6 sm:grid-cols-[7rem_minmax(0,1fr)]">
-        <h2 className="label pt-0.5">Currently</h2>
-        <p className="max-w-prose">{hero.currently}</p>
-      </div>
     </section>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Project } from "@/config";
 import { PointList, ProjectLinks, StackList } from "./ProjectParts";
 
@@ -31,7 +31,24 @@ function ProjectDetail({ project, headingId }: { project: Project; headingId?: s
 export default function MoreProjects({ projects }: { projects: Project[] }) {
   const [selected, setSelected] = useState(0);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const wideRef = useRef<HTMLDivElement>(null);
   const current = projects[selected];
+
+  // A link such as /projects#agent-harness selects that project. On wide
+  // screens the element carrying the id is hidden, so scroll to the list.
+  useEffect(() => {
+    const sync = () => {
+      const slug = decodeURIComponent(window.location.hash.slice(1));
+      const index = projects.findIndex((project) => project.slug === slug);
+      if (index === -1) return;
+      setSelected(index);
+      const wide = wideRef.current;
+      if (wide && wide.offsetParent !== null) wide.scrollIntoView({ block: "start" });
+    };
+    sync();
+    window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
+  }, [projects]);
 
   const select = (index: number) => {
     const next = (index + projects.length) % projects.length;
@@ -59,14 +76,14 @@ export default function MoreProjects({ projects }: { projects: Project[] }) {
           <li
             key={project.slug}
             id={project.slug}
-            className="rounded-xl border border-line bg-surface p-5 sm:p-6"
+            className="scroll-mt-6 rounded-xl border border-line bg-surface p-5 sm:p-6"
           >
             <ProjectDetail project={project} />
           </li>
         ))}
       </ul>
 
-      <div className="hidden gap-8 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start">
+      <div ref={wideRef} className="hidden scroll-mt-6 gap-8 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start">
         <div
           role="tablist"
           aria-label="More projects"
