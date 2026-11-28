@@ -133,7 +133,7 @@ export const projects: Project[] = [
     name: "Openlane",
     year: "2026",
     privateRepo: true,
-    line: "An eligibility-aware job and internship finder backed by live employer inventories. Solo, and my busiest month on record: 579 commits in October 2026.",
+    line: "An eligibility-aware job and internship finder backed by live employer inventories. Solo, and the biggest single bar on my commit timeline: 579 commits in October 2026.",
     details: [
       "It matches candidates against live employer listings while filtering on role eligibility.",
     ],
