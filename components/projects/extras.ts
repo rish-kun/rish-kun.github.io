@@ -96,7 +96,7 @@ export const extras: Record<string, ProjectExtra> = {
     lede: "A call to an LLM is slow and costs tokens, and many prompts are repeats or near-repeats. I wrote a cache that answers from memory when it can: an exact match first, then a nearest-neighbour scan over prompt embeddings.",
     decision: {
       constraint:
-        "Every semantic lookup embeds the prompt first, and the two larger local models I tested take 90–100 ms at the median to do that.",
+        "Every semantic lookup embeds the prompt first, and the two larger local models I tested take about 90 ms at the median to do that.",
       choice: "Keep an exact flat scan over one contiguous block of floats instead of reaching for an approximate index.",
       evidence:
         "The NEON scan covers 100,000 768-d vectors in about 10.9 ms, 2.99× the scalar kernel, so search is not the bottleneck at this size. The open problem is the embeddings: none of the three local models reached both zero held-out false hits and at least 20% paraphrase recall.",
