@@ -85,7 +85,7 @@ A private project needs nothing extra: with `visibility: "private"` and an empty
      tags: ["evals"],
      links: [],
      project: "my-project",         // optional, a slug from content/projects.ts
-     sections: [{ id: "method", title: "Method" }],  // H2s, for ⌘K and "On this page"
+     sections: [{ id: "method", title: "Method" }],  // H2s, in the order they appear
    };
 
    export default entry;
@@ -113,7 +113,9 @@ A private project needs nothing extra: with `visibility: "private"` and an empty
    }
    ```
 
-   The build fails if a body uses a section id that is not in `meta.ts`, or if an entry has no registered body, so the page, "On this page" and ⌘K cannot drift apart.
+   The build fails if a body uses a section id that is not in `meta.ts`, or if an entry has no registered body, so the page, the contents and ⌘K cannot drift apart.
+
+Numbers are never typed in. The entry takes the next number in chapter 2 (entries are numbered oldest first, so existing ones keep theirs), its H2s become 2.x.1, 2.x.2 … in the order they appear, and Notes and Sources are always the last two sections. Keep `sections` in `meta.ts` in the same order as the H2s in the body, and end every body with `<Notes>` and `<Sources>`.
 
 What the kit gives you:
 
@@ -121,11 +123,11 @@ What the kit gives you:
 |---|---|
 | `sectionHeadings(meta)` → `<S id>` | H2 with an anchor. The title comes from `meta.sections`. |
 | `H3` | Sub-heading with an anchor. |
-| `Figure` + `Panel` | A numbered figure (`kind="Figure"`) or table (`kind="Table"`) with a caption. Wrap charts and diagrams in `Panel`; put a `Table` from `@/components/ui` straight inside. |
+| `Figure` + `Panel` | A numbered figure (`kind="Figure"`, captioned "Fig. 1") or table (`kind="Table"`) with a caption. Wrap charts and diagrams in `Panel`, the ruled plate; put a `Table` from `@/components/ui` straight inside. A drawing's caption is printed in the margin beside it on a wide screen and under it otherwise. Add `wide` to run a figure or a table with many columns across the text and the margin. Give a three-column lookup table `stack` so it stacks on a phone instead of scrolling. |
 | `Code` | Code block with a label and Copy. With `shell`, `$ ` lines are commands and `#` lines are comments; Copy takes the commands. |
-| `NoteRef` + `Notes` | A numbered note that opens beside the text (hover, focus or tap) and is listed again at the end. Keep the notes in one array and use it for both. |
+| `NoteRef` + `Notes` | A numbered side note. On a wide screen it is printed in the margin beside its line; below 1240px the number is a button that opens the note under the line (tap again or press Escape to close). The same notes are listed again in the Notes section. Keep them in one array and use it for both. At most two margin items (note, `Fact`, `Term`) per paragraph. |
 | `Cite` + `Sources` | `[1]` in the text, pointing at the numbered source list. A source without `href` is listed as private. |
-| `Fact`, `Term`, `Note` (from `@/components/ui`) | A number with its source in the margin; a term with its definition in the margin; a ruled aside with a hanging label. |
+| `Fact`, `Term`, `Note` (from `@/components/ui`) | A number with its source in the margin; a term with its definition in the margin, marked once at first use (add the term to `content/glossary.ts` first); a ruled aside with a hanging label. |
 | `StackBar`, `GateBars`, `SweepCharts` | Charts in HTML, CSS and SVG: parts of a whole, bars against a bar to clear, and lines across a sweep. |
 | `Flow`, `Box` | A row of numbered steps; nested process and sandbox boxes. |
 | `DataDetails` | "Show the numbers" under a chart. |
@@ -133,12 +135,13 @@ What the kit gives you:
 Three more optional files sit next to an entry:
 
 - `export const properties` from `body.tsx`: up to four label/value cells shown under the title.
+- `export const jump` from `body.tsx`: one or two section ids linked under the abstract with their numbers ("2.1.4 Results"), for the sections a reader most often wants first. Register it next to `properties` in `content/research/bodies.tsx`.
 - `data.ts`: the numbers behind the entry's tables and charts, each with a comment saying which file in the source repository it was copied from.
 - `content/research/numbers.ts`: results worth finding by value in ⌘K. Add a list under the entry's slug; each needs the id of the section it appears in, and a source.
 
-The words used for types and statuses are explained on the Research page from `content/research/labels.ts`.
+The words used for types and statuses come from `content/research/labels.ts`. The Research page explains the ones in use: in the margin on a wide screen, and behind a disclosure under the entries otherwise.
 
-How the index grows: one or two entries are plain rows. From six entries a filter by type appears. Once entries span more than one year they are grouped under year headings. With zero entries the Research page shows one line of text, the Home section is left out, and the sidebar group collapses to a single link.
+How the index grows: the Research page is the opener of chapter 2 and has no numbered sections of its own, because 2.1, 2.2 … are the entries. Up to five entries are set in full, each with its numbered sections, its project and its topics. From six entries a filter by type appears and the section lists are left to the entry pages. Once entries span more than one year they are grouped under year headings. With zero entries the page shows one line of text and a link to Projects, the Home section is left out, and the contents show the chapter alone.
 
 ## Add a role
 

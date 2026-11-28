@@ -1,68 +1,44 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
 
 /**
- * A numbered note marker. The note opens beside the text: on hover or
- * keyboard focus with a mouse, on tap with a finger (tap again, tap
- * elsewhere or press Escape to close). The same note is listed under
- * "Notes" at the foot of the entry, and with a mouse or keyboard the
- * marker links there, so nothing depends on JavaScript.
+ * A numbered side note. It uses the handbook's one slip mechanism, the same
+ * classes a receipt does (`.fact`, `.slip` in app/globals.css): on a wide
+ * screen the note is printed in the margin beside its line; where the
+ * margin folds, the number is a button that opens the note under the line.
+ * Tap it again or press Escape to close. The same note is listed under
+ * "Notes" at the end of the entry, which links back to this marker.
  */
 export function NoteRef({ n, children }: { n: number; children: ReactNode }) {
   const [open, setOpen] = useState(false);
-  const wrap = useRef<HTMLSpanElement>(null);
-  const tipId = useId();
+  const id = useId();
 
-  /** Keep the note inside the text column, and flip it below near the top of the window. */
-  const place = useCallback(() => {
-    const el = wrap.current;
-    const column = el?.closest(".rs");
-    if (!el || !column) return;
-    const col = column.getBoundingClientRect();
-    const at = el.getBoundingClientRect();
-    const width = Math.min(320, col.width);
-    const left = Math.min(Math.max(at.left + at.width / 2 - width / 2, col.left), col.right - width);
-    el.style.setProperty("--tip-x", `${Math.round(left - at.left)}px`);
-    el.style.setProperty("--tip-w", `${Math.round(width)}px`);
-    el.dataset.side = at.top < 240 ? "below" : "above";
-  }, []);
-
+  // Escape closes the note wherever focus is: a tap does not always focus a button.
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    const onDown = (e: PointerEvent) => {
-      if (!wrap.current?.contains(e.target as Node)) setOpen(false);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
     };
     document.addEventListener("keydown", onKey);
-    document.addEventListener("pointerdown", onDown);
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.removeEventListener("pointerdown", onDown);
-    };
+    return () => document.removeEventListener("keydown", onKey);
   }, [open]);
 
-  const onClick = (e: MouseEvent<HTMLAnchorElement>) => {
-    // With a mouse the note is already showing on hover, so the click follows the link.
-    if (window.matchMedia("(hover: hover)").matches) return;
-    e.preventDefault();
-    place();
-    setOpen((v) => !v);
-  };
-
   return (
-    <span className="rs-ref" ref={wrap} data-open={open || undefined} onPointerEnter={place} onFocus={place}>
-      <a
-        href={`#note-${n}`}
+    <span className="fact fact-note" data-open={open || undefined}>
+      <button
+        type="button"
+        className="fact-n rs-ref"
         id={`note-ref-${n}`}
         aria-label={`Note ${n}`}
-        aria-describedby={tipId}
-        onClick={onClick}
+        aria-expanded={open}
+        aria-describedby={id}
+        onClick={() => setOpen((v) => !v)}
       >
         {n}
-      </a>
-      <span className="rs-tip" role="tooltip" id={tipId}>
-        <b>Note {n}</b>
+      </button>
+      <span className="slip slip-note" id={id} aria-hidden="true">
+        <b>{n}</b>
         {children}
       </span>
     </span>

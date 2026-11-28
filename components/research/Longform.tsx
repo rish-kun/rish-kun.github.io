@@ -7,6 +7,9 @@ import { CopyButton } from "./CopyButton";
  * The long-form kit for research entries. A body file
  * (content/research/<slug>/body.tsx) is written with these and nothing
  * else, so every entry reads like the same document. See CONTENT.md.
+ *
+ * Section numbers (2.1.4) are printed by the shell from the page's address
+ * and the order of the H2s, so nothing here knows a number.
  */
 
 /** Wraps an entry body. Extends the shared `.prose` base. */
@@ -24,7 +27,7 @@ function Anchor({ id, title }: { id: string; title: string }) {
 
 /**
  * Section headings that take their text from `sections` in the entry's
- * meta.ts, so the page, "On this page" and ⌘K can never disagree. An id
+ * meta.ts, so the page, the contents and ⌘K can never disagree. An id
  * that is not listed there fails the build.
  */
 export function sectionHeadings(entry: Pick<ResearchEntry, "slug" | "sections">) {
@@ -58,26 +61,32 @@ interface FigureProps {
   n: number;
   caption: ReactNode;
   children: ReactNode;
+  /** Run across the text column and the margin. For a table or chart with many columns. */
+  wide?: boolean;
 }
 
-/** A numbered figure or table with its caption. Linkable as #figure-1 / #table-1. */
-export function Figure({ kind = "Figure", n, caption, children }: FigureProps) {
+/**
+ * A numbered figure or table with its caption. Linkable as #figure-1 /
+ * #table-1. A drawing's caption is printed in the margin beside it on a
+ * wide screen; a table's caption, and every caption where the margin
+ * folds, sits underneath.
+ */
+export function Figure({ kind = "Figure", n, caption, children, wide }: FigureProps) {
+  const table = kind === "Table";
+  const cls = ["rs-fig", !table && !wide && "rs-fig-m", wide && "wide"].filter(Boolean).join(" ");
   return (
-    <figure className="rs-fig" id={`${kind.toLowerCase()}-${n}`}>
-      {children}
+    <figure className={cls} id={`${kind.toLowerCase()}-${n}`}>
       <figcaption>
-        <b>
-          {kind} {n}.
-        </b>{" "}
-        {caption}
+        <b>{table ? `Table ${n}` : `Fig. ${n}`}</b> {caption}
       </figcaption>
+      <div className="rs-fig-b">{children}</div>
     </figure>
   );
 }
 
-/** The bordered frame a chart or diagram sits in. Tables don't need one. */
+/** The ruled frame a chart or diagram sits in: the handbook's plate. Tables don't need one. */
 export function Panel({ children }: { children: ReactNode }) {
-  return <div className="rs-panel">{children}</div>;
+  return <div className="plate-in rs-panel">{children}</div>;
 }
 
 /** "Show the numbers" under a chart: the data as a table, closed by default. */
@@ -154,19 +163,28 @@ export function Cite({ n }: { n: number }) {
   );
 }
 
-/** The numbered notes at the foot of an entry, each with a link back to its marker. */
+/**
+ * The numbered notes, as the last section but one. Each is also printed in
+ * the margin beside its marker (<NoteRef>); this list is the same notes in
+ * one place, each with a link back to where it is cited.
+ */
 export function Notes({ items }: { items: ReactNode[] }) {
   if (!items.length) return null;
   return (
     <section className="rs-end" aria-labelledby="notes">
-      <h2 id="notes">Notes</h2>
-      <ol>
+      <h2 id="notes">
+        Notes
+        <Anchor id="notes" title="Notes" />
+      </h2>
+      <ol className="rs-list">
         {items.map((note, i) => (
           <li key={i} id={`note-${i + 1}`}>
-            {note}
-            <a className="rs-back" href={`#note-ref-${i + 1}`} aria-label={`Back to where note ${i + 1} is cited`}>
-              ↩
-            </a>
+            <span>
+              {note}{" "}
+              <a className="rs-back" href={`#note-ref-${i + 1}`} aria-label={`Back to where note ${i + 1} is cited`}>
+                ↩
+              </a>
+            </span>
           </li>
         ))}
       </ol>
@@ -183,24 +201,29 @@ export interface Source {
   href?: string;
 }
 
-/** Where every fact in the entry comes from. */
+/** Where every fact in the entry comes from. The last section. */
 export function Sources({ items }: { items: Source[] }) {
   if (!items.length) return null;
   return (
     <section className="rs-end" aria-labelledby="sources">
-      <h2 id="sources">Sources</h2>
-      <ol className="rs-src">
+      <h2 id="sources">
+        Sources
+        <Anchor id="sources" title="Sources" />
+      </h2>
+      <ol className="rs-list rs-src">
         {items.map((s, i) => (
           <li key={s.title} id={`source-${i + 1}`}>
-            {s.href ? (
-              <SmartLink href={s.href}>
+            <span>
+              {s.href ? (
+                <SmartLink href={s.href}>
+                  <b>{s.title}</b>
+                  <span aria-hidden="true"> ↗</span>
+                </SmartLink>
+              ) : (
                 <b>{s.title}</b>
-                <span aria-hidden="true"> ↗</span>
-              </SmartLink>
-            ) : (
-              <b>{s.title}</b>
-            )}
-            {s.detail && <span>{s.detail}</span>}
+              )}
+              {s.detail && <small>{s.detail}</small>}
+            </span>
           </li>
         ))}
       </ol>

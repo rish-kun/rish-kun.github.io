@@ -1,18 +1,10 @@
 import { getProject, projectHref } from "@/content/projects";
-import {
-  formatEntryDate,
-  research,
-  researchHref,
-  statusLabel,
-  typeLabel,
-  type ResearchStatus,
-  type ResearchType,
-} from "@/content/research";
-import { statusMeaning, typeMeaning } from "@/content/research/labels";
+import { formatEntryDate, research, researchHref, statusLabel, typeLabel } from "@/content/research";
+import { CHAPTER, projectNo, researchNo, researchSections } from "@/lib/handbook";
 import { pageMetadata } from "@/lib/metadata";
-import { Kind, Page, PageHeader, SectionHeader, StatusBadge, type TocItem } from "@/components/ui";
+import { MarginNote, Page, PageHeader, Spread, TextLink } from "@/components/ui";
+import { Legend } from "@/components/research/Legend";
 import { ResearchIndex, type IndexEntry } from "@/components/research/ResearchIndex";
-import { statusTone } from "@/components/research/status";
 
 export const metadata = pageMetadata({
   title: "Research",
@@ -21,18 +13,19 @@ export const metadata = pageMetadata({
   path: "/research/",
 });
 
-const toc: TocItem[] = [
-  { id: "entries", title: "Entries" },
-  { id: "reading", title: "How to read an entry" },
-];
-
-const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
-
+/*
+ * The opener of the Research chapter. The chapter's contents are the entries
+ * themselves (2.1, 2.2 …), so this page has no numbered sections of its
+ * own: an H2 here must not carry a section id, or it would take an entry's
+ * address.
+ */
 export default function Research() {
   const entries: IndexEntry[] = research.map((e) => {
     const project = e.project ? getProject(e.project) : undefined;
+    const own = new Set((e.sections ?? []).map((s) => s.id));
     return {
       slug: e.slug,
+      no: researchNo(e.slug),
       href: researchHref(e.slug),
       title: e.title,
       abstract: e.abstract,
@@ -41,7 +34,11 @@ export default function Research() {
       year: e.year,
       when: formatEntryDate(e),
       tags: e.tags,
-      project: project ? { name: project.name, href: projectHref(project.slug) } : undefined,
+      // The body's own sections; Notes and Sources close every entry and are left out of the list.
+      sections: researchSections(e.slug).filter((s) => own.has(s.id)),
+      project: project
+        ? { no: projectNo(project.slug), name: project.name, href: projectHref(project.slug) }
+        : undefined,
     };
   });
 
@@ -50,13 +47,14 @@ export default function Research() {
   const tally = <T extends string>(keys: T[], pick: (k: T) => number, label: Record<T, string>) =>
     keys.map((k) => `${label[k]} ${pick(k)}`).join(", ");
 
+  const legendNote = "Every entry carries a type and a status. A result that says no is published like any other.";
+
   return (
     <Page
-      toc={toc}
       facts={
         research.length
           ? {
-              title: "Index",
+              title: `Chapter ${CHAPTER.research.no}`,
               items: [
                 { label: "Entries", value: String(research.length) },
                 {
@@ -67,62 +65,45 @@ export default function Research() {
                   label: "By status",
                   value: tally(statuses, (s) => research.filter((e) => e.status === s).length, statusLabel),
                 },
-                { label: "Latest", value: formatEntryDate(research[0]) },
               ],
             }
           : undefined
       }
     >
       <PageHeader
+        opener
         eyebrow="Research"
-        title="Studies and working notes on the systems I’m building."
-        lede="I write up how I evaluate what I build: the method, the numbers, and where each number comes from. Every entry says how finished it is, and a result that says no is published like any other."
+        title="I write up how I evaluate the systems I’m building."
+        lede="Each entry gives the method, the numbers, where each number comes from, and how finished the work is."
       />
 
-      <section aria-labelledby="entries">
-        <SectionHeader
-          id="entries"
-          title="Entries"
-          note={research.length > 0 ? `${count(research.length, "entry", "entries")}, newest first.` : undefined}
-        />
-        {entries.length === 0 ? (
-          <p className="empty">Nothing published yet. Studies and working notes will be listed here.</p>
-        ) : (
-          <ResearchIndex entries={entries} />
-        )}
-      </section>
-
-      <section aria-labelledby="reading">
-        <SectionHeader
-          id="reading"
-          title="How to read an entry"
-          note="Each entry carries a type and a status. Numbers with a dotted underline show their source on hover or focus, and every entry ends with its notes and sources."
-        />
-        <div className="rs-legend">
-          <h3>Type</h3>
-          <dl>
-            {(Object.keys(typeLabel) as ResearchType[]).map((t) => (
-              <div key={t}>
-                <dt>
-                  <Kind>{typeLabel[t]}</Kind>
-                </dt>
-                <dd>{typeMeaning[t]}</dd>
-              </div>
-            ))}
-          </dl>
-          <h3>Status</h3>
-          <dl>
-            {(Object.keys(statusLabel) as ResearchStatus[]).map((s) => (
-              <div key={s}>
-                <dt>
-                  <StatusBadge tone={statusTone[s]}>{statusLabel[s]}</StatusBadge>
-                </dt>
-                <dd>{statusMeaning[s]}</dd>
-              </div>
-            ))}
-          </dl>
+      {entries.length === 0 ? (
+        <div className="rs-index">
+          <p className="empty">
+            Nothing published yet. Studies and working notes will be listed here. Until then, the work itself is in{" "}
+            <TextLink href="/projects/">Projects</TextLink>.
+          </p>
         </div>
-      </section>
+      ) : (
+        <div className="rs-index">
+          <Spread
+            margin={
+              <MarginNote kind="spec" label="How to read an entry" className="mn-wide-only">
+                <p>{legendNote}</p>
+                <Legend types={types} statuses={statuses} />
+              </MarginNote>
+            }
+          >
+            <ResearchIndex entries={entries} />
+          </Spread>
+
+          <details className="rs-how only-narrow">
+            <summary>What the type and status labels mean</summary>
+            <p>{legendNote}</p>
+            <Legend types={types} statuses={statuses} />
+          </details>
+        </div>
+      )}
     </Page>
   );
 }

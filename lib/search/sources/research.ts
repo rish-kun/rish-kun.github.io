@@ -1,12 +1,20 @@
-import { research, researchHref, typeLabel, formatEntryDate } from "@/content/research";
+import { research, researchHref, statusLabel, typeLabel, formatEntryDate } from "@/content/research";
 import { researchNumbers } from "@/content/research/numbers";
 import type { SearchItem } from "../types";
 
+/** Every entry ends with these two sections; the entry template numbers them after the body's own. */
+const END_MATTER = [
+  { id: "notes", title: "Notes" },
+  { id: "sources", title: "Sources" },
+];
+
 /**
  * Research entries, their sections, and their results. Sections come from
- * `sections` in each entry's meta.ts; results come from
- * content/research/numbers.ts and land in the "Numbers" group, pointing at
- * the section they appear in.
+ * `sections` in each entry's meta.ts, followed by Notes and Sources, so
+ * every numbered address on an entry page (2.1.4, 2.1.10) can be typed
+ * into ⌘K; lib/search/index.ts fills in the number from the href. Results
+ * come from content/research/numbers.ts and land in the "Numbers" group,
+ * pointing at the section they appear in.
  */
 export function researchItems(): SearchItem[] {
   const items: SearchItem[] = [];
@@ -16,12 +24,12 @@ export function researchItems(): SearchItem[] {
       id: `research-${e.slug}`,
       group: "Research",
       title: e.title,
-      subtitle: typeLabel[e.type],
+      subtitle: `${typeLabel[e.type]}, ${statusLabel[e.status].toLowerCase()}`,
       hint: formatEntryDate(e),
       href: researchHref(e.slug),
       keywords: `${e.abstract} ${e.tags.join(" ")}`,
     });
-    for (const s of e.sections ?? []) {
+    for (const s of [...(e.sections ?? []), ...END_MATTER]) {
       items.push({
         id: `research-${e.slug}-${s.id}`,
         group: "Research",

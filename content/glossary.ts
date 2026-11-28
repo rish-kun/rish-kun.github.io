@@ -77,6 +77,22 @@ export const glossary: GlossaryTerm[] = [
     from: "This handbook",
     keywords: "source number margin fact",
   },
+  {
+    id: "paraphrase-recall",
+    term: "Paraphrase recall",
+    definition:
+      "The share of the paraphrases in a split that the cache answers as semantic hits. 4 of the 30 held-out paraphrases is 0.133.",
+    from: "Research · Evaluating semantic caching, “Results”",
+    keywords: "eval recall paraphrase semantic hit",
+  },
+  {
+    id: "held-out",
+    term: "Held-out split",
+    definition:
+      "The 10 clusters kept out of calibration. They are replayed only after each model’s threshold is frozen.",
+    from: "Research · Evaluating semantic caching, “Method”",
+    keywords: "eval split calibration threshold",
+  },
 ];
 
 export const getTerm = (id: string) => glossary.find((t) => t.id === id);

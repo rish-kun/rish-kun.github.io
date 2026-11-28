@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Fact, Note, Table, TextLink } from "@/components/ui";
+import { Fact, Note, Table, Term, TextLink } from "@/components/ui";
 import {
   Article,
   Cite,
@@ -37,6 +37,9 @@ export const properties: EntryProperty[] = [
   { label: "Models", value: "3 local embedding models" },
   { label: "Raw evidence", value: <TextLink href={EVIDENCE}>In the repo</TextLink> },
 ];
+
+/** Linked under the abstract: the answer, and how to check it. */
+export const jump = ["results", "reproduce"];
 
 const notes: ReactNode[] = [
   <>
@@ -113,7 +116,8 @@ export default function Body() {
       <p>
         The bar is{" "}
 zero held-out false hits and at least{" "}
-        <Fact source={`${README}, “Embedding-model evidence”`}>20%</Fact> paraphrase recall. A model that clears it would let me quote a semantic hit rate. A model that doesn’t means I quote none.
+        <Fact source={`${README}, “Embedding-model evidence”`}>20%</Fact>{" "}
+        <Term id="paraphrase-recall">paraphrase recall</Term>. A model that clears it would let me quote a semantic hit rate. A model that doesn’t means I quote none.
       </p>
 
       <S id="dataset" />
@@ -145,7 +149,7 @@ zero held-out false hits and at least{" "}
           </>
         }
       >
-        <Table label="One cluster from the dataset">
+        <Table stack label="One cluster from the dataset">
           <thead>
             <tr>
               <th scope="col">Role</th>
@@ -188,7 +192,8 @@ zero held-out false hits and at least{" "}
       <p>The split is what keeps the threshold honest:</p>
       <ol>
         <li>
-          The 25 clusters are assigned deterministically: 15 to calibration and 10 to held-out evaluation. That is{" "}
+          The 25 clusters are assigned deterministically: 15 to calibration and 10 to{" "}
+          <Term id="held-out">held-out</Term> evaluation. That is{" "}
           <Fact source={`${REPORT}, “split”`}>{split.calibration.prompts}</Fact> prompts on one side and{" "}
           {split.heldOut.prompts} on the other, with the unrelated prompts divided {split.calibration.unrelated} and {split.heldOut.unrelated}.
         </li>
@@ -208,6 +213,7 @@ zero held-out false hits and at least{" "}
         <strong>None of the three models clears the bar.</strong>
       </p>
       <Figure
+        wide
         kind="Table"
         n={2}
         caption="Held-out results on 10 clusters, with thresholds frozen from calibration. A marked value is the one that fails the bar in that row."
@@ -317,6 +323,7 @@ zero held-out false hits and at least{" "}
         hits are served.
       </p>
       <Figure
+        wide
         n={3}
         caption={
           <>

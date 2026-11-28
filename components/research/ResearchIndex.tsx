@@ -2,14 +2,15 @@
 
 import { useMemo, useState } from "react";
 // Direct file imports: this is a client component, and the ui barrel would pull in more than it uses.
-import { Row, Rows } from "@/components/ui/Row";
 import { SmartLink } from "@/components/ui/SmartLink";
-import { Kind, StatusBadge, Tags } from "@/components/ui/Tag";
+import { StatusBadge, Tags } from "@/components/ui/Tag";
 import { statusLabel, typeLabel, type ResearchStatus, type ResearchType } from "@/content/research/schema";
 import { statusTone } from "./status";
 
 export interface IndexEntry {
   slug: string;
+  /** The entry's address in the handbook: "2.1". */
+  no?: string;
   href: string;
   title: string;
   abstract: string;
@@ -19,42 +20,84 @@ export interface IndexEntry {
   /** "2026", or a full date when the entry has a real one. */
   when: string;
   tags: string[];
-  project?: { name: string; href: string };
+  /** The entry's numbered sections, from its meta.ts. */
+  sections: { no: string; id: string; title: string }[];
+  project?: { no?: string; name: string; href: string };
 }
 
 /** The type filter appears once there are this many entries. Below that it would be noise. */
 const FILTER_FROM = 6;
 
-function Entry({ entry }: { entry: IndexEntry }) {
+/** One entry, set like a record in a report series: address, title, abstract, then what is inside. */
+function Entry({ entry, contents }: { entry: IndexEntry; contents: boolean }) {
   return (
-    <Row
-      href={entry.href}
-      title={entry.title}
-      summary={entry.abstract}
-      meta={
-        <>
-          <Kind>{typeLabel[entry.type]}</Kind>
-          <span className="when">{entry.when}</span>
-          <StatusBadge tone={statusTone[entry.status]}>{statusLabel[entry.status]}</StatusBadge>
-        </>
-      }
-    >
-      <div className="rs-row-foot">
-        <Tags items={entry.tags} label="Topics" />
-        {entry.project && (
-          <span className="rs-rel raise">
-            Project: <SmartLink href={entry.project.href}>{entry.project.name}</SmartLink>
-          </span>
+    <article className="entry entry-paper rs-entry">
+      <p className="entry-meta">
+        <span>{typeLabel[entry.type]}</span>
+        <span>{entry.when}</span>
+        <StatusBadge tone={statusTone[entry.status]}>{statusLabel[entry.status]}</StatusBadge>
+      </p>
+      <h3>
+        {entry.no && <span className="no">{entry.no}</span>}
+        <SmartLink href={entry.href}>{entry.title}</SmartLink>
+      </h3>
+      <p className="entry-sum">{entry.abstract}</p>
+
+      <dl className="rs-rec">
+        {contents && entry.sections.length > 0 && (
+          <div className="rs-rec-secs">
+            <dt>Sections</dt>
+            <dd>
+              <ol className="rs-secs">
+                {entry.sections.map((s) => (
+                  <li key={s.id}>
+                    <SmartLink href={`${entry.href}#${s.id}`}>
+                      <span className="num">{s.no}</span> {s.title}
+                    </SmartLink>
+                  </li>
+                ))}
+              </ol>
+            </dd>
+          </div>
         )}
+        {entry.project && (
+          <div>
+            <dt>Project</dt>
+            <dd>
+              <SmartLink href={entry.project.href} className="rs-x">
+                {entry.project.no && <span className="num">{entry.project.no}</span>}{" "}
+                <span className="rs-t">{entry.project.name}</span>
+              </SmartLink>
+            </dd>
+          </div>
+        )}
+        {entry.tags.length > 0 && (
+          <div>
+            <dt>Topics</dt>
+            <dd>
+              <Tags items={entry.tags} label="Topics" />
+            </dd>
+          </div>
+        )}
+      </dl>
+
+      <div className="entry-foot">
+        <SmartLink href={entry.href} className="read" aria-label={`Read ${[entry.no, entry.title].filter(Boolean).join(", ")}`}>
+          Read {entry.no}{" "}
+          <span className="arr" aria-hidden="true">
+            →
+          </span>
+        </SmartLink>
       </div>
-    </Row>
+    </article>
   );
 }
 
 /**
- * The list of entries. One or two render as plain rows. From six entries a
- * type filter appears, and as soon as entries span more than one year they
- * are grouped under year headings. Without JavaScript everything is listed.
+ * The chapter's entries. One or two are set in full, each with its list of
+ * sections. From six entries a type filter appears and the section lists
+ * step aside, and as soon as entries span more than one year they are
+ * grouped under year headings. Without JavaScript everything is listed.
  */
 export function ResearchIndex({ entries }: { entries: IndexEntry[] }) {
   const [type, setType] = useState<ResearchType | "all">("all");
@@ -65,7 +108,8 @@ export function ResearchIndex({ entries }: { entries: IndexEntry[] }) {
     return [...seen];
   }, [entries]);
 
-  const showFilter = entries.length >= FILTER_FROM && types.length > 1;
+  const long = entries.length >= FILTER_FROM;
+  const showFilter = long && types.length > 1;
   const shown = type === "all" ? entries : entries.filter((e) => e.type === type);
 
   const years = useMemo(() => {
@@ -95,26 +139,31 @@ export function ResearchIndex({ entries }: { entries: IndexEntry[] }) {
 
       {grouped ? (
         years.map(([year, list]) => (
-          <section key={year} aria-labelledby={`year-${year}`}>
-            <div className="rs-year">
-              <h3 id={`year-${year}`}>{year}</h3>
-              <span className="rs-count">
+          <section key={year} className="rs-group" aria-labelledby={`year-${year}`}>
+            <h2 className="lab rs-year" id={`year-${year}`}>
+              <span className="num">{year}</span>
+              <span>
                 {list.length} {list.length === 1 ? "entry" : "entries"}
               </span>
-            </div>
-            <Rows label={`Research entries from ${year}`}>
+            </h2>
+            <div className="entries">
               {list.map((e) => (
-                <Entry key={e.slug} entry={e} />
+                <Entry key={e.slug} entry={e} contents={!long} />
               ))}
-            </Rows>
+            </div>
           </section>
         ))
       ) : (
-        <Rows label="Research entries">
-          {shown.map((e) => (
-            <Entry key={e.slug} entry={e} />
-          ))}
-        </Rows>
+        <section className="rs-group" aria-labelledby="entries">
+          <h2 className="lab" id="entries">
+            In this chapter
+          </h2>
+          <div className="entries">
+            {shown.map((e) => (
+              <Entry key={e.slug} entry={e} contents={!long} />
+            ))}
+          </div>
+        </section>
       )}
     </>
   );
