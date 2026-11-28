@@ -1,0 +1,155 @@
+/*
+ * The stage: a sunk band that holds one recreated interface from the project,
+ * with a few labelled points joined to it by hairlines. The interface is a
+ * specimen, so it is the one place on the site that is allowed a border
+ * radius and a soft shadow.
+ */
+.stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--sunk);
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--rule);
+  padding: clamp(24px, 5vw, 64px) clamp(12px, 3vw, 40px);
+}
+/* Stippled ripples: a dot screen shown only through concentric rings. */
+.stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(
+    circle at center,
+    color-mix(in srgb, var(--ink) 46%, transparent) 0.7px,
+    transparent 1.2px
+  );
+  background-size: 6px 6px;
+  -webkit-mask-image:
+    repeating-radial-gradient(ellipse 78% 92% at 50% 108%, transparent 0, #000 1.6%, #000 3.4%, transparent 5.6%, transparent 9%),
+    radial-gradient(ellipse 82% 100% at 50% 108%, #000 12%, transparent 96%);
+  mask-image:
+    repeating-radial-gradient(ellipse 78% 92% at 50% 108%, transparent 0, #000 1.6%, #000 3.4%, transparent 5.6%, transparent 9%),
+    radial-gradient(ellipse 82% 100% at 50% 108%, #000 12%, transparent 96%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+  opacity: 0.55;
+}
+.inner {
+  position: relative;
+  width: 100%;
+  max-width: 580px;
+  margin-inline: auto;
+}
+@media (max-width: 1119px) {
+  .stage::before {
+    opacity: 0.32;
+  }
+}
+.compact {
+  padding: 20px 14px;
+}
+.compact .inner {
+  max-width: 460px;
+}
+
+/* ── Points: chips beside the interface on wide screens, a list under it otherwise ── */
+.callout {
+  display: none;
+}
+.points {
+  max-width: 580px;
+  margin: 20px auto 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: 24px;
+  row-gap: 6px;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+.points li {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr);
+  align-items: baseline;
+}
+.points li::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  transform: translateY(-2px);
+}
+@media (min-width: 560px) {
+  .points {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1120px) {
+  /* still read out: the chips sit inside an image-role element */
+  .points {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .callout {
+    position: absolute;
+    top: 50%;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+  .left {
+    right: 100%;
+  }
+  .right {
+    left: 100%;
+    flex-direction: row-reverse;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 12px 5px 10px;
+    border: 1px solid color-mix(in srgb, var(--ink) 26%, transparent);
+    border-radius: 999px;
+    background: var(--paper);
+    font-family: var(--font-sans), system-ui, sans-serif;
+    font-size: 0.78125rem;
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: 0;
+    color: var(--ink);
+  }
+  .chip::before {
+    content: "";
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex: none;
+  }
+  .wire {
+    width: var(--reach, 56px);
+    height: 1px;
+    background: color-mix(in srgb, var(--ink) 55%, transparent);
+    flex: none;
+  }
+  .end {
+    width: 7px;
+    height: 7px;
+    margin-inline: -4px;
+    border-radius: 50%;
+    border: 1.5px solid var(--ink);
+    background: var(--paper);
+    flex: none;
+  }
+}

@@ -1,0 +1,291 @@
+/* The commit history: a ruled bar chart and the selected month's breakdown. */
+.frame {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 32px;
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: 24px;
+  row-gap: 4px;
+  margin-bottom: 20px;
+}
+.summary {
+  font-size: 0.8125rem;
+  color: var(--ink-3);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.toggles {
+  display: flex;
+  gap: 20px;
+}
+.toggle {
+  appearance: none;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  background: none;
+  padding: 6px 0 5px;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--ink-3);
+  cursor: pointer;
+  transition:
+    color var(--t-fast) var(--ease),
+    border-color var(--t-fast) var(--ease);
+}
+.toggle:hover {
+  color: var(--ink);
+  border-bottom-color: var(--accent);
+}
+.toggle[aria-pressed="true"] {
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+}
+
+/* ── Chart ── */
+.chart {
+  position: relative;
+  padding-top: 18px;
+}
+.max {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.6875rem;
+  line-height: 1;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.max::after {
+  content: "";
+  flex: 1;
+  border-top: 1px dashed var(--rule);
+}
+.bars {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  column-gap: 6px;
+  height: 188px;
+  border-bottom: 1px solid var(--ink);
+}
+.bars[data-dense="true"] {
+  column-gap: 1px;
+}
+.bar {
+  appearance: none;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  height: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.fill {
+  display: block;
+  width: 100%;
+  background: var(--ink);
+  transition: background-color var(--t-fast) var(--ease);
+}
+.bar:hover .fill {
+  background: var(--ink-2);
+}
+.bar[aria-pressed="true"] .fill {
+  background: var(--accent);
+}
+.bar[data-empty="true"] .fill {
+  background: var(--rule);
+}
+.bar:focus-visible {
+  outline-offset: 1px;
+}
+.count {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-bottom: 4px;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.6875rem;
+  line-height: 1;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.bar[aria-pressed="true"] .count {
+  color: var(--ink);
+  font-weight: 500;
+}
+.axis {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  column-gap: 6px;
+  margin-top: 6px;
+  height: 16px;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.6875rem;
+  line-height: 1.45;
+  color: var(--ink-3);
+}
+.axis[data-dense="true"] {
+  column-gap: 1px;
+}
+.tick {
+  text-align: center;
+  white-space: nowrap;
+  min-width: 0;
+}
+.tick[data-on="true"] {
+  color: var(--ink);
+}
+.axis[data-dense="true"] .tick {
+  text-align: left;
+  overflow: visible;
+}
+.axis[data-dense="true"] .tick span {
+  display: inline-block;
+  padding-left: 3px;
+  border-left: 1px solid var(--ink-3);
+}
+.chartNote {
+  margin-top: 14px;
+  font-size: 0.78125rem;
+  line-height: 1.5;
+  color: var(--ink-3);
+  max-width: 46ch;
+  text-wrap: pretty;
+}
+
+/* ── Selected month ── */
+.panelHead {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: 14px;
+  row-gap: 2px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--ink);
+}
+.monthTitle {
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: clamp(1.375rem, 1.25rem + 0.6vw, 1.6875rem);
+  font-weight: 400;
+  line-height: 1.14;
+  letter-spacing: -0.018em;
+}
+.monthTotal {
+  font-size: 0.8125rem;
+  color: var(--ink-3);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.steps {
+  margin-left: auto;
+  display: flex;
+  gap: 4px;
+}
+.stepBtn {
+  appearance: none;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  background: none;
+  font: inherit;
+  font-size: 0.875rem;
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    border-color var(--t-fast) var(--ease),
+    color var(--t-fast) var(--ease);
+}
+.stepBtn:hover:not(:disabled) {
+  border-color: var(--ink);
+}
+.stepBtn:disabled {
+  color: var(--ink-3);
+  opacity: 0.5;
+  cursor: default;
+}
+.group {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 16px;
+  align-items: baseline;
+  padding: 10px 0 11px;
+  border-bottom: 1px solid var(--rule);
+}
+.gLabel {
+  font-size: 0.90625rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.gCount {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.78125rem;
+  font-variant-numeric: tabular-nums;
+}
+.gDesc {
+  grid-column: 1;
+  margin-top: 1px;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--ink-3);
+  text-wrap: pretty;
+}
+/* the share is drawn over the row's own hairline */
+.gShare {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--ink);
+}
+.group[data-public="false"] .gShare {
+  background: var(--ink-3);
+}
+.empty {
+  padding: 14px 0;
+  font-size: 0.875rem;
+  color: var(--ink-3);
+}
+.key {
+  margin-top: 12px;
+  font-size: 0.78125rem;
+  line-height: 1.5;
+  color: var(--ink-3);
+  text-wrap: pretty;
+}
+@media (min-width: 1040px) {
+  .frame {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    column-gap: 40px;
+    align-items: start;
+  }
+  .chartCol {
+    position: sticky;
+    top: 24px;
+  }
+}
+@media (max-width: 559px) {
+  .bars {
+    height: 148px;
+    column-gap: 4px;
+  }
+  .axis {
+    column-gap: 4px;
+  }
+}
