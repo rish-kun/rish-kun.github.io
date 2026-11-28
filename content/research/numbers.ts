@@ -14,7 +14,7 @@ export const researchNumbers: Record<string, ResearchNumber[]> = {
   "evaluating-semantic-caching": [
     {
       value: "0 of 3",
-      label: "local embedding models met the zero-false-hit bar",
+      label: "local embedding models had both zero held-out false hits and at least 20% paraphrase recall",
       section: "results",
       source: "semantic-cache · README.md, “Embedding-model evidence”",
     },
