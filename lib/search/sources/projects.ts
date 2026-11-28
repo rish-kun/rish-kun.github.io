@@ -1,11 +1,13 @@
 import { projects, projectHref } from "@/content/projects";
-import { SECTION, allNumbers, getExtra } from "@/components/projects/extras";
+import { SECTION, allNumbers, getExtra, numberLit, projectRows } from "@/components/projects/extras";
 import type { SearchItem } from "../types";
 
 /**
  * Projects, the sections of each project page, and every sourced number.
  * Numbers come from `metrics` in content/projects.ts plus the extra ones
- * in components/projects/extras.ts, and land on the page's #numbers table.
+ * in components/projects/extras.ts. A number lands on its own line: a row
+ * of the Numbers table on a flagship page, a receipt in the pane on the
+ * others. The line lights up when you arrive.
  */
 export function projectItems(): SearchItem[] {
   const items: SearchItem[] = [];
@@ -13,6 +15,7 @@ export function projectItems(): SearchItem[] {
     const extra = getExtra(p.slug);
     const href = projectHref(p.slug);
     const hint = p.visibility === "private" ? "Private" : p.year;
+    const rows = projectRows(p);
 
     items.push({
       id: `project-${p.slug}`,
@@ -27,15 +30,21 @@ export function projectItems(): SearchItem[] {
       suggested: p.flagship,
     });
 
-    items.push({
-      id: `project-${p.slug}-how`,
-      group: "Projects",
-      title: `How ${p.name} works`,
-      subtitle: extra?.flow?.join(" → ") ?? p.areas.join(", "),
-      hint,
-      href: `${href}#${SECTION.how.id}`,
-      keywords: `${p.command ?? ""} architecture design diagram ${(extra?.stack ?? []).map((s) => `${s.layer} ${s.tools}`).join(" ")}`,
-    });
+    for (const row of rows) {
+      if (row.id === SECTION.overview.id) continue;
+      const how = row.id === SECTION.how.id;
+      items.push({
+        id: `project-${p.slug}-${how ? "how" : row.id}`,
+        group: "Projects",
+        title: how ? `How ${p.name} works` : `${p.name}: ${row.title}`,
+        subtitle: how ? (extra?.flow?.join(" → ") ?? p.areas.join(", ")) : p.short,
+        hint,
+        href: `${href}#${row.id}`,
+        keywords: how
+          ? `${p.command ?? ""} architecture design diagram ${(extra?.stack ?? []).map((s) => `${s.layer} ${s.tools}`).join(" ")}`
+          : `${p.command ?? ""} ${row.title}`,
+      });
+    }
 
     allNumbers(p).forEach((m, i) => {
       items.push({
@@ -44,7 +53,7 @@ export function projectItems(): SearchItem[] {
         title: m.value,
         subtitle: m.label,
         hint: p.name,
-        href: `${href}#${SECTION.numbers.id}`,
+        href: `${href}#lit-${numberLit(p.slug, i)}`,
         keywords: m.source,
       });
     });

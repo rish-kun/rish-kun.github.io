@@ -1,7 +1,13 @@
 import type { ReactNode } from "react";
-import { Table } from "@/components/ui";
+import { Table, TextLink } from "@/components/ui";
 
-/** Numbered steps on hairlines. Numbers line up with the ones in a diagram. */
+/**
+ * The paper side of a project page: numbered steps, a parts table and the
+ * opening decision. Diagrams and everything else that counts as evidence
+ * live in ./exhibits.tsx, on the pane.
+ */
+
+/** Numbered steps on hairlines. Numbers line up with the ones in the diagram beside them. */
 export function Steps({ children, label }: { children: ReactNode; label: string }) {
   return (
     <ol className="pj-steps" aria-label={label}>
@@ -10,55 +16,18 @@ export function Steps({ children, label }: { children: ReactNode; label: string 
   );
 }
 
-export function Step({ title, children }: { title: string; children: ReactNode }) {
+/**
+ * One step. `to` names the diagram node it describes (the node's `lit`
+ * id): pointing at either one lights the other.
+ */
+export function Step({ title, to, children }: { title: string; to?: string; children: ReactNode }) {
   return (
-    <li>
+    <li data-mark={to}>
       <div>
         <b>{title}</b>
         <p>{children}</p>
       </div>
     </li>
-  );
-}
-
-/** A figure with a caption. `label` names it for screen readers. */
-export function Figure({ children, caption, label }: { children: ReactNode; caption: ReactNode; label: string }) {
-  return (
-    <figure className="pj-fig" aria-label={label}>
-      {children}
-      <figcaption>{caption}</figcaption>
-    </figure>
-  );
-}
-
-/** A box in a diagram. `n` ties it to a numbered step below. */
-export function Node({ n, title, children }: { n?: number; title: ReactNode; children?: ReactNode }) {
-  return (
-    <div className="pj-node" data-plain={n ? undefined : ""}>
-      {n && (
-        <span className="pj-n">
-          <span className="sr-only">Step </span>
-          {n}
-        </span>
-      )}
-      <div>
-        <b>{title}</b>
-        {children && <span className="d">{children}</span>}
-      </div>
-    </div>
-  );
-}
-
-/** The connector between two stacked nodes, with a verb beside it. */
-export function Join({ children }: { children: ReactNode }) {
-  return <div className="pj-join">{children}</div>;
-}
-
-export function Code({ children }: { children: string }) {
-  return (
-    <pre className="pj-code" tabIndex={0}>
-      <code>{children}</code>
-    </pre>
   );
 }
 
@@ -82,6 +51,50 @@ export function Parts({ label, rows }: { label: string; rows: { part: string; do
           ))}
         </tbody>
       </Table>
+    </div>
+  );
+}
+
+interface DecisionProps {
+  constraint: ReactNode;
+  choice: ReactNode;
+  evidence: ReactNode;
+  /** Where the evidence can be checked: sections of this page, or public URLs. */
+  links: { label: string; href: string }[];
+}
+
+/**
+ * The one trade-off a flagship page opens with: what forced the decision,
+ * what I chose, and what the evidence showed. Every line needs a source,
+ * on the pane beside it or behind one of the links.
+ */
+export function Decision({ constraint, choice, evidence, links }: DecisionProps) {
+  const lines: [string, ReactNode][] = [
+    ["Constraint", constraint],
+    ["Choice", choice],
+    ["Evidence", evidence],
+  ];
+  return (
+    <div className="pj-dec">
+      <p className="pj-dec-label" id="decision">
+        The decision that shaped it
+      </p>
+      <dl aria-labelledby="decision">
+        {lines.map(([label, text]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{text}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="pj-dec-links">
+        {links.map((l) => (
+          <TextLink key={l.href} href={l.href}>
+            {l.label}
+            {l.href.startsWith("http") ? "" : " →"}
+          </TextLink>
+        ))}
+      </p>
     </div>
   );
 }
