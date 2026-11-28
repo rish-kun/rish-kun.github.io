@@ -1,36 +1,63 @@
-import type { Metadata } from "next";
-import { Open_Sans } from "next/font/google";
-import Navbar from "@/components/Navbar";
+import type { Metadata, Viewport } from "next";
+import { Fragment_Mono, Host_Grotesk, Mrs_Saint_Delafield, Newsreader } from "next/font/google";
 import "./globals.css";
 
-const openSans = Open_Sans({
+const sans = Host_Grotesk({
   subsets: ["latin"],
-  variable: "--font-open-sans",
+  variable: "--font-sans",
   display: "swap",
 });
 
+const mono = Fragment_Mono({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-mono",
+  display: "swap",
+});
+
+const serif = Newsreader({
+  subsets: ["latin"],
+  style: "italic",
+  variable: "--font-serif",
+  display: "swap",
+  preload: false,
+});
+
+const script = Mrs_Saint_Delafield({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-script",
+  display: "swap",
+  preload: false,
+});
+
 export const metadata: Metadata = {
-  title: "Rishit — CS Student",
+  metadataBase: new URL("https://rish-kun.github.io"),
+  title: "Rishit Verma — Backend, Infrastructure & AI Agents",
   description:
-    "Portfolio of Rishit — CS Student working on Backend, DevOps, and ML/Agentic systems.",
+    "Computer science student at BITS Pilani (2024–2028). I build backends, the infrastructure they run on, and AI agents with guardrails and evals.",
   openGraph: {
-    title: "Rishit — CS Student",
-    description: "Backend · DevOps · ML",
+    title: "Rishit Verma",
+    description: "Backend, infrastructure, and AI agents with guardrails and evals.",
     type: "website",
   },
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fcfcfc" },
+    { media: "(prefers-color-scheme: dark)", color: "#121211" },
+  ],
+  colorScheme: "light dark",
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={openSans.variable}>
-      <body className="bg-[#faf8f4] text-neutral-900 font-sans antialiased">
-        <Navbar />
-        {children}
-      </body>
+    <html
+      lang="en"
+      className={`${sans.variable} ${mono.variable} ${serif.variable} ${script.variable}`}
+    >
+      <body>{children}</body>
     </html>
   );
 }

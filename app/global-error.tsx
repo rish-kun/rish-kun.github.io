@@ -7,46 +7,43 @@ export default function GlobalError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
-  const isChunkLoadError =
-    error.message?.includes("Loading chunk") ||
-    error.message?.includes("ChunkLoadError");
-
-  if (isChunkLoadError) {
-    return (
-      <html lang="en">
-        <body>
-          <div className="min-h-screen flex items-center justify-center bg-[#faf8f4]">
-            <div className="text-center p-8">
-              <h2 className="text-xl font-semibold mb-4">
-                A new version is available
-              </h2>
-              <button
-                onClick={() => window.location.reload()}
-                className="px-4 py-2 bg-neutral-900 text-white rounded hover:bg-neutral-700"
-              >
-                Refresh Page
-              </button>
-            </div>
-          </div>
-        </body>
-      </html>
-    );
-  }
+  const stale =
+    error.message?.includes("Loading chunk") || error.message?.includes("ChunkLoadError");
 
   return (
     <html lang="en">
-      <body>
-        <div className="min-h-screen flex items-center justify-center bg-[#faf8f4]">
-          <div className="text-center p-8">
-            <h2 className="text-xl font-semibold mb-4">Something went wrong</h2>
-            <button
-              onClick={() => reset()}
-              className="px-4 py-2 bg-neutral-900 text-white rounded hover:bg-neutral-700"
-            >
-              Try again
-            </button>
-          </div>
-        </div>
+      <body
+        style={{
+          margin: 0,
+          minHeight: "100vh",
+          display: "grid",
+          placeContent: "center",
+          gap: 16,
+          padding: 24,
+          font: "17px/1.5 ui-sans-serif, system-ui, sans-serif",
+          colorScheme: "light dark",
+        }}
+      >
+        <h2 style={{ margin: 0, font: "inherit", fontSize: 28 }}>
+          {stale ? "A new version is available." : "Something went wrong."}
+        </h2>
+        <button
+          type="button"
+          onClick={() => (stale ? window.location.reload() : reset())}
+          style={{
+            justifySelf: "start",
+            padding: 0,
+            border: 0,
+            background: "none",
+            color: "inherit",
+            font: "inherit",
+            textDecoration: "underline",
+            textUnderlineOffset: 4,
+            cursor: "pointer",
+          }}
+        >
+          {stale ? "Refresh the page" : "Try again"}
+        </button>
       </body>
     </html>
   );
