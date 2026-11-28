@@ -62,8 +62,8 @@ function initialLayout(W: number, H: number): Omit<Win, "z">[] {
     { id: "terminal", x: termX, y: top + 28, w: termW, h: termH },
   ];
   if (roomy) {
-    out.push({ id: "clock", x: W - sideW - 28, y: top, w: sideW, h: 200 });
-    out.push({ id: "music", x: W - sideW - 28, y: top + 216, w: sideW, h: 212 });
+    out.push({ id: "clock", x: W - sideW - 28, y: top, w: sideW, h: 186 });
+    out.push({ id: "music", x: W - sideW - 28, y: top + 202, w: sideW, h: 212 });
   }
   return out;
 }
@@ -75,7 +75,7 @@ function sizeFor(id: string, W: number, H: number) {
     projects: [600, 300],
     notes: [360, 470],
     music: [250, 212],
-    clock: [250, 200],
+    clock: [250, 186],
   };
   const [w, h] = s[id] ?? [480, 360];
   return { w: Math.min(w, W - 40), h: Math.min(h, H - 130) };

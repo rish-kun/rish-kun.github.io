@@ -371,9 +371,9 @@ function FestTicket() {
       const step = Math.floor(t / 30);
       // Not a real TOTP secret. A hash of the 30-second window, so it rolls like one.
       let h = (step * 2654435761) >>> 0;
-      h ^= h >>> 15;
+      h = (h ^ (h >>> 15)) >>> 0;
       h = Math.imul(h, 2246822519) >>> 0;
-      h ^= h >>> 13;
+      h = (h ^ (h >>> 13)) >>> 0;
       setCode({ digits: String(h % 1000000).padStart(6, "0"), left: 30 - (t % 30) });
     };
     tick();
