@@ -72,7 +72,7 @@ export const projectDetails: Record<string, ProjectDetail> = {
   },
   hushnote: {
     intro: [
-      "Hushnote records the audio a Mac is playing, transcribes it on-device, attributes speakers, and keeps the result as a notebook. Cloud summarizers are optional and receive transcript text only after I select one.",
+      "Hushnote records the audio a Mac is playing, transcribes it on-device, attributes speakers, and keeps the result as a notebook. Cloud summarizers are optional and receive transcript text only after you select one.",
     ],
     steps: ["Capture", "Speech", "Summaries with citations"],
     status: "Developer-signed prototype",

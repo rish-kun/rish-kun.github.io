@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/components/projects/metadata";
 import { notFound } from "next/navigation";
 import { getResearchEntry, research, researchNeighbours } from "@/content/research";
 import { getProject } from "@/content/projects";
@@ -17,13 +18,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   if (!entry) return {};
   const { title, abstract, slug, tags } = entry.meta;
   const url = `/research/${slug}/`;
-  return {
-    title,
-    description: abstract,
-    keywords: tags,
-    alternates: { canonical: url },
-    openGraph: { title, description: abstract, url, type: "article", tags },
-  };
+  return { ...pageMeta({ title, description: abstract, path: url, type: "article" }), keywords: tags };
 }
 
 export default async function ResearchEntryPage({ params }: Params) {

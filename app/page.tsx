@@ -29,8 +29,8 @@ export default function HomePage() {
           <SectionHeader
             id="research-h"
             label="Research"
-            lead="Things I measured,"
-            rest="and things I’m still working out."
+            lead="What I’m measuring,"
+            rest="and what I’m still working out."
             copy="Studies and working notes. Each one states its status, and none claims a result it hasn’t measured."
             more={{ href: "/research/", label: "All research" }}
           />
