@@ -45,8 +45,9 @@ function Entry({ entry }: { entry: ChangeEntry }) {
   return (
     <li className="cl-e" id={entry.anchor} data-kind={entry.kind} data-state={entry.state}>
       <div className="cl-when">
-        <span className="cl-tag" aria-label={entry.tagLabel}>
-          {entry.tag}
+        <span className="cl-tag">
+          <span aria-hidden="true">{entry.tag}</span>
+          <span className="sr-only">{entry.tagLabel}</span>
         </span>
         <span className="cl-kind">
           <i aria-hidden="true">{kindMark[entry.kind]}</i> {kindLabel[entry.kind]}

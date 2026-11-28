@@ -1518,7 +1518,7 @@ h3:hover .anc,
 .cl[data-filter="role"] .cl-g:not(:has([data-kind="role"])) {
   display: none;
 }
-.cl:not([data-filter="all"]) .cl-e::before {
+.cl[data-filter]:not([data-filter="all"]) .cl-e::before {
   top: 0;
   bottom: 0;
   height: auto;
@@ -2945,3 +2945,9 @@ a.chart-col:not(.cur):hover i {
 }
 
 @tailwind utilities;
+
+/* A one- or two-character receipt ("0") still gets a comfortable hit area. */
+.fact[data-short] {
+  padding-inline: 6px;
+  margin-inline: -6px;
+}

@@ -28,6 +28,7 @@ export function Fact({ source, children }: { source: string; children: ReactNode
     <button
       type="button"
       className="fact"
+      data-short={typeof children === "string" && children.trim().length <= 2 ? "" : undefined}
       aria-describedby={id}
       aria-pressed={pinned}
       onPointerEnter={(e) => {
