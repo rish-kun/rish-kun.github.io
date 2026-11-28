@@ -22,8 +22,8 @@ export const standing: NowRow[] = [
   {
     when: "Now",
     lead: "Exploring agentic engineering and MLOps.",
-    rest: " My working notes on a self-evolving agent harness are the first thing in",
-    link: { label: "Research", href: "/research/" },
+    rest: " The design of the self-evolving agent harness I’m building is written up in",
+    link: { label: "my working notes", href: "/research/self-evolving-agent-harness/" },
     live: true,
   },
   {
@@ -58,13 +58,13 @@ export const log: NowRow[] = [
   {
     when: "Oct 2026",
     lead: "Built Openlane,",
-    rest: " an eligibility-aware job and internship finder. It is a solo project and the largest month on my commit timeline, at 579 commits.",
+    rest: " an eligibility-aware job and internship finder. It is a solo project and my largest workstream that month, at 579 commits.",
     link: { label: "Openlane", href: "/projects/openlane/" },
   },
   {
     when: "Oct 2026",
     lead: "Worked on claude-tracker,",
-    rest: " which shows a team sharing Claude subscriptions its Claude Code usage without prompts leaving anyone’s machine. 95 commits.",
+    rest: " which shows a team sharing Claude subscriptions its Claude Code usage without raw prompts leaving anyone’s machine. 95 commits.",
     link: { label: "claude-tracker", href: "/projects/claude-tracker/" },
   },
   {
