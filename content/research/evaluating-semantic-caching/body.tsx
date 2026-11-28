@@ -428,7 +428,7 @@ zero held-out false hits and at least{" "}
       <p>
         Scanning 100,000 768-d vectors takes{" "}
         <Fact source={`${README}, “SIMD vs scalar”`}>about 11 ms</Fact> (10,943 µs): 2.99× faster than the scalar
-        kernel, at 26.1 GiB/s. Against the roughly 90 ms median embedding latency of the two larger models in Table 2, search is not the
+        kernel, at 26.1 GiB/s. Against the 90–100 ms median embedding latency of the two larger models in Table 2, search is not the
         bottleneck at this scale. That is my argument for keeping the flat store instead of reaching for an approximate
         index.
       </p>
