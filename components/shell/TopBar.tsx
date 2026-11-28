@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { NavGroup } from "@/lib/nav";
 import { CloseIcon, MenuIcon, SearchIcon } from "@/components/ui/Icons";
 import { usePalette } from "@/components/palette/PaletteProvider";
@@ -41,7 +41,13 @@ export function TopBar({ titles, name, place, links, resume, mailto, nav }: Prop
   const palette = usePalette();
   const dialog = useRef<HTMLDialogElement>(null);
   const closeBtn = useRef<HTMLButtonElement>(null);
-  const segs = segments(pathname);
+  // The exported 404.html is served for every unknown address, so it cannot print one: an address with no
+  // page shows as "/" until the bar has mounted, then as the address that was asked for. Without this the
+  // export says "/_not-found/" and React reports a hydration mismatch on every 404.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const unknown = !(pathname in titles) && !mounted;
+  const segs = segments(unknown ? "/" : pathname);
   const title = titles[pathname];
 
   // Navigating closes the drawer.

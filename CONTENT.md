@@ -32,14 +32,24 @@ Edit `content/projects.ts` and append an object to `projects`:
 
 Optional flags: `flagship` (one of the two I point people at first), `pinned` (listed in the sidebar), `featured` (shown in "Selected work" on Home), `research` (slugs of related research entries).
 
-That one object is enough. The project gets a row on `/projects/`, its own page at `/projects/my-project/` (summary, `details` as "How it works", a sourced "Numbers" table, stack, links, related research, previous and next), a share image at `/projects/my-project/og.png`, a line in the sitemap, and entries in ⌘K for the project, its "How it works" section and each number.
+That one object is enough. The project gets a row on `/projects/`, its own page at `/projects/my-project/`, a share image at `/projects/my-project/og.png`, a line in the sitemap, and entries in ⌘K for the project, its "How it works" section and each number.
 
-To make the page richer, there are two optional files in `components/projects/`:
+The page is two rows of `prose | exhibit`. The first holds the title, the summary as "What it is" and `details` as "How it works", with the project's sourced numbers printed as receipts in the pane. The second holds Stack, Links and related research beside a card that says when, which areas and whether the source is public. Each number has its own line, which is where a ⌘K result for it lands.
 
-- **`extras.ts`**: add an entry under the slug for the page headline (first person, present tense if the work is current), a first-person lede, the third cell of the properties strip (`context`), a sourced month range (`when`), the one-line `flow` shown on the index, more sourced `numbers`, and a `stack` table that replaces the tags. Use `noNumbers` to say why a project has no numbers.
-- **`bodies/`**: export `Overview` and `How` components for the project and register them in `bodies/index.ts`. They replace the summary and `details` on the page. `parts.tsx` has the building blocks (`Steps`, `Parts`, `Figure`, `Node`, `Join`, `Code`); the two flagship files show how the diagrams are built from them.
+To make the page richer, there are files in `components/projects/` for that:
 
-A private project needs nothing extra: with `visibility: "private"` and an empty `links`, the page shows a Private badge and no link anywhere.
+- **`extras.ts`**: add an entry under the slug for the page headline (first person, present tense if the work is current), a first-person lede, a line for the card (`context`), a sourced month range (`when`), the one-line `flow` shown on the index, more sourced `numbers`, and a `stack` table that replaces the tags. `rows` lists the page's sections in order. A section starts a new row with its own exhibits unless it has `join: true`, in which case it shares the row above. These sections are also what the sidebar lists under the project.
+- **`bodies/`**: for each section id in `rows`, give its `Prose` (the words, on paper) and, if there is evidence for it, its `Pane` (one or more exhibits). Register the project in `bodies/index.ts`. The build fails if a section has no row or a row has no section. `parts.tsx` has the paper pieces (`Steps`, `Parts`, `Decision`).
+- **`exhibits.tsx`**: the exhibits themselves. Reuse `NumbersExhibit` (pick which numbers to show beside a section) and `ProjectCard`, or build one from `Exhibit` and a body in `@/components/ui`. Text copied from a README goes in `sources.ts` with a comment naming the file and section. Every exhibit names its source in its footer.
+- **Marks**: wrap a number in the prose with `<Mark to={numberLit(slug, n)}>` to point it at the n-th receipt, or at any exhibit line that has the same `lit` id. A step can point at a diagram node the same way: `<Step to="ct-s3">`.
+
+A flagship (`flagship: true`) gets three more things: an `Opening` in its body (the `Decision` record under the lede: constraint, choice, evidence), a "Numbers" section listing every number with its source, and a `NumbersPane` beside it that says how to check them.
+
+A private project needs nothing extra: with `visibility: "private"` and an empty `links`, the page shows a Private badge, the card says the repository is private, and nothing links out. Don't write an exhibit for it unless the artefact is public (the resume, `timeline.json`, a page of this site): a private repository has nothing to quote, so its numbers are the exhibit.
+
+The 404 page is `components/not-found/NotFound.tsx`. The exported `404.html` is the same file for every unknown address, so it names no address until it has loaded in a browser.
+
+Share images are drawn by `lib/og.tsx` at build time. It fetches Host Grotesk and JetBrains Mono from Google Fonts as TrueType; if that fails the images still build, in a default typeface.
 
 ## Add a research entry
 

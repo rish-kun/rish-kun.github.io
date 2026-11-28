@@ -1,18 +1,46 @@
-import { Note, Table } from "@/components/ui";
-import { Figure, Join, Node, Step, Steps } from "../parts";
+import { IngestExhibit } from "@/components/exhibits";
+import { Mark, Note } from "@/components/ui";
+import {
+  ProxyConnectExhibit,
+  ReleaseExhibits,
+  SourceFilesExhibit,
+  TrackerFlowExhibit,
+  TrackerLayoutExhibit,
+} from "../exhibits";
+import { Decision, Step, Steps } from "../parts";
+import { at } from "../sources";
+import type { Part, RowBody } from "./index";
 
-export function Overview() {
+/** The exhibit beside the title is the real request schema of `POST /api/ingest`. */
+export const HeadPane: Part = () => <IngestExhibit sessions />;
+
+export const Opening: Part = () => (
+  <Decision
+    constraint="The team needs usage per person, but the transcripts that hold it also hold everyone’s prompts and code."
+    choice="Parse the transcripts on each machine in the Rust CLI, and send the Go API usage counts and session metadata only."
+    evidence={
+      <>
+        The upload is token counts, model, speed and session metadata, plus an optional 1–2 line summary. Raw prompts,
+        responses and file contents <Mark to="ct-nofield">never leave the machine</Mark>. One limit: plan-limit
+        percentages come from an undocumented local file that may be missing.
+      </>
+    }
+    links={[
+      { label: "What is collected", href: at.collected },
+      { label: "The data flow", href: "#how-it-works" },
+    ]}
+  />
+);
+
+function Overview() {
   return (
     <>
       <p>
-        A team that shares a few Claude subscriptions needs to know where the plan goes. claude-tracker records
-        Claude Code usage per person, device and session, and shows it on a dashboard.
-      </p>
-      <p>
-        It has four parts: a Rust CLI called <code>cctrack</code> on each developer’s machine, a Claude Code plugin
-        that runs it, a Go API with Postgres behind it, and a React dashboard. Once the plugin is on, Claude Code
-        refuses to work until <code>cctrack login</code> has succeeded, and usage uploads after every turn, so nobody
-        has to remember to report anything.
+        claude-tracker records Claude Code usage per person, device and session, and shows it on a dashboard. It has
+        four parts: a Rust CLI called <code>cctrack</code> on each developer’s machine, a Claude Code plugin that runs
+        it, a Go API with Postgres behind it, and a React dashboard. Once the plugin is on, Claude Code refuses to work
+        until <code>cctrack login</code> has succeeded, and usage uploads after every turn, so nobody has to remember
+        to report anything.
       </p>
       <p>
         The rule I held to is that the work itself stays local. Usage counts and session metadata are uploaded; raw
@@ -22,93 +50,45 @@ export function Overview() {
   );
 }
 
-function Diagram() {
-  return (
-    <Figure
-      label="How usage gets from a developer’s machine to the dashboard"
-      caption={
-        <>
-          <b>What crosses the wire.</b> Usage counts and session metadata are uploaded, plus an optional 1–2 line
-          summary. Raw prompts, responses and file contents stay local. The numbers match the steps below.
-        </>
-      }
-    >
-      <div className="pj-ct">
-        <div className="pj-lane">
-          <p className="pj-lane-h">On each developer’s machine</p>
-          <Node n={1} title="Claude Code + plugin">
-            Hooks gate the session on login and run the CLI after every turn
-          </Node>
-          <Join>writes</Join>
-          <Node title="Session transcripts">Local files</Node>
-          <Join>parsed by</Join>
-          <Node n={2} title="cctrack">
-            Rust CLI, one self-contained binary
-          </Node>
-          <div className="pj-keep">
-            <b>Never leaves</b>
-            Raw prompts, responses, file contents
-          </div>
-        </div>
-
-        <div className="pj-wire">
-          <span className="pj-wire-l">3 · HTTPS upload</span>
-          <span className="pj-wire-line" aria-hidden="true" />
-          <ul>
-            <li>Token counts</li>
-            <li>Model and speed</li>
-            <li>Session metadata</li>
-            <li>Optional 1–2 line summary</li>
-          </ul>
-        </div>
-
-        <div className="pj-lane">
-          <p className="pj-lane-h">Deployed once</p>
-          <Node n={4} title="Go API">
-            <span className="m">/api/*</span>, Google sign-in from allowed domains only
-          </Node>
-          <Join>stores</Join>
-          <Node title="Neon Postgres">Usage per response and per session</Node>
-          <Join>read by</Join>
-          <Node n={5} title="React dashboard">
-            Your usage; admins see everyone’s and can revoke a token
-          </Node>
-        </div>
-      </div>
-    </Figure>
-  );
-}
-
-export function How() {
+function How() {
   return (
     <>
-      <Diagram />
       <Steps label="How claude-tracker works, step by step">
-        <Step title="The plugin gates the session">
+        <Step title="The plugin gates the session" to="ct-s1">
           The Claude Code plugin is a set of hooks and a skill. At the start of a session it checks that this machine
           is signed in, and it runs the CLI again after every turn.
         </Step>
-        <Step title="cctrack reads the transcripts">
+        <Step title="cctrack reads the transcripts" to="ct-s2">
           For each assistant response it takes the session id, message id, model, timestamp, token counts (input,
           output, cache writes, cache reads), speed, and whether a subagent produced it.
         </Step>
-        <Step title="Usage counts and session metadata are uploaded">
+        <Step title="Usage counts and session metadata are uploaded" to="ct-s3">
           Per session it adds the working directory, git branch, device hostname and the session’s short title (the
           one Claude Code generated or one set with <code>/rename</code>), and optionally a 1–2 line summary written
           by a Haiku subagent. Raw prompts, responses and file contents stay local.
         </Step>
-        <Step title="The API checks who is asking">
+        <Step title="The API checks who is asking" to="ct-s4">
           Sign-in is Google OAuth, limited to configured Workspace domains or individual addresses on an allowlist.
           The server refuses to start if neither list is set, so it can’t be left open by accident.
         </Step>
-        <Step title="The dashboard shows it">
+        <Step title="The dashboard shows it" to="ct-s5">
           Everyone sees their own usage; admins see the whole team. Revoking a CLI token on the Settings page takes
           effect at once: the server rejects the token, and that person’s Claude Code is blocked from the next session
           start or the next sync, whichever comes first.
         </Step>
       </Steps>
 
-      <h3 id="shared-pools">Shared account pools</h3>
+      <Note title="One honest gap">
+        Plan-limit percentages come from Claude Code’s cached utilisation in a local file. That file is undocumented
+        and may be missing, so the dashboard can’t promise that number.
+      </Note>
+    </>
+  );
+}
+
+function Pools() {
+  return (
+    <>
       <p>
         Some teams run Claude Code through a CLIProxyAPI pool, locally or over Tailscale. In that case usage is
         credited to the pool account that served each request, read from the proxy’s log, not to the account the
@@ -119,40 +99,21 @@ export function How() {
         that device. The admin approves or revokes it from the dashboard, and a key only works while its owner is
         signed in to cctrack on at least one device.
       </p>
+    </>
+  );
+}
 
-      <h3 id="releases">Releases and old clients</h3>
+function Releases() {
+  return (
+    <>
       <p>
-        Pushing a <code>cli-v*</code> tag builds four binaries, each with a SHA-256 checksum file beside it:
+        Pushing a <code>cli-v*</code> tag builds <Mark to="ct-rel">four binaries</Mark>, each with a SHA-256 checksum
+        file beside it.
       </p>
-      <Table label="Release binaries">
-        <thead>
-          <tr>
-            <th scope="col">Machine</th>
-            <th scope="col">Target</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <th scope="row">macOS, Apple silicon</th>
-            <td className="mono">aarch64-apple-darwin</td>
-          </tr>
-          <tr>
-            <th scope="row">macOS, Intel</th>
-            <td className="mono">x86_64-apple-darwin</td>
-          </tr>
-          <tr>
-            <th scope="row">Linux x86_64, static</th>
-            <td className="mono">x86_64-unknown-linux-musl</td>
-          </tr>
-          <tr>
-            <th scope="row">Linux arm64, static</th>
-            <td className="mono">aarch64-unknown-linux-musl</td>
-          </tr>
-        </tbody>
-      </Table>
       <p>
-        When a new release is out, the server answers older CLIs with <code>426 Upgrade Required</code>. Their usage
-        is held back, not lost, and uploads after the update.
+        When a new release is out, the server answers older CLIs with{" "}
+        <Mark to="ct-426">426 Upgrade Required</Mark>. Their usage is held back, not lost, and uploads after the
+        update.
       </p>
 
       <h3 id="tests">Tests</h3>
@@ -161,11 +122,16 @@ export function How() {
         <code>cargo test --locked</code> for the CLI, TypeScript, Vitest and a Vite build for the dashboard, and the
         plugin’s own tests.
       </p>
-
-      <Note title="One honest gap">
-        Plan-limit percentages come from Claude Code’s cached utilisation in a local file. That file is undocumented
-        and may be missing, so the dashboard can’t promise that number.
-      </Note>
     </>
   );
 }
+
+export const rows: Record<string, RowBody> = {
+  overview: { Prose: Overview, Pane: TrackerLayoutExhibit },
+  "how-it-works": { Prose: How, Pane: TrackerFlowExhibit },
+  "shared-pools": { Prose: Pools, Pane: ProxyConnectExhibit },
+  releases: { Prose: Releases, Pane: ReleaseExhibits },
+};
+
+/** Beside the Numbers table: the files those numbers come from. */
+export const NumbersPane: Part = ({ project }) => <SourceFilesExhibit project={project} />;
