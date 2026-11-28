@@ -9,7 +9,7 @@ export const about = {
   /** Present tense: what I work on. The part in *asterisks* is set in italic. */
   title: "I work on backend services, the infrastructure around them, and AI agents kept in check by *rules and evals*.",
   standfirst:
-    "Right now that means running the backends behind BITS Pilani’s fests, building developer tooling and evaluated agents, and exploring agentic engineering and MLOps. I’m a computer science student at BITS Pilani, class of 2028.",
+    "Right now that means building developer tooling and evaluated agents, leading APOGEE ’27 as a CoSTAAn, and exploring agentic engineering and MLOps. Before that, I built the registration and payment backends behind BITS Pilani’s fests. I’m a computer science student at BITS Pilani, class of 2028.",
 
   /** The first heading is for screen readers only; the text follows the standfirst directly. */
   sections: [
