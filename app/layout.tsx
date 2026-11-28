@@ -1,36 +1,48 @@
-import type { Metadata } from "next";
-import { Open_Sans } from "next/font/google";
-import Navbar from "@/components/Navbar";
+import type { Metadata, Viewport } from "next";
+import { Geist_Mono, Schibsted_Grotesk } from "next/font/google";
+import { site } from "@/content";
 import "./globals.css";
 
-const openSans = Open_Sans({
+const sans = Schibsted_Grotesk({
   subsets: ["latin"],
-  variable: "--font-open-sans",
+  variable: "--font-sans",
+  display: "swap",
+});
+
+const mono = Geist_Mono({
+  subsets: ["latin"],
+  variable: "--font-mono",
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Rishit — CS Student",
-  description:
-    "Portfolio of Rishit — CS Student working on Backend, DevOps, and ML/Agentic systems.",
+  metadataBase: new URL("https://rish-kun.github.io"),
+  title: site.title,
+  description: site.description,
   openGraph: {
-    title: "Rishit — CS Student",
-    description: "Backend · DevOps · ML",
+    title: site.name,
+    description: site.ogDescription,
     type: "website",
   },
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0c0d11" },
+  ],
+};
+
+// Arms entrances and loops only for visitors who have not asked for less motion.
+const motionScript = `if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('motion')}`;
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={openSans.variable}>
-      <body className="bg-[#faf8f4] text-neutral-900 font-sans antialiased">
-        <Navbar />
-        {children}
-      </body>
+    <html lang="en" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: motionScript }} />
+      </head>
+      <body className="font-sans antialiased">{children}</body>
     </html>
   );
 }

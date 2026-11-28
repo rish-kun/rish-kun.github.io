@@ -2,22 +2,416 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ---------- Tokens ---------- */
+
 :root {
-  --font-playfair: "Playfair Display", Georgia, serif;
-  --bg: #faf8f4;
+  color-scheme: light dark;
+
+  --page: #ffffff;
+  --ink: #14151b;
+  --body: #383a45;
+  --muted: #5b5e6d;
+  --line: #e3e4ea;
+  --accent: #2438e0;
+  --accent-contrast: #ffffff;
+
+  /* Timeline series. Slots 1 to 4 are reserved (see CommitTimeline). */
+  --series-1: #3b6cf6;
+  --series-2: #f0843c;
+  --series-3: #17a898;
+  --series-4: #e9b61f;
+  --series-5: #8a63e6;
+  --series-6: #e2578f;
+  --series-7: #6aa52c;
+  --series-8: #9b6a4b;
+  --series-other: #b9bcc8;
 }
 
-html,
-body {
-  overflow: hidden;
-  height: 100%;
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #0c0d11;
+    --ink: #f4f4f7;
+    --body: #c9cbd6;
+    --muted: #9da0af;
+    --line: #25272f;
+    --accent: #a3b0ff;
+    --accent-contrast: #0c0d11;
+
+    --series-1: #6f93ff;
+    --series-2: #ff9a55;
+    --series-3: #35c9b8;
+    --series-4: #f5cb45;
+    --series-5: #a98bff;
+    --series-6: #f47aaa;
+    --series-7: #8fca4d;
+    --series-8: #c08f6e;
+    --series-other: #565a69;
+  }
 }
+
+/* ---------- Base ---------- */
 
 * {
   box-sizing: border-box;
 }
 
-/* Smooth scrolling for subpages */
-.allow-scroll {
-  overflow-y: auto;
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  scroll-padding-top: 1.5rem;
+}
+
+body {
+  background: var(--page);
+  color: var(--body);
+  overflow-x: hidden;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+@layer components {
+  .wrap {
+    @apply mx-auto w-full max-w-[70rem] px-5 sm:px-8;
+  }
+
+  /* Links stay plainly underlined, as on a page with no stylesheet. */
+  .link {
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+  .link:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  .mono {
+    font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-feature-settings: "zero" 0;
+  }
+}
+
+/* ---------- Bands ---------- */
+
+.band {
+  position: relative;
+  overflow: hidden;
+  background: var(--band);
+  --p: 0;
+}
+
+.band-tracker {
+  --band: #edf1fd;
+  --band-accent: #2438e0;
+  --floor-t: #e0e7fb;
+  --floor-l: #c9d3f4;
+  --floor-r: #b9c5ee;
+  --track: #cfd9f8;
+  --shadow: rgba(40, 55, 130, 0.16);
+  --paper-t: #ffffff;
+  --paper-l: #e2e8fa;
+  --paper-r: #c7d1f0;
+  --ink-t: #3b4285;
+  --ink-l: #2b3068;
+  --ink-r: #1e2250;
+  --screen: #1b1f4b;
+  --screen-line: #3a4183;
+  --screen-text: #c5cbf5;
+  --blue-t: #86a6ff;
+  --blue-l: #5d7df2;
+  --blue-r: #3f58cf;
+  --orange-t: #ffb37d;
+  --orange-l: #f58a4b;
+  --orange-r: #d96a2e;
+  --yellow-t: #ffe08a;
+  --yellow-l: #f6c548;
+  --yellow-r: #d9a326;
+  --teal-t: #7fe0cd;
+  --teal-l: #3fb8a3;
+  --teal-r: #2a8f80;
+  --label: #3a4070;
+}
+
+.band-cache {
+  --band: #fbf3d9;
+  --band-accent: #8a5a00;
+  --floor-t: #f5e8bd;
+  --floor-l: #e6d49a;
+  --floor-r: #d9c583;
+  --track: #ecdca6;
+  --shadow: rgba(110, 80, 10, 0.18);
+  --paper-t: #fffdf6;
+  --paper-l: #f1e6c4;
+  --paper-r: #e0d09f;
+  --ink-t: #4a4433;
+  --ink-l: #353024;
+  --ink-r: #242018;
+  --screen: #2a261b;
+  --screen-line: #5a5238;
+  --screen-text: #efe3b8;
+  --blue-t: #86a6ff;
+  --blue-l: #5d7df2;
+  --blue-r: #3f58cf;
+  --orange-t: #ffab7a;
+  --orange-l: #f07f45;
+  --orange-r: #cf5f2a;
+  --yellow-t: #ffd84f;
+  --yellow-l: #f2b91e;
+  --yellow-r: #cf960a;
+  --teal-t: #6fdcc7;
+  --teal-l: #27ab97;
+  --teal-r: #1a8475;
+  --label: #5a4a16;
+  --route: #4a4433;
+}
+
+.band-timeline {
+  --band: #f4f4f1;
+}
+
+@media (prefers-color-scheme: dark) {
+  .band-tracker {
+    --band: #0f1430;
+    --band-accent: #a3b0ff;
+    --floor-t: #171e45;
+    --floor-l: #121838;
+    --floor-r: #0e132e;
+    --track: #212a5c;
+    --shadow: rgba(0, 0, 0, 0.4);
+    --paper-t: #46518f;
+    --paper-l: #343e75;
+    --paper-r: #28305e;
+    --ink-t: #2a3066;
+    --ink-l: #070a1e;
+    --ink-r: #04061a;
+    --screen: #0a0e28;
+    --screen-line: #2b3470;
+    --screen-text: #aeb7f0;
+    --label: #b9c2f5;
+  }
+
+  .band-cache {
+    --band: #1b1608;
+    --band-accent: #f5cb45;
+    --floor-t: #2a220d;
+    --floor-l: #211a09;
+    --floor-r: #191406;
+    --track: #3a2f12;
+    --shadow: rgba(0, 0, 0, 0.45);
+    --paper-t: #6a5c30;
+    --paper-l: #524722;
+    --paper-r: #40371a;
+    --ink-t: #3d351c;
+    --ink-l: #0e0b04;
+    --ink-r: #090702;
+    --screen: #120e05;
+    --screen-line: #4a3f1c;
+    --screen-text: #e8d9a0;
+    --label: #e6d595;
+    --route: #b8a76a;
+  }
+
+  .band-timeline {
+    --band: #121319;
+  }
+}
+
+.band-copy {
+  position: relative;
+  z-index: 1;
+}
+
+.band-art {
+  position: relative;
+  width: 700px;
+  margin: 1.5rem 0 -4.5rem -4.5rem;
+  pointer-events: none;
+}
+
+.band-art > div {
+  transform: translate3d(0, calc(var(--p) * 22px), 0);
+  will-change: transform;
+}
+
+.ill {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+@media (min-width: 640px) {
+  .band-art {
+    width: 940px;
+    margin: 1rem 0 -7rem -2rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .band-art {
+    position: absolute;
+    top: 50%;
+    left: calc(50% - 4.5rem);
+    width: 960px;
+    margin: -360px 0 0;
+  }
+}
+
+/* Illustration text */
+
+.ill-label {
+  font-family: var(--font-mono), ui-monospace, Menlo, monospace;
+  font-size: 19px;
+  font-weight: 500;
+  fill: var(--label);
+}
+
+.ill-code {
+  font-family: var(--font-mono), ui-monospace, Menlo, monospace;
+  font-size: 9.5px;
+  font-weight: 500;
+}
+
+.ill-leader {
+  fill: none;
+  stroke: var(--label);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+@media (min-width: 640px) {
+  .ill-label {
+    font-size: 15.5px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .ill-label {
+    font-size: 13.5px;
+  }
+}
+
+/* ---------- Motion ----------
+   The server-rendered state is the finished picture. Entrances and loops are
+   only armed when the `motion` class is present, which the head script adds
+   when the visitor has not asked for reduced motion. */
+
+.tok {
+  transform: translate(calc(var(--dx) * var(--f)), calc(var(--dy) * var(--f)));
+}
+
+.rise,
+.grow {
+  transform-box: fill-box;
+}
+
+.grow {
+  transform-origin: 50% 100%;
+}
+
+html.motion .band:not([data-seen]) .rise {
+  opacity: 0;
+  transform: translateY(26px);
+}
+
+html.motion .band:not([data-seen]) .grow {
+  transform: scaleY(0);
+}
+
+html.motion .rise {
+  transition:
+    opacity 0.6s ease-out,
+    transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition-delay: calc(var(--i, 0) * 60ms);
+}
+
+html.motion .grow {
+  transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition-delay: calc(500ms + var(--i, 0) * 22ms);
+}
+
+html.motion .band[data-live] .tok {
+  animation: tok var(--dur, 4s) linear var(--delay, 0s) infinite;
+}
+
+html.motion .band[data-live] .sweep {
+  animation: sweep 7s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
+}
+
+html.motion .band[data-live] .flow {
+  animation: flow 1.6s linear infinite;
+}
+
+html.motion .band[data-live] .pulse {
+  animation: pulse 2.4s ease-in-out infinite;
+}
+
+html.motion .band[data-live] .bob {
+  animation: bob 5s ease-in-out infinite;
+}
+
+@keyframes tok {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  8%,
+  90% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy));
+    opacity: 0;
+  }
+}
+
+@keyframes sweep {
+  from {
+    transform: translate(var(--sx0), var(--sy0));
+  }
+  to {
+    transform: translate(var(--sx1), var(--sy1));
+  }
+}
+
+@keyframes flow {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@keyframes bob {
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .band-art > div {
+    transform: none;
+  }
 }

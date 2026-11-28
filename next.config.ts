@@ -1,4 +1,16 @@
+import { execSync } from "node:child_process";
 import type { NextConfig } from "next";
+
+/** Short commit hash for the footer. Empty when git is unavailable. */
+function buildSha() {
+  try {
+    return execSync("git rev-parse --short HEAD", { stdio: ["ignore", "pipe", "ignore"] })
+      .toString()
+      .trim();
+  } catch {
+    return "";
+  }
+}
 
 const nextConfig: NextConfig = {
   output: "export",
@@ -6,16 +18,8 @@ const nextConfig: NextConfig = {
     unoptimized: true,
   },
   trailingSlash: true,
-  transpilePackages: ["three"],
-  turbopack: {},
-  webpack: (config, { isServer }) => {
-    if (!isServer) {
-      config.optimization = {
-        ...config.optimization,
-        chunkIds: "deterministic",
-      };
-    }
-    return config;
+  env: {
+    NEXT_PUBLIC_BUILD_SHA: buildSha(),
   },
 };
 
