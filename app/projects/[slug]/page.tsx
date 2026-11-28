@@ -5,8 +5,8 @@ import { getResearch, researchHref, statusLabel, typeLabel, formatEntryDate } fr
 import { mailto } from "@/content/site";
 import { pageMetadata } from "@/lib/metadata";
 import { bodies } from "@/components/projects/bodies";
-import { SECTION, allNumbers, getExtra } from "@/components/projects/extras";
-import { Parts } from "@/components/projects/parts";
+import { SECTION, allNumbers, getExtra, numberId } from "@/components/projects/extras";
+import { Decision, Parts } from "@/components/projects/parts";
 import {
   ButtonLink,
   Kind,
@@ -90,6 +90,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         items: [
           { label: "When", value: when },
           { label: "Areas", value: p.areas.join(", ") },
+          ...(extra?.context ? [extra.context] : []),
           { label: "Source", value: isPrivate ? "Private" : "Public" },
           ...(p.links.length
             ? [
@@ -133,21 +134,25 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
               ))}
             </div>
           )}
-          <Properties
-            items={[
-              { label: "When", value: <span className="num">{when}</span> },
-              { label: "Areas", value: p.areas.join(", ") },
-              extra?.context ?? { label: "Kind", value: p.short },
-              {
-                label: "Source",
-                value: isPrivate ? (
-                  <StatusBadge tone="ring">Private</StatusBadge>
-                ) : (
-                  <StatusBadge tone="ok">Public</StatusBadge>
-                ),
-              },
-            ]}
-          />
+          {extra?.decision && <Decision record={extra.decision} />}
+          {/* Date, areas and source sit below the opening. The rail shows the same facts on wide screens, so this strip is for narrow ones. */}
+          <div className="pj-props">
+            <Properties
+              items={[
+                { label: "When", value: <span className="num">{when}</span> },
+                { label: "Areas", value: p.areas.join(", ") },
+                extra?.context ?? { label: "Kind", value: p.short },
+                {
+                  label: "Source",
+                  value: isPrivate ? (
+                    <StatusBadge tone="ring">Private</StatusBadge>
+                  ) : (
+                    <StatusBadge tone="ok">Public</StatusBadge>
+                  ),
+                },
+              ]}
+            />
+          </div>
         </PageHeader>
       </div>
 
@@ -184,8 +189,8 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                 </tr>
               </thead>
               <tbody>
-                {numbers.map((m) => (
-                  <tr key={m.value + m.label}>
+                {numbers.map((m, n) => (
+                  <tr key={m.value + m.label} id={numberId(n)}>
                     <th scope="row" className="num" style={{ whiteSpace: "nowrap", width: "24%" }}>
                       {m.value}
                     </th>
