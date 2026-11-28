@@ -12,7 +12,7 @@ import {
 import { education, roles } from "@/content/experience";
 import { allProjects, selectedProjects } from "@/content/projects";
 import { latestResearch } from "@/content/research";
-import { currently, now, site } from "@/content/site";
+import { builtFor, currently, now, site } from "@/content/site";
 
 const COUNT_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
 const countWord = (n: number) => COUNT_WORDS[n] ?? String(n);
@@ -81,7 +81,16 @@ export default function Home() {
         <HomeClocks className="mt-12 md:col-span-3 md:col-start-1 md:row-start-1 md:mt-0 md:self-end" />
       </section>
 
-      <DayLine className="mb-12 md:mb-18" />
+      <DayLine />
+
+      <div className="grid-12 pb-10 pt-4 md:pb-14">
+        <p className="t-small md:col-span-3">Built for</p>
+        <ul role="list" className="mt-1 flex flex-wrap gap-x-6 gap-y-1 text-[14px] leading-6 text-ink-2 md:col-span-9 md:mt-0 md:leading-5">
+          {builtFor.map((b) => (
+            <li key={b}>{b}</li>
+          ))}
+        </ul>
+      </div>
 
       <Section id="work" label="Selected work" ja="制作">
         <RowList>

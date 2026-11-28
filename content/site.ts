@@ -53,6 +53,15 @@ export const homes = {
   pilani: { label: "Pilani", native: "पिलानी", lang: "hi", zone: "Asia/Kolkata", abbr: "IST" },
 } as const;
 
+/** Home: a quiet line of places I have built for. Plain text, no logos. */
+export const builtFor: string[] = [
+  "BITS Pilani",
+  "Dept. of Visual Media",
+  "APOGEE",
+  "Vitalize Healthcare",
+  "The Wall Street Club",
+];
+
 /** Home → Now. Edit freely; keep it to four. */
 export const now: NowItem[] = [
   {
