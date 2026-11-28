@@ -11,6 +11,16 @@ const entry: ResearchEntry = {
   tags: ["agents", "evals", "sandboxing", "Python"],
   links: [],
   project: "agent-harness",
+  sections: [
+    { id: "building", title: "What I’m building" },
+    { id: "loop", title: "Kernel, plugins and the proposer" },
+    { id: "gate", title: "The noise gate" },
+    { id: "splits", title: "What the proposer never sees" },
+    { id: "core", title: "A core that names no domain" },
+    { id: "trust", title: "Three trust boundaries" },
+    { id: "backends", title: "Backends and the offline demo" },
+    { id: "not-claimed", title: "What these notes don’t claim" },
+  ],
 };
 
 export default entry;

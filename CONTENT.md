@@ -58,9 +58,52 @@ Optional flags: `flagship` (one of the two I point people at first), `pinned` (l
 
 2. Import it in `content/research/index.ts` and add it to the `all` array.
 
-The body of the entry lives next to `meta.ts`; see the research section of this file once stage 2 has added it.
+3. Write the text in `content/research/<slug>/body.tsx`, using only the components in `components/research`, and register it in `content/research/bodies.tsx`. The smallest body:
 
-With zero entries the Research page shows one line of text, the Home section is left out, and the sidebar group collapses to a single link.
+   ```tsx
+   import { Article, Notes, Sources, sectionHeadings } from "@/components/research";
+   import meta from "./meta";
+
+   const S = sectionHeadings(meta);   // <S id="method" /> renders the H2 from meta.sections
+
+   export default function Body() {
+     return (
+       <Article>
+         <S id="method" />
+         <p>Plain paragraphs, lists and <code>code</code> work as they are.</p>
+         <Notes items={[]} />
+         <Sources items={[{ title: "my-project · README.md", href: "https://github.com/..." }]} />
+       </Article>
+     );
+   }
+   ```
+
+   The build fails if a body uses a section id that is not in `meta.ts`, or if an entry has no registered body, so the page, "On this page" and ⌘K cannot drift apart.
+
+What the kit gives you:
+
+| Component | Use |
+|---|---|
+| `sectionHeadings(meta)` → `<S id>` | H2 with an anchor. The title comes from `meta.sections`. |
+| `H3` | Sub-heading with an anchor. |
+| `Figure` + `Panel` | A numbered figure (`kind="Figure"`) or table (`kind="Table"`) with a caption. Wrap charts and diagrams in `Panel`; put a `Table` from `@/components/ui` straight inside. |
+| `Code` | Code block with a label and Copy. With `shell`, `$ ` lines are commands and `#` lines are comments; Copy takes the commands. |
+| `NoteRef` + `Notes` | A numbered note that opens beside the text (hover, focus or tap) and is listed again at the end. Keep the notes in one array and use it for both. |
+| `Cite` + `Sources` | `[1]` in the text, pointing at the numbered source list. A source without `href` is listed as private. |
+| `Fact`, `Note` (from `@/components/ui`) | A number with its source on hover; an accent-ruled aside. |
+| `StackBar`, `GateBars`, `SweepCharts` | Charts in HTML, CSS and SVG: parts of a whole, bars against a bar to clear, and lines across a sweep. |
+| `Flow`, `Box` | A row of numbered steps; nested process and sandbox boxes. |
+| `DataDetails` | "Show the numbers" under a chart. |
+
+Three more optional files sit next to an entry:
+
+- `export const properties` from `body.tsx`: up to four label/value cells shown under the title.
+- `data.ts`: the numbers behind the entry's tables and charts, each with a comment saying which file in the source repository it was copied from.
+- `content/research/numbers.ts`: results worth finding by value in ⌘K. Add a list under the entry's slug; each needs the id of the section it appears in, and a source.
+
+The words used for types and statuses are explained on the Research page from `content/research/labels.ts`.
+
+How the index grows: one or two entries are plain rows. From six entries a filter by type appears. Once entries span more than one year they are grouped under year headings. With zero entries the Research page shows one line of text, the Home section is left out, and the sidebar group collapses to a single link.
 
 ## Add a role
 

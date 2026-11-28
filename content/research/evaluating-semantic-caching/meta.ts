@@ -12,6 +12,16 @@ const entry: ResearchEntry = {
   tags: ["evals", "embeddings", "caching", "SIMD", "C++20"],
   links: [{ label: "semantic-cache on GitHub", href: "https://github.com/rish-kun/semantic-cache" }],
   project: "semantic-cache",
+  sections: [
+    { id: "question", title: "The question" },
+    { id: "dataset", title: "The dataset" },
+    { id: "method", title: "Method" },
+    { id: "results", title: "Results" },
+    { id: "sweep", title: "Why the thresholds end up so high" },
+    { id: "scan", title: "The scan is not the bottleneck" },
+    { id: "limits", title: "Limits" },
+    { id: "reproduce", title: "Reproduce it" },
+  ],
 };
 
 export default entry;
