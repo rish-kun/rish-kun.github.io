@@ -1,21 +1,39 @@
-import Hero from "@/components/Hero";
-import WireframeMeshClient from "@/components/WireframeMeshClient";
+import { Dateline, Section } from "@/components/ui";
+import { ContactBlock } from "@/components/site/ContactBlock";
+import { ExperienceSnapshot } from "@/components/home/ExperienceSnapshot";
+import { LatestResearch } from "@/components/home/LatestResearch";
+import { Lead } from "@/components/home/Lead";
+import { Now } from "@/components/home/Now";
+import { SelectedWork } from "@/components/home/SelectedWork";
+import { home, site } from "@/content/site";
+import { research } from "@/content/research";
 
-export default function Home() {
+export default function HomePage() {
+  // Sections are numbered in order; Research drops out (and the count closes up) when empty.
+  const numbers = ["01", "02", "03", "04", "05"];
+  const next = () => numbers.shift() as string;
   return (
-    <div className="flex flex-col overflow-hidden" style={{ height: "calc(100dvh - 65px)" }}>
-      {/* Main hero: left text + right 3D */}
-      <main className="flex-1 flex flex-col md:flex-row overflow-hidden">
-        {/* Left: hero content */}
-        <div className="flex-1 flex items-stretch">
-          <Hero />
-        </div>
-
-        {/* Right: 3D wireframe mesh */}
-        <div className="w-full h-48 md:h-auto md:w-1/2 lg:w-[55%] flex-shrink-0">
-          <WireframeMeshClient />
-        </div>
-      </main>
-    </div>
+    <>
+      <Dateline
+        left={
+          <>
+            {site.place}
+            <span className="sep" aria-hidden="true">
+              ·
+            </span>
+            {site.previously}
+          </>
+        }
+        right="Backend · Infrastructure · AI agents"
+      />
+      <Lead />
+      <Now number={next()} />
+      <SelectedWork number={next()} />
+      {research.length > 0 ? <LatestResearch number={next()} /> : null}
+      <ExperienceSnapshot number={next()} />
+      <Section id="contact" number={next()} title={home.sections.contact.title} note={home.sections.contact.note}>
+        <ContactBlock />
+      </Section>
+    </>
   );
 }

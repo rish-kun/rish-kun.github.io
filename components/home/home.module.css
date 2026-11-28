@@ -1,0 +1,297 @@
+/* ── Lead ── */
+.lead {
+  padding-top: clamp(40px, 6vw, 76px);
+  padding-bottom: clamp(56px, 7vw, 88px);
+}
+.headline {
+  grid-column: 1 / -1;
+  font-family: var(--font-serif), Georgia, serif;
+  font-weight: 380;
+  font-size: clamp(2.375rem, 0.9rem + 6.1vw, 4.875rem);
+  line-height: 1.03;
+  letter-spacing: -0.028em;
+  text-wrap: balance;
+  margin-top: clamp(14px, 1.6vw, 22px);
+}
+.headline em {
+  font-style: italic;
+  font-weight: 350;
+  letter-spacing: -0.03em;
+}
+@media (min-width: 1040px) {
+  .headline {
+    grid-column: 1 / 12;
+  }
+}
+.leadBody {
+  margin-top: clamp(32px, 4.4vw, 56px);
+  row-gap: 32px;
+}
+.byline {
+  font-size: 0.84375rem;
+  line-height: 1.6;
+  color: var(--ink-3);
+}
+.byline b {
+  display: block;
+  color: var(--ink);
+  font-weight: 600;
+}
+.bylineLinks {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.bylineLinks a {
+  padding-block: 2px;
+}
+@media (max-width: 759px) {
+  .byline p {
+    display: inline;
+  }
+  .byline p + p::before {
+    content: " · ";
+  }
+  .bylineLinks {
+    flex-direction: row;
+    gap: 18px;
+    margin-top: 6px;
+  }
+  .bylineLinks a {
+    padding-block: 8px;
+  }
+}
+.intro p + p {
+  margin-top: 0.8em;
+  color: var(--ink-2);
+}
+
+/* ── Right now ── */
+.now {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 32px;
+  column-gap: var(--gap);
+}
+.nowList {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.nowItem {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  column-gap: 16px;
+  align-items: baseline;
+  padding: 12px 0 13px;
+  border-top: 1px solid var(--rule);
+}
+.nowItem:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.nowVerb {
+  font-size: 0.8125rem;
+  color: var(--ink-3);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.nowItem:first-child .nowVerb::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex: none;
+}
+.nowText {
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 1.1875rem;
+  line-height: 1.4;
+  letter-spacing: -0.008em;
+  text-wrap: pretty;
+}
+@media (min-width: 760px) {
+  .nowList {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--gap);
+  }
+  .nowItem,
+  .nowItem:first-child {
+    display: block;
+    border-top: 0;
+    padding: 0;
+  }
+  .nowVerb {
+    display: flex;
+    margin-bottom: 8px;
+  }
+}
+@media (min-width: 1200px) {
+  .now {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+    column-gap: 40px;
+  }
+  .ledgerCol {
+    padding-left: var(--gap);
+    border-left: 1px solid var(--rule);
+  }
+}
+
+/* ── Commit ledger ── */
+.ledgerTitle {
+  font-size: 0.8125rem;
+  color: var(--ink-3);
+  margin-bottom: 12px;
+}
+.bars {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  column-gap: 5px;
+  max-width: 320px;
+}
+.month {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  position: relative;
+}
+.plot {
+  height: 64px;
+  display: flex;
+  align-items: flex-end;
+  border-bottom: 1px solid var(--ink-3);
+}
+.barFill {
+  display: block;
+  width: 100%;
+  min-height: 2px;
+  background: var(--ink);
+  transition: background-color var(--t-fast) var(--ease);
+}
+.month[data-peak="true"] .barFill {
+  background: var(--accent);
+}
+.initial {
+  margin-top: 5px;
+  text-align: center;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.65625rem;
+  color: var(--ink-3);
+}
+.count {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 4px);
+  transform: translateX(-50%);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--ink);
+  background: var(--paper);
+  padding: 0 3px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--t-fast) var(--ease);
+}
+.month:hover .count {
+  opacity: 1;
+}
+.ledgerNote {
+  margin-top: 12px;
+  font-size: 0.78125rem;
+  line-height: 1.5;
+  color: var(--ink-3);
+  max-width: 34ch;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* ── Selected work ── */
+.work {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.storyTitle {
+  font-family: var(--font-serif), Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(2.125rem, 1.6rem + 2.2vw, 2.875rem);
+  line-height: 1.03;
+  letter-spacing: -0.025em;
+  margin-top: 10px;
+}
+.deck {
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: clamp(1.125rem, 1.05rem + 0.3vw, 1.25rem);
+  line-height: 1.45;
+  letter-spacing: -0.006em;
+  color: var(--ink-2);
+  margin-top: 14px;
+  max-width: 34em;
+  text-wrap: pretty;
+}
+.storyLinks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 22px;
+  row-gap: 4px;
+  margin-top: 22px;
+  font-size: 0.875rem;
+}
+.side {
+  margin-top: 40px;
+  padding-top: 32px;
+  border-top: 1px solid var(--rule);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 32px;
+}
+.brief + .brief {
+  padding-top: 28px;
+  border-top: 1px solid var(--rule);
+}
+.briefTitle {
+  font-family: var(--font-serif), Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(1.5rem, 1.4rem + 0.5vw, 1.6875rem);
+  line-height: 1.1;
+  letter-spacing: -0.018em;
+  margin-top: 8px;
+}
+.briefText {
+  font-size: 0.90625rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+  margin-top: 9px;
+  text-wrap: pretty;
+}
+@media (min-width: 560px) and (max-width: 1039px) {
+  .side {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 40px;
+  }
+  .brief + .brief {
+    padding-top: 0;
+    border-top: 0;
+    padding-left: 40px;
+    border-left: 1px solid var(--rule);
+  }
+}
+@media (min-width: 1040px) {
+  .work {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    column-gap: 40px;
+  }
+  .side {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+    padding-left: 40px;
+    border-left: 1px solid var(--rule);
+    align-content: start;
+    row-gap: 28px;
+  }
+}
