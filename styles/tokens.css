@@ -1,0 +1,175 @@
+/* ==========================================================================
+   Design tokens. The only place colours, type sizes, spacing, radii and
+   easing are defined. Light is the :root default; dark applies when the
+   system asks for it (unless the toggle forced light) or the toggle forced dark.
+   If you change a dark value, change it in BOTH dark blocks below.
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* surfaces: warm paper */
+  --bg: #f6f4ef;
+  --bg-2: #efece5;
+  --surface: #fdfcfa;
+  --surface-2: #e9e5dc;
+  --line: #e2ded4;
+  --line-2: #cbc6ba;
+
+  /* ink */
+  --text: #14161a;
+  --text-2: #4a4e55;
+  --text-3: #666a70;
+
+  /* light: warm is the Pilani end of the horizon, cool is the Tokyo end */
+  --warm: #c2611a;
+  --cool: #2d63db;
+  --accent: #a64e12;
+  --core: #14161a;
+
+  --btn-bg: #14161a;
+  --btn-fg: #fdfcfa;
+  --nav-bg: rgba(246, 244, 239, 0.74);
+
+  /* strength of the washes around the horizon, as percentages */
+  --glow-warm: 26%;
+  --glow-cool: 17%;
+  --glow-core: 0%;
+  --mirror: 0.1;
+  --grain: 0.05;
+
+  /* the stage: the horizon scene under the home hero */
+  --stage-sky: #e9e3d6;
+  --stage-ground: #e2dccd;
+  --stage-dot: 0.5;
+  --card: #fdfcfa;
+  --card-line: rgba(20, 22, 26, 0.12);
+  --card-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 30px 60px -30px rgba(70, 48, 20, 0.38), 0 6px 16px -8px rgba(70, 48, 20, 0.18);
+
+  --still-bg: #f1eee7;
+  --still-cell: rgba(20, 22, 26, 0.075);
+  --shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 24px 60px -34px rgba(60, 42, 20, 0.28);
+
+  /* type */
+  --sans: var(--font-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* display: an elegant serif for headlines only (hero, page titles, section titles) */
+  --display: var(--font-display), "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --mono: var(--font-mono), ui-monospace, "SF Mono", Menlo, monospace;
+
+  --fs-display: clamp(2.75rem, 6.4vw, 5.25rem); /* 44 → 84, home headline only */
+  --fs-title: clamp(2.5rem, 5.2vw, 4.25rem); /* 40 → 68, page titles */
+  --fs-h2: clamp(2.125rem, 4.2vw, 3.375rem); /* 34 → 54, section titles */
+  --fs-h3: 1.375rem; /* 22, row titles */
+  --fs-lead: clamp(1.25rem, 1.9vw, 1.375rem); /* 20 → 22 */
+  --fs-prose: 1.0625rem; /* 17 */
+  --fs-body: 1rem; /* 16 */
+  --fs-small: 0.90625rem; /* 14.5 */
+  --fs-meta: 0.78125rem; /* 12.5, mono */
+
+  /* space: 4 8 12 16 24 32 48 64 96 128 192 */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --s8: 64px;
+  --s9: 96px;
+  --s10: 128px;
+  --s11: 192px;
+
+  /* grid: 12 columns, 24px gutters, 1200px measure */
+  --w: 1200px;
+  --pad: 32px;
+  --gap: 24px;
+  --nav-h: 64px;
+
+  --r-s: 6px;
+  --r-m: 10px;
+  --r-l: 14px;
+  --r-full: 999px;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
+  --t-fast: 160ms;
+  --t-ui: 320ms;
+  --t-slow: 700ms;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #07080a;
+    --bg-2: #0b0c0f;
+    --surface: #101216;
+    --surface-2: #16191e;
+    --line: #1d2026;
+    --line-2: #2b2f37;
+    --text: #ecedef;
+    --text-2: #a3a7af;
+    --text-3: #7e838d;
+    --warm: #ffb26b;
+    --cool: #7fb3ff;
+    --accent: #ffb26b;
+    --core: #ffffff;
+    --btn-bg: #ecedef;
+    --btn-fg: #07080a;
+    --nav-bg: rgba(7, 8, 10, 0.68);
+    --glow-warm: 17%;
+    --glow-cool: 15%;
+    --glow-core: 9%;
+    --mirror: 0.16;
+    --grain: 0.07;
+    --stage-sky: #090b10;
+    --stage-ground: #06070a;
+    --stage-dot: 0.7;
+    --card: #0f1115;
+    --card-line: rgba(255, 255, 255, 0.1);
+    --card-shadow: 0 1px 0 rgba(255, 255, 255, 0.07) inset, 0 40px 80px -30px rgba(0, 0, 0, 0.95), 0 8px 20px -8px rgba(0, 0, 0, 0.7);
+    --still-bg: #0c0e11;
+    --still-cell: rgba(255, 255, 255, 0.055);
+    --shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 40px 80px -40px rgba(0, 0, 0, 0.9);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #07080a;
+  --bg-2: #0b0c0f;
+  --surface: #101216;
+  --surface-2: #16191e;
+  --line: #1d2026;
+  --line-2: #2b2f37;
+  --text: #ecedef;
+  --text-2: #a3a7af;
+  --text-3: #7e838d;
+  --warm: #ffb26b;
+  --cool: #7fb3ff;
+  --accent: #ffb26b;
+  --core: #ffffff;
+  --btn-bg: #ecedef;
+  --btn-fg: #07080a;
+  --nav-bg: rgba(7, 8, 10, 0.68);
+  --glow-warm: 17%;
+  --glow-cool: 15%;
+  --glow-core: 9%;
+  --mirror: 0.16;
+  --grain: 0.07;
+  --stage-sky: #090b10;
+  --stage-ground: #06070a;
+  --stage-dot: 0.7;
+  --card: #0f1115;
+  --card-line: rgba(255, 255, 255, 0.1);
+  --card-shadow: 0 1px 0 rgba(255, 255, 255, 0.07) inset, 0 40px 80px -30px rgba(0, 0, 0, 0.95), 0 8px 20px -8px rgba(0, 0, 0, 0.7);
+  --still-bg: #0c0e11;
+  --still-cell: rgba(255, 255, 255, 0.055);
+  --shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 40px 80px -40px rgba(0, 0, 0, 0.9);
+}
+
+@media (max-width: 860px) {
+  :root {
+    --pad: 20px;
+    --nav-h: 56px;
+  }
+}

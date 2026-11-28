@@ -1,0 +1,294 @@
+/* ==========================================================================
+   Site chrome: nav, the horizon, clocks, footer.
+   ========================================================================== */
+
+/* ---------- the horizon ----------
+   One line of light, warm at the Pilani end and cool at the Tokyo end.
+   Three sizes: the home opening (with sky and reflection), the footer of
+   every page, and the 1px rule under the nav. */
+.horizon {
+  position: relative;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--warm) 14%, var(--core) 50%, var(--cool) 86%, transparent);
+}
+.horizon::before {
+  content: "";
+  position: absolute;
+  inset: -3px 6%;
+  background: inherit;
+  filter: blur(5px);
+  opacity: 0.75;
+}
+.horizon--glow::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -90px;
+  height: 180px;
+  pointer-events: none;
+  background:
+    radial-gradient(42% 50% at 26% 50%, color-mix(in oklab, var(--warm) var(--glow-warm), transparent), transparent 70%),
+    radial-gradient(42% 50% at 74% 50%, color-mix(in oklab, var(--cool) var(--glow-cool), transparent), transparent 70%);
+}
+@keyframes horizon-draw {
+  from {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+}
+.horizon--draw {
+  animation: horizon-draw 900ms var(--ease-out) both;
+}
+
+/* ---------- clocks ---------- */
+.cities {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s4);
+}
+.city {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font: 400 var(--fs-meta) / 1.4 var(--mono);
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+.city b {
+  font-weight: 400;
+  color: var(--text);
+  white-space: nowrap;
+}
+.city::before {
+  content: "";
+  align-self: center;
+  flex: none;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--warm);
+}
+.city--cool::before {
+  background: var(--cool);
+}
+.city--end {
+  flex-direction: row-reverse;
+}
+.city--end::before {
+  order: 3;
+}
+.clock {
+  display: inline-block;
+  min-width: 5ch; /* holds the width before the first tick */
+}
+
+/* ---------- nav ---------- */
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--nav-bg);
+  -webkit-backdrop-filter: saturate(1.4) blur(14px);
+  backdrop-filter: saturate(1.4) blur(14px);
+}
+.nav > .wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--nav-h);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.brand i {
+  width: 14px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--warm), var(--cool));
+  transition: width var(--t-ui) var(--ease-out);
+}
+.brand:hover i {
+  width: 22px;
+}
+.nav ul {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.nav li a {
+  display: block;
+  padding: 8px 12px;
+  border-radius: var(--r-s);
+  font-size: var(--fs-small);
+  color: var(--text-2);
+  transition:
+    color var(--t-fast),
+    background var(--t-fast);
+}
+.nav li a:hover {
+  color: var(--text);
+  background: color-mix(in oklab, var(--text) 6%, transparent);
+}
+.nav li a[aria-current] {
+  color: var(--text);
+}
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin-left: 8px;
+  border: 1px solid var(--line-2);
+  border-radius: 50%;
+  color: var(--text-2);
+  transition:
+    color var(--t-fast),
+    border-color var(--t-fast);
+}
+.theme-toggle:hover {
+  color: var(--text);
+  border-color: var(--text-3);
+}
+.theme-toggle svg {
+  width: 15px;
+  height: 15px;
+  transition: transform var(--t-slow) var(--ease-out);
+}
+:root[data-theme="dark"] .theme-toggle svg {
+  transform: rotate(180deg);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme-toggle svg {
+    transform: rotate(180deg);
+  }
+}
+
+/* The rule under the nav is the horizon at its smallest. Where scroll
+   timelines exist, a small light travels along it with the page. */
+.nav-rule {
+  position: relative;
+  height: 1px;
+  overflow: hidden;
+  background: var(--line);
+}
+.nav-rule b {
+  display: none;
+  position: absolute;
+  top: 0;
+  left: -70px;
+  width: 140px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--warm) 35%, var(--core) 50%, var(--cool) 65%, transparent);
+}
+@keyframes nav-light {
+  to {
+    transform: translateX(100vw);
+  }
+}
+@supports (animation-timeline: scroll()) {
+  .nav-rule b {
+    display: block;
+    animation: nav-light linear both !important;
+    animation-timeline: scroll(root block) !important;
+  }
+}
+
+/* ---------- footer ---------- */
+.foot {
+  position: relative;
+  padding-bottom: var(--s7);
+  overflow: clip;
+}
+.foot .cities {
+  padding-top: 14px;
+}
+.foot-grid {
+  padding-top: var(--s8);
+  row-gap: var(--s6);
+}
+.foot-who {
+  grid-column: 1 / 5;
+  max-width: 34ch;
+  font-size: var(--fs-small);
+  color: var(--text-2);
+}
+.foot-who strong {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 500;
+  color: var(--text);
+}
+.foot-col {
+  grid-column: span 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: var(--fs-small);
+  color: var(--text-2);
+}
+.foot-col:first-of-type {
+  grid-column: 6 / 8;
+}
+.foot-col:last-of-type {
+  grid-column: 10 / 13;
+}
+.foot-col .meta {
+  margin-bottom: 4px;
+}
+.foot-col a {
+  transition: color var(--t-fast);
+}
+.foot-col a:hover {
+  color: var(--text);
+}
+.colophon {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s4);
+  margin-top: var(--s8);
+  padding-top: var(--s4);
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 860px) {
+  .foot-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .foot-who {
+    grid-column: 1 / -1;
+  }
+  .foot-col,
+  .foot-col:first-of-type,
+  .foot-col:last-of-type {
+    grid-column: auto;
+  }
+  .foot-col:last-of-type {
+    grid-column: 1 / -1;
+  }
+  .colophon {
+    flex-direction: column;
+    gap: 4px;
+  }
+  .city > span {
+    display: none;
+  }
+}
+@media (max-width: 520px) {
+  .brand .brand-rest {
+    display: none;
+  }
+  .nav li a {
+    padding: 8px 9px;
+  }
+  .theme-toggle {
+    margin-left: 4px;
+  }
+}

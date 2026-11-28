@@ -1,0 +1,551 @@
+/* ==========================================================================
+   Shared components. Each block here has a matching React primitive in
+   components/ui. Pages compose these; they do not restyle them.
+   ========================================================================== */
+
+/* ---------- layout ---------- */
+.wrap {
+  width: 100%;
+  max-width: calc(var(--w) + 2 * var(--pad));
+  margin-inline: auto;
+  padding-inline: var(--pad);
+}
+/* The 12-column grid. Labels sit in columns 1–3, content in 4–10, actions in
+   11–12 on every page, so the left edge of content never moves. */
+.grid12 {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gap);
+}
+.col-label {
+  grid-column: 1 / 4;
+}
+.col-main {
+  grid-column: 4 / 11;
+}
+.col-wide {
+  grid-column: 4 / 13;
+}
+.col-end {
+  grid-column: 11 / 13;
+  justify-self: end;
+}
+
+/* ---------- type helpers ---------- */
+.meta {
+  font: 400 var(--fs-meta) / 1.4 var(--mono);
+  letter-spacing: 0;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+.meta--strong {
+  color: var(--text);
+}
+.quiet {
+  color: var(--text-3);
+}
+.two-tone > span {
+  color: var(--text-3);
+}
+
+/* ---------- buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: var(--r-full);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  transition:
+    transform var(--t-fast) var(--ease-out),
+    box-shadow var(--t-fast);
+}
+.btn:hover {
+  transform: translateY(-1px);
+}
+.btn:active {
+  transform: translateY(0);
+}
+.btn--ghost {
+  background: transparent;
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+.btn--ghost:hover {
+  box-shadow: inset 0 0 0 1px var(--text-3);
+}
+
+/* ---------- links ---------- */
+.link {
+  color: var(--text);
+  padding-bottom: 2px;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
+  transition: color var(--t-fast);
+}
+.link:hover {
+  color: var(--accent);
+}
+.more {
+  font-size: var(--fs-small);
+  color: var(--text-2);
+  white-space: nowrap;
+  transition: color var(--t-fast);
+}
+.more:hover {
+  color: var(--text);
+}
+.arrow {
+  display: inline-block;
+  transition: transform var(--t-ui) var(--ease-out);
+}
+a:hover .arrow {
+  transform: translateX(3px);
+}
+a:hover .arrow--out {
+  transform: translate(2px, -2px);
+}
+a:hover .arrow--down {
+  transform: translateY(2px);
+}
+
+/* ---------- tag, status ---------- */
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 9px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-full);
+  font: 400 0.75rem / 1 var(--mono);
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 400 var(--fs-meta) / 1.4 var(--mono);
+  color: var(--text-2);
+  --dot: var(--text-3);
+}
+.status::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin-left: 3px;
+  border-radius: 50%;
+  background: var(--dot);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--dot) 22%, transparent);
+}
+.status--warm {
+  --dot: var(--warm);
+}
+.status--cool {
+  --dot: var(--cool);
+}
+
+/* ---------- sections ---------- */
+.scene {
+  position: relative;
+  padding-block: var(--s9);
+}
+.scene--flush {
+  padding-top: 0;
+}
+/* Section opener: label above, large display headline on the left, short
+   supporting copy (and the "more" link) on the right. */
+.scene-head {
+  align-items: end;
+  row-gap: var(--s4);
+  margin-bottom: var(--s7);
+}
+.scene-head > .meta {
+  grid-column: 1 / -1;
+}
+.scene-head > h2 {
+  grid-column: 1 / 9;
+  font-family: var(--display);
+  font-size: var(--fs-h2);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -0.022em;
+}
+.scene-head > .scene-aside {
+  grid-column: 9 / 13;
+  padding-bottom: 6px;
+  color: var(--text-2);
+}
+.scene-head > .scene-aside p {
+  max-width: 36ch;
+}
+.scene-head > .scene-aside .more {
+  display: inline-block;
+  margin-top: 10px;
+  color: var(--text);
+}
+
+/* ---------- page header (inner pages) ---------- */
+.page-head {
+  position: relative;
+  padding-top: clamp(56px, 9vw, 112px);
+  padding-bottom: var(--s8);
+}
+.page-head .meta {
+  grid-column: 1 / -1;
+  padding-bottom: var(--s4);
+}
+.page-head .page-head-body {
+  grid-column: 1 / 11;
+}
+.page-head h1 {
+  font-family: var(--display);
+  font-size: var(--fs-title);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -0.022em;
+  max-width: 15em;
+}
+.page-head .lede {
+  margin-top: var(--s5);
+  max-width: 38em;
+  font-size: var(--fs-lead);
+  line-height: 1.5;
+  letter-spacing: -0.012em;
+  color: var(--text-2);
+}
+.page-head .page-head-extra {
+  margin-top: var(--s6);
+}
+/* a faint wash of the home light at the top of inner pages */
+.page-wash {
+  position: absolute;
+  inset: calc(-1 * var(--nav-h)) 0 auto 0;
+  height: 420px;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(36% 60% at 22% 0, color-mix(in oklab, var(--warm) calc(var(--glow-warm) * 0.5), transparent), transparent 72%),
+    radial-gradient(36% 60% at 80% 0, color-mix(in oklab, var(--cool) calc(var(--glow-cool) * 0.5), transparent), transparent 72%);
+}
+
+/* ---------- rows ---------- */
+.rows {
+  border-top: 1px solid var(--line);
+}
+.row {
+  position: relative;
+  padding-block: var(--s6);
+  border-bottom: 1px solid var(--line);
+}
+/* linked rows: the top hairline draws in as the horizon, warm to cool */
+a.row::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -1px;
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(90deg, var(--warm), var(--core), var(--cool));
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform var(--t-slow) var(--ease-out);
+}
+a.row:hover::before,
+a.row:focus-visible::before {
+  transform: scaleX(1);
+}
+.row > .row-meta {
+  grid-column: 1 / 4;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 5px;
+}
+.row > .row-body {
+  grid-column: 4 / 11;
+}
+.row > .row-end {
+  grid-column: 11 / 13;
+  justify-self: end;
+  padding-top: 5px;
+  text-align: right;
+  color: var(--text-2);
+}
+.row h3 {
+  font-size: var(--fs-h3);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+.row h3 > span {
+  font-weight: 400;
+  color: var(--text-3);
+}
+.row .row-body > p {
+  margin-top: 8px;
+  max-width: 62ch;
+  color: var(--text-2);
+}
+.row .tags {
+  margin-top: 14px;
+}
+.row--compact {
+  padding-block: var(--s5);
+}
+.row--compact h3 {
+  font-size: 1.125rem;
+}
+.row--compact .row-body > p {
+  margin-top: 4px;
+  font-size: 0.9375rem;
+}
+
+/* ---------- facts strip ---------- */
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s5) var(--s7);
+}
+.facts dt {
+  font: 400 var(--fs-meta) / 1.4 var(--mono);
+  color: var(--text-3);
+}
+.facts dd {
+  margin-top: 4px;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- definition list (label in the rail, value in the main column) ---------- */
+.deflist {
+  border-top: 1px solid var(--line);
+}
+.deflist > div {
+  padding-block: var(--s5);
+  border-bottom: 1px solid var(--line);
+}
+.deflist dt {
+  grid-column: 1 / 4;
+  padding-top: 4px;
+}
+.deflist dd {
+  grid-column: 4 / 11;
+  color: var(--text);
+  line-height: 1.7;
+}
+.deflist dd .sep {
+  margin-inline: 0.5em 0.25em;
+  color: var(--line-2);
+}
+
+/* ---------- prose (long-form text) ---------- */
+.prose {
+  font-size: var(--fs-prose);
+  line-height: 1.7;
+  color: var(--text-2);
+}
+.prose > * + *,
+.prose .noted + *,
+.prose * + .noted {
+  margin-top: 1.15em;
+}
+.prose strong {
+  font-weight: 500;
+  color: var(--text);
+}
+.prose a {
+  color: var(--text);
+  padding-bottom: 1px;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
+  transition: color var(--t-fast);
+}
+.prose a:hover {
+  color: var(--accent);
+}
+.prose h2 {
+  margin-top: 2.2em;
+  font-size: 1.625rem;
+  line-height: 1.2;
+  letter-spacing: -0.026em;
+  color: var(--text);
+}
+.prose h3 {
+  margin-top: 1.8em;
+  font-size: 1.1875rem;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  color: var(--text);
+}
+.prose h2 + *,
+.prose h3 + * {
+  margin-top: 0.7em;
+}
+.prose ul:not([class]),
+.prose ol {
+  padding-left: 1.25em;
+}
+.prose ul:not([class]) > li {
+  position: relative;
+}
+.prose ul:not([class]) > li::before {
+  content: "";
+  position: absolute;
+  left: -1.25em;
+  top: 0.82em;
+  width: 8px;
+  height: 1px;
+  background: var(--text-3);
+}
+.prose ol {
+  list-style: decimal;
+}
+.prose :is(ul:not([class]), ol) > li + li {
+  margin-top: 0.4em;
+}
+.prose code {
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+  background: var(--surface-2);
+  font: 400 0.86em / 1.4 var(--mono);
+  color: var(--text);
+}
+
+/* Sidenotes. In the DOM the note always follows its paragraph, so on narrow
+   screens it reads directly after it. From 1080px it moves to the margin,
+   level with the first line of the paragraph. */
+.noted {
+  position: relative;
+}
+.sidenote {
+  margin-top: 0.9em;
+  padding-left: 14px;
+  border-left: 1px solid color-mix(in oklab, var(--warm) 70%, transparent);
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--text-3);
+}
+.sidenote--cool {
+  border-left-color: color-mix(in oklab, var(--cool) 70%, transparent);
+}
+.sidenote b,
+.sidenote strong {
+  font-weight: 500;
+  color: var(--text);
+}
+@media (min-width: 1080px) {
+  /* Defaults assume a 6-column text block (columns 4–9) with the note in
+     columns 10–12. A different layout only needs to set these two variables. */
+  .sidenote {
+    position: absolute;
+    top: 0.3em;
+    left: calc(100% + var(--note-gap, var(--gap)));
+    width: var(--note-w, calc(50% - var(--gap) / 2));
+    margin-top: 0;
+  }
+}
+
+/* ---------- contact block ---------- */
+.contact {
+  padding-block: var(--s10) var(--s9);
+}
+.contact .grid12 > .meta {
+  grid-column: 1 / -1;
+  padding-bottom: var(--s4);
+}
+.contact .contact-body {
+  grid-column: 1 / 13;
+}
+.contact h2 {
+  max-width: 14em;
+  font-family: var(--display);
+  font-size: clamp(2.25rem, 5.4vw, 4.25rem);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -0.022em;
+}
+.contact .mail {
+  display: inline-block;
+  margin-top: var(--s6);
+  padding-bottom: 6px;
+  font-size: clamp(1.125rem, 2.4vw, 1.75rem);
+  letter-spacing: -0.022em;
+  background: linear-gradient(90deg, var(--warm), var(--core) 50%, var(--cool)) 0 100% / 100% 1px no-repeat;
+  transition: color var(--t-fast);
+}
+.contact .mail:hover {
+  color: var(--accent);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.contact .actions {
+  margin-top: var(--s6);
+}
+
+/* ---------- empty state ---------- */
+.empty {
+  padding-block: var(--s6);
+  border-block: 1px solid var(--line);
+  color: var(--text-2);
+}
+
+@media (max-width: 860px) {
+  .grid12 {
+    display: block;
+  }
+  .scene {
+    padding-block: var(--s8);
+  }
+  .scene--flush {
+    padding-top: 0;
+  }
+  .scene-head {
+    margin-bottom: var(--s6);
+  }
+  .scene-head > .meta {
+    display: block;
+    padding: 0 0 12px;
+  }
+  .scene-head > .scene-aside {
+    margin-top: 14px;
+    padding: 0;
+  }
+  .page-head {
+    padding-bottom: var(--s7);
+  }
+  .page-head .meta {
+    display: block;
+  }
+  .row > .row-meta {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+    padding: 0 0 10px;
+  }
+  .row > .row-end {
+    display: none;
+  }
+  .deflist dt {
+    padding: 0 0 6px;
+  }
+  .contact {
+    padding-block: var(--s9) var(--s8);
+  }
+  .contact .grid12 > .meta {
+    display: block;
+  }
+}

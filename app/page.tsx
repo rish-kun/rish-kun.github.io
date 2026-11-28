@@ -1,21 +1,57 @@
-import Hero from "@/components/Hero";
-import WireframeMeshClient from "@/components/WireframeMeshClient";
+import { featuredExperience } from "@/content/experience";
+import { latestResearch } from "@/content/research";
+import { Rows, Section, SectionHeader } from "@/components/ui";
+import { ExperienceRow, ResearchRow } from "@/components/rows";
+import { Contact } from "@/components/site/Contact";
+import { Hero } from "@/components/home/Hero";
+import { NowStrip } from "@/components/home/NowStrip";
+import { SelectedWork } from "@/components/home/SelectedWork";
 
-export default function Home() {
+export default function HomePage() {
+  const research = latestResearch(2);
+
   return (
-    <div className="flex flex-col overflow-hidden" style={{ height: "calc(100dvh - 65px)" }}>
-      {/* Main hero: left text + right 3D */}
-      <main className="flex-1 flex flex-col md:flex-row overflow-hidden">
-        {/* Left: hero content */}
-        <div className="flex-1 flex items-stretch">
-          <Hero />
-        </div>
+    <>
+      <Hero />
+      {/* Flagships come straight after the opening so they land within the first screen and a half. */}
+      <SelectedWork />
+      <NowStrip />
 
-        {/* Right: 3D wireframe mesh */}
-        <div className="w-full h-48 md:h-auto md:w-1/2 lg:w-[55%] flex-shrink-0">
-          <WireframeMeshClient />
-        </div>
-      </main>
-    </div>
+      {/* Hidden entirely while there is nothing to show. */}
+      {research.length > 0 ? (
+        <Section labelledBy="research-h">
+          <SectionHeader
+            id="research-h"
+            label="Research"
+            lead="Things I measured,"
+            rest="and things I’m still working out."
+            copy="Studies and working notes. Each one states its status, and none claims a result it hasn’t measured."
+            more={{ href: "/research/", label: "All research" }}
+          />
+          <Rows>
+            {research.map((entry) => (
+              <ResearchRow key={entry.slug} entry={entry} />
+            ))}
+          </Rows>
+        </Section>
+      ) : null}
+
+      <Section labelledBy="experience-h" flush>
+        <SectionHeader
+          id="experience-h"
+          label="Experience"
+          lead="Where I’ve been working."
+          copy="An internship, a fest to run, and an investment fund. Dates, context and details are on About."
+          more={{ href: "/about/#experience", label: "The longer story" }}
+        />
+        <Rows>
+          {featuredExperience.map((role) => (
+            <ExperienceRow key={role.id} role={role} />
+          ))}
+        </Rows>
+      </Section>
+
+      <Contact />
+    </>
   );
 }

@@ -1,0 +1,522 @@
+/* ==========================================================================
+   The stage: the horizon scene under the home hero, holding recreated
+   interfaces from my projects. All of it is CSS; nothing is an image.
+   ========================================================================== */
+
+.stage-wrap {
+  position: relative;
+}
+.stage {
+  --hz: 92px; /* where the horizon sits, from the top of the stage */
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: calc(var(--hz) + 84px) 40px 84px;
+  border-radius: 20px;
+  background: linear-gradient(to bottom, var(--stage-sky) 0, var(--stage-sky) var(--hz), var(--stage-ground) var(--hz));
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+/* ---------- the art ---------- */
+.stage-art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.stage-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--hz);
+}
+/* light gathered on the line: warm at the Pilani end, cool at the Tokyo end */
+.stage-glow {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--hz) - 220px);
+  height: 440px;
+  background:
+    radial-gradient(44% 40% at 22% 50%, color-mix(in oklab, var(--warm) calc(var(--glow-warm) * 1.5), transparent), transparent 72%),
+    radial-gradient(46% 42% at 80% 50%, color-mix(in oklab, var(--cool) calc(var(--glow-cool) * 1.5), transparent), transparent 72%),
+    radial-gradient(60% 8% at 50% 50%, color-mix(in oklab, var(--core) var(--glow-core), transparent), transparent 70%);
+}
+/* the reflection: thin streaks of the same light on the ground, widest at
+   the line and narrowing as they come toward the viewer */
+.stage-ripples {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--hz) + 1px);
+  height: 78%;
+  opacity: var(--stage-dot);
+  background: linear-gradient(90deg, transparent 2%, var(--warm) 20%, var(--core) 50%, var(--cool) 80%, transparent 98%);
+  -webkit-mask-image:
+    repeating-linear-gradient(to bottom, #000 0 1px, transparent 1px 9px),
+    radial-gradient(64% 100% at 50% 0, #000 0, rgba(0, 0, 0, 0.5) 30%, transparent 72%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    repeating-linear-gradient(to bottom, #000 0 1px, transparent 1px 9px),
+    radial-gradient(64% 100% at 50% 0, #000 0, rgba(0, 0, 0, 0.5) 30%, transparent 72%);
+  mask-composite: intersect;
+}
+.stage-cities {
+  position: absolute;
+  left: 40px;
+  right: 40px;
+  top: calc(var(--hz) - 30px);
+}
+
+@keyframes stage-breathe {
+  to {
+    opacity: 0.82;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stage-glow {
+    animation: stage-breathe 9s ease-in-out 1.6s infinite alternate;
+  }
+}
+
+/* ---------- the cards ---------- */
+.stage-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 76px 24px;
+  align-items: start;
+}
+.card {
+  position: relative;
+  display: block;
+  padding: 16px 18px 14px;
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow:
+    var(--card-shadow),
+    inset 0 0 0 1px var(--card-line);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--text-2);
+  transition:
+    transform var(--t-slow) var(--ease-out),
+    box-shadow var(--t-ui);
+}
+.card:hover {
+  transform: translateY(-4px);
+}
+.card:focus-visible {
+  outline-offset: 4px;
+  border-radius: 12px;
+}
+.card--tracker {
+  grid-column: 1 / 8;
+}
+.card--cache {
+  grid-column: 8 / 13;
+  margin-top: 28px;
+}
+.card--commits {
+  grid-column: 1 / 5;
+}
+.card--ledger {
+  grid-column: 5 / 13;
+  margin-top: -18px;
+}
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.card-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font: 400 0.75rem / 1.2 var(--mono);
+  color: var(--text);
+}
+.card-title::before {
+  content: "";
+  width: 12px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--warm), var(--cool));
+}
+.card-sample {
+  padding: 3px 7px;
+  border: 1px dashed var(--line-2);
+  border-radius: var(--r-full);
+  font: 400 0.6875rem / 1 var(--mono);
+  color: var(--text-3);
+  white-space: nowrap;
+}
+.card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 14px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font: 400 0.6875rem / 1.4 var(--mono);
+  color: var(--text-3);
+}
+
+/* ---------- annotation chips ---------- */
+.chip {
+  position: absolute;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  padding: 0 12px 0 10px;
+  border-radius: var(--r-full);
+  background: color-mix(in oklab, var(--card) 86%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--tone) 55%, transparent);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  font: 400 0.75rem / 1 var(--mono);
+  color: var(--text);
+  white-space: nowrap;
+  --tone: var(--warm);
+}
+.chip--cool {
+  --tone: var(--cool);
+}
+.chip::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--tone);
+}
+/* the connector: a thin line from the chip to the card edge, ending in a dot */
+.chip::after {
+  content: "";
+  position: absolute;
+  left: 24px;
+  width: 1px;
+  height: 22px;
+  background: linear-gradient(to bottom, color-mix(in oklab, var(--tone) 70%, transparent), var(--tone));
+}
+.chip--top-left,
+.chip--top-right {
+  top: -50px;
+}
+.chip--top-left::after,
+.chip--top-right::after {
+  top: 100%;
+}
+.chip--bottom-left,
+.chip--bottom-right {
+  bottom: -50px;
+}
+.chip--bottom-left::after,
+.chip--bottom-right::after {
+  bottom: 100%;
+  transform: scaleY(-1);
+}
+.chip--top-left,
+.chip--bottom-left {
+  left: 22px;
+}
+.chip--top-right,
+.chip--bottom-right {
+  right: 22px;
+}
+.chip--top-right::after,
+.chip--bottom-right::after {
+  left: auto;
+  right: 24px;
+}
+
+/* ---------- claude-tracker: team usage ---------- */
+.tk-sum {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  font: 400 0.6875rem / 1.4 var(--mono);
+  color: var(--text-3);
+}
+.tk-sum b {
+  display: block;
+  margin-bottom: 2px;
+  font: 400 1.5rem / 1.1 var(--sans);
+  letter-spacing: -0.03em;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.tk-rows {
+  display: grid;
+  gap: 11px;
+  margin-top: 18px;
+}
+.tk-rows li {
+  display: grid;
+  grid-template-columns: 52px 1fr 38px 86px;
+  align-items: center;
+  gap: 12px;
+}
+.tk-name {
+  font: 400 0.75rem / 1 var(--mono);
+  color: var(--text);
+}
+.tk-bar {
+  display: flex;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--surface-2);
+}
+.tk-a {
+  background: var(--warm);
+}
+.tk-b {
+  background: var(--cool);
+}
+.tk-num,
+.tk-ses {
+  font: 400 0.75rem / 1 var(--mono);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.tk-num {
+  color: var(--text);
+}
+.tk-ses {
+  color: var(--text-3);
+}
+.tk-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.tk-legend i {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+.tk-legend i + i,
+.tk-legend i:nth-of-type(2) {
+  margin-left: 8px;
+}
+
+/* ---------- semantic-cache: one lookup ---------- */
+.cc-prompt {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  font-size: 0.875rem;
+  color: var(--text);
+}
+.cc-prompt span {
+  margin-right: 10px;
+  font: 400 0.6875rem / 1 var(--mono);
+  color: var(--text-3);
+}
+.cc-steps {
+  margin-top: 12px;
+  counter-reset: step;
+}
+.cc-steps li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 0;
+  counter-increment: step;
+}
+.cc-steps li + li {
+  border-top: 1px solid var(--line);
+}
+.cc-steps li span::before {
+  content: counter(step);
+  margin-right: 10px;
+  font: 400 0.6875rem / 1 var(--mono);
+  color: var(--text-3);
+}
+.cc-steps b {
+  flex: none;
+  font: 400 0.75rem / 1 var(--mono);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.cc-score {
+  position: relative;
+  height: 6px;
+  margin-top: 8px;
+  border-radius: 3px;
+  background: var(--surface-2);
+}
+.cc-score i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, color-mix(in oklab, var(--cool) 30%, transparent), var(--cool));
+}
+.cc-score em {
+  position: absolute;
+  top: -4px;
+  width: 1px;
+  height: 14px;
+  background: var(--text);
+}
+.cc-verdict {
+  color: var(--accent);
+}
+
+/* ---------- DealProof: claim ledger ---------- */
+.lg-rows li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 8px 0;
+  color: var(--text);
+}
+.lg-rows li + li {
+  border-top: 1px solid var(--line);
+}
+.lg-status {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font: 400 0.6875rem / 1 var(--mono);
+  color: var(--text-2);
+  --dot: var(--text-3);
+}
+.lg-status::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--dot);
+}
+.lg-supported {
+  --dot: var(--cool);
+}
+.lg-contradicted {
+  --dot: var(--warm);
+  color: var(--text);
+}
+.lg-not_checked::before {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--text-3);
+}
+.lg-hold {
+  padding: 4px 9px;
+  border-radius: var(--r-full);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--warm) 55%, transparent);
+  color: var(--text);
+}
+
+/* ---------- commits ---------- */
+.cm-total {
+  font-size: 1.75rem;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.cm-total span {
+  display: block;
+  margin-top: 4px;
+  font: 400 0.6875rem / 1.4 var(--mono);
+  letter-spacing: 0;
+  color: var(--text-3);
+}
+.cm-bars {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 6px;
+  height: 92px;
+  margin-top: 14px;
+}
+.cm-bars li {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 6px;
+  min-width: 0;
+}
+.cm-bars i {
+  display: block;
+  border-radius: 2px 2px 0 0;
+  background: var(--line-2);
+}
+.cm-bars .cm-max i {
+  background: linear-gradient(to top, var(--warm), color-mix(in oklab, var(--warm) 55%, var(--core)));
+}
+.cm-bars span {
+  font: 400 0.625rem / 1 var(--mono);
+  text-align: center;
+  color: var(--text-3);
+}
+.cm-note {
+  margin-top: 10px;
+  font: 400 0.6875rem / 1.4 var(--mono);
+  color: var(--text-3);
+}
+
+@media (max-width: 1000px) {
+  .card--tracker,
+  .card--cache,
+  .card--ledger {
+    grid-column: 1 / -1;
+    margin-top: 0;
+  }
+  .card--commits {
+    grid-column: 1 / -1;
+  }
+  .tk-rows li {
+    grid-template-columns: 52px 1fr 38px;
+  }
+  .tk-ses {
+    display: none;
+  }
+}
+@media (min-width: 640px) and (max-width: 1000px) {
+  .card--cache,
+  .card--commits {
+    grid-column: span 6;
+  }
+}
+@media (max-width: 860px) {
+  .stage-wrap {
+    padding-inline: 10px;
+  }
+  .stage {
+    --hz: 64px;
+    padding: calc(var(--hz) + 78px) 12px 76px;
+    border-radius: 16px;
+  }
+  .stage-cities {
+    left: 14px;
+    right: 14px;
+  }
+  .stage-grid {
+    gap: 70px 12px;
+  }
+  .card {
+    padding: 14px 14px 12px;
+  }
+  .chip--top-left,
+  .chip--bottom-left {
+    left: 12px;
+  }
+  .chip--top-right,
+  .chip--bottom-right {
+    right: 12px;
+  }
+  .tk-sum b {
+    font-size: 1.25rem;
+  }
+}

@@ -1,0 +1,135 @@
+/* ==========================================================================
+   About.
+   ========================================================================== */
+
+/* the portrait: a widescreen crop, framed like the project stills */
+.portrait {
+  grid-column: 1 / 13;
+  aspect-ratio: 2.39 / 1;
+  margin-bottom: var(--s8);
+  overflow: hidden;
+  border-radius: var(--r-l);
+  background: var(--surface-2);
+  box-shadow:
+    var(--shadow),
+    inset 0 0 0 1px var(--line);
+}
+.portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 35%;
+}
+.note-clock {
+  display: block;
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  font-variant-numeric: tabular-nums;
+}
+.note-clock:last-of-type {
+  margin-bottom: 6px;
+}
+
+/* the story: section label in the rail, text in columns 4–9, notes in 10–12 */
+.story {
+  padding-bottom: var(--s9);
+}
+.scene .story {
+  padding-bottom: 0;
+}
+.story-block + .story-block {
+  margin-top: var(--s8);
+}
+.story-block > .meta {
+  grid-column: 1 / 4;
+  padding-top: 0.55em;
+}
+.story-block > .prose {
+  grid-column: 4 / 10;
+}
+
+/* outside work: five plain lines */
+.outside {
+  margin-top: 1.15em;
+  border-top: 1px solid var(--line);
+}
+.outside li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s4);
+  padding-block: 11px;
+  border-bottom: 1px solid var(--line);
+  color: var(--text);
+}
+.outside li .meta {
+  flex: none;
+  width: 2.2em;
+}
+
+/* experience timeline */
+.role > .role-when {
+  grid-column: 1 / 4;
+  padding-top: 5px;
+}
+.role > .role-body {
+  grid-column: 4 / 11;
+}
+.role .role-context {
+  margin-top: 8px;
+  max-width: 62ch;
+  color: var(--text-2);
+}
+.role ul {
+  margin-top: var(--s4);
+  max-width: 64ch;
+}
+.role li {
+  position: relative;
+  padding-left: 22px;
+  font-size: 0.96875rem;
+  line-height: 1.6;
+  color: var(--text-2);
+}
+.role li + li {
+  margin-top: 8px;
+}
+.role li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.8em;
+  width: 10px;
+  height: 1px;
+  background: var(--line-2);
+}
+.role .role-link {
+  display: inline-block;
+  margin-top: var(--s4);
+}
+
+.page-head .actions .link {
+  margin-left: 8px;
+  font-size: 0.9375rem;
+}
+
+@media (max-width: 860px) {
+  .portrait {
+    aspect-ratio: 3 / 2;
+    margin-bottom: var(--s7);
+    border-radius: var(--r-m);
+  }
+  .story {
+    padding-bottom: var(--s8);
+  }
+  .story-block + .story-block {
+    margin-top: var(--s7);
+  }
+  .story-block > .meta {
+    display: block;
+    padding: 0 0 12px;
+  }
+  .role > .role-when {
+    display: block;
+    padding: 0 0 10px;
+  }
+}
