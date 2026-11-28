@@ -13,6 +13,10 @@
   --bg-raise: #ffffff;
   --line: #e6e6e2;
   --line-strong: #cdcdc7;
+  /* Hairlines above are decoration. A control's own edge uses --line-ui (3:1 or better on every surface). */
+  --line-ui: #84878e;
+  /* The marker on the selected row of a list (the palette). */
+  --sel: #16171a;
   --text: #16171a;
   --text-2: #54575e;
   --text-3: #686b72;
@@ -51,6 +55,8 @@
     --bg-raise: #17181c;
     --line: #25272c;
     --line-strong: #383b42;
+    --line-ui: #6a6e78;
+    --sel: #ecedee;
     --text: #ecedee;
     --text-2: #a6a9b0;
     --text-3: #878b93;
@@ -72,6 +78,8 @@
   --bg-raise: #17181c;
   --line: #25272c;
   --line-strong: #383b42;
+  --line-ui: #6a6e78;
+  --sel: #ecedee;
   --text: #ecedee;
   --text-2: #a6a9b0;
   --text-3: #878b93;
@@ -144,6 +152,9 @@ body {
 }
 .skip:focus {
   left: 8px;
+}
+main:focus {
+  outline: none;
 }
 kbd,
 .kbd {
@@ -222,17 +233,32 @@ kbd,
   width: 100%;
   height: 34px;
   padding: 0 8px 0 10px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-ui);
   border-radius: var(--r-m);
   background: var(--bg);
-  color: var(--text-3);
+  color: var(--text-2);
   font-size: 13.5px;
   text-align: left;
   transition: border-color var(--fast), color var(--fast);
 }
 .search:hover {
-  border-color: var(--line-strong);
-  color: var(--text-2);
+  border-color: var(--text-3);
+  color: var(--text);
+}
+/* ⌘K on Apple devices, Ctrl K elsewhere (data-os is set before paint); no key hints where there is no keyboard. */
+.k-other,
+:root[data-os="other"] .k-mac {
+  display: none;
+}
+:root[data-os="other"] .k-other {
+  display: inline;
+}
+@media (hover: none) and (pointer: coarse) {
+  .search kbd,
+  .kp-keys,
+  .kp-x-key {
+    display: none !important;
+  }
 }
 .search svg {
   flex: none;
@@ -249,10 +275,8 @@ kbd,
   overflow-y: auto;
   overscroll-behavior: contain;
 }
-.nav h2 {
-  margin: 20px 8px 6px;
-  font: 500 12px/16px var(--sans);
-  color: var(--text-3);
+.nav > ul + ul {
+  margin-top: 14px;
 }
 .nav a {
   position: relative;
@@ -287,6 +311,21 @@ kbd,
   border-radius: 0 2px 2px 0;
   background: var(--accent);
 }
+/* In this section, but not this page: ink and weight, with a quiet marker. aria-current stays with the exact page. */
+.nav a[data-section] {
+  color: var(--text);
+  font-weight: 550;
+}
+.nav a[data-section]::before {
+  content: "";
+  position: absolute;
+  left: -12px;
+  top: 11px;
+  bottom: 11px;
+  width: 2px;
+  border-radius: 0 2px 2px 0;
+  background: var(--text-3);
+}
 .nav .sub {
   margin: 2px 0 2px 14px;
   padding-left: 6px;
@@ -319,15 +358,31 @@ kbd,
   display: block;
   border-radius: var(--r-m);
 }
+.act-h {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font: 500 12px/16px var(--sans);
+  color: var(--text-2);
+}
+.act-h .arr {
+  color: var(--text-3);
+  transition: transform 180ms var(--ease), color var(--fast);
+}
+.act:hover .act-h .arr {
+  color: var(--accent-text);
+  transform: translateX(2px);
+}
+/* Heights are linear. The baseline is drawn separately, so a small month reads as "almost nothing", not as a bar. */
 .act-bars {
   display: flex;
   align-items: flex-end;
   gap: 3px;
   height: 30px;
+  border-bottom: 1px solid var(--line-strong);
 }
 .act-bars i {
   flex: 1;
-  min-height: 2px;
   border-radius: 1.5px 1.5px 0 0;
   background: var(--line-strong);
   transition: background var(--fast);
@@ -365,7 +420,7 @@ kbd,
   display: flex;
   margin-top: 12px;
   padding: 2px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-ui);
   border-radius: var(--r-m);
   background: var(--bg);
 }
@@ -505,6 +560,71 @@ kbd,
 .drawer-head .ident {
   padding-top: 8px;
 }
+.drawer-head .icon-btn {
+  width: 44px;
+  height: 44px;
+}
+/* Resume and email first: the two things a recruiter opens the menu for. */
+.drawer-pri {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.drawer-pri .btn,
+.drawer .search {
+  height: 44px;
+}
+.drawer .search {
+  font-size: 15px;
+}
+.nav-drawer > ul + ul {
+  margin-top: 0;
+}
+.nav-drawer a {
+  height: 44px;
+  font-size: 15px;
+}
+.nav-drawer .sub a {
+  height: 44px;
+  font-size: 14.5px;
+}
+.nav-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.nav-row > a {
+  flex: 1;
+  min-width: 0;
+}
+.nav-tog {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-m);
+  color: var(--text-2);
+  transition: background var(--fast), color var(--fast);
+}
+.nav-tog:hover {
+  background: var(--bg-inset);
+  color: var(--text);
+}
+.nav-tog svg {
+  transition: transform 180ms var(--ease);
+}
+.nav-tog[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.nav .sub[hidden] {
+  display: none;
+}
+.drawer .theme button {
+  height: 36px;
+  font-size: 13px;
+}
 @keyframes drawer-in {
   from {
     transform: translateX(-16px);
@@ -532,6 +652,10 @@ kbd,
 .page-body > section,
 .section {
   margin-top: 72px;
+}
+/* The first section belongs to the heading above it, so it sits closer. */
+.page-body > section:first-of-type {
+  margin-top: 40px;
 }
 .rail-inner {
   position: sticky;
@@ -686,12 +810,12 @@ kbd,
   flex-wrap: wrap;
   align-items: center;
   gap: 10px 12px;
-  margin-top: 28px;
+  margin-top: 24px;
 }
 .cta .txt {
   display: flex;
   gap: 16px;
-  margin-left: 8px;
+  margin-left: 0;
   font-size: 14px;
   color: var(--text-2);
 }
@@ -702,7 +826,7 @@ kbd,
   gap: 8px;
   height: 36px;
   padding: 0 14px;
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--line-ui);
   border-radius: var(--r-m);
   background: var(--bg);
   font-size: 14px;
@@ -712,7 +836,7 @@ kbd,
 }
 .btn:hover {
   background: var(--bg-subtle);
-  border-color: var(--text-3);
+  border-color: var(--text-2);
 }
 .btn:active {
   transform: translateY(1px);
@@ -793,6 +917,14 @@ h3:hover .anc,
   font-size: 14px;
   color: var(--text-3);
   text-wrap: pretty;
+}
+/* A small label over a block inside a section (the Now timeline). */
+.sub-h {
+  margin: 28px 0 0;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+  font: 500 12.5px/18px var(--sans);
+  color: var(--text-3);
 }
 .empty {
   margin: 0;
@@ -905,6 +1037,9 @@ h3:hover .anc,
   font: 600 16px/24px var(--sans);
   letter-spacing: -0.008em;
 }
+.row-aside {
+  display: contents;
+}
 /* The title link covers the whole row; anything interactive inside sits above it. */
 .row h3 a::after {
   content: "";
@@ -930,6 +1065,9 @@ h3:hover .anc,
   color: var(--text-3);
   transition: color var(--fast), transform 180ms var(--ease);
 }
+.go-l {
+  white-space: pre;
+}
 .row:hover .go {
   color: var(--accent-text);
   transform: translateX(2px);
@@ -946,6 +1084,17 @@ h3:hover .anc,
   color: var(--text-2);
   text-wrap: pretty;
 }
+.row > .row-proof {
+  margin-top: 8px;
+  font-size: 13.5px;
+  line-height: 20px;
+  color: var(--text-3);
+}
+.row-proof .fact-v {
+  font: 500 13px/20px var(--mono);
+  letter-spacing: -0.03em;
+  color: var(--text);
+}
 .row .meta-line + .row-top {
   margin-top: 8px;
 }
@@ -953,6 +1102,15 @@ h3:hover .anc,
 .row .raise {
   position: relative;
   z-index: 1;
+}
+/* The receipt that is showing sits above the numbers after it. */
+.fact:hover,
+.fact:focus-within,
+.fact[data-open],
+.row .fact:hover,
+.row .fact:focus-within,
+.row .fact[data-open] {
+  z-index: 5;
 }
 
 .metrics {
@@ -1059,24 +1217,42 @@ h3:hover .anc,
 .fact {
   position: relative;
   display: inline-block;
-  text-decoration: underline dotted var(--line-strong);
+}
+.fact-v {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  text-align: inherit;
+  text-decoration: underline dotted var(--text-3);
   text-decoration-thickness: 1px;
   text-underline-offset: 4px;
   cursor: help;
   border-radius: 2px;
+  -webkit-user-select: text;
+  user-select: text;
   transition: text-decoration-color var(--fast);
 }
-.fact:hover,
-.fact:focus {
+.fact:hover .fact-v,
+.fact-v:focus-visible,
+.fact[data-open] .fact-v {
   text-decoration-color: var(--accent);
 }
+/* Where there is no hover the underline is heavier and dashed, so the number reads as something to tap. */
+@media (hover: none) {
+  .fact-v {
+    text-decoration-style: dashed;
+    text-decoration-color: var(--text-2);
+    text-decoration-thickness: 1.5px;
+  }
+}
 .fact-tip {
+  /* Not rendered until shown, so a closed receipt can never widen the page. */
+  display: none;
   position: absolute;
-  left: -8px;
+  left: var(--tip-x, -8px);
   bottom: calc(100% + 8px);
   z-index: 20;
-  width: max-content;
-  max-width: min(280px, 72vw);
+  width: var(--tip-w, min(280px, 72vw));
   padding: 7px 10px 8px;
   border-radius: var(--r-m);
   background: var(--bg-raise);
@@ -1086,11 +1262,27 @@ h3:hover .anc,
   color: var(--text-2);
   text-align: left;
   white-space: normal;
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(3px);
-  transition: opacity var(--fast), transform 180ms var(--ease), visibility 0s linear 120ms;
-  pointer-events: none;
+  cursor: auto;
+  -webkit-user-select: text;
+  user-select: text;
+  transition: opacity var(--fast), transform 180ms var(--ease);
+}
+/* Bridges the gap to the number, so the pointer can reach the link inside. */
+.fact-tip::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 10px;
+}
+.fact[data-side="below"] .fact-tip {
+  top: calc(100% + 8px);
+  bottom: auto;
+}
+.fact[data-side="below"] .fact-tip::after {
+  top: auto;
+  bottom: 100%;
 }
 .fact-tip b {
   display: block;
@@ -1099,12 +1291,38 @@ h3:hover .anc,
   line-height: 15px;
   color: var(--text-3);
 }
-.fact:hover .fact-tip,
-.fact:focus .fact-tip {
-  opacity: 1;
-  visibility: visible;
-  transform: none;
-  transition-delay: 0s;
+.fact-go {
+  display: block;
+  width: fit-content;
+  margin-top: 4px;
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.fact-go:hover {
+  text-decoration-color: var(--accent);
+}
+.fact[data-open] .fact-tip,
+.fact:has(.fact-v:focus-visible) .fact-tip,
+.fact:has(.fact-go:focus-visible) .fact-tip {
+  display: block;
+}
+@media (hover: hover) {
+  .fact:hover .fact-tip {
+    display: block;
+  }
+}
+/* Escape hides the receipt even while the number keeps focus or the pointer is still over it. */
+.fact[data-dismissed] .fact-tip {
+  display: none !important;
+}
+@starting-style {
+  .fact .fact-tip {
+    opacity: 0;
+    transform: translateY(3px);
+  }
 }
 
 /* ---------- properties strip ---------- */
@@ -1141,6 +1359,22 @@ h3:hover .anc,
   margin: 0;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
+}
+/*
+ * A table that scrolls sideways shows a soft edge on whichever side has more
+ * columns. The two "local" layers move with the content and cover the edge
+ * once that end is reached.
+ */
+.tbl[tabindex] {
+  --cue: color-mix(in srgb, var(--text) 16%, transparent);
+  background:
+    linear-gradient(to right, var(--bg) 40%, transparent) left center / 28px 100% no-repeat local,
+    linear-gradient(to left, var(--bg) 40%, transparent) right center / 28px 100% no-repeat local,
+    linear-gradient(to right, var(--cue), transparent) left center / 10px 100% no-repeat scroll,
+    linear-gradient(to left, var(--cue), transparent) right center / 10px 100% no-repeat scroll;
+}
+.tbl[tabindex]:focus-visible {
+  outline-offset: 4px;
 }
 .tbl table {
   width: 100%;
@@ -1378,14 +1612,14 @@ h3:hover .anc,
 .hello {
   display: flex;
   align-items: center;
-  gap: 14px;
-  margin-bottom: 24px;
+  gap: 12px;
+  margin-bottom: 20px;
 }
 .hello img {
-  width: 56px;
-  height: 56px;
+  width: 48px;
+  height: 48px;
   flex: none;
-  border-radius: 14px;
+  border-radius: 12px;
   object-fit: cover;
   background: var(--bg-inset);
   box-shadow: 0 0 0 1px var(--line);
@@ -1397,47 +1631,6 @@ h3:hover .anc,
   font-weight: 600;
   letter-spacing: -0.012em;
 }
-.aside-note {
-  margin: 14px 0 0;
-  font-size: 14.5px;
-  line-height: 24px;
-  color: var(--text-3);
-  text-wrap: pretty;
-}
-.aside-note kbd {
-  vertical-align: 1px;
-}
-header + section {
-  margin-top: 56px !important;
-}
-
-.built-for {
-  display: flex;
-  align-items: baseline;
-  gap: 16px;
-  margin-top: 28px;
-  padding-top: 14px;
-  border-top: 1px solid var(--line);
-  font-size: 13px;
-  line-height: 20px;
-  color: var(--text-3);
-}
-.built-for > span {
-  flex: none;
-}
-.built-for ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px 0;
-  color: var(--text-2);
-  font-weight: 500;
-}
-.built-for li:not(:last-child)::after {
-  content: "·";
-  margin: 0 9px;
-  color: var(--line-strong);
-}
-
 .about-top {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 208px;
@@ -1603,7 +1796,8 @@ header + section {
 .kp {
   width: calc(100% - 32px);
   max-width: 580px;
-  max-height: none;
+  /* Fits what is left of the screen when a phone keyboard is open. */
+  max-height: min(520px, calc(100dvh - 14vh - 16px));
   margin: 14vh auto 0;
   padding: 0;
   border: 0;
@@ -1614,6 +1808,8 @@ header + section {
   overflow: hidden;
 }
 .kp[open] {
+  display: flex;
+  flex-direction: column;
   animation: pop 180ms var(--ease);
 }
 .kp::backdrop {
@@ -1630,16 +1826,23 @@ header + section {
 }
 .kp-in {
   display: flex;
+  flex: none;
   align-items: center;
   gap: 10px;
   height: 50px;
-  padding: 0 14px;
+  padding: 0 8px 0 14px;
   border-bottom: 1px solid var(--line);
   color: var(--text-3);
+  transition: box-shadow var(--fast);
+}
+/* The field keeps focus while the list is used, so its focus cue is a rule under the row, not a ring. */
+.kp-in:has(input:focus) {
+  box-shadow: inset 0 -2px 0 var(--accent);
 }
 .kp-in input {
   flex: 1;
   min-width: 0;
+  height: 100%;
   border: 0;
   outline: 0;
   background: none;
@@ -1652,11 +1855,48 @@ header + section {
 .kp-in input::-webkit-search-cancel-button {
   display: none;
 }
-.kp-list {
-  max-height: min(356px, 52vh);
-  padding: 6px;
+.kp-x {
+  display: grid;
+  place-items: center;
+  flex: none;
+  min-width: 44px;
+  height: 36px;
+  padding: 0 8px;
+  border-radius: var(--r-m);
+  font-size: 13px;
+  color: var(--text-2);
+  transition: background var(--fast), color var(--fast);
+}
+.kp-x:hover {
+  background: var(--bg-inset);
+  color: var(--text);
+}
+.kp-x-key {
+  font: 500 11px/1 var(--mono);
+  padding: 4px 6px 3px;
+  border: 1px solid var(--line-ui);
+  border-bottom-width: 2px;
+  border-radius: var(--r-s);
+}
+.kp-x-word {
+  display: none;
+}
+@media (hover: none) and (pointer: coarse) {
+  .kp-x-word {
+    display: inline;
+  }
+}
+.kp-body {
+  flex: 1 1 auto;
+  min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
+}
+.kp-list {
+  padding: 6px;
+}
+.kp-list[hidden] {
+  display: none;
 }
 .kp-g {
   padding: 10px 8px 4px;
@@ -1706,31 +1946,70 @@ header + section {
   background: none;
   color: var(--accent-text);
 }
+/* The fill alone is about 1.04:1 on the dark surface, so the selected row also carries an ink marker. */
 .kp-i[aria-selected="true"] {
   background: var(--bg-inset);
+  box-shadow: inset 2px 0 0 var(--sel);
+}
+.kp-i[aria-selected="true"] .hint {
+  color: var(--text-2);
 }
 .kp-empty {
-  padding: 28px 8px;
+  margin: 0;
+  padding: 28px 16px;
   text-align: center;
   font-size: 14px;
-  color: var(--text-3);
+  color: var(--text-2);
+}
+.kp-empty p {
+  margin: 0;
+}
+.kp-recover {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 16px;
+  margin-top: 14px !important;
 }
 .kp-f {
   display: flex;
+  flex: none;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 16px;
+  gap: 4px 16px;
+  min-height: 37px;
   padding: 8px 14px;
   border-top: 1px solid var(--line);
   font-size: 12px;
   color: var(--text-3);
 }
-.kp-f span {
+.kp-keys,
+.kp-keys span {
   display: flex;
   align-items: center;
   gap: 6px;
 }
-.kp-f span:last-child {
+.kp-keys {
+  gap: 16px;
+}
+.kp-status {
   margin-left: auto;
+  color: var(--text-2);
+}
+.kp-status:empty {
+  display: none;
+}
+/* Shown when the clipboard refuses: one tap or click selects the whole address. */
+.kp-copy {
+  margin-left: 6px;
+  padding: 1px 5px;
+  border-radius: var(--r-s);
+  background: var(--bg-inset);
+  font: 500 12px/18px var(--mono);
+  color: var(--text);
+  -webkit-user-select: all;
+  user-select: all;
 }
 
 /* ==========================================================================
@@ -1786,6 +2065,9 @@ header + section {
   .section {
     margin-top: 56px;
   }
+  .page-body > section:first-of-type {
+    margin-top: 32px;
+  }
   .h1 {
     font-size: 28px;
     line-height: 1.16;
@@ -1798,9 +2080,28 @@ header + section {
     font-size: 16px;
     line-height: 26px;
   }
-  .cta .txt {
-    width: 100%;
-    margin: 6px 0 0;
+  /* One cue on every row: the arrow stays at the end of the title line, the label goes. */
+  .row-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 12px;
+  }
+  .row-aside {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 10px;
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .row .go {
+    grid-column: 2;
+    grid-row: 1;
+    font-size: 15px;
+    line-height: 24px;
+  }
+  .go-l {
+    display: none;
   }
   .log > li,
   .log-wide > li {
@@ -1841,10 +2142,6 @@ header + section {
     font-size: 13px;
     line-height: 20px;
   }
-  .fact-tip {
-    left: auto;
-    right: -4px;
-  }
   .contact {
     grid-template-columns: 1fr;
     padding: 20px;
@@ -1869,6 +2166,17 @@ header + section {
   }
   .tbl table {
     min-width: 520px;
+  }
+  /* Under the table's own minimum width it always scrolls, so say so. */
+  .tbl[tabindex]::after {
+    content: "Scroll sideways for the other columns →";
+    position: sticky;
+    left: 0;
+    display: none;
+    padding-top: 6px;
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--text-3);
   }
   /* Tables that stack instead of scrolling: first cell is the heading. */
   .tbl-stack table {
@@ -1898,34 +2206,7 @@ header + section {
     grid-column: 2;
     grid-row: 1;
   }
-  .built-for {
-  display: flex;
-  align-items: baseline;
-  gap: 16px;
-  margin-top: 28px;
-  padding-top: 14px;
-  border-top: 1px solid var(--line);
-  font-size: 13px;
-  line-height: 20px;
-  color: var(--text-3);
-}
-.built-for > span {
-  flex: none;
-}
-.built-for ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px 0;
-  color: var(--text-2);
-  font-weight: 500;
-}
-.built-for li:not(:last-child)::after {
-  content: "·";
-  margin: 0 9px;
-  color: var(--line-strong);
-}
-
-.about-top {
+  .about-top {
     grid-template-columns: 1fr;
     gap: 24px;
   }
@@ -1947,9 +2228,34 @@ header + section {
     gap: 3px;
   }
   .kp {
-    margin-top: 8vh;
+    max-height: calc(100dvh - 24px);
+    margin-top: 12px;
   }
-  .kp-f span:last-child {
+}
+
+/*
+ * Where a search result for a number lands: the table row or figure is tinted
+ * and the tint fades. `.landed` is set by the palette (client-side navigation
+ * does not update :target); :target covers a pasted link.
+ */
+.landed,
+tr:target,
+figure:target {
+  animation: landed 2400ms ease-out 1;
+}
+@keyframes landed {
+  0%,
+  35% {
+    background-color: var(--accent-soft);
+    box-shadow: 0 0 0 6px var(--accent-soft);
+  }
+}
+
+@media (max-width: 552px) {
+  .tbl[tabindex]::after {
+    display: block;
+  }
+  .tbl-stack[tabindex]::after {
     display: none;
   }
 }
@@ -1961,6 +2267,11 @@ header + section {
     transition: none !important;
     animation: none !important;
     scroll-behavior: auto !important;
+  }
+  /* No fade: a steady tint while the palette's mark lasts. */
+  .landed {
+    background-color: var(--accent-soft);
+    box-shadow: 0 0 0 6px var(--accent-soft);
   }
 }
 

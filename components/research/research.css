@@ -121,7 +121,57 @@
   color: var(--text-2);
 }
 
+/* The legend is reference material, so it waits behind a disclosure under the entries. */
+.rs-key {
+  margin-top: 24px;
+  font-size: 14px;
+}
+.rs-key summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  color: var(--text-2);
+  cursor: pointer;
+  list-style: none;
+  border-radius: var(--r-s);
+  transition: color var(--fast);
+}
+.rs-key summary::-webkit-details-marker {
+  display: none;
+}
+.rs-key summary::before {
+  content: "+";
+  font-family: var(--mono);
+  color: var(--text-3);
+}
+.rs-key[open] summary::before {
+  content: "−";
+}
+.rs-key summary:hover {
+  color: var(--accent-text);
+}
+.rs-key > p {
+  max-width: 62ch;
+  margin: 8px 0 0;
+  color: var(--text-2);
+  text-wrap: pretty;
+}
+
 /* ---------- entry header ---------- */
+.rs-jump {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 18px;
+  margin: 20px 0 0;
+  font-size: 14.5px;
+  color: var(--text);
+}
+.rs-jump > span:first-child {
+  font-size: 13px;
+  color: var(--text-3);
+}
 .rs-head .eyebrow {
   gap: 8px 12px;
 }
@@ -369,12 +419,24 @@
   color: var(--text-2);
   text-align: left;
   white-space: normal;
-  pointer-events: none;
   transition: opacity var(--fast), transform 180ms var(--ease);
+}
+/* Bridges the gap to the marker, so the pointer can move onto the note without it closing. */
+.rs-tip::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 10px;
 }
 .rs-ref[data-side="below"] .rs-tip {
   top: calc(100% + 8px);
   bottom: auto;
+}
+.rs-ref[data-side="below"] .rs-tip::after {
+  top: auto;
+  bottom: 100%;
 }
 .rs-tip > b {
   display: block;
@@ -392,6 +454,10 @@
   .rs-ref:hover .rs-tip {
     display: block;
   }
+}
+/* Escape hides the note even while the marker keeps focus or the pointer is still over it. */
+.rs-ref[data-dismissed] .rs-tip {
+  display: none !important;
 }
 @starting-style {
   .rs-ref .rs-tip {
