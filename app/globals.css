@@ -2,22 +2,23 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --font-playfair: "Playfair Display", Georgia, serif;
-  --bg: #faf8f4;
-}
-
-html,
-body {
-  overflow: hidden;
-  height: 100%;
-}
-
 * {
   box-sizing: border-box;
 }
 
-/* Smooth scrolling for subpages */
-.allow-scroll {
-  overflow-y: auto;
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: #f4f2ec;
+  color: #16150f;
+}
+
+@media (prefers-color-scheme: dark) {
+  body {
+    background: #0e0e0f;
+    color: #eceae4;
+  }
 }
