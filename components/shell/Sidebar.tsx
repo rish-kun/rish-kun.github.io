@@ -1,7 +1,8 @@
 "use client";
 
-import Link from "next/link";
+import { IntentLink as Link } from "@/components/ui/IntentLink";
 import { usePathname } from "next/navigation";
+import { useId, useState } from "react";
 import type { NavGroup, NavItem } from "@/lib/nav";
 import { SmartLink } from "@/components/ui/SmartLink";
 import { SearchIcon } from "@/components/ui/Icons";
@@ -13,30 +14,42 @@ export interface ActivityData {
   total: number;
 }
 
-interface Props {
+export interface SidebarData {
   nav: NavGroup[];
   activity: ActivityData;
   name: string;
   place: string;
-  /** Hide the name block (the mobile drawer renders its own header). */
-  bare?: boolean;
+  resume: string;
+  mailto: string;
+}
+
+interface Props extends SidebarData {
+  /** The mobile drawer: no name block, a Resume and Email row first, larger targets, collapsed sub-lists. */
+  drawer?: boolean;
 }
 
 const clean = (p: string) => (p.endsWith("/") ? p : `${p}/`);
 
-function isCurrent(item: NavItem, pathname: string): boolean {
-  if (item.href.includes("#") || !item.href.startsWith("/")) return false;
-  if (item.href === pathname) return true;
-  // A parent stays lit for children that are not listed under it.
-  if (item.children && item.href !== "/" && pathname.startsWith(item.href)) {
-    return !item.children.some((c) => c.href === pathname);
-  }
-  return false;
+/**
+ * "page" is this exact page and the only state that gets aria-current.
+ * "section" is a parent whose section the reader is in (a project page under
+ * Projects), shown differently so the two are never confused.
+ */
+function stateOf(item: NavItem, pathname: string): "page" | "section" | undefined {
+  if (item.href.includes("#") || !item.href.startsWith("/")) return undefined;
+  if (item.href === pathname) return "page";
+  if (item.children && item.href !== "/" && pathname.startsWith(item.href)) return "section";
+  return undefined;
 }
 
 function NavLink({ item, pathname }: { item: NavItem; pathname: string }) {
+  const state = stateOf(item, pathname);
   return (
-    <SmartLink href={item.href} aria-current={isCurrent(item, pathname) ? "page" : undefined}>
+    <SmartLink
+      href={item.href}
+      aria-current={state === "page" ? "page" : undefined}
+      data-section={state === "section" ? "" : undefined}
+    >
       <span>{item.label}</span>
       {item.count !== undefined && (
         <span className="count" aria-label={`${item.count} in total`}>
@@ -52,6 +65,38 @@ function NavLink({ item, pathname }: { item: NavItem; pathname: string }) {
   );
 }
 
+/** A drawer row with a sub-list: the link, and a button that shows or hides the list. */
+function Collapsible({ item, pathname }: { item: NavItem; pathname: string }) {
+  const id = useId();
+  const [open, setOpen] = useState(() => stateOf(item, pathname) !== undefined);
+  return (
+    <li>
+      <div className="nav-row">
+        <NavLink item={item} pathname={pathname} />
+        <button
+          type="button"
+          className="nav-tog"
+          aria-expanded={open}
+          aria-controls={id}
+          aria-label={`${open ? "Hide" : "Show"} pages under ${item.label}`}
+          onClick={() => setOpen((v) => !v)}
+        >
+          <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+            <path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
+      </div>
+      <ul className="sub" id={id} hidden={!open}>
+        {item.children!.map((child) => (
+          <li key={child.href}>
+            <NavLink item={child} pathname={pathname} />
+          </li>
+        ))}
+      </ul>
+    </li>
+  );
+}
+
 export function Ident({ name, place }: { name: string; place: string }) {
   return (
     <Link href="/" className="ident" aria-label={`${name}, home`}>
@@ -64,42 +109,74 @@ export function Ident({ name, place }: { name: string; place: string }) {
   );
 }
 
-/** Everything inside the sidebar. Rendered in the desktop column and in the mobile drawer. */
-export function Sidebar({ nav, activity, name, place, bare }: Props) {
+/** ⌘K on Apple devices, Ctrl K elsewhere; <html data-os> is set before paint (lib/theme.ts). */
+export function ModK() {
+  return (
+    <kbd aria-hidden="true">
+      <span className="k-mac">⌘K</span>
+      <span className="k-other">Ctrl K</span>
+    </kbd>
+  );
+}
+
+/** Everything inside the sidebar. Rendered in the desktop column and, once opened, in the mobile drawer. */
+export function Sidebar({ nav, activity, name, place, resume, mailto, drawer }: Props) {
   const pathname = clean(usePathname() || "/");
   const palette = usePalette();
   const max = Math.max(1, ...activity.bars.map((b) => b.total));
+  const total = activity.total.toLocaleString("en-US");
 
   return (
     <>
-      {!bare && <Ident name={name} place={place} />}
-      <button type="button" className="search" onClick={() => palette.open()} aria-keyshortcuts="Meta+K Control+K /">
+      {!drawer && <Ident name={name} place={place} />}
+      {drawer && (
+        <div className="drawer-pri">
+          <SmartLink className="btn btn-primary" href={resume}>
+            Resume (PDF)
+          </SmartLink>
+          <SmartLink className="btn" href={mailto}>
+            Email me
+          </SmartLink>
+        </div>
+      )}
+      <button
+        type="button"
+        className="search"
+        onClick={() => palette.open()}
+        onPointerEnter={palette.warm}
+        onFocus={palette.warm}
+        aria-keyshortcuts="Meta+K Control+K"
+      >
         <SearchIcon />
         <span>Search everything</span>
-        <kbd aria-hidden="true">⌘K</kbd>
+        <ModK />
       </button>
 
-      <nav className="nav" aria-label="Site">
+      <nav className={drawer ? "nav nav-drawer" : "nav"} aria-label={drawer ? "Site menu" : "Site"}>
         {nav.map((group, gi) => (
-          <div key={group.title ?? gi}>
-            {group.title && <h2>{group.title}</h2>}
-            <ul>
-              {group.items.map((item) => (
-                <li key={item.href}>
-                  <NavLink item={item} pathname={pathname} />
-                  {item.children && item.children.length > 0 && (
-                    <ul className="sub">
-                      {item.children.map((child) => (
-                        <li key={child.href}>
-                          <NavLink item={child} pathname={pathname} />
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </div>
+          <ul key={gi}>
+            {group.items
+              // The drawer already has Resume in its first row.
+              .filter((item) => !(drawer && item.ext))
+              .map((item) =>
+                drawer && item.children?.length ? (
+                  <Collapsible key={item.href} item={item} pathname={pathname} />
+                ) : (
+                  <li key={item.href}>
+                    <NavLink item={item} pathname={pathname} />
+                    {item.children && item.children.length > 0 && (
+                      <ul className="sub">
+                        {item.children.map((child) => (
+                          <li key={child.href}>
+                            <NavLink item={child} pathname={pathname} />
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </li>
+                ),
+              )}
+          </ul>
         ))}
       </nav>
 
@@ -107,14 +184,19 @@ export function Sidebar({ nav, activity, name, place, bare }: Props) {
         <Link
           href="/now/#activity"
           className="act"
-          aria-label={`${activity.total.toLocaleString("en-US")} commits in the last ${activity.bars.length} months. See the commit timeline.`}
+          aria-label={`Commit timeline: ${total} commits in the latest ${activity.bars.length} months. Open the full timeline.`}
         >
+          <span className="act-h" aria-hidden="true">
+            <span>Commit timeline</span>
+            <span className="arr">→</span>
+          </span>
           <span className="act-bars" aria-hidden="true">
             {activity.bars.map((b, i) => (
               <i
                 key={b.label}
                 className={i === activity.bars.length - 1 ? "cur" : undefined}
-                style={{ height: `${Math.max(7, (b.total / max) * 100)}%` }}
+                // Linear, with no floor: a month too small to draw shows the baseline tick only.
+                style={{ height: `${(b.total / max) * 100}%` }}
                 title={`${b.label}: ${b.total.toLocaleString("en-US")}`}
               />
             ))}
@@ -125,7 +207,7 @@ export function Sidebar({ nav, activity, name, place, bare }: Props) {
             ))}
           </span>
           <p aria-hidden="true">
-            <b>{activity.total.toLocaleString("en-US")}</b> commits · last {activity.bars.length} months
+            <b>{total}</b> commits · latest {activity.bars.length} months
           </p>
         </Link>
         <ThemeSwitch />

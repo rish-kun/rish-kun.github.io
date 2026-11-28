@@ -1,17 +1,48 @@
 "use client";
 
+import { IntentLink as Link } from "@/components/ui/IntentLink";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { highlight, searchIndex } from "@/lib/search/match";
 import type { SearchItem } from "@/lib/search/types";
 import { setTheme } from "@/lib/theme";
 import { SearchIcon } from "@/components/ui/Icons";
+import type { IndexStatus } from "./PaletteProvider";
 
 interface Props {
   open: boolean;
   onClose: () => void;
   index: SearchItem[] | null;
+  status: IndexStatus;
+  onRetry: () => void;
   initialQuery: string;
+}
+
+/** What the footer says after an action. `copy` is text the reader can select when the clipboard refused it. */
+interface Notice {
+  text: string;
+  copy?: string;
+}
+
+/**
+ * Client-side navigation does not update :target, so the palette marks the
+ * element itself once it is on the page. The mark is a short fade (a steady
+ * tint when motion is reduced) and removes itself.
+ */
+function markTarget(href: string) {
+  const [path, hash] = href.split("#");
+  if (!hash) return;
+  let tries = 0;
+  const look = () => {
+    const el = window.location.pathname === path ? document.getElementById(hash) : null;
+    if (el) {
+      el.classList.add("landed");
+      window.setTimeout(() => el.classList.remove("landed"), 2600);
+    } else if (++tries < 40) {
+      window.setTimeout(look, 100);
+    }
+  };
+  window.setTimeout(look, 60);
 }
 
 function Marked({ text, query }: { text: string; query: string }) {
@@ -23,18 +54,18 @@ function Marked({ text, query }: { text: string; query: string }) {
 }
 
 /**
- * The ⌘K dialog. A native <dialog> gives the focus trap, Esc and the top
+ * The search dialog. A native <dialog> gives the focus trap, Esc and the top
  * layer; the list follows the ARIA combobox pattern, so focus stays in the
  * input while the arrows move the selection.
  */
-export function CommandPalette({ open, onClose, index, initialQuery }: Props) {
+export function CommandPalette({ open, onClose, index, status, onRetry, initialQuery }: Props) {
   const router = useRouter();
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(0);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<Notice | null>(null);
 
   useEffect(() => {
     const el = dialog.current;
@@ -62,11 +93,15 @@ export function CommandPalette({ open, onClose, index, initialQuery }: Props) {
   const run = (item: SearchItem) => {
     if (item.action === "copy-email") {
       const email = item.subtitle ?? "";
+      const failed = () => setNotice({ text: "Couldn’t copy. Select the address:", copy: email });
+      if (!navigator.clipboard) return failed();
       void navigator.clipboard
-        ?.writeText(email)
-        .then(() => setNotice("Copied to the clipboard"))
-        .catch(() => setNotice(email));
-      window.setTimeout(onClose, 900);
+        .writeText(email)
+        .then(() => {
+          setNotice({ text: "Email address copied" });
+          window.setTimeout(onClose, 1100);
+        })
+        .catch(failed);
       return;
     }
     if (item.action?.startsWith("theme-")) {
@@ -79,10 +114,14 @@ export function CommandPalette({ open, onClose, index, initialQuery }: Props) {
     onClose();
     if (/^https?:\/\//.test(href) || /\.pdf$/.test(href)) window.open(href, "_blank", "noopener,noreferrer");
     else if (href.startsWith("mailto:")) window.location.href = href;
-    else router.push(href);
+    else {
+      router.push(href);
+      if (item.group === "Numbers") markTarget(href);
+    }
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    // Only the keys that move the selection are taken; Home, End and the rest keep working on the text.
     const last = flat.length - 1;
     if (e.key === "ArrowDown") {
       e.preventDefault();
@@ -90,17 +129,19 @@ export function CommandPalette({ open, onClose, index, initialQuery }: Props) {
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
       setSelected((s) => (s <= 0 ? last : s - 1));
-    } else if (e.key === "Home" && flat.length) {
-      e.preventDefault();
-      setSelected(0);
-    } else if (e.key === "End" && flat.length) {
-      e.preventDefault();
-      setSelected(last);
     } else if (e.key === "Enter" && active) {
       e.preventDefault();
       run(active);
     }
   };
+
+  const count = flat.length;
+  const summary =
+    status === "ready" && index
+      ? query.trim()
+        ? `${count} ${count === 1 ? "result" : "results"}`
+        : `${index.length} entries, indexed at build`
+      : "";
 
   return (
     <dialog
@@ -121,12 +162,13 @@ export function CommandPalette({ open, onClose, index, initialQuery }: Props) {
           onChange={(e) => {
             setQuery(e.target.value);
             setSelected(0);
+            setNotice(null);
           }}
           onKeyDown={onKeyDown}
           placeholder="Search projects, research, numbers…"
           aria-label="Search projects, research and numbers"
           role="combobox"
-          aria-expanded="true"
+          aria-expanded={count > 0}
           aria-controls="kp-list"
           aria-autocomplete="list"
           aria-activedescendant={active ? `kp-${active.id}` : undefined}
@@ -135,58 +177,100 @@ export function CommandPalette({ open, onClose, index, initialQuery }: Props) {
           spellCheck={false}
           enterKeyHint="go"
         />
-        <kbd aria-hidden="true">esc</kbd>
+        <button type="button" className="kp-x" onClick={onClose} aria-label="Close search">
+          <span className="kp-x-key" aria-hidden="true">
+            esc
+          </span>
+          <span className="kp-x-word" aria-hidden="true">
+            Close
+          </span>
+        </button>
       </div>
 
-      <div className="kp-list" id="kp-list" role="listbox" aria-label="Results" ref={list}>
-        {!index && <p className="kp-empty">Loading the index…</p>}
-        {index && flat.length === 0 && (
-          <p className="kp-empty">Nothing matches “{query}”. Try a project name, a tool, or a number.</p>
+      <div className="kp-body">
+        {status !== "ready" && status !== "error" && (
+          <p className="kp-empty" role="status">
+            Loading the search index…
+          </p>
         )}
-        {groups.map((g) => (
-          <div key={g.group} role="group" aria-label={g.group}>
-            <div className="kp-g" aria-hidden="true">
-              {g.group}
-            </div>
-            {g.items.map((item) => (
-              <div
-                key={item.id}
-                id={`kp-${item.id}`}
-                data-id={item.id}
-                data-group={item.group}
-                className="kp-i"
-                role="option"
-                aria-selected={item.id === active?.id}
-                onPointerMove={() => {
-                  const i = flat.indexOf(item);
-                  if (i !== selected) setSelected(i);
-                }}
-                onClick={() => run(item)}
-              >
-                <b>
-                  <Marked text={item.title} query={query} />
-                </b>
-                {item.subtitle && (
-                  <span className="sub">
-                    <Marked text={item.subtitle} query={query} />
-                  </span>
-                )}
-                {item.hint && <span className="hint">{item.hint}</span>}
-              </div>
-            ))}
+        {status === "error" && (
+          <div className="kp-empty" role="alert">
+            <p>The search index didn’t load.</p>
+            <p className="kp-recover">
+              <button type="button" className="btn" onClick={onRetry}>
+                Try again
+              </button>
+              <Link className="lnk" href="/projects/" onClick={onClose}>
+                Projects
+              </Link>
+              <Link className="lnk" href="/research/" onClick={onClose}>
+                Research
+              </Link>
+            </p>
           </div>
-        ))}
+        )}
+        {status === "ready" && count === 0 && (
+          <p className="kp-empty" role="status">
+            Nothing matches “{query}”. Try a project name, a tool, or a number.
+          </p>
+        )}
+        <div className="kp-list" id="kp-list" role="listbox" aria-label="Results" ref={list} hidden={count === 0}>
+          {groups.map((g) => (
+            <div key={g.group} role="group" aria-label={g.group}>
+              <div className="kp-g" aria-hidden="true">
+                {g.group}
+              </div>
+              {g.items.map((item) => (
+                <div
+                  key={item.id}
+                  id={`kp-${item.id}`}
+                  data-id={item.id}
+                  data-group={item.group}
+                  className="kp-i"
+                  role="option"
+                  aria-selected={item.id === active?.id}
+                  onPointerMove={() => {
+                    const i = flat.indexOf(item);
+                    if (i !== selected) setSelected(i);
+                  }}
+                  onClick={() => run(item)}
+                >
+                  <b>
+                    <Marked text={item.title} query={query} />
+                  </b>
+                  {item.subtitle && (
+                    <span className="sub">
+                      <Marked text={item.subtitle} query={query} />
+                    </span>
+                  )}
+                  {item.hint && <span className="hint">{item.hint}</span>}
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
       </div>
 
       <div className="kp-f">
-        <span>
-          <kbd>↑</kbd>
-          <kbd>↓</kbd> move
+        <span className="kp-keys" aria-hidden="true">
+          <span>
+            <kbd>↑</kbd>
+            <kbd>↓</kbd> move
+          </span>
+          <span>
+            <kbd>↵</kbd> open
+          </span>
         </span>
-        <span>
-          <kbd>↵</kbd> open
+        <span className="kp-status" role="status">
+          {notice ? (
+            <>
+              {notice.text}
+              {notice.copy && <span className="kp-copy">{notice.copy}</span>}
+            </>
+          ) : (
+            summary
+          )}
         </span>
-        <span role="status">{notice ?? (index ? `${index.length} entries, indexed at build` : "")}</span>
       </div>
     </dialog>
   );

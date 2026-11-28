@@ -1,19 +1,17 @@
 "use client";
 
-import Link from "next/link";
+import { IntentLink as Link } from "@/components/ui/IntentLink";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CloseIcon, MenuIcon, SearchIcon } from "@/components/ui/Icons";
 import { usePalette } from "@/components/palette/PaletteProvider";
-import { Ident } from "./Sidebar";
+import { Ident, Sidebar, type SidebarData } from "./Sidebar";
 
 interface Props {
   titles: Record<string, string>;
-  name: string;
-  place: string;
   links: { label: string; href: string; external?: boolean }[];
-  /** The sidebar, rendered again inside the mobile drawer. */
-  drawer: ReactNode;
+  /** What the mobile drawer shows. It is rendered the first time the menu opens, not in the page HTML. */
+  sidebar: SidebarData;
 }
 
 function crumbsFor(pathname: string, titles: Record<string, string>) {
@@ -25,27 +23,41 @@ function crumbsFor(pathname: string, titles: Record<string, string>) {
     href += `${part}/`;
     out.push({ href, title: titles[href] ?? part });
   }
+  // An address with no page behind it. The exported 404 is rendered once for every such address,
+  // so the breadcrumb says the same thing there and in the browser instead of echoing the path.
+  if (!titles[href]) return [{ href, title: "Page not found" }];
   return out;
 }
 
 /** Sticky bar: breadcrumb and profile links on desktop; name, search and menu on phones. */
-export function TopBar({ titles, name, place, links, drawer }: Props) {
+export function TopBar({ titles, links, sidebar }: Props) {
   const raw = usePathname() || "/";
   const pathname = raw.endsWith("/") ? raw : `${raw}/`;
   const palette = usePalette();
   const dialog = useRef<HTMLDialogElement>(null);
+  const closeBtn = useRef<HTMLButtonElement>(null);
+  const [open, setOpen] = useState(false);
+  const [used, setUsed] = useState(false);
   const crumbs = crumbsFor(pathname, titles);
 
-  // Navigating closes the drawer.
+  // The native dialog traps focus and returns it to the Menu button when it closes.
   useEffect(() => {
-    if (dialog.current?.open) dialog.current.close();
-  }, [pathname]);
+    const el = dialog.current;
+    if (!el) return;
+    if (open && !el.open) {
+      el.showModal();
+      closeBtn.current?.focus();
+    } else if (!open && el.open) {
+      el.close();
+    }
+  }, [open]);
 
-  const close = () => dialog.current?.close();
+  // Navigating closes the drawer.
+  useEffect(() => setOpen(false), [pathname]);
 
   return (
     <header className="bar">
-      <Ident name={name} place={place} />
+      <Ident name={sidebar.name} place={sidebar.place} />
       <nav className="crumbs" aria-label="Breadcrumb">
         {crumbs.map((c, i) =>
           i === crumbs.length - 1 ? (
@@ -69,7 +81,14 @@ export function TopBar({ titles, name, place, links, drawer }: Props) {
         ))}
       </nav>
       <div className="mob">
-        <button type="button" className="icon-btn" aria-label="Search everything" onClick={() => palette.open()}>
+        <button
+          type="button"
+          className="icon-btn"
+          aria-label="Search everything"
+          onClick={() => palette.open()}
+          onPointerDown={palette.warm}
+          onFocus={palette.warm}
+        >
           <SearchIcon size={17} />
         </button>
         <button
@@ -77,7 +96,11 @@ export function TopBar({ titles, name, place, links, drawer }: Props) {
           className="icon-btn"
           aria-label="Open menu"
           aria-haspopup="dialog"
-          onClick={() => dialog.current?.showModal()}
+          aria-expanded={open}
+          onClick={() => {
+            setUsed(true);
+            setOpen(true);
+          }}
         >
           <MenuIcon />
         </button>
@@ -87,20 +110,22 @@ export function TopBar({ titles, name, place, links, drawer }: Props) {
         ref={dialog}
         className="drawer"
         aria-label="Menu"
+        onClose={() => setOpen(false)}
         onClick={(e) => {
-          // A click on the backdrop lands on the dialog itself; a click on any link closes too.
+          // A click on the backdrop lands on the dialog itself. Any link closes the menu too,
+          // including one to a heading on the page that is already open, and so does Search.
           const t = e.target as HTMLElement;
-          if (t === dialog.current || t.closest("a, .search")) close();
+          if (t === dialog.current || t.closest("a, .search")) setOpen(false);
         }}
       >
         <div className="side-inner">
           <div className="drawer-head">
-            <Ident name={name} place={place} />
-            <button type="button" className="icon-btn" aria-label="Close menu" onClick={close}>
+            <Ident name={sidebar.name} place={sidebar.place} />
+            <button ref={closeBtn} type="button" className="icon-btn" aria-label="Close menu" onClick={() => setOpen(false)}>
               <CloseIcon />
             </button>
           </div>
-          {drawer}
+          {used && <Sidebar {...sidebar} drawer />}
         </div>
       </dialog>
     </header>

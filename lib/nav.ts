@@ -13,17 +13,17 @@ export interface NavItem {
 }
 
 export interface NavGroup {
-  title?: string;
   items: NavItem[];
 }
 
-/** How many research entries the sidebar lists before "All entries" is the only way in. */
+/** How many research entries the sidebar lists under Research. */
 const RESEARCH_IN_NAV = 5;
 
 /**
- * The sidebar, built from the content files. Pinned projects and the
- * newest research entries appear on their own; a group with nothing in it
- * collapses to its single link.
+ * The sidebar, built from the content files. Every top-level row is a real
+ * destination (Projects, Research and About are links, not headings); pinned
+ * projects and the newest research entries are listed under their section.
+ * Groups only add a little space between them.
  */
 export function buildNav(): NavGroup[] {
   return [
@@ -34,7 +34,6 @@ export function buildNav(): NavGroup[] {
       ],
     },
     {
-      title: "Work",
       items: [
         {
           label: "Projects",
@@ -45,10 +44,9 @@ export function buildNav(): NavGroup[] {
       ],
     },
     {
-      title: "Research",
       items: [
         {
-          label: "All entries",
+          label: "Research",
           href: "/research/",
           count: research.length || undefined,
           children: research
@@ -58,11 +56,15 @@ export function buildNav(): NavGroup[] {
       ],
     },
     {
-      title: "About",
       items: [
-        { label: "About me", href: "/about/" },
-        { label: "Experience", href: "/about/#experience" },
-        { label: "Contact", href: "/about/#contact" },
+        {
+          label: "About",
+          href: "/about/",
+          children: [
+            { label: "Experience", href: "/about/#experience" },
+            { label: "Contact", href: "/about/#contact" },
+          ],
+        },
         { label: "Resume", href: site.resume, ext: "PDF ↗" },
       ],
     },
@@ -76,7 +78,7 @@ export function routeTitles(): Record<string, string> {
     "/now/": "Now",
     "/projects/": "Projects",
     "/research/": "Research",
-    "/about/": "About me",
+    "/about/": "About",
   };
   for (const p of projects) titles[projectHref(p.slug)] = p.name;
   for (const e of research) titles[researchHref(e.slug)] = e.title;

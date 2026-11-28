@@ -4,23 +4,24 @@ import { Instrument_Sans, Geist_Mono } from "next/font/google";
 import { site, mailto } from "@/content/site";
 import { rootMetadata } from "@/lib/metadata";
 import { buildNav, routeTitles } from "@/lib/nav";
-import { themeScript } from "@/lib/theme";
+import { CANVAS, themeScript } from "@/lib/theme";
 import { getTimeline, lastMonths, monthLabel } from "@/lib/timeline";
 import { PaletteProvider } from "@/components/palette/PaletteProvider";
 import { Footer } from "@/components/shell/Footer";
-import { Sidebar, type ActivityData } from "@/components/shell/Sidebar";
+import { Sidebar, type ActivityData, type SidebarData } from "@/components/shell/Sidebar";
 import { TopBar } from "@/components/shell/TopBar";
 import "./globals.css";
 
 const sans = Instrument_Sans({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
-const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono", display: "swap" });
+// Mono only sets small labels and numbers, so it is not preloaded: it swaps in without competing with the text face.
+const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono", display: "swap", preload: false });
 
 export const metadata = rootMetadata;
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#0e0f11" },
+    { media: "(prefers-color-scheme: light)", color: CANVAS.light },
+    { media: "(prefers-color-scheme: dark)", color: CANVAS.dark },
   ],
 };
 
@@ -32,7 +33,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     total: months.reduce((n, m) => n + m.total, 0),
   };
   const nav = buildNav();
-  const sidebar = { nav, activity, name: site.name, place: site.focus };
+  const sidebar: SidebarData = { nav, activity, name: site.name, place: site.focus, resume: site.resume, mailto };
 
   return (
     <html lang="en" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
@@ -53,16 +54,16 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             <div className="main">
               <TopBar
                 titles={routeTitles()}
-                name={site.name}
-                place={site.focus}
                 links={[
                   { label: "GitHub", href: site.github.href, external: true },
                   { label: "LinkedIn", href: site.linkedin.href, external: true },
                   { label: "Email", href: mailto },
                 ]}
-                drawer={<Sidebar {...sidebar} bare />}
+                sidebar={sidebar}
               />
-              <main id="content">{children}</main>
+              <main id="content" tabIndex={-1}>
+                {children}
+              </main>
               <Footer />
             </div>
           </div>
