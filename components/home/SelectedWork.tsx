@@ -1,7 +1,7 @@
 import { home } from "@/content/site";
 import { getProject, projectHref, type Project } from "@/content/projects";
 import { projectFigures } from "@/components/figures";
-import { MetaLine, MoreLink, PrivateMark, QuietLink, RichText, Section, Stats, TitleLink } from "@/components/ui";
+import { MetaLine, MoreLink, PrivateMark, QuietLink, RichText, OpenerSection, Stats, TitleLink } from "@/components/ui";
 import s from "./home.module.css";
 
 const meta = (p: Project) => [p.kind, p.stack.slice(0, 3).join(", "), p.year];
@@ -11,10 +11,11 @@ export function SelectedWork({ number }: { number: string }) {
   const [lead, ...briefs] = home.selectedWork.map(getProject);
   const LeadFigure = projectFigures[lead.slug];
   return (
-    <Section
+    <OpenerSection
       id="work"
       number={number}
-      title={home.sections.work.title}
+      label={home.sections.work.label}
+      title={<RichText>{home.sections.work.title}</RichText>}
       note={home.sections.work.note}
       more={{ label: "All projects", href: "/projects/" }}
     >
@@ -56,6 +57,6 @@ export function SelectedWork({ number }: { number: string }) {
           })}
         </div>
       </div>
-    </Section>
+    </OpenerSection>
   );
 }

@@ -24,7 +24,7 @@ import { ContactBlock } from "@/components/site/ContactBlock";
 export const metadata: Metadata = {
   title: "About",
   description:
-    "Rishit Verma: grew up in Tokyo, studying computer science at BITS Pilani (2024–2028). Experience, skills, education and résumé.",
+    "I work on backend services, the infrastructure around them, and AI agents with guardrails and evals. Experience, skills, education and résumé.",
   alternates: { canonical: "/about/" },
 };
 
@@ -53,7 +53,7 @@ export default function AboutPage() {
       {/* The piece: facts in the margin, text in the measure, evidence notes beside it. */}
       <Wrap>
         <Grid className="gap-y-10 pb-14 md:pb-22">
-          <aside className="col-margin max-md:order-last" aria-label="At a glance">
+          <aside className="col-margin" aria-label="At a glance">
             <div className="md:sticky md:top-6">
               <Facts
                 items={[
@@ -72,6 +72,18 @@ export default function AboutPage() {
               <div className="mt-5">
                 <ResumeButton />
               </div>
+              <ul className="mt-3 flex gap-x-5 text-sm">
+                <li>
+                  <QuietLink href={contact.github.href} className="inline-block py-1.5">
+                    {contact.github.label}
+                  </QuietLink>
+                </li>
+                <li>
+                  <QuietLink href={contact.linkedin.href} className="inline-block py-1.5">
+                    {contact.linkedin.label}
+                  </QuietLink>
+                </li>
+              </ul>
             </div>
           </aside>
 

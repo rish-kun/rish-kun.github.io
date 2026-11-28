@@ -1,16 +1,17 @@
 import { home } from "@/content/site";
 import { formatResearchDate, research, researchHref, typeLabel } from "@/content/research";
-import { EntryRow, Rows, Section, StatusMark } from "@/components/ui";
+import { EntryRow, Rows, OpenerSection, StatusMark, RichText } from "@/components/ui";
 
 /** The latest three entries. With none published the section is left out entirely. */
 export function LatestResearch({ number }: { number: string }) {
   const latest = research.slice(0, 3);
   if (latest.length === 0) return null;
   return (
-    <Section
+    <OpenerSection
       id="research"
       number={number}
-      title={home.sections.research.title}
+      label={home.sections.research.label}
+      title={<RichText>{home.sections.research.title}</RichText>}
       note={home.sections.research.note}
       more={{ label: "Research index", href: "/research/" }}
     >
@@ -31,6 +32,6 @@ export function LatestResearch({ number }: { number: string }) {
           />
         ))}
       </Rows>
-    </Section>
+    </OpenerSection>
   );
 }

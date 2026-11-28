@@ -14,8 +14,13 @@
   --ink-2: #45474d;
   --ink-3: #696b71;
   --rule: #ddddd6;
-  --accent: #b93819;
-  --accent-wash: #f5e8e1;
+  --accent: #2238c4; /* cobalt: the one strong colour */
+  --accent-wash: #e6e9fa;
+  /* the stage on Home: cobalt ground, cream stipple */
+  --stage: #2238c4;
+  --stage-dot: #f4ecd6;
+  --stage-ink: #f8f3e4;
+  --stage-shadow: 0 1px 0 rgb(6 10 40 / 0.25), 0 22px 44px -22px rgb(6 10 40 / 0.6);
 
   --pad: 40px; /* page side padding */
   --gap: 24px; /* grid gutter */
@@ -37,8 +42,12 @@
   --ink-2: #b6b7ba;
   --ink-3: #8f9196;
   --rule: #2b2c30;
-  --accent: #ff8a63;
-  --accent-wash: #2a1a14;
+  --accent: #9aa9ff;
+  --accent-wash: #1a2040;
+  --stage: #151c4a;
+  --stage-dot: #8e9dff;
+  --stage-ink: #e9ecff;
+  --stage-shadow: 0 0 0 1px rgb(154 169 255 / 0.16), 0 22px 44px -22px rgb(0 0 0 / 0.8);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -49,8 +58,12 @@
     --ink-2: #b6b7ba;
     --ink-3: #8f9196;
     --rule: #2b2c30;
-    --accent: #ff8a63;
-    --accent-wash: #2a1a14;
+    --accent: #9aa9ff;
+    --accent-wash: #1a2040;
+    --stage: #151c4a;
+    --stage-dot: #8e9dff;
+    --stage-ink: #e9ecff;
+    --stage-shadow: 0 0 0 1px rgb(154 169 255 / 0.16), 0 22px 44px -22px rgb(0 0 0 / 0.8);
   }
 }
 @media (max-width: 759px) {
@@ -517,6 +530,68 @@
     }
     .sec-head .more {
       margin-top: 0;
+    }
+  }
+
+  /* ── Opener: large headline left, short supporting copy right (front page) ── */
+  .opener {
+    border-top: 1px solid var(--ink);
+    padding: 18px 0 clamp(56px, 7vw, 88px);
+  }
+  .opener-eyebrow {
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+  }
+  .opener-eyebrow .mono {
+    color: var(--accent);
+    font-weight: 500;
+  }
+  .opener-head {
+    margin-top: clamp(20px, 2.6vw, 36px);
+    margin-bottom: clamp(28px, 3.6vw, 48px);
+    row-gap: 14px;
+    align-items: end;
+  }
+  .opener-title {
+    grid-column: 1 / -1;
+    font-family: var(--font-serif), Georgia, serif;
+    font-weight: 380;
+    font-size: clamp(1.875rem, 1.2rem + 2.7vw, 3rem);
+    line-height: 1.06;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+    max-width: 16em;
+  }
+  .opener-title em {
+    font-style: italic;
+    font-weight: 350;
+  }
+  .opener-side {
+    grid-column: 1 / -1;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--ink-2);
+    text-wrap: pretty;
+  }
+  .opener-side .more {
+    margin-top: 6px;
+  }
+  @media (min-width: 760px) {
+    .opener-title {
+      grid-column: 1 / 9;
+    }
+    .opener-side {
+      grid-column: 9 / 13;
+      padding-bottom: 0.35em;
+    }
+  }
+  @media (min-width: 1040px) {
+    .opener-side {
+      grid-column: 10 / 13;
     }
   }
 

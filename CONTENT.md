@@ -6,13 +6,21 @@ components only lay it out. To change the site, edit one content file, run
 
 | I want to…                        | Edit                                   |
 | --------------------------------- | -------------------------------------- |
-| change my intro, "Right now", nav, contact links | `content/site.ts`       |
+| change my headline, "currently" line, intro, "Right now", nav, contact links | `content/site.ts` |
+| change the three interface cards on the home stage | `content/stage.ts` (sample data is marked; keep it marked) |
 | add or edit a project             | `content/projects.ts`                  |
 | add or edit a role                | `content/experience.ts`                |
 | change About text, skills, education | `content/about.ts`                  |
 | publish a research entry          | `content/research/` (see below)        |
 | refresh the bundled commit data   | `content/data/timeline.json`           |
 | replace the résumé                | `public/resume.pdf` (no phone number)  |
+
+## Headlines
+
+Headlines are about the present: what I build and what I am working on now.
+Background (Tokyo, school) goes lower on About, never in a headline. The site
+does not state availability; there is a TODO for it at the top of `home` in
+`content/site.ts`.
 
 ## Inline text ("rich" fields)
 

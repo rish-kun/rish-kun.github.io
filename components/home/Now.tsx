@@ -1,5 +1,5 @@
 import { home, timelineUrl } from "@/content/site";
-import { Section } from "@/components/ui";
+import { OpenerSection, RichText } from "@/components/ui";
 import { bundledTimeline, lastMonths, monthTotals } from "@/lib/timeline";
 import { CommitLedger } from "./CommitLedger";
 import s from "./home.module.css";
@@ -7,7 +7,8 @@ import s from "./home.module.css";
 export function Now({ number }: { number: string }) {
   const bars = lastMonths(monthTotals(bundledTimeline), 8);
   return (
-    <Section id="now" number={number} title={home.sections.now.title} note={home.sections.now.note}>
+    <OpenerSection id="now" number={number} label={home.sections.now.label}
+      title={<RichText>{home.sections.now.title}</RichText>} note={home.sections.now.note}>
       <div className={s.now}>
         <ul className={s.nowList}>
           {home.now.map((item) => (
@@ -21,6 +22,6 @@ export function Now({ number }: { number: string }) {
           <CommitLedger initial={bars} src={timelineUrl} />
         </div>
       </div>
-    </Section>
+    </OpenerSection>
   );
 }

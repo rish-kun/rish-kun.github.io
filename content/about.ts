@@ -6,17 +6,19 @@ import type { Note } from "./site";
 
 export const about = {
   kicker: "About",
-  /** The part in *asterisks* is set in italic. */
-  title: "I grew up in Tokyo and study computer science *in Pilani*.",
+  /** Present tense: what I work on. The part in *asterisks* is set in italic. */
+  title: "I work on backend services, the infrastructure around them, and AI agents kept in check by *rules and evals*.",
   standfirst:
-    "I focus on backend services, the deployment and observability infrastructure around them, and AI agents constrained by deterministic rules and offline evals.",
+    "Right now that means running the backends behind BITS Pilani’s fests, building developer tooling and evaluated agents, and exploring agentic engineering and MLOps. I’m a computer science student at BITS Pilani, class of 2028.",
 
+  /** The first heading is for screen readers only; the text follows the standfirst directly. */
   sections: [
     {
-      heading: "Tokyo to Pilani",
+      heading: "What I work on",
       paragraphs: [
-        "I grew up in Tokyo and finished school there in 2024. The same year I moved to Pilani, in Rajasthan, to start a B.E. in computer science at BITS, where I’ll be until 2028.",
+        "I focus on backend services, the deployment and observability infrastructure around them, and AI agents constrained by deterministic rules and offline evals.",
         "At university I run backend infrastructure for BITS Pilani’s cultural and technical fests through the Department of Visual Media.[^1] I also work on the university’s administrative systems, including the hostel allocation portal,[^2] the Student Welfare Division portal redesign, and internal ERP and complaints workflows.",
+        "My own recent work is developer tooling and evaluated agents: [claude-tracker](/projects/claude-tracker/), a team Claude Code usage tracker in Rust and Go; [semantic-cache](/projects/semantic-cache/), a C++20 semantic cache with SIMD search; and a [self-evolving agent harness](/projects/agent-harness/). Right now I’m exploring agentic engineering and MLOps.",
       ],
     },
     {
@@ -24,7 +26,12 @@ export const about = {
       paragraphs: [
         "I prefer systems you can verify from code and tests: explicit memory and cost budgets, checksummed persistence, reproducible benchmarks, and hard-negative eval sets rather than unmeasured claims.",
         "That includes saying so when a result is negative. When I evaluated my own semantic cache, none of the three local embedding models I tried cleared the bar, so I don’t quote a hit rate for it.[^3]",
-        "Right now I’m exploring agentic engineering and MLOps.",
+      ],
+    },
+    {
+      heading: "Background",
+      paragraphs: [
+        "I grew up in Tokyo and finished school there in 2024. The same year I moved to Pilani, in Rajasthan, to start a B.E. in computer science at BITS, where I’ll be until 2028.",
       ],
     },
     {
@@ -50,12 +57,12 @@ export const about = {
     },
   ] satisfies Note[],
 
-  /** The facts column in the margin. */
+  /** The facts column in the margin. Work first, background last. */
   facts: [
-    { label: "Based in", value: "Pilani, Rajasthan" },
-    { label: "From", value: "Tokyo, Japan" },
-    { label: "Studying", value: "B.E. Computer Science, BITS Pilani, 2024–2028" },
     { label: "Focus", value: "Backend · Infrastructure · AI agents" },
+    { label: "Currently", value: "CoSTAAn, APOGEE ’27 · Dept. of Visual Media" },
+    { label: "Studying", value: "B.E. Computer Science, BITS Pilani, 2024–2028" },
+    { label: "Based in", value: "Pilani, Rajasthan" },
   ],
 } as const;
 
