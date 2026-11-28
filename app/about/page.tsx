@@ -73,8 +73,11 @@ export default function About() {
             <ButtonLink href={site.resume} variant="primary">
               Resume (PDF)
             </ButtonLink>
-            <ButtonLink href={mailto}>Email me</ButtonLink>
+            <ButtonLink href="#experience">
+              Experience <span aria-hidden="true">↓</span>
+            </ButtonLink>
             <span className="txt">
+              <TextLink href={mailto}>Email</TextLink>
               <TextLink href={site.github.href}>GitHub</TextLink>
               <TextLink href={site.linkedin.href}>LinkedIn</TextLink>
             </span>

@@ -32,11 +32,13 @@ Edit `content/projects.ts` and append an object to `projects`:
 
 Optional flags: `flagship` (one of the two I point people at first), `pinned` (listed in the sidebar), `featured` (shown in "Selected work" on Home), `research` (slugs of related research entries).
 
+A `featured` or `flagship` project should also have `benefit`: one plain sentence on what it does for the people using it. Home and the top of `/projects/` show that line with one number from `metrics` beside it (`proof` is the index of the number to use; the first by default).
+
 That one object is enough. The project gets a row on `/projects/`, its own page at `/projects/my-project/` (summary, `details` as "How it works", a sourced "Numbers" table, stack, links, related research, previous and next), a share image at `/projects/my-project/og.png`, a line in the sitemap, and entries in ⌘K for the project, its "How it works" section and each number.
 
 To make the page richer, there are two optional files in `components/projects/`:
 
-- **`extras.ts`**: add an entry under the slug for the page headline (first person, present tense if the work is current), a first-person lede, the third cell of the properties strip (`context`), a sourced month range (`when`), the one-line `flow` shown on the index, more sourced `numbers`, and a `stack` table that replaces the tags. Use `noNumbers` to say why a project has no numbers.
+- **`extras.ts`**: add an entry under the slug for the page headline (first person, present tense if the work is current), a first-person lede, the third cell of the properties strip (`context`), a sourced month range (`when`), the one-line `flow` shown on the index, more sourced `numbers`, and a `stack` table that replaces the tags. Use `noNumbers` to say why a project has no numbers. A flagship can also have a `decision` record (constraint, choice, evidence, and links to where the evidence can be checked); it is shown under the title, and every line of it has to be backed by the page or by one of those links.
 - **`bodies/`**: export `Overview` and `How` components for the project and register them in `bodies/index.ts`. They replace the summary and `details` on the page. `parts.tsx` has the building blocks (`Steps`, `Parts`, `Figure`, `Node`, `Join`, `Code`); the two flagship files show how the diagrams are built from them.
 
 A private project needs nothing extra: with `visibility: "private"` and an empty `links`, the page shows a Private badge and no link anywhere.
@@ -99,7 +101,7 @@ What the kit gives you:
 | `Code` | Code block with a label and Copy. With `shell`, `$ ` lines are commands and `#` lines are comments; Copy takes the commands. |
 | `NoteRef` + `Notes` | A numbered note that opens beside the text (hover, focus or tap) and is listed again at the end. Keep the notes in one array and use it for both. |
 | `Cite` + `Sources` | `[1]` in the text, pointing at the numbered source list. A source without `href` is listed as private. |
-| `Fact`, `Note` (from `@/components/ui`) | A number with its source on hover; an accent-ruled aside. |
+| `Fact`, `Note` (from `@/components/ui`) | A number that opens its source on hover, focus or tap (public sources are linked; see `lib/sources.ts`); an accent-ruled aside. |
 | `StackBar`, `GateBars`, `SweepCharts` | Charts in HTML, CSS and SVG: parts of a whole, bars against a bar to clear, and lines across a sweep. |
 | `Flow`, `Box` | A row of numbered steps; nested process and sandbox boxes. |
 | `DataDetails` | "Show the numbers" under a chart. |
@@ -108,7 +110,8 @@ Three more optional files sit next to an entry:
 
 - `export const properties` from `body.tsx`: up to four label/value cells shown under the title.
 - `data.ts`: the numbers behind the entry's tables and charts, each with a comment saying which file in the source repository it was copied from.
-- `content/research/numbers.ts`: results worth finding by value in ⌘K. Add a list under the entry's slug; each needs the id of the section it appears in, and a source.
+- `content/research/numbers.ts`: results worth finding by value in ⌘K. Add a list under the entry's slug; each needs the id of the section it appears in, and a source. Add `target` (for example `"table-2"`) and search lands on that table or figure instead of the section heading.
+- `jump` in `meta.ts`: up to two section ids that are linked beside the abstract (for example `["results", "reproduce"]`).
 
 The words used for types and statuses are explained on the Research page from `content/research/labels.ts`.
 

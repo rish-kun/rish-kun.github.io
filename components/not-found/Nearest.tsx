@@ -1,8 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useEffect, useMemo } from "react";
+import { IntentLink as Link } from "@/components/ui/IntentLink";
+import { useEffect, useMemo, useState } from "react";
 import { usePalette } from "@/components/palette/PaletteProvider";
 import { searchIndex } from "@/lib/search/match";
 import type { SearchItem } from "@/lib/search/types";
@@ -42,15 +41,19 @@ function nearest(index: SearchItem[], words: string): SearchItem[] {
 }
 
 /**
- * The part of the 404 page that needs the browser: it reads the address,
- * looks for the closest pages in the ⌘K index, and offers to search.
+ * The part of the 404 page that needs the browser. The exported 404.html is
+ * served for every unknown address, so it cannot know which one was asked
+ * for: it renders neutral copy, a plain search button and the four stable
+ * links. Once mounted it reads the real address from the window, names it,
+ * and swaps the links for the closest pages in the search index.
  */
 export function Nearest() {
-  const pathname = usePathname() ?? "/";
   const { index, load, open } = usePalette();
-  const words = useMemo(() => wordsFrom(pathname), [pathname]);
+  const [pathname, setPathname] = useState<string | null>(null);
+  const words = useMemo(() => (pathname ? wordsFrom(pathname) : ""), [pathname]);
 
   useEffect(() => {
+    setPathname(window.location.pathname);
     void load();
   }, [load]);
 
@@ -59,8 +62,14 @@ export function Nearest() {
   return (
     <>
       <p className="lede">
-        Nothing lives at <span className="nf-path">{pathname}</span>. The link may be old, or the address may have a
-        typo.
+        {pathname ? (
+          <>
+            Nothing lives at <span className="nf-path">{pathname}</span>.
+          </>
+        ) : (
+          "Nothing lives at this address."
+        )}{" "}
+        The link may be old, or the address may have a typo.
       </p>
 
       <div className="cta">
@@ -72,9 +81,11 @@ export function Nearest() {
         </Link>
       </div>
 
-      <section className="section" aria-labelledby="nearest" aria-live="polite">
+      <section className="section nf-near" aria-labelledby="nearest">
         <div className="sec-h">
-          <h2 id="nearest">{matches.length ? "Did you mean" : "Good places to start"}</h2>
+          <h2 id="nearest" aria-live="polite">
+            {matches.length ? "Did you mean" : "Good places to start"}
+          </h2>
         </div>
         <div className="rows" role="list">
           {(matches.length ? matches : FALLBACK).map((m) => (
@@ -84,7 +95,7 @@ export function Nearest() {
                   <Link href={m.href!}>{m.title}</Link>
                 </h3>
                 <span className="go" aria-hidden="true">
-                  Open →
+                  <span className="go-l">Open </span>→
                 </span>
               </div>
               <p>
@@ -102,6 +113,6 @@ export function Nearest() {
 const FALLBACK: Pick<SearchItem, "title" | "subtitle" | "href">[] = [
   { title: "Projects", subtitle: "What I’m building now, and the systems I’ve shipped.", href: "/projects/" },
   { title: "Research", subtitle: "Studies and working notes.", href: "/research/" },
-  { title: "About me", subtitle: "What I work on, experience, skills and my resume.", href: "/about/" },
+  { title: "About", subtitle: "What I work on, experience, skills and my resume.", href: "/about/" },
   { title: "Now", subtitle: "What I’m doing at the moment, and my commit timeline.", href: "/now/" },
 ];

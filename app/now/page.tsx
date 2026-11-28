@@ -25,6 +25,10 @@ const toc: TocItem[] = [
   { id: "activity", title: "Commit timeline" },
 ];
 
+/** "a, b and c" */
+const list = (items: string[]) =>
+  items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+
 function Entry({ row }: { row: NowRow }) {
   return (
     <LogRow when={row.when} live={row.live}>
@@ -47,6 +51,9 @@ export default async function Now() {
   const timeline = await getTimeline();
   const recent = lastMonths(timeline, 8);
   const total = recent.reduce((n, m) => n + m.total, 0);
+  // Newest first: two months written out, the rest in a table.
+  const latest = recent.slice(-2).reverse();
+  const earlier = recent.slice(0, -2).reverse();
 
   return (
     <Page toc={toc}>
@@ -101,35 +108,51 @@ export default async function Now() {
         />
         <ActivityChart months={timeline.months} window={8} />
 
-        <div className="mt-s5">
-          <Table label="Commits by month, with the largest themes">
-            <thead>
-              <tr>
-                <th scope="col">Month</th>
-                <th scope="col">Mostly</th>
-                <th scope="col" className="r">
-                  Commits
+        <h3 className="sub-h">The two latest months</h3>
+        <Log label="The two latest months on the commit timeline">
+          {latest.map((m) => {
+            const top = visibleGroups(m)
+              .slice(0, 3)
+              .map((g) => `${g.label} (${formatCount(g.commits)})`);
+            return (
+              <LogRow key={m.month} when={monthLabel(m.month, true)}>
+                <p>
+                  <b>{formatCount(m.total)} commits.</b>
+                  {top.length > 0 && ` The largest workstreams: ${list(top)}.`}
+                </p>
+              </LogRow>
+            );
+          })}
+        </Log>
+
+        <h3 className="sub-h">Earlier months</h3>
+        <Table stack label="Commits in the earlier months of the snapshot, with the largest workstreams">
+          <thead>
+            <tr>
+              <th scope="col">Month</th>
+              <th scope="col">Mostly</th>
+              <th scope="col" className="r">
+                Commits
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {earlier.map((m) => (
+              <tr key={m.month}>
+                <th scope="row" style={{ whiteSpace: "nowrap" }}>
+                  {monthLabel(m.month, true)}
                 </th>
+                <td>
+                  {visibleGroups(m)
+                    .slice(0, 3)
+                    .map((g) => `${g.label} (${formatCount(g.commits)})`)
+                    .join(", ") || "—"}
+                </td>
+                <td className="r">{formatCount(m.total)}</td>
               </tr>
-            </thead>
-            <tbody>
-              {[...recent].reverse().map((m) => (
-                <tr key={m.month}>
-                  <th scope="row" style={{ whiteSpace: "nowrap" }}>
-                    {monthLabel(m.month, true)}
-                  </th>
-                  <td>
-                    {visibleGroups(m)
-                      .slice(0, 3)
-                      .map((g) => `${g.label} (${formatCount(g.commits)})`)
-                      .join(", ") || "—"}
-                  </td>
-                  <td className="r">{formatCount(m.total)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </Table>
-        </div>
+            ))}
+          </tbody>
+        </Table>
         <p className="sec-note">
           Counts default-branch commits authored by rish-kun. GitHub’s contributor stats API excludes repositories with
           more than 10,000 commits.
