@@ -62,7 +62,7 @@ export default function About() {
           title="I work on backend services, the infrastructure around them, and AI agents held to rules and evals."
           lede={
             <>
-              I’m Rishit. I run the backends behind BITS Pilani’s fests, build the university’s internal systems, and
+              I’m Rishit. I lead APOGEE ’27 as a CoSTAAn, build the university’s internal systems, and
               write developer tools and evaluated agents on my own time.{" "}
               <strong>Right now I’m exploring agentic engineering and MLOps.</strong>
             </>
@@ -94,8 +94,8 @@ export default function About() {
         <SectionHeader id="working-on" title="What I’m working on" />
         <Prose className="mt-s4">
           <p>
-            Through the Department of Visual Media I run the backends behind BITS Pilani’s cultural and technical
-            fests: registration, payments, QR entry, notifications and food ordering. I also work on the university’s
+            Through the Department of Visual Media I built and ran the backends behind BITS Pilani’s cultural and
+            technical fests from 2025 to 2026: registration, payments, QR entry, notifications and food ordering. I also work on the university’s
             own systems, including the hostel allocation portal, the Student Welfare Division portal redesign, and
             internal ERP and complaints workflows.
           </p>
