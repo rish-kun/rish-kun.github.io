@@ -59,3 +59,21 @@ pnpm exec next dev -p 47831    # or: pnpm exec next build, then serve out/
 ```
 
 `?theme=dark` or `?theme=light` forces a theme for one page view.
+
+## Research: writing an entry body
+
+`body` is a list of blocks; the page numbers sections, notes, tables and figures for you.
+
+| Block | What it gives |
+|---|---|
+| `{ kind: "heading", id, text }` | A numbered section, listed in Contents. `level: 3` is an unnumbered sub-heading. |
+| `{ kind: "paragraph", text, note? }` | A paragraph. `note` becomes a numbered sidenote: in the margin on wide screens, under the paragraph otherwise. |
+| `{ kind: "list", items, ordered? }` | A dash or numbered list. |
+| `{ kind: "table", head, rows, caption?, numeric?, mono? }` | A table. `numeric` lists the right-aligned column indexes, `mono` the mono ones (default: the first; `[]` for none). |
+| `{ kind: "figure", id, caption, figure }` | A figure. `figure.type` is `bars` (grouped bars with values), `flow` (steps with arrows, optional `loop`) or `panels` (bounded boxes with an `across` line). |
+| `{ kind: "code", code, lang?, caption? }` | A code block. Lines starting with `#` or `//` are dimmed. |
+| `{ kind: "quote", text, by? }`, `{ kind: "note", text, label? }` | A pull quote, and a set-off remark such as a caveat. |
+
+Inside any text: `` `code` ``, `**strong**`, `*em*`, `[label](href)`, `[@2]` to cite source no. 2 from `sources`, and `[^]` to place a paragraph's note number (it goes at the end if you leave it out). A source without `href` is shown unlinked, for private material.
+
+The index adapts as it grows: a plain list in series order at first, a type filter from five entries of more than one type, and year groups (newest first) once entries span more than one year. With no entries the index shows `researchEmpty` and Home hides its research section.
