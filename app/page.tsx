@@ -1,3 +1,6 @@
+import type { Metadata } from "next";
+import { site } from "@/content/site";
+import { pageMeta } from "@/components/projects/metadata";
 import { featuredExperience } from "@/content/experience";
 import { latestResearch } from "@/content/research";
 import { Rows, Section, SectionHeader } from "@/components/ui";
@@ -6,6 +9,9 @@ import { Contact } from "@/components/site/Contact";
 import { Hero } from "@/components/home/Hero";
 import { NowStrip } from "@/components/home/NowStrip";
 import { SelectedWork } from "@/components/home/SelectedWork";
+
+/* The title comes from the root layout's default; this adds the canonical URL and the cards. */
+export const metadata: Metadata = pageMeta({ description: site.description, path: "/" });
 
 export default function HomePage() {
   const research = latestResearch(2);

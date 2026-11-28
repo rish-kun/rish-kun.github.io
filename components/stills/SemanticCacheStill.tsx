@@ -8,7 +8,7 @@ export function SemanticCacheStill() {
       <div
         className="st-sc"
         role="img"
-        aria-label="Diagram: one contiguous block of vectors scanned by a single beam. 100,000 768-dimensional vectors are scanned in about 10.9 milliseconds, 2.99 times faster than the scalar kernel, at about 26.3 gibibytes per second."
+        aria-label="Diagram: one contiguous block of vectors scanned by a single beam. 100,000 768-dimensional vectors are scanned in about 10.9 milliseconds, 2.99 times faster than the scalar kernel, at 26.1 gibibytes per second."
       >
         <div className="st-lbl">
           <Meta>FlatVectorStore, one contiguous row-major block</Meta>
@@ -33,7 +33,7 @@ export function SemanticCacheStill() {
             </div>
             <div>
               <dt>throughput</dt>
-              <dd>~26.3 GiB/s</dd>
+              <dd>26.1 GiB/s</dd>
             </div>
           </dl>
         </div>

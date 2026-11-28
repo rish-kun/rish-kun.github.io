@@ -40,12 +40,23 @@ export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: { default: site.title, template: `%s — ${site.name}` },
   description: site.description,
+  applicationName: site.name,
+  authors: [{ name: site.name, url: site.url }],
+  creator: site.name,
   openGraph: {
     title: site.name,
     description: "Backend, infrastructure, and AI agents with guardrails and evals.",
     type: "website",
     siteName: site.name,
+    images: [{ url: "/og/site.png", width: 1200, height: 630, alt: site.title }],
   },
+  twitter: {
+    card: "summary_large_image",
+    title: site.name,
+    description: "Backend, infrastructure, and AI agents with guardrails and evals.",
+    images: ["/og/site.png"],
+  },
+  robots: { index: true, follow: true },
 };
 
 export const viewport: Viewport = {
