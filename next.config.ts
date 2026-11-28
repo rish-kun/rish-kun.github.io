@@ -1,4 +1,18 @@
+import { execFileSync } from "node:child_process";
 import type { NextConfig } from "next";
+
+/** Short commit hash of the build, shown in the page margin. */
+function buildSha(): string {
+  const fromCi = process.env.GITHUB_SHA;
+  if (fromCi) return fromCi.slice(0, 7);
+  try {
+    return execFileSync("git", ["rev-parse", "--short=7", "HEAD"], { stdio: ["ignore", "pipe", "ignore"] })
+      .toString()
+      .trim();
+  } catch {
+    return "";
+  }
+}
 
 const nextConfig: NextConfig = {
   output: "export",
@@ -6,16 +20,8 @@ const nextConfig: NextConfig = {
     unoptimized: true,
   },
   trailingSlash: true,
-  transpilePackages: ["three"],
-  turbopack: {},
-  webpack: (config, { isServer }) => {
-    if (!isServer) {
-      config.optimization = {
-        ...config.optimization,
-        chunkIds: "deterministic",
-      };
-    }
-    return config;
+  env: {
+    NEXT_PUBLIC_BUILD_SHA: buildSha(),
   },
 };
 

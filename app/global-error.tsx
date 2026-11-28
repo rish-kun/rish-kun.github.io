@@ -1,52 +1,40 @@
 "use client";
 
-export default function GlobalError({
-  error,
-  reset,
-}: {
-  error: Error & { digest?: string };
-  reset: () => void;
-}) {
-  const isChunkLoadError =
-    error.message?.includes("Loading chunk") ||
-    error.message?.includes("ChunkLoadError");
-
-  if (isChunkLoadError) {
-    return (
-      <html lang="en">
-        <body>
-          <div className="min-h-screen flex items-center justify-center bg-[#faf8f4]">
-            <div className="text-center p-8">
-              <h2 className="text-xl font-semibold mb-4">
-                A new version is available
-              </h2>
-              <button
-                onClick={() => window.location.reload()}
-                className="px-4 py-2 bg-neutral-900 text-white rounded hover:bg-neutral-700"
-              >
-                Refresh Page
-              </button>
-            </div>
-          </div>
-        </body>
-      </html>
-    );
-  }
-
+export default function GlobalError({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
   return (
     <html lang="en">
-      <body>
-        <div className="min-h-screen flex items-center justify-center bg-[#faf8f4]">
-          <div className="text-center p-8">
-            <h2 className="text-xl font-semibold mb-4">Something went wrong</h2>
-            <button
-              onClick={() => reset()}
-              className="px-4 py-2 bg-neutral-900 text-white rounded hover:bg-neutral-700"
-            >
-              Try again
-            </button>
-          </div>
-        </div>
+      <body
+        style={{
+          margin: 0,
+          minHeight: "100vh",
+          display: "grid",
+          placeContent: "center",
+          gap: "1rem",
+          padding: "1.5rem",
+          background: "#ff5a1f",
+          color: "#0a0a0a",
+          fontFamily: "system-ui, sans-serif",
+        }}
+      >
+        <h1 style={{ margin: 0, fontSize: "2.5rem", lineHeight: 1 }}>This page failed to load.</h1>
+        <p style={{ margin: 0 }}>
+          <button
+            type="button"
+            onClick={() => (typeof reset === "function" ? reset() : window.location.reload())}
+            style={{
+              font: "inherit",
+              fontWeight: 700,
+              padding: "0.6rem 1rem",
+              border: 0,
+              borderRadius: "999px",
+              background: "#0a0a0a",
+              color: "#ff5a1f",
+              cursor: "pointer",
+            }}
+          >
+            Try again
+          </button>
+        </p>
       </body>
     </html>
   );
