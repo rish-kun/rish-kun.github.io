@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { formatResearchDate, getResearch, research, statusLabels, statusTone, typeLabels } from "@/content/research";
-import { Facts, MoreLink, PageHeader, Section, Status, Tags } from "@/components/ui";
-
-/* STAGE 1 PLACEHOLDER so links resolve. Stage 2 (R) replaces this file and writes the bodies. */
+import { getResearchEntry, research, researchNeighbours } from "@/content/research";
+import { getProject } from "@/content/projects";
+import { Entry } from "@/components/research";
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -14,34 +13,32 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
-  const e = getResearch((await params).slug);
-  return e ? { title: e.title, description: e.abstract } : {};
+  const entry = getResearchEntry((await params).slug);
+  if (!entry) return {};
+  const { title, abstract, slug, tags } = entry.meta;
+  const url = `/research/${slug}/`;
+  return {
+    title,
+    description: abstract,
+    keywords: tags,
+    alternates: { canonical: url },
+    openGraph: { title, description: abstract, url, type: "article", tags },
+  };
 }
 
 export default async function ResearchEntryPage({ params }: Params) {
-  const e = getResearch((await params).slug);
-  if (!e) notFound();
+  const entry = getResearchEntry((await params).slug);
+  if (!entry) notFound();
+
+  const project = entry.meta.project ? getProject(entry.meta.project) : undefined;
+  const { newer, older } = researchNeighbours(entry.meta.slug);
+
   return (
-    <>
-      <PageHeader label="Research" lead={e.title} lede={e.abstract}>
-        <Facts
-          items={[
-            { label: "Type", value: typeLabels[e.type] },
-            { label: "Status", value: <Status tone={statusTone[e.status]}>{statusLabels[e.status]}</Status> },
-            { label: "Date", value: formatResearchDate(e.date) },
-          ]}
-        />
-      </PageHeader>
-      <Section flush>
-        <div className="grid12">
-          <div className="col-main">
-            <Tags items={e.tags} />
-            <p style={{ marginTop: 24 }}>
-              <MoreLink href="/research/">All research</MoreLink>
-            </p>
-          </div>
-        </div>
-      </Section>
-    </>
+    <Entry
+      entry={entry}
+      project={project ? { name: project.name, href: `/projects/${project.slug}/` } : undefined}
+      newer={newer}
+      older={older}
+    />
   );
 }

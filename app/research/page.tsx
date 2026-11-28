@@ -1,29 +1,29 @@
 import type { Metadata } from "next";
-import { research } from "@/content/research";
-import { Empty, PageHeader, Rows, Section } from "@/components/ui";
-import { ResearchRow } from "@/components/rows";
+import { research, researchByYear, researchTypes } from "@/content/research";
+import { PageHeader, Section } from "@/components/ui";
+import { ResearchIndex } from "@/components/research";
 
-/* STAGE 1 PLACEHOLDER. Stage 2 (R) replaces this file with the designed index. */
+const description =
+  "Studies and working notes on systems and evals. Each entry states its type and how finished it is, and none claims a result it hasn’t measured.";
 
 export const metadata: Metadata = {
   title: "Research",
-  description: "Studies and working notes on systems and evals.",
+  description,
+  alternates: { canonical: "/research/" },
+  openGraph: { title: "Research", description, url: "/research/", type: "website" },
 };
 
 export default function ResearchPage() {
   return (
     <>
-      <PageHeader label="Research" lead="Things I measured," rest="and things I’m still working out." />
+      <PageHeader
+        label="Research"
+        lead="What I’m measuring,"
+        rest="and what I’m still working out."
+        lede="Studies and working notes on systems and evals. Each entry states its type and how finished it is, and none claims a result it hasn’t measured."
+      />
       <Section flush>
-        {research.length === 0 ? (
-          <Empty>Nothing published yet. Write-ups on systems and evals will appear here.</Empty>
-        ) : (
-          <Rows>
-            {research.map((entry) => (
-              <ResearchRow key={entry.slug} entry={entry} />
-            ))}
-          </Rows>
-        )}
+        <ResearchIndex entries={research} groups={researchByYear()} types={researchTypes()} />
       </Section>
     </>
   );

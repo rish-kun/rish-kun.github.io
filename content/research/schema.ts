@@ -2,6 +2,7 @@
  * The research content model. One file per entry in this folder, registered in
  * index.ts. See CONTENT.md for the steps.
  */
+import type { ReactNode } from "react";
 
 export type ResearchType = "study" | "paper" | "notes" | "experiment";
 
@@ -63,3 +64,39 @@ export function formatResearchDate(date: string): string {
 export function researchYear(date: string): string {
   return date.slice(0, 4);
 }
+
+/* ---------- entry bodies (added in stage 2, all optional for lists) ---------- */
+
+/**
+ * One numbered section of an entry. The contents rail and the headings are
+ * both generated from this list, so an id and a title are written once.
+ */
+export type ResearchSection = {
+  /** Anchor: /research/<slug>/#<id> */
+  id: string;
+  title: string;
+  /** Paragraphs and blocks from "@/components/research". */
+  body: ReactNode;
+};
+
+/** A numbered source. `<Cite n={1} />` in a body points at the first one. */
+export type ResearchSource = {
+  label: string;
+  href?: string;
+  /** What exactly was used from it. */
+  note?: ReactNode;
+};
+
+/** What an entry file exports: `meta`, `sections`, and optionally `sources`. */
+export type ResearchEntry = {
+  meta: ResearchMeta;
+  sections: ResearchSection[];
+  sources?: ResearchSource[];
+};
+
+/** One line per status, shown under the index so "working notes" has a meaning. */
+export const statusNotes: Record<ResearchStatus, string> = {
+  "working-notes": "Measured and written down. I may still revise it.",
+  "in-progress": "Design or work under way. No results are claimed.",
+  published: "Finished and released.",
+};
