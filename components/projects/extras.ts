@@ -1,9 +1,9 @@
 /**
  * Page-level detail for each project, keyed by slug. `content/projects.ts`
  * stays the list of projects; this file adds what only the project pages
- * need: the headline, the properties strip, extra sourced numbers and a
- * stack table. A project with no entry here still gets a complete page
- * built from `content/projects.ts` alone.
+ * need: the headline, the opening, the decision record, extra sourced
+ * numbers and a stack table. A project with no entry here still gets a
+ * complete page built from `content/projects.ts` alone.
  *
  * No JSX in this file: the ⌘K index imports it (lib/search/sources/projects.ts).
  * Longer write-ups and diagrams live in components/projects/bodies/.
@@ -17,12 +17,29 @@ export interface StackLayer {
   path?: string;
 }
 
+/**
+ * Three short lines at the top of a flagship page: what forced the
+ * decision, what I chose, and what the evidence showed. Every line needs a
+ * source on the page or behind one of `links`.
+ */
+export interface DecisionRecord {
+  constraint: string;
+  choice: string;
+  evidence: string;
+  /** Where the evidence can be checked: a section on this site or a public URL. */
+  links: { label: string; href: string }[];
+}
+
 export interface ProjectExtra {
   /** The page H1: present tense where the work is current, first person. */
   headline: string;
-  /** First-person lede. Falls back to the project's summary. */
+  /** What the system does, in a sentence or two. Home prints it as the figure caption. Falls back to the summary. */
   lede?: string;
-  /** Third cell of the properties strip, e.g. { label: "Built for", value: "…" }. */
+  /** The page's first paragraph: the problem, then what I built. First person. Falls back to `lede`. */
+  opening?: string;
+  /** The decision record under the opening. Flagships only. */
+  decision?: DecisionRecord;
+  /** A line of the spec sheet in the margin, e.g. { label: "Built for", value: "…" }. */
   context?: { label: string; value: string };
   /** Month range, only when the resume backs it. Falls back to the year. */
   when?: string;
@@ -42,6 +59,23 @@ export const extras: Record<string, ProjectExtra> = {
   "claude-tracker": {
     headline: "I’m building claude-tracker, usage tracking for a team that shares Claude subscriptions.",
     lede: "A Rust CLI reads Claude Code’s session transcripts on each machine and uploads usage counts and session metadata to a Go API. The raw prompts, responses and file contents stay on the machine.",
+    opening:
+      "A team sharing a few Claude subscriptions needs to know where the plan goes. I wrote a Rust CLI that parses Claude Code’s session transcripts on each machine and uploads usage counts and session metadata to a Go API, with a dashboard on top.",
+    decision: {
+      constraint:
+        "The team needs usage per person, but the transcripts that hold it also hold everyone’s prompts and code.",
+      choice:
+        "Parse the transcripts on each machine in the Rust CLI, and send the Go API usage counts and session metadata only.",
+      evidence:
+        "The upload is token counts, model, speed and session metadata, plus an optional 1–2 line summary. Raw prompts, responses and file contents never leave the machine. One limit: plan-limit percentages come from an undocumented local file that may be missing.",
+      links: [
+        {
+          label: "What is collected",
+          href: "https://github.com/rish-kun/claude-tracker/blob/main/docs/setup.md#what-is-collected",
+        },
+        { label: "The data flow", href: "#how-it-works" },
+      ],
+    },
     context: { label: "Runs as", value: "CLI, plugin, API and dashboard" },
     flow: ["Session transcripts", "cctrack (Rust)", "Go API", "Postgres", "React dashboard"],
     numbers: [
@@ -69,6 +103,19 @@ export const extras: Record<string, ProjectExtra> = {
   "semantic-cache": {
     headline: "I’m building semantic-cache, a C++20 cache that sits in front of an LLM API.",
     lede: "It answers from memory when it can: an exact match first, then a nearest-neighbour scan over prompt embeddings. On a miss it calls the model and indexes the result.",
+    opening:
+      "A call to an LLM is slow and costs tokens, and many prompts are repeats or near-repeats. I wrote a cache that answers from memory when it can: an exact match first, then a nearest-neighbour scan over prompt embeddings.",
+    decision: {
+      constraint:
+        "Every semantic lookup embeds the prompt first, and the two larger local models I tested take about 90 ms at the median to do that.",
+      choice: "Keep an exact flat scan over one contiguous block of floats instead of reaching for an approximate index.",
+      evidence:
+        "The NEON scan covers 100,000 768-d vectors in about 10.9 ms, 2.99× the scalar kernel, so search is not the bottleneck at this size. The open problem is the embeddings: none of the three local models reached both zero held-out false hits and at least 20% paraphrase recall.",
+      links: [
+        { label: "Benchmark", href: "https://github.com/rish-kun/semantic-cache#simd-vs-scalar" },
+        { label: "Held-out results", href: "/research/evaluating-semantic-caching/#results" },
+      ],
+    },
     context: { label: "Runs as", value: "In-memory cache with a REPL and an eval harness" },
     flow: ["Prompt", "Exact match", "Embed", "SIMD flat scan", "LLM on a miss"],
     numbers: [
@@ -176,7 +223,7 @@ export const getExtra = (slug: string): ProjectExtra | undefined => extras[slug]
 /** Every sourced number for a project: the three from content, then the extras. */
 export const allNumbers = (p: Project): Metric[] => [...p.metrics, ...(extras[p.slug]?.numbers ?? [])];
 
-/** Section anchors on a project page. Shared by the page, its "On this page" list and ⌘K. */
+/** Section anchors on a project page. Shared by the page, the contents sidebar, Appendix B and ⌘K. */
 export const SECTION = {
   overview: { id: "overview", title: "What it is" },
   how: { id: "how-it-works", title: "How it works" },

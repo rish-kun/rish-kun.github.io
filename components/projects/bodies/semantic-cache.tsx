@@ -1,14 +1,15 @@
 import { Note, Table, TextLink } from "@/components/ui";
+import { projectNo } from "@/lib/handbook";
 import { Code, Figure, Node } from "../parts";
+
+const NO = projectNo("semantic-cache");
 
 export function Overview() {
   return (
     <>
       <p>
-        A call to an LLM is slow and costs tokens, and a lot of prompts are repeats or near-repeats. semantic-cache
-        (the binary is <code>llmcache</code>) sits in front of an OpenAI-compatible API and answers from memory when
-        it can: an exact match first, then a nearest-neighbour search over prompt embeddings. On a miss it calls the
-        model and indexes the result.
+        semantic-cache (the binary is <code>llmcache</code>) sits in front of an OpenAI-compatible API. On a miss it
+        calls the model and indexes the result.
       </p>
       <p>
         Every part is built so I can measure it. The vectors live in one contiguous block of floats, the dot product
@@ -45,7 +46,7 @@ const stages: Stage[] = [
     n: 2,
     via: "miss",
     title: "Embed the prompt",
-    detail: "One call to the embedding model: 90–100 ms median for the two larger local models",
+    detail: "One call to the embedding model: about 90 ms median for the two larger local models",
   },
   {
     n: 3,
@@ -77,11 +78,16 @@ const stages: Stage[] = [
 function Pipeline() {
   return (
     <Figure
+      fig={`Fig. ${NO}a`}
       label="The request pipeline, from prompt to stored response"
+      sources={[
+        { value: "about 90 ms", source: "semantic-cache · README.md, “Embedding-model evidence”" },
+        { value: "~10.9 ms", source: "semantic-cache · README.md, “Vector search performance”" },
+      ]}
       caption={
         <>
-          <b>One request.</b> Two stages can answer without the model. The REPL and the eval harness both drive this
-          same class, so the measured path is the shipped path.
+          <span className="cap-lead">One request.</span> Two stages can answer without the model. The REPL and the
+          eval harness both drive this same class, so the measured path is the shipped path.
         </>
       }
     >
@@ -93,7 +99,6 @@ function Pipeline() {
             </Node>
             {s.exit && (
               <div className="pj-exit">
-                <i aria-hidden="true" />
                 <span>
                   <b>{s.exit.title}</b>
                   {s.exit.detail}
@@ -110,10 +115,11 @@ function Pipeline() {
 function Layout() {
   return (
     <Figure
+      fig={`Fig. ${NO}b`}
       label="How embeddings are laid out in memory"
       caption={
         <>
-          <b>FlatVectorStore.</b> One <span className="mono">std::vector&lt;float&gt;</span> holding{" "}
+          <span className="cap-lead">FlatVectorStore.</span> One <span className="mono">std::vector&lt;float&gt;</span> holding{" "}
           <span className="mono">size() × dimension()</span> floats, row-major, beside a parallel{" "}
           <span className="mono">ids_</span> vector and an id → row map.
         </>

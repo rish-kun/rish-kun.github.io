@@ -1,30 +1,28 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getProject, projectHref, projects } from "@/content/projects";
-import { getResearch, researchHref, statusLabel, typeLabel, formatEntryDate } from "@/content/research";
+import { getResearch, researchHref, statusLabel, typeLabel } from "@/content/research";
 import { mailto } from "@/content/site";
+import { projectNo, researchNo } from "@/lib/handbook";
 import { pageMetadata } from "@/lib/metadata";
 import { bodies } from "@/components/projects/bodies";
 import { SECTION, allNumbers, getExtra } from "@/components/projects/extras";
-import { Parts } from "@/components/projects/parts";
+import { Decision, LinkLines, NumberList, Parts } from "@/components/projects/parts";
 import {
   ButtonLink,
-  Kind,
+  Line,
+  Lines,
   Note,
   Page,
   PageHeader,
   Pager,
   Properties,
   Prose,
-  Row,
-  Rows,
   SectionHeader,
   SmartLink,
   StatusBadge,
-  Table,
   Tags,
   TextLink,
-  type BadgeTone,
   type TocItem,
 } from "@/components/ui";
 import "@/components/projects/projects.css";
@@ -39,19 +37,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const p = getProject(slug);
   if (!p) return {};
-  return pageMetadata({ title: p.name, description: p.summary, path: projectHref(p.slug),
+  return pageMetadata({
+    title: p.name,
+    description: p.summary,
+    path: projectHref(p.slug),
     image: `${projectHref(p.slug)}og.png`,
   });
 }
-
-const statusTone: Record<string, BadgeTone> = {
-  "in-progress": "progress",
-  "working-notes": "ring",
-  published: "ok",
-  archived: "neutral",
-};
-
-const bare = (href: string) => href.replace(/^https?:\/\//, "").replace(/\/$/, "");
 
 export default async function ProjectPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -64,6 +56,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   const related = (p.research ?? []).map(getResearch).filter((e) => !!e);
   const isPrivate = p.visibility === "private";
   const when = extra?.when ?? p.year;
+  const no = projectNo(p.slug);
 
   // A project with a write-up but no "How" (too little is public) skips the section.
   const showHow = body ? !!body.How : p.details.length > 0;
@@ -77,20 +70,29 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
     SECTION.links,
     ...(related.length ? [SECTION.research] : []),
   ];
+  /** Section id → its address, e.g. "how-it-works" → "1.1.2". Same order as the headings below. */
+  const sectionNo = Object.fromEntries(toc.map((s, i) => [s.id, `${no}.${i + 1}`]));
 
   const i = projects.findIndex((x) => x.slug === p.slug);
   const prev = projects[i - 1];
   const next = projects[i + 1];
 
+  const source = isPrivate ? (
+    <StatusBadge tone="ring">Private</StatusBadge>
+  ) : (
+    <StatusBadge tone="ok">Public source</StatusBadge>
+  );
+
   return (
     <Page
       toc={toc}
       facts={{
-        title: "Project",
+        title: "Spec sheet",
         items: [
           { label: "When", value: when },
           { label: "Areas", value: p.areas.join(", ") },
-          { label: "Source", value: isPrivate ? "Private" : "Public" },
+          ...(extra?.context ? [extra.context] : []),
+          { label: "Source", value: isPrivate ? "Private. Described here, not linked." : "Public" },
           ...(p.links.length
             ? [
                 {
@@ -107,6 +109,22 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                 },
               ]
             : []),
+          ...(related.length
+            ? [
+                {
+                  label: "Research",
+                  value: (
+                    <span className="pj-rail-links">
+                      {related.map((e) => (
+                        <TextLink key={e.slug} href={researchHref(e.slug)}>
+                          {researchNo(e.slug)} {e.navTitle ?? e.title}
+                        </TextLink>
+                      ))}
+                    </span>
+                  ),
+                },
+              ]
+            : []),
         ],
       }}
     >
@@ -115,13 +133,18 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           eyebrow={
             <>
               <TextLink href="/projects/">Projects</TextLink>
+              {p.command && (
+                <>
+                  <i aria-hidden="true" />
+                  <span className="cmd">{p.command}</span>
+                </>
+              )}
               <i aria-hidden="true" />
-              <b>{p.name}</b>
-              {p.command && <span className="cmd">{p.command}</span>}
+              {source}
             </>
           }
           title={extra?.headline ?? p.name}
-          lede={extra?.lede ?? p.summary}
+          lede={extra?.opening ?? extra?.lede ?? p.summary}
           toc={toc}
         >
           {p.links.length > 0 && (
@@ -133,39 +156,32 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
               ))}
             </div>
           )}
-          <Properties
-            items={[
-              { label: "When", value: <span className="num">{when}</span> },
-              { label: "Areas", value: p.areas.join(", ") },
-              extra?.context ?? { label: "Kind", value: p.short },
-              {
-                label: "Source",
-                value: isPrivate ? (
-                  <StatusBadge tone="ring">Private</StatusBadge>
-                ) : (
-                  <StatusBadge tone="ok">Public</StatusBadge>
-                ),
-              },
-            ]}
-          />
+
+          {extra?.decision && <Decision record={extra.decision} sections={sectionNo} />}
+
+          {/* When, areas and source are in the margin's spec sheet. Where the margin folds, they are printed once here. */}
+          <div className="pj-props only-narrow">
+            <Properties
+              items={[
+                { label: "When", value: <span className="num">{when}</span> },
+                { label: "Areas", value: p.areas.join(", ") },
+                extra?.context ?? { label: "Kind", value: p.short },
+                { label: "Source", value: isPrivate ? "Private" : "Public" },
+              ]}
+            />
+          </div>
         </PageHeader>
       </div>
 
       <section aria-labelledby={SECTION.overview.id}>
         <SectionHeader {...SECTION.overview} />
-        <Prose className="mt-s4">{body?.Overview ? <body.Overview /> : <p>{p.summary}</p>}</Prose>
+        <Prose>{body?.Overview ? <body.Overview /> : <p>{p.summary}</p>}</Prose>
       </section>
 
       {showHow && (
         <section aria-labelledby={SECTION.how.id}>
           <SectionHeader {...SECTION.how} />
-          <Prose className="mt-s4">
-            {body?.How ? (
-              <body.How />
-            ) : (
-              p.details.map((d) => <p key={d}>{d}</p>)
-            )}
-          </Prose>
+          <Prose>{body?.How ? <body.How /> : p.details.map((d) => <p key={d}>{d}</p>)}</Prose>
         </section>
       )}
 
@@ -173,33 +189,13 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         <section aria-labelledby={SECTION.numbers.id}>
           <SectionHeader
             {...SECTION.numbers}
-            note={numbers.length ? "Each one with where it comes from. If I can’t source a number, it isn’t here." : undefined}
+            note={
+              numbers.length
+                ? "Each one with where it comes from. If I can’t source a number, it isn’t here."
+                : undefined
+            }
           />
-          {numbers.length > 0 ? (
-            <Table stack label={`Numbers for ${p.name}`}>
-              <thead>
-                <tr>
-                  <th scope="col">Number</th>
-                  <th scope="col">What it measures</th>
-                </tr>
-              </thead>
-              <tbody>
-                {numbers.map((m) => (
-                  <tr key={m.value + m.label}>
-                    <th scope="row" className="num" style={{ whiteSpace: "nowrap", width: "24%" }}>
-                      {m.value}
-                    </th>
-                    <td>
-                      <span className="text-ink">{m.label}</span>
-                      <small>{m.source}</small>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </Table>
-          ) : (
-            <Note>{extra?.noNumbers}</Note>
-          )}
+          {numbers.length > 0 ? <NumberList items={numbers} slug={p.slug} /> : <Note>{extra?.noNumbers}</Note>}
         </section>
       )}
 
@@ -213,7 +209,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
               does: (
                 <>
                   {s.tools}
-                  {s.path && <small className="mono">{s.path}</small>}
+                  {s.path && <small className="src">{s.path}</small>}
                 </>
               ),
             }))}
@@ -226,14 +222,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
       <section aria-labelledby={SECTION.links.id}>
         <SectionHeader {...SECTION.links} />
         {p.links.length > 0 ? (
-          <ul className="pj-links">
-            {p.links.map((l) => (
-              <li key={l.href}>
-                <TextLink href={l.href}>{l.label}</TextLink>
-                <span>{bare(l.href)}</span>
-              </li>
-            ))}
-          </ul>
+          <LinkLines links={p.links} label={`Links for ${p.name}`} />
         ) : (
           <p className="pj-private">
             This is private work, so there is no repository or live link to give. I’m happy to walk through it:{" "}
@@ -248,29 +237,24 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
       {related.length > 0 && (
         <section aria-labelledby={SECTION.research.id}>
           <SectionHeader {...SECTION.research} />
-          <Rows label="Related research">
+          <Lines label="Related research">
             {related.map((e) => (
-              <Row
+              <Line
                 key={e.slug}
+                no={researchNo(e.slug)}
+                title={e.navTitle ?? e.title}
                 href={researchHref(e.slug)}
-                title={e.title}
-                summary={e.abstract}
-                meta={
-                  <>
-                    <Kind>{typeLabel[e.type]}</Kind>
-                    <span className="when">{formatEntryDate(e)}</span>
-                    <StatusBadge tone={statusTone[e.status]}>{statusLabel[e.status]}</StatusBadge>
-                  </>
-                }
+                tail={`${typeLabel[e.type]}, ${statusLabel[e.status].toLowerCase()}`}
+                sub={e.abstract}
               />
             ))}
-          </Rows>
+          </Lines>
         </section>
       )}
 
       <Pager
-        prev={prev && { href: projectHref(prev.slug), title: prev.name }}
-        next={next && { href: projectHref(next.slug), title: next.name }}
+        prev={prev && { href: projectHref(prev.slug), title: prev.name, label: `Previous, ${projectNo(prev.slug)}` }}
+        next={next && { href: projectHref(next.slug), title: next.name, label: `Next, ${projectNo(next.slug)}` }}
       />
     </Page>
   );

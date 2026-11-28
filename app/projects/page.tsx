@@ -1,20 +1,23 @@
 import Link from "next/link";
-import { projectHref, projects, type Project, type ProjectArea } from "@/content/projects";
+import { projectHref, projects, type ProjectArea } from "@/content/projects";
+import { addressOf, projectNo } from "@/lib/handbook";
 import { pageMetadata } from "@/lib/metadata";
 import { getExtra } from "@/components/projects/extras";
+import { Group, Path } from "@/components/projects/parts";
 import {
   Fact,
+  Line,
+  Lines,
   MetricStrip,
   Page,
   PageHeader,
-  Row,
-  Rows,
-  SectionHeader,
+  SmartLink,
+  Spread,
   StatusBadge,
   Table,
   Tags,
+  TermNote,
   TextLink,
-  type TocItem,
 } from "@/components/ui";
 import "@/components/projects/projects.css";
 
@@ -28,106 +31,116 @@ export const metadata = pageMetadata({
 
 const AREAS: ProjectArea[] = ["Backend", "Infrastructure", "AI agents", "Developer tools", "Apps"];
 
-const toc: TocItem[] = [
-  { id: "start-here", title: "Start here" },
-  { id: "more", title: "More work" },
-  { id: "by-area", title: "By area" },
-];
-
-function Aside({ p }: { p: Project }) {
-  return (
-    <>
-      {p.command && <span className="cmd">{p.command}</span>}
-      <span className="cmd">{getExtra(p.slug)?.when ?? p.year}</span>
-      {p.visibility === "private" && <StatusBadge tone="ring">Private</StatusBadge>}
-    </>
-  );
-}
-
 export default function Projects() {
   const flagships = projects.filter((p) => p.flagship);
   const rest = projects.filter((p) => !p.flagship);
   const open = projects.filter((p) => p.visibility === "public").length;
+  const timeline = addressOf("/now/#activity");
+  const hasCrore = rest.some((p) => p.metrics.some((m) => /\bCr\b/.test(m.value)));
 
   return (
     <Page
-      toc={toc}
       facts={{
         title: "In short",
         items: [
           { label: "Projects", value: `${projects.length}, ${open} with public source` },
           { label: "Start with", value: flagships.map((p) => p.name).join(" and ") },
           { label: "Private work", value: "Described, never linked" },
-          { label: "Commit history", value: <TextLink href="/now/#activity">On the Now page</TextLink> },
+          {
+            label: "Commit history",
+            value: <TextLink href="/now/#activity">{timeline ? `Section ${timeline}, on Now` : "On the Now page"}</TextLink>,
+          },
         ],
       }}
     >
       <PageHeader
+        opener
         eyebrow="Projects"
         title="What I’m building now, and the systems I’ve shipped."
-        lede="Systems work, developer tools, and AI agents. Start with the first two: they are public, and each page has a diagram and the numbers I can back."
-        toc={toc}
+        lede="Systems work, developer tools, and AI agents. Start with the first two: they are public, and each page has a drawing of how it works and the numbers I can back."
       />
 
-      <section aria-labelledby="start-here">
-        <SectionHeader id="start-here" title="Start here" note="The two I’d point you at first. Both are open source." />
-        <div className="pj-rows">
-        <Rows label="Flagship projects">
+      <section id="start-here" className="pj-first" aria-label="Start here">
+        <Group title="Start here" />
+        <div className="entries">
           {flagships.map((p) => {
+            const no = projectNo(p.slug);
             const flow = getExtra(p.slug)?.flow;
             return (
-              <Row key={p.slug} href={projectHref(p.slug)} title={p.name} summary={p.summary} aside={<Aside p={p} />}>
-                {flow && (
-                  <ol className="pj-flow" aria-label={`How ${p.name} works, in order`}>
-                    {flow.map((step) => (
-                      <li key={step}>{step}</li>
-                    ))}
-                  </ol>
-                )}
+              <article className="entry" key={p.slug}>
+                <div className="entry-head">
+                  <h3>
+                    <span className="no">{no}</span>
+                    <SmartLink href={projectHref(p.slug)}>{p.name}</SmartLink>
+                  </h3>
+                  <p className="entry-meta">
+                    {p.command && <span className="mono">{p.command}</span>}
+                    <span>{p.year}</span>
+                    <span>Public source</span>
+                  </p>
+                </div>
+                <p className="entry-sum">{p.summary}</p>
+                {flow && <Path steps={flow} label={`How ${p.name} works, in order`} />}
                 <MetricStrip items={p.metrics} />
-                <Tags items={p.stack} label="Stack" />
-              </Row>
+                <div className="entry-foot">
+                  <Tags items={p.stack} label="Stack" />
+                  <SmartLink href={projectHref(p.slug)} className="read">
+                    Read {no}{" "}
+                    <span className="arr" aria-hidden="true">
+                      →
+                    </span>
+                  </SmartLink>
+                </div>
+              </article>
             );
           })}
-        </Rows>
         </div>
       </section>
 
-      <section aria-labelledby="more">
-        <SectionHeader
-          id="more"
+      <section id="more" aria-label="More work">
+        <Group
           title="More work"
           note="Production backends, campus systems, agents and an app. Private repositories are described but not linked."
         />
-        <div className="pj-rows">
-        <Rows label="More projects">
-          {rest.map((p) => {
-            const lead = p.metrics[0];
-            return (
-              <Row key={p.slug} href={projectHref(p.slug)} title={p.name} summary={p.summary} aside={<Aside p={p} />}>
-                <div className="pj-sub">
-                  <span>{p.areas.join(", ")}</span>
-                  {lead && (
+        <Spread margin={hasCrore ? <TermNote id="crore" /> : null}>
+          <div className="pj-lines">
+            <Lines label="More projects">
+            {rest.map((p) => {
+              const lead = p.metrics[0];
+              const isPrivate = p.visibility === "private";
+              return (
+                <Line
+                  key={p.slug}
+                  no={projectNo(p.slug)}
+                  title={p.name}
+                  href={projectHref(p.slug)}
+                  tail={
                     <>
-                      <span className="dot" aria-hidden="true" />
-                      <span>
-                        <span className="pj-inline-num">
-                          <Fact source={lead.source}>{lead.value}</Fact>
-                        </span>{" "}
-                        {lead.label}
-                      </span>
+                      <span className={isPrivate ? "pj-yr" : undefined}>{getExtra(p.slug)?.when ?? p.year}</span>
+                      {isPrivate && <StatusBadge tone="ring">Private</StatusBadge>}
                     </>
-                  )}
-                </div>
-              </Row>
-            );
-          })}
-        </Rows>
-        </div>
+                  }
+                  sub={
+                    <>
+                      {p.short}
+                      {lead && (
+                        <>
+                          {" "}
+                          <Fact source={lead.source}>{lead.value}</Fact> {lead.label}.
+                        </>
+                      )}
+                    </>
+                  }
+                />
+              );
+            })}
+            </Lines>
+          </div>
+        </Spread>
       </section>
 
-      <section aria-labelledby="by-area">
-        <SectionHeader id="by-area" title="By area" note="The same projects, grouped by the kind of work." />
+      <section id="by-area" aria-label="By area">
+        <Group title="By area" note="The same projects, grouped by the kind of work." />
         <Table stack label="Projects by area">
           <thead className="sr-only">
             <tr>
@@ -148,6 +161,7 @@ export default function Projects() {
                     <ul className="pj-area-list">
                       {inArea.map((p) => (
                         <li key={p.slug}>
+                          <span className="pj-no">{projectNo(p.slug)}</span>
                           <Link className="lnk" href={projectHref(p.slug)}>
                             {p.name}
                           </Link>
