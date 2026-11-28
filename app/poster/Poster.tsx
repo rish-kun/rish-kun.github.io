@@ -2,48 +2,69 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePrefersReducedMotion, useTimeline } from "@/lib/timeline";
-import BoardContent, { REGIONS, WORLD, type Rect } from "./Content";
+import { R, WORLD, type Rect } from "./kit";
+import Sheet from "./Sheet";
 
 type Cam = { x: number; y: number; k: number };
 
-const K_MIN = 0.07;
+const K_MIN = 0.05;
 const K_MAX = 3;
 
 type Stop = { title: string; text: string; rect: Rect; narrow?: Rect };
 
+const off = (r: Rect, x: number, y: number, w: number, h: number): Rect => ({ x: r.x + x, y: r.y + y, w, h });
+
 const STOPS: Stop[] = [
   {
-    title: "Hi, I'm Rishit",
-    text: "This board is my portfolio. Drag it around, pinch or ⌘-scroll to zoom, or let me walk you through it.",
-    rect: REGIONS.hello,
-    narrow: { x: -30, y: -70, w: 700, h: 760 },
+    title: "Hi, I’m Rishit",
+    text: "This sheet is my portfolio, printed in three inks. Drag it, pinch or ⌘-scroll to zoom, or let me walk you across it.",
+    rect: R.hero,
+    narrow: { x: 140, y: 140, w: 2300, h: 3000 },
   },
   {
     title: "claude-tracker",
-    text: "The project I'd show you first: who on a team is using the Claude plan, in one diagram.",
-    rect: REGIONS.tracker,
-    narrow: { x: 1320, y: -400, w: 720, h: 700 },
+    text: "The project I’d show you first: who on a team is using the Claude plan, as one print diagram.",
+    rect: R.tracker,
+    narrow: off(R.tracker, 500, 130, 1040, 1080),
   },
   {
-    title: "The line nothing crosses",
-    text: "Zoom in and the notes appear. Only counts leave the laptop; prompts, responses and files never do.",
-    rect: { x: 1660, y: -210, w: 820, h: 500 },
-    narrow: { x: 1690, y: -180, w: 520, h: 540 },
+    title: "The gate",
+    text: "Only counts pass it. Prompts, responses and files stay inside the fort, on the laptop.",
+    rect: off(R.tracker, 1320, 470, 960, 760),
+    narrow: off(R.tracker, 1370, 480, 420, 640),
   },
   {
     title: "semantic-cache",
-    text: "A C++20 cache in front of an LLM API. 100,000 vectors scanned in about 11 ms, 2.99× the scalar loop.",
-    rect: { x: 1320, y: 1030, w: 1460, h: 420 },
-    narrow: { x: 1330, y: 1040, w: 740, h: 400 },
+    text: "A C++20 cache in front of an LLM API, drawn as a route map. Every prompt boards on the left.",
+    rect: R.cache,
+    narrow: off(R.cache, 500, 140, 1000, 880),
   },
   {
-    title: "Everything else",
-    text: "Fest backends that took ₹2 Cr+ in payments, campus systems, an agent harness, a Mac app. Each gets its own frame.",
-    rect: REGIONS.more,
-    narrow: { x: -70, y: 740, w: 800, h: 700 },
+    title: "The flat scan stop",
+    text: "100,000 vectors of 768 dimensions in about 10.9 ms, 2.99× the scalar loop.",
+    rect: off(R.cache, 1280, 330, 860, 560),
+    narrow: off(R.cache, 1440, 470, 420, 400),
   },
   {
-    title: "That's the board",
+    title: "Also in print",
+    text: "Fest backends that took ₹2 Cr+ in payments, campus systems, an agent harness, a Mac app. Six tickets.",
+    rect: R.works,
+    narrow: off(R.works, 40, 130, 520, 840),
+  },
+  {
+    title: "Two homes",
+    text: "Tokyo, where I grew up, and Pilani, where I study. The patterns on this sheet come from both.",
+    rect: R.homes,
+    narrow: off(R.homes, 30, 130, 1040, 900),
+  },
+  {
+    title: "Tide table",
+    text: "My commit history as waves: the last eight months up close, every month since 2020 behind them.",
+    rect: off(R.tide, 2400, 0, 1620, 720),
+    narrow: off(R.tide, 3180, 130, 820, 590),
+  },
+  {
+    title: "That’s the sheet",
     text: "Wander wherever you like. If something here is useful to you, write to me.",
     rect: WORLD,
   },
@@ -60,16 +81,42 @@ function fit(rect: Rect, vw: number, vh: number, pad: { t: number; r: number; b:
   };
 }
 
-export default function Board() {
+/** Paper grain and ink dropout: one small tile of specks, generated once. */
+function grainTile(): string {
+  const n = 240;
+  const c = document.createElement("canvas");
+  c.width = c.height = n;
+  const g = c.getContext("2d");
+  if (!g) return "";
+  const img = g.createImageData(n, n);
+  let s = 9;
+  const rnd = () => ((s = (s * 16807) % 2147483647) & 0xffff) / 0xffff;
+  for (let i = 0; i < n * n; i++) {
+    const r = rnd();
+    const light = r > 0.9;
+    // dark fibre specks, and paper showing through where ink didn't take
+    img.data[i * 4] = light ? 246 : 20;
+    img.data[i * 4 + 1] = light ? 239 : 30;
+    img.data[i * 4 + 2] = light ? 222 : 60;
+    img.data[i * 4 + 3] = light ? (r - 0.9) * 700 : Math.pow(r / 0.9, 6) * 120;
+  }
+  g.putImageData(img, 0, 0);
+  return c.toDataURL();
+}
+
+export default function Poster() {
   const timeline = useTimeline();
   const reduced = usePrefersReducedMotion();
   const viewRef = useRef<HTMLDivElement>(null);
   const worldRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<HTMLDivElement>(null);
-  const cam = useRef<Cam>({ x: 0, y: 0, k: 0.3 });
+  const grainRef = useRef<HTMLDivElement>(null);
+  const cam = useRef<Cam>({ x: 0, y: 0, k: 0.2 });
   const anim = useRef(0);
-  const [lod, setLod] = useState(0);
-  const [pct, setPct] = useState(30);
+  const lastK = useRef(0);
+  const lastReg = useRef(0);
+  const settle = useRef(0);
+  const [pct, setPct] = useState(20);
   const [stop, setStop] = useState<number | null>(null);
   const [touched, setTouched] = useState(false);
   const reducedRef = useRef(reduced);
@@ -80,13 +127,27 @@ export default function Board() {
     const world = worldRef.current;
     const view = viewRef.current;
     if (!world || !view) return;
+    if (k !== lastK.current) {
+      // while the scale is changing, let the GPU stretch the last raster; sharpen once it settles
+      lastK.current = k;
+      world.style.willChange = "transform";
+      window.clearTimeout(settle.current);
+      settle.current = window.setTimeout(() => {
+        world.style.willChange = "";
+        // misregistration stays a couple of screen pixels wide at any zoom
+        const reg = Math.round((1.3 + 1.7 / k) * 2) / 2;
+        if (reg !== lastReg.current) {
+          lastReg.current = reg;
+          world.style.setProperty("--reg", String(reg));
+        }
+      }, 220);
+    }
     world.style.transform = `translate(${x}px, ${y}px) scale(${k})`;
-    let g = 32 * k;
-    while (g < 16) g *= 4;
+    let g = 100 * k;
+    while (g < 22) g *= 5;
     view.style.backgroundSize = `${g}px ${g}px`;
     view.style.backgroundPosition = `${x}px ${y}px`;
-    const l = k < 0.4 ? 0 : k < 0.66 ? 1 : 2;
-    setLod((p) => (p === l ? p : l));
+    if (grainRef.current) grainRef.current.style.backgroundPosition = `${x}px ${y}px`;
     const pc = Math.round(k * 100);
     setPct((p) => (p === pc ? p : pc));
     const map = mapRef.current;
@@ -103,10 +164,10 @@ export default function Board() {
   const pads = useCallback((tour = false) => {
     const vw = viewRef.current?.clientWidth ?? 1280;
     const narrow = vw < 720;
-    // leave room for the tour card: under the board on phones, beside it on desktop
+    // leave room for the tour slip: under the sheet on phones, beside it on desktop
     const pad = narrow
-      ? { t: 64, r: 14, b: tour ? 230 : 96, l: 14 }
-      : { t: 76, r: 48, b: 96, l: tour && vw > 1000 ? 380 : 48 };
+      ? { t: 62, r: 12, b: tour ? 236 : 92, l: 12 }
+      : { t: 76, r: 44, b: 92, l: tour && vw > 1000 ? 390 : 44 };
     return { narrow, pad };
   }, []);
 
@@ -178,10 +239,14 @@ export default function Board() {
     [apply, flyTo],
   );
 
-  // first view
+  // grain, and the first view
   useEffect(() => {
     const view = viewRef.current!;
-    const q = new URLSearchParams(window.location.search).get("stop");
+    document.documentElement.dataset.view = "poster";
+    const tile = grainTile();
+    if (tile && grainRef.current) grainRef.current.style.backgroundImage = `url(${tile})`;
+    const params = new URLSearchParams(window.location.search);
+    const q = params.get("stop");
     const { pad, narrow } = pads(q != null);
     if (q != null && STOPS[Number(q)]) {
       const s = STOPS[Number(q)];
@@ -191,10 +256,15 @@ export default function Board() {
       setTouched(true);
       return;
     }
+    const hello = narrow ? STOPS[0].narrow! : STOPS[0].rect;
+    if (params.get("still") != null) {
+      cam.current = fit(hello, view.clientWidth, view.clientHeight, pad);
+      apply();
+      return;
+    }
     cam.current = fit(WORLD, view.clientWidth, view.clientHeight, pad);
     apply();
-    const hello = narrow ? STOPS[0].narrow! : STOPS[0].rect;
-    const id = window.setTimeout(() => goRect(hello, 1500), 650);
+    const id = window.setTimeout(() => goRect(hello, 1500), 1100);
     return () => window.clearTimeout(id);
   }, [apply, goRect, pads]);
 
@@ -249,6 +319,15 @@ export default function Board() {
       pts.delete(e.pointerId);
       if (pts.size < 2) pinch = 0;
       if (pts.size === 0) {
+        // a drag that ends on a link must not follow it
+        if (dragging) {
+          const stopClick = (ev: MouseEvent) => {
+            ev.preventDefault();
+            ev.stopPropagation();
+          };
+          view.addEventListener("click", stopClick, { capture: true, once: true });
+          window.setTimeout(() => view.removeEventListener("click", stopClick, true), 0);
+        }
         dragging = false;
         view.classList.remove("is-dragging");
       }
@@ -286,6 +365,7 @@ export default function Board() {
       gk = ge.scale;
     };
     const key = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
       const vw = view.clientWidth;
       const vh = view.clientHeight;
       const pan = (dx: number, dy: number) => {
@@ -300,6 +380,25 @@ export default function Board() {
       else if (e.key === "ArrowDown") pan(0, -160);
       else if (e.key === "Escape") setStop(null);
     };
+    // tabbing to a link inside the sheet scrolls the clipped view; undo that and pan to it instead
+    const focusIn = (e: FocusEvent) => {
+      const el = e.target as HTMLElement;
+      if (!worldRef.current?.contains(el)) return;
+      view.scrollTop = 0;
+      view.scrollLeft = 0;
+      const r = el.getBoundingClientRect();
+      const v = view.getBoundingClientRect();
+      if (r.left < 20 || r.top < 70 || r.right > v.width - 20 || r.bottom > v.height - 90) {
+        flyTo(
+          {
+            ...cam.current,
+            x: cam.current.x + (v.width / 2 - (r.left + r.width / 2)),
+            y: cam.current.y + (v.height / 2 - (r.top + r.height / 2)),
+          },
+          300,
+        );
+      }
+    };
 
     view.addEventListener("pointerdown", down);
     view.addEventListener("pointermove", move);
@@ -309,6 +408,7 @@ export default function Board() {
     view.addEventListener("dblclick", dbl);
     view.addEventListener("gesturestart", gs);
     view.addEventListener("gesturechange", gc);
+    view.addEventListener("focusin", focusIn);
     window.addEventListener("keydown", key);
     const onResize = () => apply();
     window.addEventListener("resize", onResize);
@@ -321,6 +421,7 @@ export default function Board() {
       view.removeEventListener("dblclick", dbl);
       view.removeEventListener("gesturestart", gs);
       view.removeEventListener("gesturechange", gc);
+      view.removeEventListener("focusin", focusIn);
       window.removeEventListener("keydown", key);
       window.removeEventListener("resize", onResize);
       cancelAnimationFrame(anim.current);
@@ -335,39 +436,33 @@ export default function Board() {
   const s = stop != null ? STOPS[stop] : null;
 
   return (
-    <div className="cv-view" ref={viewRef}>
-      <div className="cv-world" ref={worldRef} data-lod={lod}>
-        <BoardContent
-          timeline={timeline}
-          onFocus={(r) => {
-            setTouched(true);
-            // on a phone a whole frame is still too small to read: land on its top-left
-            goRect(pads().narrow ? { x: r.x + 10, y: r.y + 10, w: Math.min(r.w, 740), h: Math.min(r.h, 700) } : r);
-          }}
-        />
+    <div className="rs-view" ref={viewRef}>
+      <div className="rs-world" ref={worldRef}>
+        <Sheet timeline={timeline} reduced={reduced} />
       </div>
+      <div className="rs-grain" ref={grainRef} aria-hidden />
 
-      <header className="cv-bar" data-ui>
-        <a className="cv-brand" href="/">
-          Rishit Verma
+      <header className="rs-bar" data-ui>
+        <a className="rs-brand" href="#plain">
+          Skip to plain view
         </a>
-        <nav>
+        <nav aria-label="Links">
           <a href="https://github.com/rish-kun">GitHub</a>
           <a href="/resume.pdf">Resume</a>
           <a href="mailto:mail.rishit.verma@gmail.com">Email</a>
         </nav>
       </header>
 
-      {!touched && <p className="cv-hint">Drag to move · pinch or ⌘-scroll to zoom</p>}
+      {!touched && <p className="rs-hint">Drag to move · pinch or ⌘-scroll to zoom</p>}
 
       {s && (
-        <div className="cv-tour" data-ui role="status">
-          <p className="cv-tour-step">
-            {stop! + 1} / {STOPS.length}
+        <div className="rs-tour" data-ui role="status">
+          <p className="rs-tour-step">
+            Stop {stop! + 1} of {STOPS.length}
           </p>
           <h2>{s.title}</h2>
           <p>{s.text}</p>
-          <div className="cv-tour-nav">
+          <div className="rs-tour-nav">
             <button type="button" onClick={() => goStop(Math.max(0, stop! - 1))} disabled={stop === 0}>
               Back
             </button>
@@ -380,24 +475,21 @@ export default function Board() {
                 Email me
               </a>
             )}
-            <button type="button" className="cv-tour-x" onClick={() => setStop(null)} aria-label="End the tour">
+            <button type="button" className="rs-tour-x" onClick={() => setStop(null)}>
               End tour
             </button>
           </div>
         </div>
       )}
 
-      <div className="cv-tools" data-ui>
+      <div className="rs-tools" data-ui>
         <button type="button" onClick={() => centreZoom(1 / 1.5)} aria-label="Zoom out">
           −
         </button>
-        <span className="cv-pct" aria-live="off">
-          {pct}%
-        </span>
+        <span className="rs-pct">{pct}%</span>
         <button type="button" onClick={() => centreZoom(1.5)} aria-label="Zoom in">
           +
         </button>
-        <i />
         <button
           type="button"
           onClick={() => {
@@ -408,14 +500,13 @@ export default function Board() {
         >
           Fit to view
         </button>
-        <i />
         <button type="button" className="is-primary" onClick={() => goStop(stop == null ? 0 : (stop + 1) % STOPS.length)}>
           {stop == null ? "Take the tour" : "Next stop"}
         </button>
       </div>
 
       <div
-        className="cv-map"
+        className="rs-map"
         data-ui
         ref={mapRef}
         onClick={(e) => {
@@ -423,17 +514,18 @@ export default function Board() {
           const wx = WORLD.x + ((e.clientX - r.left) / r.width) * WORLD.w;
           const wy = WORLD.y + ((e.clientY - r.top) / r.height) * WORLD.h;
           const v = viewRef.current!;
-          const k = cam.current.k;
-          flyTo({ k, x: v.clientWidth / 2 - wx * k, y: v.clientHeight / 2 - wy * k }, 600);
+          const k = Math.max(cam.current.k, 0.3);
+          setTouched(true);
+          flyTo({ k, x: v.clientWidth / 2 - wx * k, y: v.clientHeight / 2 - wy * k }, 700);
         }}
         style={{ aspectRatio: `${WORLD.w} / ${WORLD.h}` }}
         aria-hidden
       >
-        <span className="cv-map-vp" />
-        {Object.entries(REGIONS).map(([name, r]) => (
+        <span className="rs-map-vp" />
+        {Object.entries(R).map(([name, r]) => (
           <span
             key={name}
-            className={`cv-map-r r-${name}`}
+            className={`rs-map-r r-${name}`}
             style={{
               left: `${((r.x - WORLD.x) / WORLD.w) * 100}%`,
               top: `${((r.y - WORLD.y) / WORLD.h) * 100}%`,
