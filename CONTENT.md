@@ -97,20 +97,26 @@ What the kit gives you:
 | `H3` | Sub-heading with an anchor. |
 | `Figure` + `Panel` | A numbered figure (`kind="Figure"`) or table (`kind="Table"`) with a caption. Wrap charts and diagrams in `Panel`; put a `Table` from `@/components/ui` straight inside. |
 | `Code` | Code block with a label and Copy. With `shell`, `$ ` lines are commands and `#` lines are comments; Copy takes the commands. |
-| `NoteRef` + `Notes` | A numbered note that opens beside the text (hover, focus or tap) and is listed again at the end. Keep the notes in one array and use it for both. |
+| `NoteRef` + `Notes` | A numbered note that opens beside the text (hover, focus or tap; Escape closes it and keeps focus) and is listed again at the end. Keep the notes in one array and use it for both. |
 | `Cite` + `Sources` | `[1]` in the text, pointing at the numbered source list. A source without `href` is listed as private. |
-| `Fact`, `Note` (from `@/components/ui`) | A number with its source on hover; an accent-ruled aside. |
+| `Fact`, `Note` (from `@/components/ui`) | A number that prints its source in the status bar; an accent-ruled aside. |
+| `Checks` | A result as a list of checks: one row per thing measured, each value marked against the bar. Compute the pass flags and the count from the entry's data; don't type them. |
 | `StackBar`, `GateBars`, `SweepCharts` | Charts in HTML, CSS and SVG: parts of a whole, bars against a bar to clear, and lines across a sweep. |
 | `Flow`, `Box` | A row of numbered steps; nested process and sandbox boxes. |
 | `DataDetails` | "Show the numbers" under a chart. |
 
-Three more optional files sit next to an entry:
+A table with three columns can take `stack` and reads as a list on phones. Wider tables scroll sideways there, and their caption says so.
+
+Optional extras for an entry:
 
 - `export const properties` from `body.tsx`: up to four label/value cells shown under the title.
+- `export function Lead` from `body.tsx`: the result in one block (usually a `<Checks>`), shown under the abstract before the text starts. Leave it out when there is no result to state.
+- `export const jump` from `body.tsx`: one or two section ids from `meta.ts`, linked under the abstract (“Results”, “Reproduce it”). The build fails on an id that is not a section.
+- Register `Lead` and `jump` next to `Body` in `content/research/bodies.tsx`.
 - `data.ts`: the numbers behind the entry's tables and charts, each with a comment saying which file in the source repository it was copied from.
-- `content/research/numbers.ts`: results worth finding by value in ⌘K. Add a list under the entry's slug; each needs the id of the section it appears in, and a source.
+- `content/research/numbers.ts`: results worth finding by value in ⌘K. Add a list under the entry's slug; each needs the id of the section it appears in, and a source. Give it a `target` (`"table-2"`, `"figure-1"`) and ⌘K lands on that table or figure. The first three also appear on the Research index and in the entry's right rail.
 
-The words used for types and statuses are explained on the Research page from `content/research/labels.ts`.
+The index shows an entry's year, or its month as `2027.03` once `date` is set. The words used for types and statuses are explained on the Research page from `content/research/labels.ts`.
 
 How the index grows: one or two entries are plain rows. From six entries a filter by type appears. Once entries span more than one year they are grouped under year headings. With zero entries the Research page shows one line of text, the Home section is left out, and the sidebar group collapses to a single link.
 

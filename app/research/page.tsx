@@ -1,6 +1,5 @@
 import { getProject, projectHref } from "@/content/projects";
 import {
-  formatEntryDate,
   research,
   researchHref,
   statusLabel,
@@ -9,8 +8,10 @@ import {
   type ResearchType,
 } from "@/content/research";
 import { statusMeaning, typeMeaning } from "@/content/research/labels";
+import { researchNumbers } from "@/content/research/numbers";
 import { pageMetadata } from "@/lib/metadata";
-import { Kind, Page, PageHeader, SectionHeader, StatusBadge, type TocItem } from "@/components/ui";
+import { monthLabel } from "@/lib/timeline";
+import { Page, PageHeader, SectionHeader, StatusBadge } from "@/components/ui";
 import { ResearchIndex, type IndexEntry } from "@/components/research/ResearchIndex";
 import { statusTone } from "@/components/research/status";
 
@@ -21,16 +22,14 @@ export const metadata = pageMetadata({
   path: "/research/",
 });
 
-const toc: TocItem[] = [
-  { id: "entries", title: "Entries" },
-  { id: "reading", title: "How to read an entry" },
-];
-
-const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+/** How many of an entry's numbers the index prints. The rest are on the entry and in ⌘K. */
+const LEAD_NUMBERS = 3;
 
 export default function Research() {
   const entries: IndexEntry[] = research.map((e) => {
     const project = e.project ? getProject(e.project) : undefined;
+    // A month only when meta.ts carries a real date; otherwise the year.
+    const month = e.date?.slice(0, 7);
     return {
       slug: e.slug,
       href: researchHref(e.slug),
@@ -39,9 +38,13 @@ export default function Research() {
       type: e.type,
       status: e.status,
       year: e.year,
-      when: formatEntryDate(e),
+      when: month ? month.replace("-", ".") : String(e.year),
+      whenLabel: month ? monthLabel(month, true) : String(e.year),
       tags: e.tags,
       project: project ? { name: project.name, href: projectHref(project.slug) } : undefined,
+      numbers: (researchNumbers[e.slug] ?? [])
+        .slice(0, LEAD_NUMBERS)
+        .map(({ value, label, source }) => ({ value, label, source })),
     };
   });
 
@@ -52,7 +55,6 @@ export default function Research() {
 
   return (
     <Page
-      toc={toc}
       facts={
         research.length
           ? {
@@ -67,7 +69,6 @@ export default function Research() {
                   label: "By status",
                   value: tally(statuses, (s) => research.filter((e) => e.status === s).length, statusLabel),
                 },
-                { label: "Latest", value: formatEntryDate(research[0]) },
               ],
             }
           : undefined
@@ -75,16 +76,12 @@ export default function Research() {
     >
       <PageHeader
         eyebrow="Research"
-        title="Studies and working notes on the systems I’m building."
-        lede="I write up how I evaluate what I build: the method, the numbers, and where each number comes from. Every entry says how finished it is, and a result that says no is published like any other."
+        title="I write up how I evaluate the systems I’m building."
+        lede="Studies and working notes: the method, the numbers, where each number comes from, and how finished the work is."
       />
 
       <section aria-labelledby="entries">
-        <SectionHeader
-          id="entries"
-          title="Entries"
-          note={research.length > 0 ? `${count(research.length, "entry", "entries")}, newest first.` : undefined}
-        />
+        <SectionHeader id="entries" title="Entries" />
         {entries.length === 0 ? (
           <p className="empty">Nothing published yet. Studies and working notes will be listed here.</p>
         ) : (
@@ -92,19 +89,22 @@ export default function Research() {
         )}
       </section>
 
-      <section aria-labelledby="reading">
-        <SectionHeader
-          id="reading"
-          title="How to read an entry"
-          note="Each entry carries a type and a status. Numbers with a dotted underline show their source on hover or focus, and every entry ends with its notes and sources."
-        />
-        <div className="rs-legend">
+      <details className="rs-legend">
+        <summary>What the type and status labels mean</summary>
+        <div className="rs-legend-in">
+          <p>
+            Every entry carries a type and a status. A result that says no is published like any other. Numbers with a
+            dotted underline show their source in the bar at the bottom, and every entry ends with its notes and
+            sources.
+          </p>
           <h3>Type</h3>
           <dl>
             {(Object.keys(typeLabel) as ResearchType[]).map((t) => (
               <div key={t}>
                 <dt>
-                  <Kind>{typeLabel[t]}</Kind>
+                  <span className="rs-kind">
+                    <span aria-hidden="true">~</span> {typeLabel[t].toLowerCase()}
+                  </span>
                 </dt>
                 <dd>{typeMeaning[t]}</dd>
               </div>
@@ -122,7 +122,7 @@ export default function Research() {
             ))}
           </dl>
         </div>
-      </section>
+      </details>
     </Page>
   );
 }

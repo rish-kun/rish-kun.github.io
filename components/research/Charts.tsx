@@ -163,7 +163,8 @@ export function SweepCharts({
           const xTicks = [lo, 0.8, 0.9, hi];
           return (
             <div className="rs-sweep" key={s.name}>
-              <h4>{s.name}</h4>
+              {/* A label for the chart, not a heading of the document. */}
+              <p className="rs-sweep-t">{s.name}</p>
               <svg
                 viewBox={`0 0 ${W} ${H}`}
                 role="img"

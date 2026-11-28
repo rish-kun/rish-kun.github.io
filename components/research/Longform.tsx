@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { ResearchEntry } from "@/content/research/schema";
 import { SmartLink } from "@/components/ui";
 import { CopyButton } from "./CopyButton";
+import { Landed } from "./Landed";
 
 /*
  * The long-form kit for research entries. A body file
@@ -11,7 +12,12 @@ import { CopyButton } from "./CopyButton";
 
 /** Wraps an entry body. Extends the shared `.prose` base. */
 export function Article({ children }: { children: ReactNode }) {
-  return <article className="prose rs">{children}</article>;
+  return (
+    <article className="prose rs">
+      <Landed />
+      {children}
+    </article>
+  );
 }
 
 function Anchor({ id, title }: { id: string; title: string }) {
@@ -67,8 +73,9 @@ export function Figure({ kind = "Figure", n, caption, children }: FigureProps) {
       {children}
       <figcaption>
         <b>
-          {kind} {n}.
-        </b>{" "}
+          {kind} {n}
+        </b>
+        <span className="sr-only">. </span>
         {caption}
       </figcaption>
     </figure>

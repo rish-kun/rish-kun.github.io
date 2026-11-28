@@ -3,136 +3,178 @@
    Loaded by app/research/layout.tsx. Every colour, radius and font comes
    from the tokens in app/globals.css; nothing is defined here. Classes are
    prefixed `rs-` so they cannot collide with the shared sheet.
+
+   The index sits on the changelog rail (.cl, .cl-e and friends, from the
+   shared sheet). The entry is a document: mono labels, hairline section
+   heads, panels on --bg-subtle, and --line-ui on anything you can press.
+   The accent is not used here beyond what the shared components bring.
    ========================================================================== */
 
-/* ---------- index ---------- */
-.rs-count {
-  font: 400 12.5px/1 var(--mono);
-  letter-spacing: -0.02em;
+/* "~ study": the research mark and the entry's type, as the changelog writes a kind. */
+.rs-kind {
+  font: 500 12px/18px var(--mono);
+  letter-spacing: -0.01em;
+  color: var(--text);
+  white-space: nowrap;
+}
+.rs-kind > span {
+  margin-right: 1px;
+  font-weight: 400;
   color: var(--text-3);
 }
+
+/* ---------- index ---------- */
 .rs-filter {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  margin: 16px 0 4px;
+  justify-content: flex-end;
+  margin-top: 14px;
 }
-.rs-filter button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 28px;
-  padding: 0 10px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-m);
-  background: var(--bg);
-  font: 400 13px/1 var(--sans);
-  color: var(--text-2);
-  cursor: pointer;
-  transition: color var(--fast), border-color var(--fast), background var(--fast);
+.rs-idx .cl-e {
+  padding: 16px 0 22px;
 }
-.rs-filter button:hover {
-  border-color: var(--line-strong);
-  color: var(--text);
+.rs-idx .cl-badges {
+  margin: 3px 0 3px;
 }
-.rs-filter button[aria-pressed="true"] {
-  border-color: var(--text);
-  background: var(--text);
-  color: var(--bg);
-}
-.rs-filter button span {
-  font: 400 11.5px/1 var(--mono);
-  opacity: 0.7;
-}
-.rs-year {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  margin: 40px 0 0;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--line);
-}
-.rs-year:first-of-type {
-  margin-top: 24px;
-}
-.rs-year h3 {
+.rs-idx .rs-t {
   margin: 0;
-  font: 500 14px/20px var(--mono);
-  letter-spacing: -0.02em;
+  font: 600 16px/24px var(--sans);
+  font-stretch: 104%;
+  letter-spacing: -0.012em;
   color: var(--text);
+  text-wrap: balance;
+}
+.rs-idx .rs-t a {
+  border-radius: 2px;
+  text-decoration: underline;
+  text-decoration-color: var(--line-ui);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition: text-decoration-color var(--fast);
+}
+.rs-idx .rs-t a:hover {
+  text-decoration-color: var(--accent);
+}
+.rs-abs {
+  max-width: 62ch;
+  margin: 4px 0 0;
+  line-height: 24px;
+  color: var(--text-2);
+  text-wrap: pretty;
 }
 .rs-row-foot {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 14px;
-  margin-top: 14px;
+  margin-top: 12px;
 }
 .rs-row-foot .tags {
   margin: 0;
 }
-.rs-row-foot .rs-rel {
-  font-size: 13px;
-  line-height: 20px;
+.rs-rel {
+  font: 400 11.5px/18px var(--mono);
+  letter-spacing: -0.01em;
   color: var(--text-3);
 }
-.rs-row-foot .rs-rel a {
+.rs-rel a {
   color: var(--text-2);
   text-decoration: underline;
-  text-decoration-color: var(--line-strong);
+  text-decoration-color: var(--line-ui);
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
   transition: text-decoration-color var(--fast), color var(--fast);
 }
-.rs-row-foot .rs-rel a:hover {
+.rs-rel a:hover {
   color: var(--text);
   text-decoration-color: var(--accent);
 }
 
-/* Legend: what the type and status labels mean. */
+/* Legend: what the type and status labels mean, behind a disclosure. */
 .rs-legend {
+  margin-top: 40px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-l);
+  background: var(--bg-subtle);
+  font-size: 14px;
+}
+.rs-legend summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: var(--r-l);
+  color: var(--text-2);
+  cursor: pointer;
+  list-style: none;
+  transition: color var(--fast);
+}
+.rs-legend summary:hover {
+  color: var(--text);
+}
+.rs-legend summary::-webkit-details-marker {
+  display: none;
+}
+.rs-legend summary::after {
+  content: "+";
+  font-family: var(--mono);
+  color: var(--text-3);
+}
+.rs-legend[open] summary::after {
+  content: "−";
+}
+.rs-legend-in {
+  padding: 2px 14px 6px;
+}
+.rs-legend-in > p {
+  max-width: 68ch;
   margin: 0;
+  line-height: 22px;
+  color: var(--text-2);
+  text-wrap: pretty;
 }
 .rs-legend h3 {
-  margin: 24px 0 0;
-  font: 500 12px/16px var(--sans);
+  margin: 18px 0 0;
+  font: 400 11.5px/16px var(--mono);
+  letter-spacing: -0.01em;
   color: var(--text-3);
 }
 .rs-legend dl {
-  margin: 8px 0 0;
-  border-top: 1px solid var(--line);
+  margin: 6px 0 0;
+  border-top: 1px solid var(--line-strong);
 }
 .rs-legend dl > div {
   display: grid;
-  grid-template-columns: 148px minmax(0, 1fr);
+  grid-template-columns: 132px minmax(0, 1fr);
   gap: 16px;
   align-items: baseline;
-  padding: 10px 0;
+  padding: 9px 0;
   border-bottom: 1px solid var(--line);
+}
+.rs-legend dl:last-child > div:last-child {
+  border-bottom: 0;
 }
 .rs-legend dt {
   display: flex;
 }
 .rs-legend dd {
   margin: 0;
-  font-size: 14px;
   line-height: 22px;
   color: var(--text-2);
 }
 
 /* ---------- entry header ---------- */
 .rs-head .eyebrow {
-  gap: 8px 12px;
+  gap: 4px 10px;
 }
-.rs-head .eyebrow .when {
-  font: 400 12px/1 var(--mono);
-  letter-spacing: -0.02em;
-  color: var(--text-3);
+.rs-head .eyebrow .badge {
+  font-size: 12px;
+}
+.rs-jump {
+  margin-top: 20px;
 }
 .rs-props dd a {
   text-decoration: underline;
-  text-decoration-color: var(--line-strong);
+  text-decoration-color: var(--line-ui);
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
   transition: text-decoration-color var(--fast);
@@ -140,17 +182,134 @@
 .rs-props dd a:hover {
   text-decoration-color: var(--accent);
 }
+/* The result and the properties read as one stack of panels. */
+.rs-checks + .rs-props .props {
+  margin-top: 12px;
+}
+
+/* ---------- checks: the result, one row per thing measured ---------- */
+.rs-checks {
+  margin-top: 24px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-l);
+  background: var(--bg-subtle);
+  overflow: hidden;
+}
+.rs-checks-h {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+  padding: 10px 14px 11px;
+  border-bottom: 1px solid var(--line-strong);
+}
+.rs-checks-h > b {
+  font: 600 14px/20px var(--sans);
+  font-stretch: 104%;
+  letter-spacing: -0.006em;
+  color: var(--text);
+}
+.rs-checks-h > b .fact {
+  font-family: var(--mono);
+  font-weight: 500;
+  font-stretch: 100%;
+  letter-spacing: -0.02em;
+}
+.rs-checks-h > span {
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--text-3);
+}
+/* One grid for the whole block; each row borrows its columns, so values line up down the block.
+   A row's own padding comes out of the edge columns, so the first is the padding plus the mark. */
+.rs-checks ul {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) repeat(var(--n, 3), max-content);
+  column-gap: 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rs-checks li {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+  row-gap: 2px;
+  padding: 9px 14px;
+  border-top: 1px solid var(--line);
+  font: 400 12.5px/20px var(--mono);
+  letter-spacing: -0.02em;
+  color: var(--text-2);
+}
+.rs-checks li:first-child {
+  border-top: 0;
+}
+.rs-checks li > b {
+  margin-left: -12px;
+  font-weight: 500;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.rs-check-mark {
+  color: var(--bad);
+  font-weight: 500;
+}
+.rs-checks li[data-pass] .rs-check-mark {
+  color: var(--ok);
+}
+/* On a wide column the values are cells of the row's grid. */
+.rs-check-vals {
+  display: contents;
+}
+.rs-check-vals > span {
+  white-space: nowrap;
+}
+.rs-check-vals b {
+  font-weight: 500;
+  color: var(--text);
+}
+.rs-check-vals i {
+  display: inline-block;
+  width: 1.4em;
+  font-style: normal;
+  font-size: 0.86em;
+  text-align: right;
+  color: var(--text-3);
+}
+.rs-check-vals [data-pass="false"] b,
+.rs-check-vals [data-pass="false"] i {
+  color: var(--bad);
+}
 
 /* ---------- long-form body ---------- */
 .rs {
   margin-top: 48px;
 }
+/* Section heads sit on a hairline, like every other section on the site. */
 .rs > h2 {
-  scroll-margin-top: calc(var(--bar) + 20px);
+  padding-bottom: 11px;
+  border-bottom: 1px solid var(--line-strong);
+  scroll-margin-top: calc(var(--top) + 20px);
+}
+.rs > h3 {
+  scroll-margin-top: calc(var(--top) + 20px);
+}
+.rs > h2 + p,
+.rs > h2 + ul,
+.rs > h2 + ol {
+  margin-top: 16px;
+}
+.rs > h2 + figure {
+  margin-top: 20px;
 }
 .rs > ul,
 .rs > ol {
+  max-width: 68ch;
   margin-top: 12px;
+}
+.rs > ol > li::marker {
+  font: 400 0.82em var(--mono);
 }
 .rs > .note {
   margin-top: 24px;
@@ -163,7 +322,10 @@
 .rs .mono {
   color: var(--text);
 }
-
+.rs p code,
+.rs li code {
+  white-space: nowrap;
+}
 /* Lists that are part of a figure are not prose lists. */
 .rs ul.rs-swatches,
 .rs ul.rs-key,
@@ -172,36 +334,63 @@
   padding-left: 0;
   list-style: none;
 }
-.rs p code,
-.rs li code {
+.rs ul.rs-key {
+  margin: 0 0 14px;
+}
+.rs ul.rs-swatches,
+.rs ul.rs-bounds-key {
+  margin: 14px 0 0;
+}
+.rs ol.rs-flow {
+  margin: 0;
+}
+/* The ↗ after an external link stays on the line with its label. */
+.rs p a.lnk:has(> span[aria-hidden="true"]) {
   white-space: nowrap;
 }
 
-/* Figures and tables share one frame and one caption style. */
+/* ---------- figures and tables: one caption style, a mono label ---------- */
 .rs-fig {
   margin: 24px 0 0;
-  scroll-margin-top: calc(var(--bar) + 20px);
+  border-radius: var(--r-s);
+  scroll-margin-top: calc(var(--top) + 20px);
+}
+/* Where ⌘K lands when a number was searched for: a steady frame, so nothing has to animate.
+   components/research/Landed.tsx sets data-landed; :target covers a page opened without script. */
+.rs-fig[data-landed],
+.rs-fig:target {
+  outline: 1px dashed var(--line-ui);
+  outline-offset: 10px;
 }
 .rs-fig figcaption {
+  max-width: 86ch;
   margin-top: 10px;
   font-size: 13px;
   line-height: 20px;
   color: var(--text-3);
   text-wrap: pretty;
 }
-.rs-fig figcaption b {
-  font-weight: 550;
+.rs-fig figcaption > b {
+  margin-right: 8px;
+  font: 500 11.5px/20px var(--mono);
+  letter-spacing: -0.01em;
   color: var(--text-2);
+  white-space: nowrap;
+}
+.rs-fig figcaption code {
+  font-size: 0.86em;
 }
 .rs-panel {
+  --tbl-bg: var(--bg-subtle);
   padding: 18px 18px 16px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-strong);
   border-radius: var(--r-l);
-  background: var(--bg);
+  background: var(--bg-subtle);
 }
 /* Positioned, so screen-reader-only text inside a scrolling table scrolls with it. */
 .rs-fig .tbl {
   position: relative;
+  border-top: 1px solid var(--line-strong);
 }
 .rs-fig .tbl table {
   font-size: 13.5px;
@@ -209,6 +398,10 @@
 .rs-fig .tbl td,
 .rs-fig .tbl th {
   line-height: 20px;
+}
+.rs-fig .tbl thead th {
+  font: 400 11.5px/20px var(--mono);
+  letter-spacing: -0.01em;
 }
 .rs-fig .tbl th[scope="row"] {
   font-weight: 500;
@@ -245,11 +438,15 @@
 .rs-data summary {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
+  height: 28px;
+  padding: 0 10px 0 9px;
+  border: 1px solid var(--line-ui);
+  border-radius: var(--r-m);
   color: var(--text-2);
   cursor: pointer;
   list-style: none;
-  transition: color var(--fast);
+  transition: color var(--fast), background var(--fast);
 }
 .rs-data summary::-webkit-details-marker {
   display: none;
@@ -263,16 +460,17 @@
   content: "−";
 }
 .rs-data summary:hover {
+  background: var(--bg-inset);
   color: var(--text);
 }
 .rs-data .tbl {
-  margin-top: 6px;
+  margin-top: 10px;
 }
 
 /* ---------- code ---------- */
 .rs-code {
   margin: 20px 0 0;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-strong);
   border-radius: var(--r-l);
   background: var(--bg-subtle);
   overflow: hidden;
@@ -281,26 +479,29 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  height: 34px;
+  height: 36px;
   padding: 0 6px 0 14px;
-  border-bottom: 1px solid var(--line);
-  font: 400 12px/1 var(--mono);
-  letter-spacing: -0.02em;
+  border-bottom: 1px solid var(--line-strong);
+  font: 400 11.5px/1 var(--mono);
+  letter-spacing: -0.01em;
   color: var(--text-3);
 }
 .rs-copy {
   height: 24px;
+  min-width: 52px;
   padding: 0 8px;
-  border: 0;
+  border: 1px solid var(--line-ui);
   border-radius: var(--r-s);
-  background: none;
-  font: 400 12px/1 var(--sans);
+  background: var(--bg);
+  font: 500 11px/1 var(--mono);
+  letter-spacing: -0.01em;
   color: var(--text-2);
   cursor: pointer;
-  transition: color var(--fast), background var(--fast);
+  transition: color var(--fast), background var(--fast), border-color var(--fast);
 }
 .rs-copy:hover {
   background: var(--bg-inset);
+  border-color: var(--text-3);
   color: var(--text);
 }
 .rs-code pre {
@@ -311,6 +512,19 @@
   letter-spacing: -0.02em;
   color: var(--text);
   tab-size: 2;
+}
+/* The shared sheet styles inline code as a chip; inside a block it is plain text. */
+.prose.rs .rs-code pre code {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  white-space: pre;
+}
+.rs-code pre:focus-visible {
+  outline-offset: -2px;
 }
 .rs-code pre .c {
   color: var(--text-3);
@@ -323,32 +537,39 @@
   color: var(--text-2);
 }
 
-/* ---------- notes: a numbered marker that opens beside the text ---------- */
+/* ---------- notes: a numbered marker that opens the note beside the text ----------
+   Shown only while components/research/NoteRef.tsx sets data-open. There is
+   deliberately no :hover or :focus rule here: Escape has to be able to put a
+   note away while the marker still has the pointer or the focus. */
 .rs-ref {
   position: relative;
   display: inline-block;
+  margin-left: 3px;
   line-height: 0;
-  vertical-align: super;
-  margin-left: 1px;
+  vertical-align: 3px;
 }
-.rs .rs-ref > a {
+.prose.rs .rs-ref > a {
   position: relative;
   display: inline-block;
-  padding: 0 2px;
-  font: 500 11px/14px var(--mono);
-  color: var(--text-2);
-  text-decoration: none;
+  min-width: 15px;
+  padding: 0 3px;
+  border: 1px solid var(--line-ui);
   border-radius: 3px;
-  transition: color var(--fast), background var(--fast);
+  font: 500 10.5px/13px var(--mono);
+  color: var(--text-2);
+  text-align: center;
+  text-decoration: none;
+  transition: color var(--fast), background var(--fast), border-color var(--fast);
 }
 /* A larger target than the numeral itself. */
 .rs-ref > a::after {
   content: "";
   position: absolute;
-  inset: -8px -6px;
+  inset: -9px -7px;
 }
-.rs .rs-ref > a:hover,
-.rs-ref[data-open] > a {
+.prose.rs .rs-ref > a:hover,
+.prose.rs .rs-ref[data-open] > a {
+  border-color: var(--text-2);
   background: var(--bg-inset);
   color: var(--text);
 }
@@ -359,112 +580,141 @@
   left: var(--tip-x, -8px);
   bottom: calc(100% + 8px);
   z-index: 20;
-  width: var(--tip-w, min(320px, 80vw));
-  padding: 9px 12px 10px;
-  border-radius: var(--r-m);
+  width: var(--tip-w, min(336px, 80vw));
+  padding: 9px 12px 11px;
+  border: 1px solid var(--line-ui);
+  border-radius: var(--r-l);
   background: var(--bg-raise);
-  box-shadow: var(--shadow-tip);
   font: 400 13px/20px var(--sans);
   letter-spacing: 0;
   color: var(--text-2);
   text-align: left;
   white-space: normal;
-  pointer-events: none;
-  transition: opacity var(--fast), transform 180ms var(--ease);
+  text-wrap: pretty;
+  cursor: auto;
+  transition: opacity var(--fast);
+}
+.rs-ref[data-open] .rs-tip {
+  display: block;
+}
+/* Covers the gap, so the pointer can travel from the marker onto the note. */
+.rs-tip::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto 0;
+  height: 10px;
 }
 .rs-ref[data-side="below"] .rs-tip {
   top: calc(100% + 8px);
   bottom: auto;
 }
+.rs-ref[data-side="below"] .rs-tip::after {
+  inset: auto 0 100% 0;
+}
 .rs-tip > b {
   display: block;
-  font: 500 11px/15px var(--sans);
+  margin-bottom: 2px;
+  font: 500 11px/16px var(--mono);
+  letter-spacing: -0.01em;
   color: var(--text-3);
 }
 .rs-tip code {
   font-size: 0.86em;
 }
-.rs-ref[data-open] .rs-tip,
-.rs-ref:focus-within .rs-tip {
-  display: block;
-}
-@media (hover: hover) {
-  .rs-ref:hover .rs-tip {
-    display: block;
-  }
-}
 @starting-style {
-  .rs-ref .rs-tip {
+  .rs-ref[data-open] .rs-tip {
     opacity: 0;
-    transform: translateY(3px);
   }
 }
 
 /* Inline pointer to a numbered source. */
-.rs .rs-cite {
-  margin-left: 2px;
+.prose.rs a.rs-cite {
+  margin-left: 3px;
+  border-radius: 2px;
   font: 400 12px/1 var(--mono);
   letter-spacing: -0.02em;
   color: var(--text-3);
   text-decoration: none;
   white-space: nowrap;
+  transition: color var(--fast);
 }
-.rs .rs-cite:hover {
-  color: var(--accent-text);
+.prose.rs a.rs-cite:hover {
+  color: var(--text);
 }
 
 /* ---------- end matter: notes, sources ---------- */
 .rs-end {
   margin-top: 56px;
-  padding-top: 20px;
-  border-top: 1px solid var(--line);
   font-size: 14px;
   line-height: 23px;
   color: var(--text-2);
 }
 .rs-end + .rs-end {
-  margin-top: 28px;
+  margin-top: 40px;
 }
 .rs .rs-end h2 {
-  margin: 0 0 8px;
-  font: 600 14px/20px var(--sans);
-  letter-spacing: 0;
-  color: var(--text);
-  scroll-margin-top: calc(var(--bar) + 20px);
+  margin: 0;
+  padding-bottom: 11px;
+  border-bottom: 1px solid var(--line-strong);
+  scroll-margin-top: calc(var(--top) + 20px);
 }
 .rs .rs-end ol {
-  margin: 0;
-  padding-left: 22px;
+  max-width: 72ch;
+  margin: 8px 0 0;
+  padding-left: 30px;
   list-style: decimal;
 }
 .rs-end li {
   margin-top: 8px;
-  padding-left: 4px;
-  scroll-margin-top: calc(var(--bar) + 20px);
+  padding-left: 2px;
+  border-radius: var(--r-s);
+  scroll-margin-top: calc(var(--top) + 20px);
   text-wrap: pretty;
 }
 .rs-end li::marker {
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 11.5px;
   color: var(--text-3);
 }
+/* Sources are numbered the way the text cites them: [1]. */
+.rs .rs-end ol.rs-src {
+  list-style: none;
+  counter-reset: src;
+}
+.rs-src li {
+  position: relative;
+  counter-increment: src;
+}
+.rs-src li::before {
+  content: "[" counter(src) "]";
+  position: absolute;
+  right: calc(100% + 6px);
+  top: 0;
+  font: 400 11.5px/23px var(--mono);
+  letter-spacing: -0.02em;
+  color: var(--text-3);
+}
+/* The note or source a marker points at. */
 .rs-end li:target {
+  background: var(--bg-inset);
+  box-shadow: 0 0 0 6px var(--bg-inset);
   color: var(--text);
 }
-.rs-end li:target::marker {
-  color: var(--accent-text);
-}
-.rs .rs-end .rs-back {
-  margin-left: 4px;
+.prose.rs .rs-end a.rs-back {
+  margin-left: 6px;
+  padding: 2px 4px;
+  border-radius: 3px;
   font-family: var(--mono);
   color: var(--text-3);
   text-decoration: none;
+  transition: color var(--fast);
 }
-.rs .rs-end .rs-back:hover {
-  color: var(--accent-text);
+.prose.rs .rs-end a.rs-back:hover {
+  color: var(--text);
 }
 .rs-src b {
-  font-weight: 550;
+  font: 500 12.5px/23px var(--mono);
+  letter-spacing: -0.02em;
   color: var(--text);
 }
 .rs-src li > span {
@@ -477,9 +727,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px 24px;
-  margin-top: 32px;
+  margin-top: 40px;
   padding-top: 20px;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--line-strong);
 }
 .rs-foot .tags {
   margin: 0;
@@ -487,17 +737,51 @@
 .rs-foot-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 16px;
+  gap: 4px 16px;
   font-size: 13.5px;
   color: var(--text-2);
+}
+.rs-foot-links a {
+  padding: 1px 0;
+}
+
+/* ---------- rail: the entry's numbers, each with its source ---------- */
+.rs-nums {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+.rs-nums li {
+  padding: 8px 0 6px;
+  border-bottom: 1px solid var(--line);
+}
+.rs-nums .fact {
+  display: block;
+  width: fit-content;
+  font: 500 12.5px/20px var(--mono);
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+.rs-nums a {
+  display: block;
+  padding: 1px 0 3px;
+  border-radius: 2px;
+  font-size: 12.5px;
+  line-height: 17px;
+  color: var(--text-3);
+  transition: color var(--fast);
+}
+.rs-nums a:hover {
+  color: var(--text);
 }
 
 /* ---------- figure: stacked composition bar ---------- */
 .rs-stack {
   display: flex;
   gap: 2px;
-  height: 28px;
-  border-radius: 5px;
+  height: 26px;
+  border-radius: 3px;
   overflow: hidden;
 }
 .rs-stack i {
@@ -525,8 +809,8 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font: 500 15px/20px var(--mono);
-  letter-spacing: -0.04em;
+  font: 500 14px/20px var(--mono);
+  letter-spacing: -0.03em;
   color: var(--text);
 }
 .rs-swatches b::before {
@@ -562,15 +846,16 @@
 }
 .rs-track {
   position: relative;
-  height: 10px;
-  border-radius: 5px;
+  height: 8px;
+  border-radius: 2px;
   background: var(--bg-inset);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
 }
 .rs-track i {
   position: absolute;
   inset: 0 auto 0 0;
   min-width: 2px;
-  border-radius: 5px;
+  border-radius: 2px;
   background: var(--text-2);
 }
 .rs-track::after {
@@ -584,7 +869,7 @@
 }
 .rs-gate-ax {
   margin-top: 8px;
-  font: 400 11px/14px var(--mono);
+  font: 400 10.5px/14px var(--mono);
   color: var(--text-3);
 }
 .rs-gate-ax > div {
@@ -628,7 +913,7 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 20px;
 }
-.rs-sweep h4 {
+.rs-sweep-t {
   margin: 0 0 6px;
   font: 500 12px/16px var(--mono);
   letter-spacing: -0.02em;
@@ -646,7 +931,7 @@
 }
 .rs-sweep .grid {
   fill: none;
-  stroke: var(--line);
+  stroke: var(--line-strong);
   stroke-width: 1;
 }
 .rs-sweep .hit {
@@ -704,16 +989,16 @@
   position: relative;
   margin: 0;
   padding: 10px 12px 12px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-ui);
   border-radius: var(--r-m);
-  background: var(--bg-subtle);
+  background: var(--bg);
   font-size: 13px;
   line-height: 19px;
   color: var(--text-2);
   counter-increment: step;
 }
 .rs-flow li::before {
-  content: counter(step);
+  content: "0" counter(step);
   display: block;
   margin-bottom: 4px;
   font: 500 11px/14px var(--mono);
@@ -739,7 +1024,7 @@
   gap: 22px;
   margin-top: 14px;
   padding-top: 14px;
-  border-top: 1px dashed var(--line-strong);
+  border-top: 1px dashed var(--line-ui);
   font-size: 13px;
   line-height: 19px;
   color: var(--text-2);
@@ -750,7 +1035,8 @@
   color: var(--text);
 }
 
-/* ---------- figure: nested trust boundaries ---------- */
+/* ---------- figure: nested trust boundaries ----------
+   The borders are the drawing, so they use --line-ui (3:1), not a hairline. */
 .rs-bounds {
   font-size: 13px;
   line-height: 19px;
@@ -758,9 +1044,9 @@
 }
 .rs-box {
   padding: 12px 14px 14px;
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--line-ui);
   border-radius: var(--r-m);
-  background: var(--bg-subtle);
+  background: var(--bg);
 }
 .rs-box > b {
   display: block;
@@ -775,7 +1061,7 @@
 }
 .rs-box.sandbox {
   border-style: dashed;
-  background: var(--bg);
+  background: var(--bg-subtle);
 }
 .rs-bounds-in {
   display: grid;
@@ -791,7 +1077,7 @@
 }
 .rs-workers span {
   padding: 6px 8px;
-  border: 1px dashed var(--line-strong);
+  border: 1px dashed var(--line-ui);
   border-radius: var(--r-s);
   font: 400 11.5px/16px var(--mono);
   letter-spacing: -0.02em;
@@ -812,13 +1098,13 @@
   content: "";
   flex: 1;
   height: 1px;
-  background: var(--line-strong);
+  background: var(--line-ui);
 }
 .rs-broker {
   padding: 9px 12px 10px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-strong);
   border-radius: var(--r-s);
-  background: var(--bg);
+  background: var(--bg-subtle);
 }
 .rs-broker b {
   font-weight: 600;
@@ -856,7 +1142,7 @@
 .rs-bounds-key i {
   width: 18px;
   height: 10px;
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--line-ui);
   border-radius: 2px;
 }
 .rs-bounds-key i.dash {
@@ -870,9 +1156,24 @@
   .rs {
     margin-top: 40px;
   }
+  .rs-idx .cl-e {
+    padding: 12px 0 20px;
+  }
+  .rs-idx .cl-badges {
+    margin-top: 0;
+  }
+  .rs-filter {
+    justify-content: flex-start;
+  }
+  .rs-legend {
+    margin-top: 32px;
+  }
   .rs-legend dl > div {
-    grid-template-columns: 128px minmax(0, 1fr);
+    grid-template-columns: 116px minmax(0, 1fr);
     gap: 12px;
+  }
+  .rs-jump .txt a {
+    padding: 4px 0;
   }
   .rs-panel {
     padding: 14px 14px 13px;
@@ -880,6 +1181,12 @@
   .rs-code pre {
     font-size: 12.5px;
     line-height: 20px;
+  }
+  .rs-copy {
+    height: 28px;
+  }
+  .rs-data summary {
+    height: 34px;
   }
   .rs-swatches {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -923,5 +1230,46 @@
   .rs-foot {
     flex-direction: column;
     align-items: flex-start;
+  }
+  .rs-foot-links a {
+    padding: 4px 0;
+  }
+  .rs .rs-end ol {
+    padding-left: 26px;
+  }
+}
+/* Under 552px a table that does not stack is wider than the column (the shared sheet gives it
+   520px), so its caption says that it pans. The soft edge on the table is the other cue. */
+@media (max-width: 551px) {
+  .rs-fig:has(> .tbl:not(.tbl-stack)) > figcaption::after {
+    content: "↔ scrolls sideways";
+    display: block;
+    margin-top: 4px;
+    font: 400 11px/16px var(--mono);
+    letter-spacing: -0.01em;
+    color: var(--text-3);
+  }
+}
+/* A narrow column: each check keeps its name on one line and its values wrap under it. */
+@media (max-width: 600px) {
+  .rs-checks ul {
+    display: block;
+  }
+  .rs-checks li {
+    grid-template-columns: 14px minmax(0, 1fr);
+    gap: 2px 10px;
+    padding: 10px 14px;
+  }
+  .rs-checks li > b {
+    margin-left: 0;
+  }
+  .rs-check-vals {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 16px;
+    grid-column: 2;
+  }
+  .rs-check-vals i {
+    width: 1.2em;
   }
 }

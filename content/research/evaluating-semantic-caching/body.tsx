@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Fact, Note, Table, TextLink } from "@/components/ui";
 import {
   Article,
+  Checks,
   Cite,
   Code,
   DataDetails,
@@ -37,6 +38,43 @@ export const properties: EntryProperty[] = [
   { label: "Models", value: "3 local embedding models" },
   { label: "Raw evidence", value: <TextLink href={EVIDENCE}>In the repo</TextLink> },
 ];
+
+/** Linked under the abstract, so a reader can go straight to the result or to the commands. */
+export const jump = ["results", "reproduce"];
+
+/** The bar every model is held to: at least this recall, and no false hits, on the held-out split. */
+const RECALL_BAR = 0.2;
+const clears = (m: (typeof heldOut)[number]) => Number(m.recall) >= RECALL_BAR && m.falseHits === 0;
+
+/**
+ * The held-out result as a checks block under the abstract. It is drawn from
+ * the same rows as Table 2 (./data.ts), and the count in its heading is
+ * computed from them.
+ */
+export function Lead() {
+  return (
+    <Checks
+      label="Held-out result"
+      summary={
+        <>
+          <Fact source={`${README}, “Embedding-model evidence”`}>
+            {heldOut.filter(clears).length} of {heldOut.length}
+          </Fact>{" "}
+          models clear the bar
+        </>
+      }
+      bar="The bar is zero held-out false hits and at least 20% paraphrase recall."
+      rows={heldOut.map((m) => ({
+        name: m.model,
+        values: [
+          { label: "recall", value: m.recall, pass: Number(m.recall) >= RECALL_BAR },
+          { label: "false hits", value: String(m.falseHits), pass: m.falseHits === 0 },
+          { label: "threshold", value: m.threshold },
+        ],
+      }))}
+    />
+  );
+}
 
 const notes: ReactNode[] = [
   <>
@@ -145,7 +183,7 @@ zero held-out false hits and at least{" "}
           </>
         }
       >
-        <Table label="One cluster from the dataset">
+        <Table stack label="One cluster from the dataset">
           <thead>
             <tr>
               <th scope="col">Role</th>
@@ -267,6 +305,15 @@ zero held-out false hits and at least{" "}
           </tbody>
         </Table>
       </Figure>
+      <p>
+        In counts, the held-out split has{" "}
+        <Fact source={`${REPORT}, “heldout.accuracy_by_role”`}>{split.heldOut.paraphrases}</Fact> paraphrases and{" "}
+        {split.heldOut.hardNegatives} hard negatives. <code>embeddinggemma</code> recovered {heldOut[0].paraphrases} of the paraphrases and served one hard
+        negative. <code>nomic-embed-text</code> recovered {heldOut[2].paraphrases} and{" "}
+        <code>qwen3-embedding:0.6b</code> recovered none; both rejected every hard negative. All three got every exact
+        variant right and none hit on an unrelated prompt.
+        <Cite n={2} />
+      </p>
       <Figure
         n={2}
         caption={
@@ -296,15 +343,6 @@ zero held-out false hits and at least{" "}
           />
         </Panel>
       </Figure>
-      <p>
-        In counts, the held-out split has{" "}
-        <Fact source={`${REPORT}, “heldout.accuracy_by_role”`}>{split.heldOut.paraphrases}</Fact> paraphrases and{" "}
-        {split.heldOut.hardNegatives} hard negatives. <code>embeddinggemma</code> recovered {heldOut[0].paraphrases} of the paraphrases and served one hard
-        negative. <code>nomic-embed-text</code> recovered {heldOut[2].paraphrases} and{" "}
-        <code>qwen3-embedding:0.6b</code> recovered none; both rejected every hard negative. All three got every exact
-        variant right and none hit on an unrelated prompt.
-        <Cite n={2} />
-      </p>
       <Note title="What I don’t claim">
         Because of this result, my resume and this site don’t quote a semantic hit rate, tokens saved, or spend
         reduction for semantic-cache.
