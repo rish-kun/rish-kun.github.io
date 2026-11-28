@@ -58,14 +58,14 @@ Edit `content/projects.ts` and append an object to `projects`:
 
 Optional flags: `flagship` (one of the two I point people at first), `pinned` (listed in the sidebar), `featured` (shown in "Selected work" on Home), `research` (slugs of related research entries).
 
-That one object is enough. The project gets a row on `/projects/`, its own page at `/projects/my-project/` (summary, `details` as "How it works", a sourced "Numbers" table, stack, links, related research, previous and next), a share image at `/projects/my-project/og.png`, a line in the sitemap, and entries in ⌘K for the project, its "How it works" section and each number.
+That one object is enough. The project takes the next number in chapter 1 (the ninth project is 1.9) and gets a contents line on `/projects/`, its own page at `/projects/my-project/` (summary, `details` as "How it works", its sourced numbers with each source in the margin, stack, links, related research, previous and next), a share image at `/projects/my-project/og.png`, a line in the sitemap, and entries in ⌘K for the project, its "How it works" section and each number.
 
 To make the page richer, there are two optional files in `components/projects/`:
 
-- **`extras.ts`**: add an entry under the slug for the page headline (first person, present tense if the work is current), a first-person lede, the third cell of the properties strip (`context`), a sourced month range (`when`), the one-line `flow` shown on the index, more sourced `numbers`, and a `stack` table that replaces the tags. Use `noNumbers` to say why a project has no numbers.
-- **`bodies/`**: export `Overview` and `How` components for the project and register them in `bodies/index.ts`. They replace the summary and `details` on the page. `parts.tsx` has the building blocks (`Steps`, `Parts`, `Figure`, `Node`, `Join`, `Code`); the two flagship files show how the diagrams are built from them.
+- **`extras.ts`**: add an entry under the slug for the page headline (first person, present tense if the work is current), the `lede` (what it does; Home prints it as a figure caption), the `opening` (the page's first paragraph: the problem, then what I built), a line for the margin's spec sheet (`context`), a sourced month range (`when`), the `flow` drawn as a path on the index, more sourced `numbers`, and a `stack` table that replaces the tags. Use `noNumbers` to say why a project has no numbers. A flagship can also carry a `decision` record (constraint, choice, evidence, and links to where each can be checked); every line of it needs a source on the page or behind one of its links.
+- **`bodies/`**: export `Overview` and `How` components for the project and register them in `bodies/index.ts`. They replace the summary and `details` on the page. `parts.tsx` has the building blocks: `Steps`, `Parts` and `Code` for the text, and `Figure`, `Zone`, `Node`, `Join` and `Callout` for a drawing. A `Figure` is a ruled plate with a numbered caption (`fig`, lettered per page: "Fig. 1.2a"); a number printed inside a drawing goes in its `sources`, which are printed in the margin beside it. The two flagship files show how the drawings are built.
 
-A private project needs nothing extra: with `visibility: "private"` and an empty `links`, the page shows a Private badge and no link anywhere.
+A private project needs nothing extra: with `visibility: "private"` and an empty `links`, the index and the page show a Private mark and no link anywhere.
 
 ## Add a research entry
 

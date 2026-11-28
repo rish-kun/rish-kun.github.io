@@ -1,11 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { usePalette } from "@/components/palette/PaletteProvider";
+import { Line, Lines } from "@/components/ui/Lines";
 import { searchIndex } from "@/lib/search/match";
 import type { SearchItem } from "@/lib/search/types";
+
+/** One line of the handbook's contents, passed in by the page so this file ships no content. */
+export interface ContentsLine {
+  no: string;
+  title: string;
+  href: string;
+  tail?: string;
+  sub?: string;
+}
 
 /** "/projects/semantic-cach/" → "semantic cach". The last segment is what was meant. */
 function wordsFrom(pathname: string): string {
@@ -36,21 +45,25 @@ function nearest(index: SearchItem[], words: string): SearchItem[] {
         }
       }
     }
-    if (out.length >= 4) break;
+    if (out.length >= 3) break;
   }
-  return out.slice(0, 4);
+  return out.slice(0, 3);
 }
 
 /**
- * The part of the 404 page that needs the browser: it reads the address,
- * looks for the closest pages in the ⌘K index, and offers to search.
+ * The 404 page. It is a client component because the exported 404.html is
+ * served for every unknown address, so the HTML cannot know which one was
+ * asked for: it prints neutral copy, a plain search button and the contents.
+ * Once mounted it reads the real address from the window, names it, and
+ * lists the nearest sections from the search index above the contents.
  */
-export function Nearest() {
-  const pathname = usePathname() ?? "/";
+export function Nearest({ contents }: { contents: ContentsLine[] }) {
   const { index, load, open } = usePalette();
-  const words = useMemo(() => wordsFrom(pathname), [pathname]);
+  const [pathname, setPathname] = useState<string | null>(null);
+  const words = useMemo(() => (pathname ? wordsFrom(pathname) : ""), [pathname]);
 
   useEffect(() => {
+    setPathname(window.location.pathname);
     void load();
   }, [load]);
 
@@ -58,50 +71,58 @@ export function Nearest() {
 
   return (
     <>
-      <p className="lede">
-        Nothing lives at <span className="nf-path">{pathname}</span>. The link may be old, or the address may have a
-        typo.
-      </p>
+      <header className="page-head">
+        <p className="nf-no" aria-hidden="true">
+          404
+        </p>
+        <p className="eyebrow">Page not found</p>
+        <h1 className="h1 h1-doc">This page isn’t in the handbook.</h1>
+        <p className="lede">
+          {pathname ? (
+            <>
+              Nothing lives at <span className="nf-path">{pathname}</span>.
+            </>
+          ) : (
+            "Nothing lives at this address."
+          )}{" "}
+          The link may be old, or the address may have a typo.
+        </p>
 
-      <div className="cta">
-        <button type="button" className="btn btn-primary" onClick={() => open(words)}>
-          {words ? `Search for “${words}”` : "Search the site"}
-        </button>
-        <Link className="btn" href="/">
-          Go home
-        </Link>
+        <div className="cta">
+          <button type="button" className="btn btn-primary" onClick={() => open(words)}>
+            {words ? `Search for “${words}”` : "Search the handbook"}
+          </button>
+          <Link className="btn" href="/">
+            Start here
+          </Link>
+        </div>
+      </header>
+
+      <div aria-live="polite">
+        {matches.length > 0 && (
+          <section className="nf-near" aria-labelledby="nearest">
+            <div className="sec-h">
+              <h2 id="nearest">Nearest sections</h2>
+            </div>
+            <Lines label="Nearest sections">
+              {matches.map((m) => (
+                <Line key={m.href} no={m.no} title={m.title} href={m.href!} tail={m.hint} sub={m.subtitle} />
+              ))}
+            </Lines>
+          </section>
+        )}
       </div>
 
-      <section className="section" aria-labelledby="nearest" aria-live="polite">
+      <section className="nf-near" aria-labelledby="nf-contents">
         <div className="sec-h">
-          <h2 id="nearest">{matches.length ? "Did you mean" : "Good places to start"}</h2>
+          <h2 id="nf-contents">Contents</h2>
         </div>
-        <div className="rows" role="list">
-          {(matches.length ? matches : FALLBACK).map((m) => (
-            <article className="row" role="listitem" key={m.href}>
-              <div className="row-top">
-                <h3>
-                  <Link href={m.href!}>{m.title}</Link>
-                </h3>
-                <span className="go" aria-hidden="true">
-                  Open →
-                </span>
-              </div>
-              <p>
-                <span className="nf-url">{m.href}</span>
-                {m.subtitle}
-              </p>
-            </article>
+        <Lines label="Contents">
+          {contents.map((c) => (
+            <Line key={c.href} no={c.no} title={c.title} href={c.href} tail={c.tail} sub={c.sub} />
           ))}
-        </div>
+        </Lines>
       </section>
     </>
   );
 }
-
-const FALLBACK: Pick<SearchItem, "title" | "subtitle" | "href">[] = [
-  { title: "Projects", subtitle: "What I’m building now, and the systems I’ve shipped.", href: "/projects/" },
-  { title: "Research", subtitle: "Studies and working notes.", href: "/research/" },
-  { title: "About me", subtitle: "What I work on, experience, skills and my resume.", href: "/about/" },
-  { title: "Now", subtitle: "What I’m doing at the moment, and my commit timeline.", href: "/now/" },
-];

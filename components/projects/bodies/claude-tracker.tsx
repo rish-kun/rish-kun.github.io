@@ -1,15 +1,15 @@
 import { Note, Table } from "@/components/ui";
-import { Figure, Join, Node, Step, Steps } from "../parts";
+import { projectNo } from "@/lib/handbook";
+import { Callout, Figure, Join, Node, Step, Steps, Zone } from "../parts";
+
+const NO = projectNo("claude-tracker");
 
 export function Overview() {
   return (
     <>
       <p>
-        A team that shares a few Claude subscriptions needs to know where the plan goes. claude-tracker records
-        Claude Code usage per person, device and session, and shows it on a dashboard.
-      </p>
-      <p>
-        It has four parts: a Rust CLI called <code>cctrack</code> on each developer’s machine, a Claude Code plugin
+        claude-tracker records Claude Code usage per person, device and session, and shows it on a dashboard. It has
+        four parts: a Rust CLI called <code>cctrack</code> on each developer’s machine, a Claude Code plugin
         that runs it, a Go API with Postgres behind it, and a React dashboard. Once the plugin is on, Claude Code
         refuses to work until <code>cctrack login</code> has succeeded, and usage uploads after every turn, so nobody
         has to remember to report anything.
@@ -25,17 +25,19 @@ export function Overview() {
 function Diagram() {
   return (
     <Figure
+      wide
+      fig={`Fig. ${NO}a`}
       label="How usage gets from a developer’s machine to the dashboard"
       caption={
         <>
-          <b>What crosses the wire.</b> Usage counts and session metadata are uploaded, plus an optional 1–2 line
-          summary. Raw prompts, responses and file contents stay local. The numbers match the steps below.
+          <span className="cap-lead">What crosses the wire.</span> Usage counts and session metadata are uploaded,
+          plus an optional 1–2 line summary. Raw prompts, responses and file contents stay local. The numbers match
+          the steps below.
         </>
       }
     >
       <div className="pj-ct">
-        <div className="pj-lane">
-          <p className="pj-lane-h">On each developer’s machine</p>
+        <Zone title="On each developer’s machine">
           <Node n={1} title="Claude Code + plugin">
             Hooks gate the session on login and run the CLI after every turn
           </Node>
@@ -49,10 +51,13 @@ function Diagram() {
             <b>Never leaves</b>
             Raw prompts, responses, file contents
           </div>
-        </div>
+        </Zone>
 
         <div className="pj-wire">
-          <span className="pj-wire-l">3 · HTTPS upload</span>
+          <span className="pj-wire-l">
+            <Callout n={3} />
+            HTTPS upload
+          </span>
           <span className="pj-wire-line" aria-hidden="true" />
           <ul>
             <li>Token counts</li>
@@ -62,8 +67,7 @@ function Diagram() {
           </ul>
         </div>
 
-        <div className="pj-lane">
-          <p className="pj-lane-h">Deployed once</p>
+        <Zone title="Deployed once">
           <Node n={4} title="Go API">
             <span className="m">/api/*</span>, Google sign-in from allowed domains only
           </Node>
@@ -73,7 +77,7 @@ function Diagram() {
           <Node n={5} title="React dashboard">
             Your usage; admins see everyone’s and can revoke a token
           </Node>
-        </div>
+        </Zone>
       </div>
     </Figure>
   );
@@ -124,7 +128,7 @@ export function How() {
       <p>
         Pushing a <code>cli-v*</code> tag builds four binaries, each with a SHA-256 checksum file beside it:
       </p>
-      <Table label="Release binaries">
+      <Table stack label="Release binaries">
         <thead>
           <tr>
             <th scope="col">Machine</th>

@@ -21,7 +21,15 @@ export function projectItems(): SearchItem[] {
       subtitle: p.short,
       hint,
       href,
-      keywords: [p.command, p.summary, extra?.headline, extra?.flow?.join(" "), p.stack.join(" "), p.areas.join(" ")]
+      keywords: [
+        p.command,
+        p.summary,
+        extra?.headline,
+        extra?.flow?.join(" "),
+        extra?.decision && `decision record ${extra.decision.choice}`,
+        p.stack.join(" "),
+        p.areas.join(" "),
+      ]
         .filter(Boolean)
         .join(" "),
       suggested: p.flagship,
