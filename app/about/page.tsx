@@ -79,8 +79,9 @@ export default async function About() {
           title="I work on backend services, the infrastructure around them, and AI agents held to rules and evals."
           lede={
             <>
-              I’m Rishit. I lead APOGEE ’27 as a CoSTAAn, build the university’s internal systems, and
-              write developer tools and evaluated agents on my own time.{" "}
+              I’m Rishit. I lead APOGEE ’27, BITS Pilani’s technical fest, as a CoSTAAn (a member of the Committee
+              of Students for Academic Activities), build the university’s internal systems, and write developer
+              tools and evaluated agents on my own time.{" "}
               <strong>Right now I’m exploring agentic engineering and MLOps.</strong>
             </>
           }
@@ -137,10 +138,8 @@ export default async function About() {
         <SectionHeader id="working-on" title="What I’m working on" />
         <Prose className="mt-s4">
           <p>
-            Through the Department of Visual Media I built and ran the backends behind BITS Pilani’s cultural and
-            technical fests from 2025 to 2026: registration, payments, QR entry, notifications and food ordering. I also work on the university’s
-            own systems, including the hostel allocation portal, the Student Welfare Division portal redesign, and
-            internal ERP and complaints workflows.
+            I work on the university’s own systems, including the hostel allocation portal, the Student Welfare
+            Division portal redesign, and internal ERP and complaints workflows.
           </p>
           <p>
             On my own time I build developer tools and agents I can measure:{" "}
@@ -151,6 +150,11 @@ export default async function About() {
           <p>
             Since May 2026 I’ve also been one of nine CoSTAA members leading APOGEE ’27, where I head a 50-member
             product and design team.
+          </p>
+          <p>
+            Before that, from April 2025 to May 2026, I built and ran the backends behind BITS Pilani’s cultural and
+            technical fests through the Department of Visual Media: registration, payments, QR entry, notifications
+            and food ordering.
           </p>
         </Prose>
       </section>
@@ -164,7 +168,8 @@ export default async function About() {
           </p>
           <p>
             That cuts both ways. When my own eval for semantic-cache showed that none of the three local embedding
-            models I tested met the bar, I wrote that down instead of quoting a hit rate. The{" "}
+            models I tested reached both zero false hits and at least 20% paraphrase recall on the held-out split, I
+            wrote that down instead of quoting a hit rate. The{" "}
             <TextLink href="/research/evaluating-semantic-caching/">study</TextLink> is in Research.
           </p>
           <p>

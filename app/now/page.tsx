@@ -1,6 +1,6 @@
 import { log, standing, type NowRow } from "@/content/now";
 import { pageMetadata } from "@/lib/metadata";
-import { formatCount, getTimeline, lastMonths, monthLabel, visibleGroups } from "@/lib/timeline";
+import { formatCount, getTimeline, lastMonths, monthLabel, snapshotDate, visibleGroups } from "@/lib/timeline";
 import {
   ActivityChart,
   Log,
@@ -18,7 +18,7 @@ import { Backlinks } from "@/components/wiki/Backlinks";
 
 export const metadata = pageMetadata({
   title: "Now",
-  description: "What I’m working on at the moment, a dated log of what came before, and my commit timeline.",
+  description: "What I’m building right now, a dated log of what came before, and my commit timeline.",
   path: "/now/",
 });
 
@@ -54,8 +54,17 @@ export default async function Now() {
   return (
     <Page toc={toc} cover={<WorkstreamCover months={timeline.months} />} icon={<PageIcon size="lg" icon="now" />}>
       <PageHeader
-        title="Now"
-        lede="What I’m building and working on at the moment, then a dated record of what came before. A row only gets a month when my resume or my commit history backs it."
+        eyebrow="Now"
+        title="Right now I’m building developer tooling and AI agents held to evals."
+        lede={
+          <>
+            <TextLink href="/projects/claude-tracker/">claude-tracker</TextLink> and{" "}
+            <TextLink href="/projects/semantic-cache/">semantic-cache</TextLink> are public, and the design of my
+            self-evolving agent harness is written up as{" "}
+            <TextLink href="/research/self-evolving-agent-harness/">working notes</TextLink>. Alongside them I lead
+            APOGEE ’27 as a CoSTAAn and ship internal campus portals at BITS Pilani.
+          </>
+        }
       />
 
       <section aria-labelledby="now">
@@ -68,7 +77,11 @@ export default async function Now() {
       </section>
 
       <section aria-labelledby="log">
-        <SectionHeader id="log" title="Log" />
+        <SectionHeader
+          id="log"
+          title="Log"
+          note="A row gets a month only when my resume or my commit history backs it."
+        />
         <Log label="Log">
           {log.map((row) => (
             <Entry key={row.lead} row={row} />
@@ -82,9 +95,10 @@ export default async function Now() {
           title="Commit timeline"
           note={
             <>
-              Monthly commits across my public, private, and organization repositories, refreshed weekly from GitHub’s
-              contributor stats. {formatCount(total)} in the last 8 months. Private and org repositories are grouped by
-              project theme instead of named.
+              Monthly commits across my public, private, and organization repositories, from GitHub’s contributor
+              stats. This page was built from the snapshot of {snapshotDate(timeline)}: {formatCount(total)} commits
+              in the latest eight months in this snapshot. Private and org repositories are grouped by project theme
+              instead of named.
             </>
           }
         />

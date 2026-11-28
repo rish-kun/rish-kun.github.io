@@ -15,8 +15,8 @@ export function Overview() {
         has to remember to report anything.
       </p>
       <p>
-        The rule I held to is that it counts tokens and never reads the work. Prompts, responses and file contents
-        stay on the machine.
+        The rule I held to is that the work itself stays local. Usage counts and session metadata are uploaded; raw
+        prompts, responses and file contents never leave the machine.
       </p>
     </>
   );
@@ -28,8 +28,8 @@ function Diagram() {
       label="How usage gets from a developer’s machine to the dashboard"
       caption={
         <>
-          <b>What crosses the wire.</b> Only counts and session metadata leave the machine. The numbers match the
-          steps below.
+          <b>What crosses the wire.</b> Usage counts and session metadata are uploaded, plus an optional 1–2 line
+          summary. Raw prompts, responses and file contents stay local. The numbers match the steps below.
         </>
       }
     >
@@ -47,7 +47,7 @@ function Diagram() {
           </Node>
           <div className="pj-keep">
             <b>Never leaves</b>
-            Prompts, responses, file contents
+            Raw prompts, responses, file contents
           </div>
         </div>
 
@@ -58,6 +58,7 @@ function Diagram() {
             <li>Token counts</li>
             <li>Model and speed</li>
             <li>Session metadata</li>
+            <li>Optional 1–2 line summary</li>
           </ul>
         </div>
 
@@ -91,9 +92,10 @@ export function How() {
           For each assistant response it takes the session id, message id, model, timestamp, token counts (input,
           output, cache writes, cache reads), speed, and whether a subagent produced it.
         </Step>
-        <Step title="Only counts are uploaded">
-          Per session it adds the working directory, git branch, device hostname and the session’s short title.
-          Nothing else is sent.
+        <Step title="Usage counts and session metadata are uploaded">
+          Per session it adds the working directory, git branch, device hostname and the session’s short title (the
+          one Claude Code generated or one set with <code>/rename</code>), and optionally a 1–2 line summary written
+          by a Haiku subagent. Raw prompts, responses and file contents stay local.
         </Step>
         <Step title="The API checks who is asking">
           Sign-in is Google OAuth, limited to configured Workspace domains or individual addresses on an allowlist.

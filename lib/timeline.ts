@@ -61,4 +61,11 @@ export function monthLabel(ym: string, withYear = false): string {
   return withYear ? `${SHORT[m - 1]} ${y}` : SHORT[m - 1];
 }
 
+/** The day the commit snapshot was generated, e.g. "27 Nov 2026" (UTC). */
+export function snapshotDate(t: Timeline): string {
+  const d = new Date(t.generatedAt);
+  if (Number.isNaN(d.getTime())) return "an unknown date";
+  return `${d.getUTCDate()} ${SHORT[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+}
+
 export const formatCount = (n: number) => n.toLocaleString("en-US");
