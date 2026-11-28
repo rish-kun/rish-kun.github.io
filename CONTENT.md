@@ -139,3 +139,26 @@ The index is built from the content files by `lib/search/` and written to `/sear
 
 - Resume: overwrite `public/resume.pdf`. No phone number.
 - Photos: `public/img/rishit-avatar.jpg` (square, 224px) and `public/img/rishit-portrait.jpg` (704×800).
+
+## How a page looks in the wiki
+
+The site is laid out as a wiki: every page has an icon, most have a cover, and projects, research and numbers are databases with views. None of that needs data beyond what is already in `content/`, with one optional file.
+
+- **Icon and hue: `content/wiki.ts`.** Add a line under the slug in `projectLook` or `researchLook` (`{ icon: "p-bars", hue: "clay" }`). Icons are drawn in `components/ui/Icon.tsx`; add a key there for a new glyph. Hues are `grey`, `clay`, `amber`, `green`, `teal`, `blue`, `violet`, `rose`. Without a line, a project gets the file icon in grey.
+- **Chip colours mean something.** `areaHue`, `typeHue` and `statusLook` in the same file fix the colour of each area, research type and status. Don't use a hue for decoration.
+- **"Building now" is computed.** A project shows the chip only when the `Building` row in `content/now.ts` names it. To change it, edit that row. There is no status field to keep in step.
+- **Covers are drawn from the page's own material.** Home is `timeline.json`, Now is the same data by workstream, About is the role dates in `content/experience.ts`, Numbers is one mark per row. Project drawings live in `components/covers/ProjectCover.tsx`; a project without one gets its icon on a dotted field.
+
+## Numbers and receipts
+
+Every sourced number becomes a row on `/numbers/` and a receipt wherever it is shown. Nothing is entered twice:
+
+- A project's numbers are its `metrics` plus `numbers` in `components/projects/extras.ts`.
+- A research entry's numbers are in `content/research/numbers.ts`.
+- A role's numbers are `numbers` in `content/experience.ts`. They have no `source` field, so `lib/numbers.ts` names the resume section for each role (`ROLE_SOURCE`). Add a line there for a new role, or its numbers stay off `/numbers/`.
+
+In prose, wrap a figure in `<Fact source="repo · path, “Section”">…</Fact>`. If the part before the `·` is a public repository of mine, `Resume` or `timeline.json`, the receipt links to it (`lib/sources.ts`).
+
+## Links between pages
+
+"Mentioned in" at the foot of a page is generated at build time by `lib/links.ts`. It reads the `link` of each row in `content/now.ts`, the `research` and `project` relations, and every paragraph that links to another page in `app/page.tsx`, `app/about/page.tsx`, `app/now/page.tsx`, `components/projects/bodies/*.tsx` and `content/research/*/body.tsx`. To be picked up, a link has to sit inside a `<p>` and use a literal path (`href="/projects/hushnote/"`) or `projectHref("slug")` / `researchHref("slug")`. `<TextLink>` to a project or a research entry shows that page's icon automatically.

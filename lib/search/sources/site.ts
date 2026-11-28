@@ -1,6 +1,7 @@
 import { site, mailto } from "@/content/site";
 import { experience, formatRange } from "@/content/experience";
 import { skills } from "@/content/about";
+import { roleNumberSource } from "@/lib/numbers";
 import type { SearchItem } from "../types";
 
 /** Pages, experience and actions. Owned by the foundation. */
@@ -12,6 +13,7 @@ export function siteItems(): SearchItem[] {
     { id: "page-now", group: "Pages", title: "Now", subtitle: "What I’m working on, and the commit record", href: "/now/", keywords: "changelog log activity commits timeline", suggested: true },
     { id: "page-projects", group: "Pages", title: "Projects", subtitle: "Systems work, developer tools and AI agents", href: "/projects/", keywords: "work", suggested: true },
     { id: "page-research", group: "Pages", title: "Research", subtitle: "Studies and working notes", href: "/research/", keywords: "writing papers notes", suggested: true },
+    { id: "page-numbers", group: "Pages", title: "Numbers", subtitle: "Every sourced number on this site, with its source", href: "/numbers/", keywords: "receipts sources metrics figures database", suggested: true },
     { id: "page-about", group: "Pages", title: "About me", subtitle: "Tokyo to Pilani, and how I work", href: "/about/", keywords: "bio story", suggested: true },
     { id: "page-experience", group: "Pages", title: "Experience", subtitle: "Roles, with dates", href: "/about/#experience", keywords: "work history jobs" },
     { id: "page-skills", group: "Pages", title: "Skills", subtitle: "Languages, backend, data, infrastructure", href: "/about/#skills", keywords: allSkills },
@@ -38,6 +40,7 @@ export function siteItems(): SearchItem[] {
       subtitle: n.label,
       hint: r.org.split(",")[0],
       href: `/about/#exp-${r.id}`,
+      keywords: roleNumberSource(r.id, n.value),
     })),
   );
 

@@ -4,19 +4,28 @@ import { site, mailto } from "@/content/site";
 import { pageMetadata } from "@/lib/metadata";
 import {
   ButtonLink,
+  Chip,
+  Chips,
   ContactPanel,
+  Icon,
   Log,
   LogRow,
   Page,
   PageHeader,
+  PageIcon,
+  Properties,
   Prose,
   SectionHeader,
   Table,
   Tags,
   TextLink,
   TocMobile,
+  Views,
   type TocItem,
 } from "@/components/ui";
+import { RolesCover } from "@/components/covers/RolesCover";
+import { Backlinks } from "@/components/wiki/Backlinks";
+import { getTimeline } from "@/lib/timeline";
 
 export const metadata = pageMetadata({
   title: "About",
@@ -36,19 +45,27 @@ const toc: TocItem[] = [
   { id: "contact", title: "Contact" },
 ];
 
-export default function About() {
+export default async function About() {
+  const timeline = await getTimeline();
+  const through = timeline.months[timeline.months.length - 1].month;
+  const degree = education[0];
+
   return (
     <Page
       toc={toc}
-      facts={{
-        title: "In short",
-        items: [
-          { label: "Focus", value: "Backend, infrastructure, AI agents" },
-          { label: "Degree", value: "B.E. Computer Science, BITS Pilani, 2024–2028" },
-          { label: "Based in", value: "Pilani, India" },
-          { label: "Resume", value: <TextLink href={site.resume}>One page, PDF</TextLink> },
-        ],
-      }}
+      cover={<RolesCover roles={experience} through={through} />}
+      icon={<PageIcon size="lg" photo={{ src: "/img/rishit-avatar.jpg", alt: "Rishit, smiling, outdoors in the sun" }} />}
+      railLead={
+        <figure className="portrait">
+          <img
+            src="/img/rishit-portrait.jpg"
+            alt="Rishit in sunglasses and a navy and white pullover, smiling, with a fort wall and scrubland behind him"
+            width={704}
+            height={800}
+            loading="lazy"
+          />
+        </figure>
+      }
     >
       <div className="about-top">
         <PageHeader
@@ -73,20 +90,46 @@ export default function About() {
               Resume (PDF)
             </ButtonLink>
             <ButtonLink href={mailto}>Email me</ButtonLink>
+            <ButtonLink href="#experience">Experience</ButtonLink>
             <span className="txt">
-              <TextLink href={site.github.href}>GitHub</TextLink>
-              <TextLink href={site.linkedin.href}>LinkedIn</TextLink>
+              <a className="tl" href={site.github.href} target="_blank" rel="noopener noreferrer">
+                GitHub
+                <Icon name="ext" size={12} />
+              </a>
+              <a className="tl" href={site.linkedin.href} target="_blank" rel="noopener noreferrer">
+                LinkedIn
+                <Icon name="ext" size={12} />
+              </a>
             </span>
           </div>
         </PageHeader>
-        <figure className="portrait">
-          <img
-            src="/img/rishit-portrait.jpg"
-            alt="Rishit in sunglasses and a navy and white pullover, smiling, with a fort wall and scrubland behind him"
-            width={704}
-            height={800}
-          />
-        </figure>
+        <Properties
+          items={[
+            {
+              label: "Focus",
+              icon: "build",
+              value: (
+                <Chips>
+                  <Chip hue="blue">Backend</Chip>
+                  <Chip hue="teal">Infrastructure</Chip>
+                  <Chip hue="violet">AI agents</Chip>
+                </Chips>
+              ),
+            },
+            {
+              label: "Studying",
+              icon: "cap",
+              value: (
+                <>
+                  B.E. Computer Science, BITS Pilani <span className="sub">{degree.years}</span>
+                </>
+              ),
+            },
+            { label: "Based in", icon: "place", value: degree.place },
+            { label: "Email", icon: "mail", value: <TextLink href={mailto}>{site.email}</TextLink> },
+            { label: "Resume", icon: "file", value: <TextLink href={site.resume}>One page, PDF</TextLink> },
+          ]}
+        />
       </div>
       <TocMobile items={toc} />
 
@@ -133,22 +176,61 @@ export default function About() {
       </section>
 
       <section aria-labelledby="experience">
-        <SectionHeader id="experience" title="Experience" />
-        <Log wide label="Experience">
-          {experience.map((r) => (
-            <LogRow key={r.id} id={`exp-${r.id}`} when={formatRange(r.start, r.end)}>
-              <h3>
-                {r.title} <span>· {r.org}</span>
-              </h3>
-              <p className="ctx">{r.context}</p>
-              <ul className="bullets">
-                {r.bullets.map((b) => (
-                  <li key={b}>{b}</li>
-                ))}
-              </ul>
-            </LogRow>
-          ))}
-        </Log>
+        <SectionHeader id="experience" title="Experience" count={experience.length} />
+        <Views
+          label="Experience"
+          param="experience"
+          views={[
+            { id: "timeline", label: "Timeline", icon: "timeline", note: `${experience.length} roles` },
+            { id: "table", label: "Table", icon: "table", note: `${experience.length} roles` },
+          ]}
+        >
+          <Log wide label="Experience">
+            {experience.map((r) => (
+              <LogRow key={r.id} id={`exp-${r.id}`} when={formatRange(r.start, r.end)}>
+                <h3>
+                  {r.title} <span>· {r.org}</span>
+                </h3>
+                <p className="ctx">{r.context}</p>
+                <ul className="bullets">
+                  {r.bullets.map((b) => (
+                    <li key={b}>{b}</li>
+                  ))}
+                </ul>
+              </LogRow>
+            ))}
+          </Log>
+          <Table ruled stack label="Experience, as a table">
+            <thead>
+              <tr>
+                <th scope="col">
+                  <Icon name="user" size={13} />
+                  Role
+                </th>
+                <th scope="col">
+                  <Icon name="place" size={13} />
+                  Where
+                </th>
+                <th scope="col" className="r">
+                  <Icon name="cal" size={13} />
+                  When
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {experience.map((r) => (
+                <tr key={r.id}>
+                  <th scope="row">{r.title}</th>
+                  <td>
+                    {r.org}
+                    <small>{r.short}</small>
+                  </td>
+                  <td className="r num">{formatRange(r.start, r.end)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </Table>
+        </Views>
       </section>
 
       <section aria-labelledby="skills">
@@ -157,29 +239,22 @@ export default function About() {
           title="Skills"
           note="Only what I’ve used in the work on this site or on my resume."
         />
-        <Table stack label="Skills by area">
-          <thead className="sr-only">
-            <tr>
-              <th scope="col">Area</th>
-              <th scope="col">Tools</th>
-            </tr>
-          </thead>
-          <tbody>
-            {skills.map((s) => (
-              <tr key={s.area}>
-                <th scope="row" style={{ width: "34%" }}>
-                  {s.area}
-                </th>
-                <td>{s.tools.join(", ")}</td>
-              </tr>
-            ))}
-          </tbody>
-        </Table>
+        <div className="board board-skills" role="list" aria-label="Skills by area">
+          {skills.map((s) => (
+            <section key={s.area} className="lane" role="listitem" aria-label={s.area}>
+              <h3 className="lane-h">
+                {s.area}
+                <span className="num">{s.tools.length}</span>
+              </h3>
+              <Tags items={s.tools} label={s.area} />
+            </section>
+          ))}
+        </div>
       </section>
 
       <section aria-labelledby="education">
         <SectionHeader id="education" title="Education" />
-        <Table stack label="Education">
+        <Table ruled stack label="Education">
           <thead className="sr-only">
             <tr>
               <th scope="col">School</th>
@@ -195,7 +270,7 @@ export default function About() {
                   {e.detail}
                   <small>{e.place}</small>
                 </td>
-                <td className="r">{e.years}</td>
+                <td className="r num">{e.years}</td>
               </tr>
             ))}
           </tbody>
@@ -209,8 +284,8 @@ export default function About() {
             <b>Rishit Verma, resume</b>
             One page, PDF. The same facts as this site, in the order a recruiter expects.
           </p>
-          <ButtonLink href={site.resume}>
-            Open PDF <span aria-hidden="true">↓</span>
+          <ButtonLink href={site.resume} icon="download">
+            Open PDF
           </ButtonLink>
         </div>
       </section>
@@ -234,6 +309,8 @@ export default function About() {
         <SectionHeader id="contact" title="Contact" />
         <ContactPanel />
       </section>
+
+      <Backlinks path="/about/" />
     </Page>
   );
 }

@@ -14,7 +14,7 @@ export function ContactPanel() {
           <TextLink href={site.resume}>Resume (PDF)</TextLink>
         </div>
       </div>
-      <ButtonLink href={mailto} mono>
+      <ButtonLink href={mailto} mono icon="mail">
         {site.email}
       </ButtonLink>
     </div>

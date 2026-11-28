@@ -4,9 +4,25 @@ export type Theme = "system" | "light" | "dark";
 export const THEME_EVENT = "themechange";
 const KEY = "theme";
 
+/** The desk colour behind the sheet, per theme. Keep in step with --canvas in globals.css. */
+export const CANVAS = { light: "#f2f1ee", dark: "#151514" } as const;
+
 export function getTheme(): Theme {
   const t = document.documentElement.dataset.theme;
   return t === "light" || t === "dark" ? t : "system";
+}
+
+/**
+ * Browser chrome follows the site's theme, not only the system's: when a
+ * theme is picked, every theme-color meta gets that theme's canvas; on
+ * "system" each goes back to the colour for its own media query.
+ */
+export function syncThemeColor() {
+  const theme = getTheme();
+  document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((meta) => {
+    const own = meta.media.includes("dark") ? CANVAS.dark : CANVAS.light;
+    meta.content = theme === "system" ? own : CANVAS[theme];
+  });
 }
 
 export function setTheme(theme: Theme) {
@@ -22,6 +38,7 @@ export function setTheme(theme: Theme) {
   } catch {
     // Storage can be blocked; the attribute still applies for this visit.
   }
+  syncThemeColor();
   window.dispatchEvent(new Event(THEME_EVENT));
 }
 

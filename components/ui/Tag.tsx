@@ -1,16 +1,16 @@
 import type { ReactNode } from "react";
 
-/** Mono chip for a technology or topic. */
+/** Outlined chip for a technology or topic. */
 export function Tag({ children }: { children: ReactNode }) {
-  return <span className="tag">{children}</span>;
+  return <span className="chip out tag">{children}</span>;
 }
 
 export function Tags({ items, label = "Tags" }: { items: string[]; label?: string }) {
   if (!items.length) return null;
   return (
-    <ul className="tags" aria-label={label}>
+    <ul className="chips tags" aria-label={label}>
       {items.map((t) => (
-        <li key={t} className="tag">
+        <li key={t} className="chip out tag">
           {t}
         </li>
       ))}
@@ -18,20 +18,28 @@ export function Tags({ items, label = "Tags" }: { items: string[]; label?: strin
   );
 }
 
-/** Type chip: Study, Paper, Notes, Experiment. */
+/** Type chip: Study, Paper, Notes, Experiment. For a tinted one use <Chip hue={typeHue[type]}>. */
 export function Kind({ children }: { children: ReactNode }) {
-  return <span className="kind">{children}</span>;
+  return <span className="chip out kind">{children}</span>;
 }
 
 export type BadgeTone = "neutral" | "progress" | "ring" | "ok";
 
+const TONE: Record<BadgeTone, string> = {
+  progress: "h-amber mk-dot",
+  ring: "h-grey mk-ring",
+  ok: "h-green mk-dot",
+  neutral: "h-grey mk-dot",
+};
+
 /**
- * Status with a dot. progress = in progress (amber), ring = working notes
- * or private (hollow), ok = shipped or published (green).
+ * Status with a mark. progress = in progress (amber dot), ring = working
+ * notes or private (hollow), ok = published (green dot). The mark, not
+ * only the colour, tells them apart.
  */
 export function StatusBadge({ tone = "neutral", children }: { tone?: BadgeTone; children: ReactNode }) {
   return (
-    <span className="badge" data-tone={tone}>
+    <span className={`chip badge ${TONE[tone]}`} data-tone={tone}>
       {children}
     </span>
   );

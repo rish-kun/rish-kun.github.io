@@ -1,43 +1,50 @@
+import { education } from "@/content/about";
 import { experience, formatRange } from "@/content/experience";
 import { standing } from "@/content/now";
-import { featuredProjects, projectHref, projects } from "@/content/projects";
+import { featuredProjects, flagshipProjects, projects } from "@/content/projects";
 import { formatEntryDate, research, researchHref, statusLabel, typeLabel } from "@/content/research";
 import { site, mailto } from "@/content/site";
+import { AREAS, areaHue, lookOfResearch, statusLook, typeHue } from "@/content/wiki";
+import { getTimeline } from "@/lib/timeline";
+import { CommitCover } from "@/components/covers/CommitCover";
+import { ProjectBoard, ProjectGallery, ProjectTable, StartHere } from "@/components/db/ProjectViews";
+import { ModKey } from "@/components/shell/ModKey";
 import {
   ButtonLink,
+  Chip,
+  Chips,
   ContactPanel,
   Fact,
-  Kind,
+  Icon,
   Log,
   LogRow,
-  MetricStrip,
   Page,
+  PageIcon,
+  PageLink,
+  Properties,
   Row,
   Rows,
   SectionHeader,
-  StatusBadge,
   Table,
-  Tags,
   TextLink,
-  type BadgeTone,
+  Views,
   type TocItem,
 } from "@/components/ui";
 
-const statusTone: Record<string, BadgeTone> = {
-  "in-progress": "progress",
-  "working-notes": "ring",
-  published: "ok",
-  archived: "neutral",
-};
+const WORKS_ON = AREAS.filter((a) => ["Backend", "Infrastructure", "AI agents"].includes(a));
+const WRITES = ["C++", "Python", "TypeScript", "Go", "Rust", "Swift"];
 
-export default function Home() {
+export default async function Home() {
+  const timeline = await getTimeline();
   const latest = research.slice(0, 3);
   const snapshot = experience.filter((r) => r.snapshot);
+  const costaan = experience.find((r) => r.id === "costaan");
+  const degree = education[0];
 
   const toc: TocItem[] = [
-    { id: "work", title: "Selected work" },
+    { id: "projects", title: "Projects" },
     { id: "now", title: "Now" },
-    ...(latest.length ? [{ id: "research", title: "Latest research" }] : []),
+    ...(latest.length ? [{ id: "research", title: "Research" }] : []),
     { id: "experience", title: "Experience" },
     { id: "contact", title: "Contact" },
   ];
@@ -45,43 +52,22 @@ export default function Home() {
   return (
     <Page
       toc={toc}
-      facts={{
-        title: "At a glance",
-        items: [
-          { label: "Works on", value: "Backend, infrastructure, AI agents" },
-          { label: "Writes", value: "C++, Python, TypeScript, Go, Rust, Swift" },
-          { label: "Studying", value: "B.E. Computer Science, BITS Pilani, 2024–2028" },
-          { label: "Email", value: <TextLink href={mailto}>Say hello</TextLink> },
-          {
-            label: "Elsewhere",
-            value: <TextLink href={site.github.href}>github.com/{site.github.handle}</TextLink>,
-          },
-        ],
-      }}
+      cover={<CommitCover months={timeline.months} />}
+      icon={<PageIcon size="lg" photo={{ src: "/img/rishit-avatar.jpg", alt: "Rishit, smiling, outdoors in the sun" }} />}
+      rail={<StartHere projects={flagshipProjects} id="start-rail" />}
     >
-      <header>
-        <div className="hello">
-          <img src="/img/rishit-avatar.jpg" alt="Rishit, smiling, outdoors in the sun" width={56} height={56} />
-          <div>
-            <b>Hi, I’m {site.name}.</b>
-            <p className="eyebrow">{site.school}</p>
-          </div>
-        </div>
+      <header className="home-head">
+        <p className="hello">
+          <b>Hi, I’m {site.name}.</b> {site.school}
+        </p>
 
         <h1 className="h1">{site.positioning}</h1>
 
         <p className="lede">
-          <strong>Right now I’m building</strong>{" "}
-          <TextLink href="/projects/claude-tracker/">claude-tracker</TextLink>,{" "}
-          <TextLink href="/projects/semantic-cache/">semantic-cache</TextLink> and a{" "}
-          <TextLink href="/projects/agent-harness/">self-evolving agent harness</TextLink>, exploring agentic
+          <strong>Right now I’m building</strong> <PageLink href="/projects/claude-tracker/">claude-tracker</PageLink>,{" "}
+          <PageLink href="/projects/semantic-cache/">semantic-cache</PageLink> and a{" "}
+          <PageLink href="/projects/agent-harness/">self-evolving agent harness</PageLink>, exploring agentic
           engineering and MLOps, and leading APOGEE ’27 as a CoSTAAn.
-        </p>
-        <p className="aside-note">
-          I like systems I can check, so this site is laid out like a reference: <kbd>⌘K</kbd> finds anything, and a
-          dotted underline, like{" "}
-          <Fact source="semantic-cache · README.md, “Vector search performance”">~10.9 ms</Fact>, shows where a
-          number comes from.
         </p>
 
         <div className="cta">
@@ -90,49 +76,125 @@ export default function Home() {
           </ButtonLink>
           <ButtonLink href={site.resume}>Resume (PDF)</ButtonLink>
           <span className="txt">
-            <TextLink href={mailto}>Email</TextLink>
-            <TextLink href={site.github.href}>GitHub</TextLink>
-            <TextLink href={site.linkedin.href}>LinkedIn</TextLink>
+            <a className="tl" href={mailto}>
+              Email
+            </a>
+            <a className="tl" href={site.github.href} target="_blank" rel="noopener noreferrer">
+              GitHub
+              <Icon name="ext" size={12} />
+            </a>
+            <a className="tl" href={site.linkedin.href} target="_blank" rel="noopener noreferrer">
+              LinkedIn
+              <Icon name="ext" size={12} />
+            </a>
           </span>
         </div>
         {site.availability && <p className="sec-note">{site.availability}</p>}
 
-        <div className="built-for">
-          <span id="built-for">Built for</span>
-          <ul aria-labelledby="built-for">
-            {site.builtFor.map((place) => (
-              <li key={place}>{place}</li>
-            ))}
-          </ul>
+        {/* Under 1180px the rail is gone, so the two flagships sit here, inside the first screen on a phone. */}
+        <div className="start-inline">
+          <StartHere projects={flagshipProjects} id="start-inline" />
         </div>
+
+        <Properties
+          items={[
+            {
+              label: "Works on",
+              icon: "build",
+              value: (
+                <Chips>
+                  {WORKS_ON.map((a) => (
+                    <Chip key={a} hue={areaHue[a]}>
+                      {a}
+                    </Chip>
+                  ))}
+                </Chips>
+              ),
+            },
+            {
+              label: "Exploring",
+              icon: "compass",
+              value: (
+                <Chips>
+                  <Chip outline>Agentic engineering</Chip>
+                  <Chip outline>MLOps</Chip>
+                </Chips>
+              ),
+            },
+            ...(costaan
+              ? [
+                  {
+                    label: "Leading",
+                    icon: "flag" as const,
+                    value: (
+                      <>
+                        APOGEE ’27 as a CoSTAAn <span className="sub">{formatRange(costaan.start, costaan.end)}</span>
+                      </>
+                    ),
+                  },
+                ]
+              : []),
+            {
+              label: "Studying",
+              icon: "cap",
+              value: (
+                <>
+                  B.E. Computer Science, BITS Pilani <span className="sub">{degree.years}</span>
+                </>
+              ),
+            },
+            {
+              label: "Writes",
+              icon: "code",
+              value: (
+                <Chips>
+                  {WRITES.map((l) => (
+                    <Chip key={l} outline>
+                      {l}
+                    </Chip>
+                  ))}
+                </Chips>
+              ),
+            },
+          ]}
+        />
+
+        <p className="aside-note">
+          I like systems I can check, so I keep this site like my own wiki: every page starts with its properties, links
+          run both ways,{" "}
+          <span className="kb-only">
+            <ModKey /> finds anything,
+          </span>
+          <span className="touch-only">search finds anything,</span> and a dotted underline, like{" "}
+          <Fact source="semantic-cache · README.md, “Vector search performance”">~10.9 ms</Fact>, shows where a number
+          comes from. Every one of them is a row in <TextLink href="/numbers/">Numbers</TextLink>.
+        </p>
       </header>
 
-      <section aria-labelledby="work">
+      <section aria-labelledby="projects">
         <SectionHeader
-          id="work"
-          title="Selected work"
-          more={{ label: `All ${projects.length} projects`, href: "/projects/" }}
+          id="projects"
+          title="Projects"
+          count={projects.length}
+          more={{ label: "Open as a page", href: "/projects/" }}
         />
-        <Rows label="Selected work">
-          {featuredProjects.map((p) => (
-            <Row
-              key={p.slug}
-              href={projectHref(p.slug)}
-              title={p.name}
-              summary={p.summary}
-              aside={
-                <>
-                  {p.command && <span className="cmd">{p.command}</span>}
-                  <span className="cmd">{p.year}</span>
-                  {p.visibility === "private" && <StatusBadge tone="ring">Private</StatusBadge>}
-                </>
-              }
-            >
-              <MetricStrip items={p.metrics} />
-              <Tags items={p.stack} label="Stack" />
-            </Row>
-          ))}
-        </Rows>
+        <Views
+          label="Projects"
+          views={[
+            {
+              id: "selected",
+              label: "Selected work",
+              icon: "gallery",
+              note: `Selected · ${featuredProjects.length} of ${projects.length}`,
+            },
+            { id: "all", label: "All projects", icon: "table", note: `${projects.length} projects` },
+            { id: "area", label: "By area", icon: "board", note: "Grouped by area" },
+          ]}
+        >
+          <ProjectGallery projects={featuredProjects} label="Selected work" />
+          <ProjectTable projects={projects} />
+          <ProjectBoard projects={projects} />
+        </Views>
       </section>
 
       <section aria-labelledby="now">
@@ -157,35 +219,57 @@ export default function Home() {
 
       {latest.length > 0 && (
         <section aria-labelledby="research">
-          <SectionHeader id="research" title="Latest research" more={{ label: "Research index", href: "/research/" }} />
+          <SectionHeader
+            id="research"
+            title="Research"
+            count={research.length}
+            more={{ label: "Open as a page", href: "/research/" }}
+          />
           <Rows label="Latest research">
-            {latest.map((e) => (
-              <Row
-                key={e.slug}
-                href={researchHref(e.slug)}
-                title={e.title}
-                summary={e.abstract}
-                meta={
-                  <>
-                    <Kind>{typeLabel[e.type]}</Kind>
-                    <span className="when">{formatEntryDate(e)}</span>
-                    <StatusBadge tone={statusTone[e.status]}>{statusLabel[e.status]}</StatusBadge>
-                  </>
-                }
-              />
-            ))}
+            {latest.map((e) => {
+              const look = lookOfResearch(e.slug);
+              return (
+                <Row
+                  key={e.slug}
+                  href={researchHref(e.slug)}
+                  title={e.title}
+                  summary={e.abstract}
+                  icon={<PageIcon icon={look.icon} hue={look.hue} />}
+                >
+                  <Chips>
+                    <Chip hue={typeHue[e.type]}>{typeLabel[e.type]}</Chip>
+                    <Chip hue={statusLook[e.status].hue} mark={statusLook[e.status].mark}>
+                      {statusLabel[e.status]}
+                    </Chip>
+                    <Chip outline>{formatEntryDate(e)}</Chip>
+                    {e.tags.slice(0, 3).map((t) => (
+                      <Chip key={t} outline>
+                        {t}
+                      </Chip>
+                    ))}
+                  </Chips>
+                </Row>
+              );
+            })}
           </Rows>
         </section>
       )}
 
       <section aria-labelledby="experience">
         <SectionHeader id="experience" title="Experience" more={{ label: "Full history", href: "/about/#experience" }} />
-        <Table stack label="Experience">
+        <Table ruled stack label="Experience">
           <thead>
             <tr>
-              <th scope="col">Role</th>
-              <th scope="col">Where</th>
+              <th scope="col">
+                <Icon name="user" size={13} />
+                Role
+              </th>
+              <th scope="col">
+                <Icon name="place" size={13} />
+                Where
+              </th>
               <th scope="col" className="r">
+                <Icon name="cal" size={13} />
                 When
               </th>
             </tr>
@@ -198,7 +282,7 @@ export default function Home() {
                   {r.org}
                   <small>{r.short}</small>
                 </td>
-                <td className="r">{formatRange(r.start, r.end)}</td>
+                <td className="r num">{formatRange(r.start, r.end)}</td>
               </tr>
             ))}
           </tbody>

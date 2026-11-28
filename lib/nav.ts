@@ -1,84 +1,82 @@
-import { projects, pinnedProjects, projectHref } from "@/content/projects";
+import type { IconName } from "@/components/ui/Icon";
+import { flagshipProjects, projects, projectHref } from "@/content/projects";
 import { research, researchHref } from "@/content/research";
 import { site } from "@/content/site";
+import { lookOfProject, lookOfResearch, type Hue } from "@/content/wiki";
+import { routeMeta } from "./pages";
 
-export interface NavItem {
+/** One row of the page tree. */
+export interface TreeNode {
   label: string;
   href: string;
-  /** Mono count on the right. */
+  icon: IconName;
+  /** Set for projects and research entries: the icon sits on a tinted tile. */
+  hue?: Hue;
+  /** Count on the right. */
   count?: number;
-  /** Mono note on the right ("PDF ↗"). */
-  ext?: string;
-  children?: NavItem[];
+  /** Small note on the right ("PDF"). */
+  note?: string;
+  children?: TreeNode[];
 }
 
-export interface NavGroup {
-  title?: string;
-  items: NavItem[];
+export interface Tree {
+  /** "Start here": the two projects I point people at first. */
+  pinned: TreeNode[];
+  pages: TreeNode[];
 }
-
-/** How many research entries the sidebar lists before "All entries" is the only way in. */
-const RESEARCH_IN_NAV = 5;
 
 /**
- * The sidebar, built from the content files. Pinned projects and the
- * newest research entries appear on their own; a group with nothing in it
- * collapses to its single link.
+ * The page tree, built from the content files. Every project and research
+ * entry is a child of its database; About's sections are anchors.
  */
-export function buildNav(): NavGroup[] {
-  return [
-    {
-      items: [
-        { label: "Home", href: "/" },
-        { label: "Now", href: "/now/" },
-      ],
-    },
-    {
-      title: "Work",
-      items: [
-        {
-          label: "Projects",
-          href: "/projects/",
-          count: projects.length,
-          children: pinnedProjects.map((p) => ({ label: p.name, href: projectHref(p.slug) })),
-        },
-      ],
-    },
-    {
-      title: "Research",
-      items: [
-        {
-          label: "All entries",
-          href: "/research/",
-          count: research.length || undefined,
-          children: research
-            .slice(0, RESEARCH_IN_NAV)
-            .map((e) => ({ label: e.navTitle ?? e.title, href: researchHref(e.slug) })),
-        },
-      ],
-    },
-    {
-      title: "About",
-      items: [
-        { label: "About me", href: "/about/" },
-        { label: "Experience", href: "/about/#experience" },
-        { label: "Contact", href: "/about/#contact" },
-        { label: "Resume", href: site.resume, ext: "PDF ↗" },
-      ],
-    },
-  ];
+export function buildTree(): Tree {
+  const projectNode = (p: (typeof projects)[number]): TreeNode => ({
+    label: p.name,
+    href: projectHref(p.slug),
+    ...lookOfProject(p.slug),
+  });
+
+  return {
+    pinned: flagshipProjects.map(projectNode),
+    pages: [
+      { label: "Home", href: "/", icon: "home" },
+      { label: "Now", href: "/now/", icon: "now" },
+      {
+        label: "Projects",
+        href: "/projects/",
+        icon: "db",
+        count: projects.length,
+        children: projects.map(projectNode),
+      },
+      {
+        label: "Research",
+        href: "/research/",
+        icon: "flask",
+        count: research.length || undefined,
+        children: research.map((e) => ({
+          label: e.navTitle ?? e.title,
+          href: researchHref(e.slug),
+          ...lookOfResearch(e.slug),
+        })),
+      },
+      { label: "Numbers", href: "/numbers/", icon: "hash" },
+      {
+        label: "About me",
+        href: "/about/",
+        icon: "user",
+        children: [
+          { label: "Experience", href: "/about/#experience", icon: "briefcase" },
+          { label: "Skills", href: "/about/#skills", icon: "stack" },
+          { label: "Education", href: "/about/#education", icon: "cap" },
+          { label: "Contact", href: "/about/#contact", icon: "mail" },
+        ],
+      },
+      { label: "Resume", href: site.resume, icon: "file", note: "PDF" },
+    ],
+  };
 }
 
-/** Path → title, for the breadcrumb in the top bar. */
+/** Path → title, kept for anything that only needs the names. */
 export function routeTitles(): Record<string, string> {
-  const titles: Record<string, string> = {
-    "/": "Home",
-    "/now/": "Now",
-    "/projects/": "Projects",
-    "/research/": "Research",
-    "/about/": "About me",
-  };
-  for (const p of projects) titles[projectHref(p.slug)] = p.name;
-  for (const e of research) titles[researchHref(e.slug)] = e.title;
-  return titles;
+  return Object.fromEntries(Object.entries(routeMeta()).map(([href, m]) => [href, m.title]));
 }

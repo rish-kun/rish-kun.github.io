@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getTheme, setTheme, THEME_EVENT, type Theme } from "@/lib/theme";
+import { getTheme, setTheme, syncThemeColor, THEME_EVENT, type Theme } from "@/lib/theme";
+import { Icon, type IconName } from "@/components/ui/Icon";
 
-const OPTIONS: { value: Theme; label: string }[] = [
-  { value: "system", label: "System" },
-  { value: "light", label: "Light" },
-  { value: "dark", label: "Dark" },
+const OPTIONS: { value: Theme; label: string; icon: IconName }[] = [
+  { value: "system", label: "Follow the system theme", icon: "sys" },
+  { value: "light", label: "Light theme", icon: "sun" },
+  { value: "dark", label: "Dark theme", icon: "moon" },
 ];
 
 /**
@@ -20,6 +21,7 @@ export function ThemeSwitch() {
   useEffect(() => {
     const sync = () => setLocal(getTheme());
     sync();
+    syncThemeColor();
     window.addEventListener(THEME_EVENT, sync);
     return () => window.removeEventListener(THEME_EVENT, sync);
   }, []);
@@ -31,10 +33,12 @@ export function ThemeSwitch() {
           key={o.value}
           type="button"
           data-value={o.value}
+          aria-label={o.label}
+          title={o.label}
           aria-pressed={theme === null ? undefined : theme === o.value}
           onClick={() => setTheme(o.value)}
         >
-          {o.label}
+          <Icon name={o.icon} size={15} />
         </button>
       ))}
     </div>
