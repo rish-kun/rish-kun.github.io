@@ -15,4 +15,4 @@ export {
 export { NoteRef } from "./NoteRef";
 export { StackBar, GateBars, SweepCharts, type StackPart, type GateRow, type SweepSeries } from "./Charts";
 export { Flow, Box, type FlowStep } from "./Diagrams";
-export { statusTone } from "./status";
+export { SweepCover, LoopCover, FallbackCover, ShelfCover, type SweepCoverSeries, type ShelfSheet } from "./Covers";

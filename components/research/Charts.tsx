@@ -2,9 +2,10 @@ import type { CSSProperties } from "react";
 
 /*
  * Small charts drawn in HTML, CSS and inline SVG. No client JavaScript, and
- * they take every colour from the tokens, so they follow the theme. Each
- * one carries its numbers as text (a legend or an aria-label), never as
- * colour alone.
+ * they take every colour from the tokens, so they follow the theme: ink for
+ * what is being judged against, and the entry's own hue (--c2, --c3, set on
+ * the wrapper around the body) for what was measured. Each one carries its
+ * numbers as text (a legend or an aria-label), never as colour alone.
  */
 
 const sw = (value: string) => ({ "--sw": value }) as CSSProperties;
@@ -12,7 +13,7 @@ const sw = (value: string) => ({ "--sw": value }) as CSSProperties;
 export interface StackPart {
   value: number;
   label: string;
-  /** A token, e.g. "var(--text-2)". Leave out for the hatched fill. */
+  /** A token, e.g. "var(--c3)" for the entry's deep tone or "var(--ink-3)". Leave out for the hatched fill. */
   tone?: string;
 }
 
@@ -133,19 +134,19 @@ export function SweepCharts({
       <ul className="rs-key" aria-hidden="true">
         <li>
           <svg width="22" height="8" viewBox="0 0 22 8">
-            <path className="hit" d="M1 4h20" />
+            <path className="sw-hit" d="M1 4h20" />
           </svg>
           {hitsLabel}
         </li>
         <li>
           <svg width="22" height="8" viewBox="0 0 22 8">
-            <path className="false" d="M1 4h20" />
+            <path className="sw-false" d="M1 4h20" />
           </svg>
           {falseLabel}
         </li>
         <li>
           <svg width="8" height="12" viewBox="0 0 8 12">
-            <path className="frozen" d="M4 0v12" />
+            <path className="sw-frozen" d="M4 0v12" />
           </svg>
           Frozen threshold
         </li>
@@ -175,7 +176,7 @@ export function SweepCharts({
               >
                 {yTicks.map((t) => (
                   <g key={t}>
-                    <path className="grid" d={`M${PAD.l} ${y(t)}H${W - PAD.r}`} />
+                    <path className="sw-grid" d={`M${PAD.l} ${y(t)}H${W - PAD.r}`} />
                     <text x={PAD.l - 5} y={y(t) + 3} textAnchor="end">
                       {t}
                     </text>
@@ -186,10 +187,10 @@ export function SweepCharts({
                     {t.toFixed(2)}
                   </text>
                 ))}
-                <path className="false" d={path("falseHits")} />
-                <path className="hit" d={path("hits")} />
-                <path className="frozen" d={`M${fx} ${PAD.t - 2}V${H - PAD.b}`} />
-                <text className="frozen-l" x={fx - 4} y={PAD.t + 6} textAnchor="end">
+                <path className="sw-false" d={path("falseHits")} />
+                <path className="sw-hit" d={path("hits")} />
+                <path className="sw-frozen" d={`M${fx} ${PAD.t - 2}V${H - PAD.b}`} />
+                <text className="sw-frozen-l" x={fx - 4} y={PAD.t + 6} textAnchor="end">
                   {s.frozen.toFixed(2)}
                 </text>
               </svg>

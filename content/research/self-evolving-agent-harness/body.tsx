@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
-import { Note, StatusBadge, Table, TextLink } from "@/components/ui";
+import { Chip, Note, Table, TextLink } from "@/components/ui";
 import { Article, Box, Cite, Figure, Flow, NoteRef, Notes, Panel, Sources, sectionHeadings, type Source } from "@/components/research";
-import { projectHref } from "@/content/projects";
 import type { EntryProperty } from "../bodies";
 import meta from "./meta";
+import { iteration, outcomes } from "./data";
 
 /*
  * Design notes only. The repository is private, so the single source is its
@@ -11,11 +11,18 @@ import meta from "./meta";
  * harness works: none of that is public. Keep it that way until it is.
  */
 
+/* Type, Status, Year and Project come from meta.ts; these follow them in the properties block. */
 export const properties: EntryProperty[] = [
-  { label: "Project", value: <TextLink href={projectHref("agent-harness")}>Agent harness</TextLink> },
-  { label: "Stage", value: "Design notes" },
-  { label: "Results", value: "None claimed" },
-  { label: "Code", value: <StatusBadge tone="ring">Private</StatusBadge> },
+  { label: "Results", icon: "flag", value: "None claimed" },
+  {
+    label: "Code",
+    icon: "code",
+    value: (
+      <Chip outline icon="lock">
+        Private
+      </Chip>
+    ),
+  },
 ];
 
 const notes: ReactNode[] = [
@@ -62,16 +69,8 @@ export default function Body() {
         <Panel>
           <Flow
             label="One iteration of the harness"
-            steps={[
-              { title: "Read", text: "The proposer reads the results of past runs." },
-              { title: "Propose", text: "It proposes one change." },
-              { title: "Run", text: "The change runs on paired tasks: same task, same seed." },
-              { title: "Gate", text: "Does it beat the measured noise?" },
-            ]}
-            outcomes={[
-              { title: "Yes: keep it", text: "The change stays." },
-              { title: "No: drop it", text: "The agent stays as it was." },
-            ]}
+            steps={iteration}
+            outcomes={outcomes}
           />
         </Panel>
       </Figure>
@@ -90,13 +89,19 @@ export default function Body() {
           <tbody>
             <tr>
               <th scope="row">Plugins</th>
-              <td>An ordered list of small pieces the kernel runs.</td>
-              <td className="t">Every iteration</td>
+              <td data-label="What it is">An ordered list of small pieces the kernel runs.</td>
+              <td data-label="Changes" className="t">
+                Every iteration
+              </td>
             </tr>
             <tr>
               <th scope="row">Kernel</th>
-              <td>The fixed agent loop. It changes only after the plugin search plateaus, and under a much higher bar.</td>
-              <td className="t">Rarely</td>
+              <td data-label="What it is">
+                The fixed agent loop. It changes only after the plugin search plateaus, and under a much higher bar.
+              </td>
+              <td data-label="Changes" className="t">
+                Rarely
+              </td>
             </tr>
           </tbody>
         </Table>
@@ -130,18 +135,24 @@ export default function Body() {
           <tbody>
             <tr>
               <th scope="row">Search</th>
-              <td>What the proposer works from.</td>
-              <td className="t">Yes</td>
+              <td data-label="Used for">What the proposer works from.</td>
+              <td data-label="Proposer" className="t">
+                Yes
+              </td>
             </tr>
             <tr>
               <th scope="row">Validation</th>
-              <td>Held back from the proposer.</td>
-              <td className="t">Never</td>
+              <td data-label="Used for">Held back from the proposer.</td>
+              <td data-label="Proposer" className="t">
+                Never
+              </td>
             </tr>
             <tr>
               <th scope="row">Test</th>
-              <td>Run only by the final report.</td>
-              <td className="t">Never</td>
+              <td data-label="Used for">Run only by the final report.</td>
+              <td data-label="Proposer" className="t">
+                Never
+              </td>
             </tr>
           </tbody>
         </Table>

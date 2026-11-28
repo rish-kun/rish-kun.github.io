@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { ResearchEntry } from "@/content/research/schema";
-import { SmartLink } from "@/components/ui";
+import { Icon, SmartLink } from "@/components/ui";
 import { CopyButton } from "./CopyButton";
 
 /*
@@ -149,7 +149,7 @@ export function Code({ label, children, shell }: CodeProps) {
 export function Cite({ n }: { n: number }) {
   return (
     <a className="rs-cite" href={`#source-${n}`} aria-label={`Source ${n}`}>
-      [{n}]
+      {"\u2060"}[{n}]
     </a>
   );
 }
@@ -165,7 +165,7 @@ export function Notes({ items }: { items: ReactNode[] }) {
           <li key={i} id={`note-${i + 1}`}>
             {note}
             <a className="rs-back" href={`#note-ref-${i + 1}`} aria-label={`Back to where note ${i + 1} is cited`}>
-              ↩
+              <Icon name="back" size={13} />
             </a>
           </li>
         ))}
@@ -193,9 +193,9 @@ export function Sources({ items }: { items: Source[] }) {
         {items.map((s, i) => (
           <li key={s.title} id={`source-${i + 1}`}>
             {s.href ? (
-              <SmartLink href={s.href}>
+              <SmartLink href={s.href} className="lnk">
                 <b>{s.title}</b>
-                <span aria-hidden="true"> ↗</span>
+                <Icon name="ext" size={12} className="lnk-ext" />
               </SmartLink>
             ) : (
               <b>{s.title}</b>

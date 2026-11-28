@@ -31,11 +31,11 @@ import { EVIDENCE, REPO, composition, exampleCluster, heldOut, layout, scan, spl
 const README = "semantic-cache · README.md";
 const REPORT = "semantic-cache · reports/resume-evidence/model_evaluation_summary.json";
 
+/* Type, Status, Year and Project come from meta.ts; these follow them in the properties block. */
 export const properties: EntryProperty[] = [
-  { label: "Project", value: <TextLink href={projectHref("semantic-cache")}>semantic-cache</TextLink> },
-  { label: "Dataset", value: "190 prompts, 25 clusters" },
-  { label: "Models", value: "3 local embedding models" },
-  { label: "Raw evidence", value: <TextLink href={EVIDENCE}>In the repo</TextLink> },
+  { label: "Dataset", icon: "list", value: "190 prompts, 25 clusters" },
+  { label: "Models", icon: "stack", value: "3 local embedding models" },
+  { label: "Raw evidence", icon: "code", value: <TextLink href={EVIDENCE}>reports/resume-evidence/</TextLink> },
 ];
 
 const notes: ReactNode[] = [
@@ -145,7 +145,7 @@ zero held-out false hits and at least{" "}
           </>
         }
       >
-        <Table label="One cluster from the dataset">
+        <Table stack label="One cluster from the dataset">
           <thead>
             <tr>
               <th scope="col">Role</th>
@@ -159,8 +159,10 @@ zero held-out false hits and at least{" "}
             {exampleCluster.map((row) => (
               <tr key={row.prompt}>
                 <th scope="row">{row.role}</th>
-                <td>{row.prompt}</td>
-                <td className="r">{row.expect}</td>
+                <td data-label="Prompt">{row.prompt}</td>
+                <td data-label="Expected" className="t">
+                  {row.expect}
+                </td>
               </tr>
             ))}
           </tbody>
@@ -267,6 +269,15 @@ zero held-out false hits and at least{" "}
           </tbody>
         </Table>
       </Figure>
+      <p>
+        In counts, the held-out split has{" "}
+        <Fact source={`${REPORT}, “heldout.accuracy_by_role”`}>{split.heldOut.paraphrases}</Fact> paraphrases and{" "}
+        {split.heldOut.hardNegatives} hard negatives. <code>embeddinggemma</code> recovered {heldOut[0].paraphrases} of the paraphrases and served one hard
+        negative. <code>nomic-embed-text</code> recovered {heldOut[2].paraphrases} and{" "}
+        <code>qwen3-embedding:0.6b</code> recovered none; both rejected every hard negative. All three got every exact
+        variant right and none hit on an unrelated prompt.
+        <Cite n={2} />
+      </p>
       <Figure
         n={2}
         caption={
@@ -296,15 +307,6 @@ zero held-out false hits and at least{" "}
           />
         </Panel>
       </Figure>
-      <p>
-        In counts, the held-out split has{" "}
-        <Fact source={`${REPORT}, “heldout.accuracy_by_role”`}>{split.heldOut.paraphrases}</Fact> paraphrases and{" "}
-        {split.heldOut.hardNegatives} hard negatives. <code>embeddinggemma</code> recovered {heldOut[0].paraphrases} of the paraphrases and served one hard
-        negative. <code>nomic-embed-text</code> recovered {heldOut[2].paraphrases} and{" "}
-        <code>qwen3-embedding:0.6b</code> recovered none; both rejected every hard negative. All three got every exact
-        variant right and none hit on an unrelated prompt.
-        <Cite n={2} />
-      </p>
       <Note title="What I don’t claim">
         Because of this result, my resume and this site don’t quote a semantic hit rate, tokens saved, or spend
         reduction for semantic-cache.

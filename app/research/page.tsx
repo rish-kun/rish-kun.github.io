@@ -1,18 +1,30 @@
 import { getProject, projectHref } from "@/content/projects";
 import {
-  formatEntryDate,
   research,
-  researchHref,
   statusLabel,
   typeLabel,
   type ResearchStatus,
   type ResearchType,
 } from "@/content/research";
 import { statusMeaning, typeMeaning } from "@/content/research/labels";
+import { lookOfResearch, statusLook, typeHue } from "@/content/wiki";
 import { pageMetadata } from "@/lib/metadata";
-import { Kind, Page, PageHeader, SectionHeader, StatusBadge, type TocItem } from "@/components/ui";
-import { ResearchIndex, type IndexEntry } from "@/components/research/ResearchIndex";
-import { statusTone } from "@/components/research/status";
+import {
+  Chip,
+  Chips,
+  Page,
+  PageHeader,
+  PageIcon,
+  PageLink,
+  Properties,
+  SectionHeader,
+  Table,
+  Views,
+  type Property,
+} from "@/components/ui";
+import { ShelfCover } from "@/components/research/Covers";
+import { ResearchList, ResearchTable } from "@/components/research/ResearchIndex";
+import { Backlinks } from "@/components/wiki/Backlinks";
 
 export const metadata = pageMetadata({
   title: "Research",
@@ -21,108 +33,150 @@ export const metadata = pageMetadata({
   path: "/research/",
 });
 
-const toc: TocItem[] = [
-  { id: "entries", title: "Entries" },
-  { id: "reading", title: "How to read an entry" },
-];
-
-const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 export default function Research() {
-  const entries: IndexEntry[] = research.map((e) => {
-    const project = e.project ? getProject(e.project) : undefined;
-    return {
-      slug: e.slug,
-      href: researchHref(e.slug),
-      title: e.title,
-      abstract: e.abstract,
-      type: e.type,
-      status: e.status,
-      year: e.year,
-      when: formatEntryDate(e),
-      tags: e.tags,
-      project: project ? { name: project.name, href: projectHref(project.slug) } : undefined,
-    };
-  });
+  /* Everything in the properties block is counted from the entries, in the order the schema lists them. */
+  const types = (Object.keys(typeLabel) as ResearchType[]).filter((t) => research.some((e) => e.type === t));
+  const statuses = (Object.keys(statusLabel) as ResearchStatus[]).filter((s) => research.some((e) => e.status === s));
+  const projects = [...new Set(research.map((e) => e.project))]
+    .map((slug) => (slug ? getProject(slug) : undefined))
+    .filter((p) => !!p);
 
-  const types = [...new Set(research.map((e) => e.type))];
-  const statuses = [...new Set(research.map((e) => e.status))];
-  const tally = <T extends string>(keys: T[], pick: (k: T) => number, label: Record<T, string>) =>
-    keys.map((k) => `${label[k]} ${pick(k)}`).join(", ");
+  const properties: Property[] = [
+    { label: "Entries", icon: "file", value: <span className="num">{research.length}</span> },
+    {
+      label: "Types",
+      icon: "tag",
+      value: (
+        <Chips>
+          {types.map((t) => (
+            <Chip key={t} hue={typeHue[t]}>
+              {typeLabel[t]}
+            </Chip>
+          ))}
+        </Chips>
+      ),
+    },
+    {
+      label: "Statuses",
+      icon: "status",
+      value: (
+        <Chips>
+          {statuses.map((s) => (
+            <Chip key={s} hue={statusLook[s].hue} mark={statusLook[s].mark}>
+              {statusLabel[s]}
+            </Chip>
+          ))}
+        </Chips>
+      ),
+    },
+    ...(projects.length
+      ? [
+          {
+            label: "Projects",
+            icon: "link" as const,
+            value: projects.map((p) => (
+              <PageLink key={p.slug} href={projectHref(p.slug)}>
+                {p.name}
+              </PageLink>
+            )),
+          },
+        ]
+      : []),
+  ];
+
+  const viewNote = plural(research.length, "entry", "entries");
 
   return (
     <Page
-      toc={toc}
-      facts={
-        research.length
-          ? {
-              title: "Index",
-              items: [
-                { label: "Entries", value: String(research.length) },
-                {
-                  label: "By type",
-                  value: tally(types, (t) => research.filter((e) => e.type === t).length, typeLabel),
-                },
-                {
-                  label: "By status",
-                  value: tally(statuses, (s) => research.filter((e) => e.status === s).length, statusLabel),
-                },
-                { label: "Latest", value: formatEntryDate(research[0]) },
-              ],
-            }
-          : undefined
+      wide
+      cover={
+        <ShelfCover
+          sheets={research.map((e) => ({
+            title: e.title,
+            ...lookOfResearch(e.slug),
+            sections: (e.sections ?? []).map((s) => s.title),
+          }))}
+        />
       }
+      icon={<PageIcon size="lg" icon="flask" />}
     >
       <PageHeader
         eyebrow="Research"
         title="Studies and working notes on the systems I’m building."
-        lede="I write up how I evaluate what I build: the method, the numbers, and where each number comes from. Every entry says how finished it is, and a result that says no is published like any other."
-      />
+        lede="I write up how I evaluate what I build: the method, the numbers, where each number comes from, and how finished the work is."
+      >
+        {research.length > 0 && <Properties items={properties} />}
+      </PageHeader>
 
       <section aria-labelledby="entries">
-        <SectionHeader
-          id="entries"
-          title="Entries"
-          note={research.length > 0 ? `${count(research.length, "entry", "entries")}, newest first.` : undefined}
-        />
-        {entries.length === 0 ? (
-          <p className="empty">Nothing published yet. Studies and working notes will be listed here.</p>
+        <SectionHeader id="entries" title="Entries" count={research.length} />
+        {research.length === 0 ? (
+          <p className="rs-empty">Nothing published yet. Studies and working notes will be listed here.</p>
         ) : (
-          <ResearchIndex entries={entries} />
+          <Views
+            label="Research"
+            views={[
+              { id: "list", label: "List", icon: "list", note: viewNote },
+              { id: "table", label: "Table", icon: "table", note: viewNote },
+            ]}
+          >
+            {[<ResearchList key="list" entries={research} />, <ResearchTable key="table" entries={research} />]}
+          </Views>
         )}
+
+        {/* Open when the index is empty, so the page still explains itself. */}
+        <details className="rs-legend" open={research.length === 0}>
+          <summary>What the type and status labels mean</summary>
+          <div className="rs-legend-in">
+            <p>
+              Every entry carries a type and a status. A result that says no is published like any other. A number
+              with a dotted underline opens its source, and every entry ends with its notes and sources.
+            </p>
+            <Table stack label="Entry types">
+              <thead>
+                <tr>
+                  <th scope="col">Type</th>
+                  <th scope="col">What it means</th>
+                </tr>
+              </thead>
+              <tbody>
+                {(Object.keys(typeLabel) as ResearchType[]).map((t) => (
+                  <tr key={t}>
+                    <th scope="row">
+                      <Chip hue={typeHue[t]}>{typeLabel[t]}</Chip>
+                    </th>
+                    <td>{typeMeaning[t]}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </Table>
+            <Table stack label="Entry statuses">
+              <thead>
+                <tr>
+                  <th scope="col">Status</th>
+                  <th scope="col">What it means</th>
+                </tr>
+              </thead>
+              <tbody>
+                {(Object.keys(statusLabel) as ResearchStatus[]).map((s) => (
+                  <tr key={s}>
+                    <th scope="row">
+                      <Chip hue={statusLook[s].hue} mark={statusLook[s].mark}>
+                        {statusLabel[s]}
+                      </Chip>
+                    </th>
+                    <td>{statusMeaning[s]}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </Table>
+          </div>
+        </details>
       </section>
 
-      <section aria-labelledby="reading">
-        <SectionHeader
-          id="reading"
-          title="How to read an entry"
-          note="Each entry carries a type and a status. Numbers with a dotted underline show their source on hover or focus, and every entry ends with its notes and sources."
-        />
-        <div className="rs-legend">
-          <h3>Type</h3>
-          <dl>
-            {(Object.keys(typeLabel) as ResearchType[]).map((t) => (
-              <div key={t}>
-                <dt>
-                  <Kind>{typeLabel[t]}</Kind>
-                </dt>
-                <dd>{typeMeaning[t]}</dd>
-              </div>
-            ))}
-          </dl>
-          <h3>Status</h3>
-          <dl>
-            {(Object.keys(statusLabel) as ResearchStatus[]).map((s) => (
-              <div key={s}>
-                <dt>
-                  <StatusBadge tone={statusTone[s]}>{statusLabel[s]}</StatusBadge>
-                </dt>
-                <dd>{statusMeaning[s]}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </section>
+      <Backlinks path="/research/" />
     </Page>
   );
 }

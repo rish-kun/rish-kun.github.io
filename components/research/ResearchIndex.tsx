@@ -1,121 +1,170 @@
-"use client";
+import Link from "next/link";
+import { getProject, projectHref } from "@/content/projects";
+import { formatEntryDate, researchHref, statusLabel, typeLabel, type ResearchEntry } from "@/content/research";
+import { lookOfResearch, statusLook, typeHue } from "@/content/wiki";
+import { Chip, Chips, Icon, PageIcon, PageLink, Row, Rows, Table } from "@/components/ui";
 
-import { useMemo, useState } from "react";
-// Direct file imports: this is a client component, and the ui barrel would pull in more than it uses.
-import { Row, Rows } from "@/components/ui/Row";
-import { SmartLink } from "@/components/ui/SmartLink";
-import { Kind, StatusBadge, Tags } from "@/components/ui/Tag";
-import { statusLabel, typeLabel, type ResearchStatus, type ResearchType } from "@/content/research/schema";
-import { statusTone } from "./status";
+/*
+ * The Research database as two views over content/research: a list (the
+ * default, so one or two entries still look deliberate) and a table. Both
+ * are rendered on the server; <Views> on the index page switches between
+ * them. Every cell comes from an entry's meta.ts.
+ */
 
-export interface IndexEntry {
-  slug: string;
-  href: string;
-  title: string;
-  abstract: string;
-  type: ResearchType;
-  status: ResearchStatus;
-  year: number;
-  /** "2026", or a full date when the entry has a real one. */
-  when: string;
-  tags: string[];
-  project?: { name: string; href: string };
+function TypeChip({ e }: { e: ResearchEntry }) {
+  return <Chip hue={typeHue[e.type]}>{typeLabel[e.type]}</Chip>;
 }
 
-/** The type filter appears once there are this many entries. Below that it would be noise. */
-const FILTER_FROM = 6;
+function StatusChip({ e }: { e: ResearchEntry }) {
+  const look = statusLook[e.status];
+  return (
+    <Chip hue={look.hue} mark={look.mark}>
+      {statusLabel[e.status]}
+    </Chip>
+  );
+}
 
-function Entry({ entry }: { entry: IndexEntry }) {
+function ProjectMention({ e }: { e: ResearchEntry }) {
+  const project = e.project ? getProject(e.project) : undefined;
+  return project ? <PageLink href={projectHref(project.slug)}>{project.name}</PageLink> : null;
+}
+
+function EntryRow({ e }: { e: ResearchEntry }) {
+  const look = lookOfResearch(e.slug);
   return (
     <Row
-      href={entry.href}
-      title={entry.title}
-      summary={entry.abstract}
-      meta={
-        <>
-          <Kind>{typeLabel[entry.type]}</Kind>
-          <span className="when">{entry.when}</span>
-          <StatusBadge tone={statusTone[entry.status]}>{statusLabel[entry.status]}</StatusBadge>
-        </>
-      }
+      href={researchHref(e.slug)}
+      title={e.title}
+      summary={e.abstract}
+      icon={<PageIcon icon={look.icon} hue={look.hue} />}
     >
-      <div className="rs-row-foot">
-        <Tags items={entry.tags} label="Topics" />
-        {entry.project && (
-          <span className="rs-rel raise">
-            Project: <SmartLink href={entry.project.href}>{entry.project.name}</SmartLink>
-          </span>
-        )}
-      </div>
+      <Chips>
+        <TypeChip e={e} />
+        <StatusChip e={e} />
+        <Chip outline>{formatEntryDate(e)}</Chip>
+        {e.tags.map((t) => (
+          <Chip key={t} outline>
+            {t}
+          </Chip>
+        ))}
+      </Chips>
+      {e.project && (
+        <p className="rs-rel">
+          <span>Project</span>
+          <ProjectMention e={e} />
+        </p>
+      )}
     </Row>
   );
 }
 
 /**
- * The list of entries. One or two render as plain rows. From six entries a
- * type filter appears, and as soon as entries span more than one year they
- * are grouped under year headings. Without JavaScript everything is listed.
+ * List view. Entries are grouped under year headings as soon as they span
+ * more than one year; until then it is one plain list.
  */
-export function ResearchIndex({ entries }: { entries: IndexEntry[] }) {
-  const [type, setType] = useState<ResearchType | "all">("all");
-
-  const types = useMemo(() => {
-    const seen = new Map<ResearchType, number>();
-    for (const e of entries) seen.set(e.type, (seen.get(e.type) ?? 0) + 1);
-    return [...seen];
-  }, [entries]);
-
-  const showFilter = entries.length >= FILTER_FROM && types.length > 1;
-  const shown = type === "all" ? entries : entries.filter((e) => e.type === type);
-
-  const years = useMemo(() => {
-    const groups = new Map<number, IndexEntry[]>();
-    for (const e of shown) groups.set(e.year, [...(groups.get(e.year) ?? []), e]);
-    return [...groups];
-  }, [shown]);
-  const grouped = new Set(entries.map((e) => e.year)).size > 1;
-
+export function ResearchList({ entries }: { entries: ResearchEntry[] }) {
+  const years = [...new Set(entries.map((e) => e.year))];
+  if (years.length < 2) {
+    return (
+      <Rows label="Research entries">
+        {entries.map((e) => (
+          <EntryRow key={e.slug} e={e} />
+        ))}
+      </Rows>
+    );
+  }
   return (
     <>
-      {showFilter && (
-        <div className="rs-filter" role="group" aria-label="Filter entries by type">
-          <button type="button" aria-pressed={type === "all"} onClick={() => setType("all")}>
-            All <span>{entries.length}</span>
-          </button>
-          {types.map(([t, n]) => (
-            <button key={t} type="button" aria-pressed={type === t} onClick={() => setType(t)}>
-              {typeLabel[t]} <span>{n}</span>
-            </button>
-          ))}
-        </div>
-      )}
-      <p className="sr-only" aria-live="polite">
-        {showFilter ? `Showing ${shown.length} of ${entries.length} entries.` : ""}
-      </p>
-
-      {grouped ? (
-        years.map(([year, list]) => (
-          <section key={year} aria-labelledby={`year-${year}`}>
-            <div className="rs-year">
-              <h3 id={`year-${year}`}>{year}</h3>
-              <span className="rs-count">
-                {list.length} {list.length === 1 ? "entry" : "entries"}
+      {years.map((year) => {
+        const inYear = entries.filter((e) => e.year === year);
+        return (
+          <section key={year} className="rs-year" aria-labelledby={`year-${year}`}>
+            <h3 id={`year-${year}`}>
+              <span className="num">{year}</span>
+              <span className="n" aria-label={`${inYear.length} in total`}>
+                {inYear.length}
               </span>
-            </div>
+            </h3>
             <Rows label={`Research entries from ${year}`}>
-              {list.map((e) => (
-                <Entry key={e.slug} entry={e} />
+              {inYear.map((e) => (
+                <EntryRow key={e.slug} e={e} />
               ))}
             </Rows>
           </section>
-        ))
-      ) : (
-        <Rows label="Research entries">
-          {shown.map((e) => (
-            <Entry key={e.slug} entry={e} />
-          ))}
-        </Rows>
-      )}
+        );
+      })}
     </>
+  );
+}
+
+/** Table view: one row per entry, one column per property. Stacks on phones. */
+export function ResearchTable({ entries }: { entries: ResearchEntry[] }) {
+  return (
+    <Table ruled hover stack label="Research entries">
+      <thead>
+        <tr>
+          <th scope="col">
+            <Icon name="file" size={13} />
+            Entry
+          </th>
+          <th scope="col">
+            <Icon name="tag" size={13} />
+            Type
+          </th>
+          <th scope="col">
+            <Icon name="status" size={13} />
+            Status
+          </th>
+          <th scope="col">
+            <Icon name="cal" size={13} />
+            Year
+          </th>
+          <th scope="col">
+            <Icon name="link" size={13} />
+            Project
+          </th>
+          <th scope="col">
+            <Icon name="hash" size={13} />
+            Topics
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {entries.map((e) => {
+          const look = lookOfResearch(e.slug);
+          return (
+            <tr key={e.slug}>
+              <th scope="row" className="rs-nm">
+                <span className="nm-in">
+                  <PageIcon icon={look.icon} hue={look.hue} />
+                  <Link href={researchHref(e.slug)}>{e.title}</Link>
+                </span>
+              </th>
+              <td data-label="Type">
+                <TypeChip e={e} />
+              </td>
+              <td data-label="Status">
+                <StatusChip e={e} />
+              </td>
+              <td data-label="Year" className="num">
+                {formatEntryDate(e)}
+              </td>
+              <td data-label="Project" className="pgc">
+                {e.project ? <ProjectMention e={e} /> : <span className="mut">—</span>}
+              </td>
+              <td data-label="Topics">
+                <Chips>
+                  {e.tags.map((t) => (
+                    <Chip key={t} outline>
+                      {t}
+                    </Chip>
+                  ))}
+                </Chips>
+              </td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </Table>
   );
 }

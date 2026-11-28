@@ -13,12 +13,16 @@
 export const REPO = "https://github.com/rish-kun/semantic-cache";
 export const EVIDENCE = `${REPO}/tree/main/reports/resume-evidence`;
 
-/** DATASET, counted by `role`. 25 + 25 + 75 + 50 + 15 = 190. */
+/**
+ * DATASET, counted by `role`. 25 + 25 + 75 + 50 + 15 = 190.
+ * Tones: grey for the prompts that set a cluster up, the entry's hue for
+ * the two roles the semantic path is judged on, hatched for the rest.
+ */
 export const composition = [
-  { value: 25, label: "seeds", tone: "var(--text-3)" },
-  { value: 25, label: "exact variants", tone: "var(--line-strong)" },
-  { value: 75, label: "paraphrases", tone: "var(--text-2)" },
-  { value: 50, label: "hard negatives", tone: "var(--text)" },
+  { value: 25, label: "seeds", tone: "var(--ink-3)" },
+  { value: 25, label: "exact variants", tone: "var(--line-ui)" },
+  { value: 75, label: "paraphrases", tone: "var(--c2)" },
+  { value: 50, label: "hard negatives", tone: "var(--c3)" },
   { value: 15, label: "unrelated" },
 ];
 

@@ -89,6 +89,14 @@ A private project needs nothing extra: with `visibility: "private"` and an empty
 
    The build fails if a body uses a section id that is not in `meta.ts`, or if an entry has no registered body, so the page, "On this page" and ⌘K cannot drift apart.
 
+4. Optional: give the entry its icon and hue with one line in `researchLook` in `content/wiki.ts`. Without it the entry gets the note icon in grey.
+
+The entry page is a wiki page, and everything around the text is built for you:
+
+- **Properties.** Type, Status, Year (or the date, when `meta.ts` has a real one), Project and Topics come from `meta.ts`. The type and status chips take their colours from `typeHue` and `statusLook` in `content/wiki.ts`; don't type a status anywhere else.
+- **"Mentioned in"** lists every page that links to the entry, with the sentence that does it. It is generated from the link index (`lib/links.ts`), which reads `body.tsx`: keep a link to another page inside a `<p>`, with a literal path or `projectHref("…")`.
+- **The index** (`/research/`) is a database with a list view and a table view. Its properties, its counts and its cover (one sheet per entry, one line per section) are computed from the entries. Entries are grouped by year once they span more than one.
+
 What the kit gives you:
 
 | Component | Use |
@@ -97,18 +105,20 @@ What the kit gives you:
 | `H3` | Sub-heading with an anchor. |
 | `Figure` + `Panel` | A numbered figure (`kind="Figure"`) or table (`kind="Table"`) with a caption. Wrap charts and diagrams in `Panel`; put a `Table` from `@/components/ui` straight inside. |
 | `Code` | Code block with a label and Copy. With `shell`, `$ ` lines are commands and `#` lines are comments; Copy takes the commands. |
-| `NoteRef` + `Notes` | A numbered note that opens beside the text (hover, focus or tap) and is listed again at the end. Keep the notes in one array and use it for both. |
+| `NoteRef` + `Notes` | A numbered note that opens in a card beside the text (tap, click, hover, Enter or Space; Escape closes it and focus stays) and is listed again at the end. Keep the notes in one array and use it for both. |
 | `Cite` + `Sources` | `[1]` in the text, pointing at the numbered source list. A source without `href` is listed as private. |
-| `Fact`, `Note` (from `@/components/ui`) | A number with its source on hover; an accent-ruled aside. |
-| `StackBar`, `GateBars`, `SweepCharts` | Charts in HTML, CSS and SVG: parts of a whole, bars against a bar to clear, and lines across a sweep. |
+| `Fact`, `Note`, `Table` (from `@/components/ui`) | A receipt: a number that opens its source. A callout. A table: give a short lookup `stack` and a `data-label` on each cell so it stacks on phones; leave a table that compares things scrollable and follow it with one sentence that states the result. |
+| `StackBar`, `GateBars`, `SweepCharts` | Charts in HTML, CSS and SVG: parts of a whole, bars against a bar to clear, and lines across a sweep. Inside an entry `var(--c2)` and `var(--c3)` are the entry's own hue; use them for what was measured and ink for what it is judged against. |
 | `Flow`, `Box` | A row of numbered steps; nested process and sandbox boxes. |
 | `DataDetails` | "Show the numbers" under a chart. |
 
-Three more optional files sit next to an entry:
+More optional files sit next to an entry. The first three are registered in `content/research/bodies.tsx`:
 
-- `export const properties` from `body.tsx`: up to four label/value cells shown under the title.
-- `data.ts`: the numbers behind the entry's tables and charts, each with a comment saying which file in the source repository it was copied from.
-- `content/research/numbers.ts`: results worth finding by value in ⌘K. Add a list under the entry's slug; each needs the id of the section it appears in, and a source.
+- `export const properties` from `body.tsx`: extra rows for the properties block (`label`, `value`, `icon`), shown after Project. Only facts the entry's sources state.
+- `cover.tsx`: the band at the top of the page, drawn from the entry's own data with a component from `components/research/Covers.tsx` (`SweepCover` for a threshold sweep, `LoopCover` for a row of steps ending in a decision). Its caption says what it shows and links to the figure with the axes. Without one the entry gets its icon on a dotted field in its hue.
+- `jump`: up to two section ids from `meta.ts`, shown as buttons beside the abstract ("Results", "Reproduce it").
+- `data.ts`: the numbers behind the entry's tables, charts and cover, each with a comment saying which file in the source repository it was copied from.
+- `content/research/numbers.ts`: results worth finding by value in ⌘K; each is also a row on `/numbers/`. Add a list under the entry's slug; each needs the id of the section it appears in, a source, and optionally `target`, the id of the table or figure that shows it (`"table-2"`), which is where ⌘K lands.
 
 The words used for types and statuses are explained on the Research page from `content/research/labels.ts`.
 
