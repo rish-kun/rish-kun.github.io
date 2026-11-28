@@ -71,7 +71,7 @@ export default async function About() {
         <PageHeader
           eyebrow={
             <>
-              About me
+              About me{" "}
               <i aria-hidden="true" />
               {site.school}
             </>

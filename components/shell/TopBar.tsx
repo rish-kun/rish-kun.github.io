@@ -35,7 +35,8 @@ interface Props {
 
 function crumbsFor(pathname: string, routes: Record<string, RouteMeta>) {
   const here = routes[pathname];
-  if (!here) return [{ href: pathname, title: pathname === "/" ? "Home" : "Page not found", meta: undefined }];
+  // Unknown address (the 404): a plain label, never a link to the export's /_not-found/ route.
+  if (!here) return [{ href: pathname, title: pathname === "/" ? "Home" : "Page not found", meta: undefined, plain: pathname !== "/" }];
   const out = [{ href: pathname, title: here.title, meta: here as RouteMeta | undefined }];
   if (here.parent && routes[here.parent]) {
     out.unshift({ href: here.parent, title: routes[here.parent].title, meta: routes[here.parent] });
@@ -92,10 +93,14 @@ export function TopBar({ routes, sequences, name, place, links, priority, tree, 
                   /
                 </i>
               )}
-              <Link href={c.href} aria-current={last ? "page" : undefined}>
-                {c.meta && <PageIcon icon={c.meta.icon} hue={c.meta.hue} size="sm" />}
-                <span>{c.title}</span>
-              </Link>
+              {"plain" in c && c.plain ? (
+                <span aria-current="page">{c.title}</span>
+              ) : (
+                <Link href={c.href} aria-current={last ? "page" : undefined}>
+                  {c.meta && <PageIcon icon={c.meta.icon} hue={c.meta.hue} size="sm" />}
+                  <span>{c.title}</span>
+                </Link>
+              )}
             </span>
           );
         })}
