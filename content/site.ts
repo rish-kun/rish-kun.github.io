@@ -32,7 +32,7 @@ export const site = {
     rest: "and AI agents with guardrails and evals.",
   },
   intro: [
-    "I’m a computer science student at BITS Pilani, where I run the backends behind the university’s fests and work on its own administrative systems. Right now I’m exploring agentic engineering and MLOps.",
+    "I’m a computer science student at BITS Pilani, where I lead APOGEE ’27 as a CoSTAAn, built the backends behind the university’s fests, and work on its administrative systems. Right now I’m exploring agentic engineering and MLOps.",
     "I like systems you can verify from code and tests: explicit budgets, reproducible benchmarks, and hard-negative eval sets rather than unmeasured claims.",
   ],
   /**
