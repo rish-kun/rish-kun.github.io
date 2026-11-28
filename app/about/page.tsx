@@ -1,126 +1,179 @@
-import { config } from "@/config";
-import Image from "next/image";
+import type { Metadata } from "next";
+import { Contact } from "@/components/site/Contact";
+import {
+  Button,
+  Dashes,
+  KeyValue,
+  LinkList,
+  Measure,
+  NoteRef,
+  Noted,
+  PageHeader,
+  Prose,
+  Quiet,
+  Row,
+  RowNote,
+  Rows,
+  Section,
+  TextLink,
+  Wide,
+} from "@/components/ui";
+import { education, roles, skills } from "@/content/experience";
+import { links, site } from "@/content/site";
 
-const socialLinks = Object.values(config.social);
-
-const iconMap: Record<string, React.ReactNode> = {
-  github: (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-      <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2z" />
-    </svg>
-  ),
-  linkedin: (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-      <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
-    </svg>
-  ),
-  twitter: (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.73-8.835L1.254 2.25H8.08l4.259 5.631 5.905-5.631zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-    </svg>
-  ),
+export const metadata: Metadata = {
+  title: "About",
+  description:
+    "What I work on and how I work: backend services, infrastructure and evaluated AI agents. Experience, skills, education and resume.",
 };
 
 export default function About() {
   return (
-    <div className="min-h-dvh flex flex-col allow-scroll overflow-y-auto">
-      <main className="flex-1 px-8 lg:px-12 py-12">
-        <div className="max-w-3xl mx-auto flex flex-col items-center">
-          {/* Profile header — centered */}
-          <div className="flex flex-col items-center text-center gap-4 mb-14">
-            <div className="w-28 h-28 rounded-full overflow-hidden border border-neutral-200 flex-shrink-0">
-              <Image
-                src={config.avatar.src}
-                alt={config.avatar.alt}
-                width={112}
-                height={112}
-                className="w-full h-full object-cover"
-              />
-            </div>
-            <div>
-              <h2 className="text-2xl font-bold tracking-tight text-neutral-900">
-                {config.fullName}
-              </h2>
-              <p className="text-sm text-neutral-400 mt-1">{config.bio.short}</p>
-            </div>
-          </div>
+    <>
+      <PageHeader
+        margin="About"
+        title={
+          <>
+            I work on backend services, the infrastructure around them,{" "}
+            <Quiet>and AI agents constrained by deterministic rules and offline evals.</Quiet>
+          </>
+        }
+        aside={
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src="/portrait.jpg"
+            alt="Rishit Verma, smiling in sunglasses in front of an old stone fort wall"
+            width={466}
+            height={520}
+            className="w-[120px] rounded-[4px] bg-raise lg:w-full"
+          />
+        }
+      >
+        <p>
+          <span className="text-ink">
+            Right now I’m exploring agentic engineering and MLOps, and building developer tooling and evaluated AI
+            agents.
+          </span>{" "}
+          I’m a computer science student at BITS Pilani (B.E., 2024–2028).
+        </p>
+        <LinkList>
+          <TextLink href={links.resume.href}>Resume (PDF)</TextLink>
+          <TextLink href={links.email.href}>{links.email.display}</TextLink>
+          <TextLink href="/projects/">Projects</TextLink>
+        </LinkList>
+      </PageHeader>
 
-          {/* Divider */}
-          <div className="w-full h-px bg-neutral-200 mb-14" />
-
-          {/* Two-column: bio left, skills right */}
-          <div className="w-full grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16">
-            {/* Bio */}
-            <div className="flex flex-col gap-6">
-              <h3 className="text-xs uppercase tracking-[0.15em] text-neutral-400 font-medium">
-                About
-              </h3>
-              <div className="space-y-4 text-sm text-neutral-600 leading-relaxed">
-                {config.bio.long.map((paragraph, index) => (
-                  <p key={index} className={index === 3 ? "text-neutral-500" : ""}>
-                    {paragraph}
-                  </p>
-                ))}
-              </div>
-            </div>
-
-            {/* Skills */}
-            <div className="flex flex-col gap-6">
-              <h3 className="text-xs uppercase tracking-[0.15em] text-neutral-400 font-medium">
-                Skills
-              </h3>
-              <div className="flex flex-wrap gap-2">
-                {config.skills.map((skill) => (
-                  <span
-                    key={skill}
-                    className="text-xs px-2 py-0.5 rounded bg-neutral-100 text-neutral-400"
-                  >
-                    {skill}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Contact CTA */}
-          <div className="mt-16 w-full h-px bg-neutral-200" />
-          <div className="mt-10 flex flex-col items-center gap-4 text-center">
-            <p className="text-xs uppercase tracking-[0.15em] text-neutral-400 font-medium">
-              Get in touch
-            </p>
-            <a
-              href={`mailto:${config.email}`}
-              className="inline-flex items-center gap-2 text-sm text-accent border border-accent px-5 py-2.5 rounded-lg hover:bg-accent hover:text-white transition-all duration-200"
+      <Section label="On campus" i={3}>
+        <Measure>
+          <Prose quiet>
+            <Noted
+              n={1}
+              note="CoSTAA is the Committee of Students for Academic Activities, the apex governing body of APOGEE, BITS Pilani’s technical fest."
             >
-              {config.email}
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-              >
-                <path d="M5 12h14M12 5l7 7-7 7" />
-              </svg>
-            </a>
-            <div className="flex items-center gap-3 mt-2">
-              {socialLinks.map((link) => (
-                <a
-                  key={link.label}
-                  href={link.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={link.label}
-                  className="w-9 h-9 rounded-full bg-neutral-900 text-white flex items-center justify-center hover:bg-neutral-700 transition-colors duration-200"
-                >
-                  {iconMap[link.icon]}
-                </a>
-              ))}
-            </div>
-          </div>
-        </div>
-      </main>
-    </div>
+              I run backend infrastructure for BITS Pilani’s cultural and tech fests through the Department of Visual
+              Media, and this year I’m a CoSTAAn
+              <NoteRef n={1} /> for APOGEE ’27. I also work on the university’s administrative systems: the hostel
+              allocation portal, the student welfare division portal redesign, and internal ERP and complaints
+              workflows.
+            </Noted>
+          </Prose>
+        </Measure>
+      </Section>
+
+      <Section label="How I work" i={4}>
+        <Measure>
+          <Prose quiet>
+            <p>
+              I prefer systems you can verify from code and tests: explicit memory and cost budgets, checksummed
+              persistence, reproducible benchmarks, and hard-negative eval sets rather than unmeasured claims.
+            </p>
+            <Noted
+              n={2}
+              note={
+                <>
+                  The clearest example is my{" "}
+                  <TextLink href="/research/evaluating-semantic-caching/">semantic caching study</TextLink>: no model met
+                  the bar, so I don’t claim a hit rate.
+                </>
+              }
+            >
+              That is why every project on this site carries one number I can point to a source for. Where I don’t have
+              one yet, the column shows a dash instead.
+              <NoteRef n={2} />
+            </Noted>
+          </Prose>
+        </Measure>
+      </Section>
+
+      <Section label="Experience" id="experience" i={5}>
+        <Wide>
+          <Rows>
+            {roles.map((r) => (
+              <Row key={r.id} title={r.title} sub={r.org} desc={r.context} aside={<RowNote>{r.dates}</RowNote>}>
+                <Dashes items={r.bullets} className="mt-2.5 space-y-1.5 text-pretty text-ink-2" />
+              </Row>
+            ))}
+          </Rows>
+        </Wide>
+      </Section>
+
+      <Section label="Skills" id="skills">
+        <Measure>
+          <KeyValue items={skills.map((s) => ({ key: s.group, value: s.items.join(", ") }))} />
+        </Measure>
+      </Section>
+
+      <Section label="Education" id="education">
+        <Wide>
+          <Rows>
+            {education.map((e) => (
+              <Row
+                key={e.school}
+                title={e.degree}
+                desc={`${e.school} · ${e.place}`}
+                aside={<RowNote>{e.dates}</RowNote>}
+              />
+            ))}
+          </Rows>
+        </Wide>
+      </Section>
+
+      {/* Background sits low on purpose: the page leads with present work (owner rule). */}
+      <Section label="Background" id="background">
+        <Measure>
+          <Prose quiet>
+            <p>
+              I grew up in Tokyo and finished school there in 2024, then moved to Pilani for university. The two
+              clocks on the home page are those places.
+            </p>
+          </Prose>
+        </Measure>
+      </Section>
+
+      <Section label="Outside tech">
+        <Measure>
+          <Prose quiet>
+            <p>
+              Away from the keyboard I run and go to the gym, cook, plan trips, dig for new music, and hunt down deals
+              on tech gadgets and clothes.
+            </p>
+          </Prose>
+        </Measure>
+      </Section>
+
+      <Section label="Resume" id="resume">
+        <Measure>
+          <p className="text-ink-2">One page, the same facts as this site, without the phone number.</p>
+          <p className="mt-3 flex flex-wrap items-center gap-3">
+            <Button href={site.resume.href}>
+              Download resume <span aria-hidden="true">↓</span>
+            </Button>
+            <span className="mono text-ink-3">{site.resume.note}</span>
+          </p>
+        </Measure>
+      </Section>
+
+      <Contact />
+    </>
   );
 }
