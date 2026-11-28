@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, Instrument_Sans, Shippori_Mincho, Tiro_Devanagari_Hindi } from "next/font/google";
 import { Footer, Header, themeScript } from "@/components/site";
 import { site } from "@/content/site";
+import { OG_DEFAULT } from "@/lib/meta";
 import "./globals.css";
 
 /* Body and UI. Variable font, Latin only. */
@@ -43,18 +44,28 @@ const deva = Tiro_Devanagari_Hindi({
   preload: false,
 });
 
+const ogImage = { url: OG_DEFAULT, width: 1200, height: 630, alt: site.title };
+
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: { default: site.title, template: `%s — ${site.name}` },
   description: site.description,
+  authors: [{ name: site.name, url: site.url }],
+  creator: site.name,
   openGraph: {
     title: site.name,
     description: site.ogDescription,
     type: "website",
     siteName: site.name,
     locale: "en_US",
+    images: [ogImage],
   },
-  twitter: { card: "summary", title: site.name, description: site.ogDescription },
+  twitter: {
+    card: "summary_large_image",
+    title: site.name,
+    description: site.ogDescription,
+    images: [ogImage],
+  },
 };
 
 export const viewport: Viewport = {

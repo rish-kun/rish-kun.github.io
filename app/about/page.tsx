@@ -3,13 +3,15 @@ import { Contact, HomeClocks } from "@/components/site";
 import { Button, DashList, MetaList, Prose, Row, RowList, Section } from "@/components/ui";
 import { education, roles, skills } from "@/content/experience";
 import { about, site } from "@/content/site";
+import { pageMeta } from "@/lib/meta";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "About",
   description:
     "I grew up in Tokyo and study computer science at BITS Pilani. How I work, experience, skills, education and resume.",
-  alternates: { canonical: "/about/" },
-};
+  path: "/about/",
+  image: "/og/about.png",
+});
 
 export default function AboutPage() {
   return (

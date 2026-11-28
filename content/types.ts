@@ -11,6 +11,17 @@ export type Gloss = string;
 export type ProjectGroup = "start-here" | "also-built" | "bits-pilani";
 export type ProjectKind = "systems" | "agents" | "tools" | "campus";
 
+/** A small data table on a project page. State the conditions in the caption. */
+export type ProjectTable = {
+  caption: string;
+  head: string[];
+  rows: string[][];
+  /** Column indexes to right-align (numbers). */
+  numeric?: number[];
+  /** Column indexes to set in mono (names, paths, targets). */
+  mono?: number[];
+};
+
 export type Project = {
   slug: string;
   name: string;
@@ -36,6 +47,20 @@ export type Project = {
   research?: string[];
   /** Show on Home under "Selected work". */
   selected?: boolean;
+
+  /* Optional, used by the project page (stage 2, projects). */
+  /** What it is and why, in first person. One string per paragraph. */
+  story?: string[];
+  /** Short titles for `details`, same order. */
+  detailTitles?: string[];
+  /** My role, only where it is sourced. */
+  role?: string;
+  /** Tables of real numbers with their conditions. */
+  tables?: ProjectTable[];
+  /** Labels in content/timeline.json whose commits belong to this project. */
+  timeline?: string[];
+  /** One line shown where links would be, e.g. why there are none. */
+  note?: string;
 };
 
 export type Role = {

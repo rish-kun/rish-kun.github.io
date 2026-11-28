@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Contact, DayLine, HomeClocks } from "@/components/site";
 import {
   ArrowLink,
@@ -13,6 +14,9 @@ import { education, roles } from "@/content/experience";
 import { allProjects, selectedProjects } from "@/content/projects";
 import { latestResearch } from "@/content/research";
 import { now, site } from "@/content/site";
+import { pageMeta } from "@/lib/meta";
+
+export const metadata: Metadata = pageMeta({ description: site.description, path: "/" });
 
 const COUNT_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
 const countWord = (n: number) => COUNT_WORDS[n] ?? String(n);

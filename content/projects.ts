@@ -8,6 +8,36 @@ import type { Project, ProjectGroup } from "./types";
 export const projects: Project[] = [
   {
     slug: "claude-tracker",
+    story: [
+      "cctrack is how a team that shares Claude subscriptions sees where its Claude Code plan usage goes. I wrote it as four parts that are tested and released together: a Rust CLI, a Go API on Postgres, a React dashboard and a Claude Code plugin.",
+      "It is built so that only counts leave a developer’s machine. The CLI reads session transcripts locally and uploads token counts, model usage, speed and session metadata. Prompts, responses and file contents stay where they are.",
+    ],
+    detailTitles: ["Parse locally, upload counts", "Sign-in and the plugin", "Shared account pools", "CI and releases"],
+    tables: [
+      {
+        caption: "What CI runs on every push and pull request.",
+        head: ["Component", "Path", "Check"],
+        rows: [
+          ["Go API", "apps/server", "Go tests against Postgres 17"],
+          ["Rust CLI", "apps/cli", "cargo test --locked"],
+          ["React dashboard", "apps/web", "TypeScript, Vitest, Vite"],
+          ["Claude Code plugin", "plugin/cctrack", "Plugin tests"],
+        ],
+        mono: [1],
+      },
+      {
+        caption: "Release binaries. Each is a single self-contained file with a SHA-256 checksum beside it.",
+        head: ["Machine", "Target"],
+        rows: [
+          ["macOS, Apple silicon", "aarch64-apple-darwin"],
+          ["macOS, Intel", "x86_64-apple-darwin"],
+          ["Linux x86_64, static", "x86_64-unknown-linux-musl"],
+          ["Linux arm64, static", "aarch64-unknown-linux-musl"],
+        ],
+        mono: [1],
+      },
+    ],
+    timeline: ["claude-tracker"],
     name: "claude-tracker",
     alias: "cctrack",
     year: "2026",
@@ -37,6 +67,38 @@ export const projects: Project[] = [
   },
   {
     slug: "semantic-cache",
+    story: [
+      "llmcache is a semantic cache that sits in front of an OpenAI-compatible LLM API. It looks for an exact match first, then for the nearest stored prompt by embedding, and calls the model only on a miss.",
+      "I built it around parts I could measure: a contiguous vector store scanned with NEON and AVX2 kernels, a memory budget with cost-aware eviction, checksummed snapshots, and an offline eval with hard negatives. The eval is also why I don’t claim a semantic hit rate. None of the three local embedding models I tested met the bar of zero held-out false hits and at least 20% paraphrase recall.",
+    ],
+    detailTitles: ["Exact match, then a SIMD scan", "A memory budget with cost-aware eviction", "Checksummed snapshots", "An offline eval with hard negatives"],
+    tables: [
+      {
+        caption:
+          "One full nearest-neighbour scan, SIMD against scalar. Same store, query and seed; only the dot-product kernel differs. Median CPU time on an Apple Silicon MacBook Air, Apple Clang 21, Release build, NEON kernel, 10 repetitions per cell.",
+        head: ["Store × dimensions", "Scalar", "SIMD", "Speedup", "SIMD throughput"],
+        rows: [
+          ["10,000 × 768", "3,277 µs", "1,097 µs", "2.99×", "26.1 GiB/s"],
+          ["100,000 × 768", "32,714 µs", "10,943 µs", "2.99×", "26.1 GiB/s"],
+          ["10,000 × 1536", "7,438 µs", "2,740 µs", "2.71×", "20.9 GiB/s"],
+          ["100,000 × 1024", "46,691 µs", "16,335 µs", "2.86×", "23.4 GiB/s"],
+        ],
+        numeric: [1, 2, 3, 4],
+      },
+      {
+        caption:
+          "Why the store is one contiguous block. Same kernel and data, one heap allocation per vector against a single row-major block.",
+        head: ["Store × dimensions", "One allocation per vector", "Contiguous", "Change"],
+        rows: [
+          ["1,000 × 768", "25.7 GiB/s", "26.4 GiB/s", "+2.8%"],
+          ["10,000 × 768", "22.5 GiB/s", "26.4 GiB/s", "+17.1%"],
+          ["50,000 × 768", "25.8 GiB/s", "26.3 GiB/s", "+1.9%"],
+          ["100,000 × 768", "22.1 GiB/s", "26.3 GiB/s", "+18.9%"],
+        ],
+        numeric: [1, 2, 3],
+      },
+    ],
+    timeline: ["semantic-cache"],
     name: "semantic-cache",
     alias: "llmcache",
     year: "2026",
@@ -64,6 +126,13 @@ export const projects: Project[] = [
   },
   {
     slug: "bits-fest-backend",
+    story: [
+      "I built the Django backend behind registration, payments, QR entry, notifications and food ordering for Oasis and APOGEE, BITS Pilani’s cultural and technical fests, and ran it in production with the Department of Visual Media.",
+    ],
+    detailTitles: ["Registration, payments, entry and food", "Email and notifications", "Operations"],
+    role: "Backend, Department of Visual Media",
+    timeline: ["BITS fest backends (Oasis & Apogee)"],
+    note: "The repositories are private, so there is nothing to link to.",
     name: "BITS fest backend",
     year: "2025–26",
     order: 60,
@@ -88,6 +157,12 @@ export const projects: Project[] = [
   },
   {
     slug: "university-admin-systems",
+    story: [
+      "I work on BITS Pilani’s internal administrative systems: the official hostel allocation portal, the Student Welfare Division portal redesign, a student services ERP and a complaints workflow.",
+    ],
+    detailTitles: ["Hostel allocation", "Welfare portal, ERP and complaints"],
+    timeline: ["Campus systems (ERP, complaints)", "BITS student welfare portal"],
+    note: "The repositories are private, so there is nothing to link to.",
     name: "University admin systems",
     year: "2025–26",
     order: 50,
@@ -106,6 +181,12 @@ export const projects: Project[] = [
   },
   {
     slug: "agent-harness",
+    story: [
+      "This is a Python harness for improving an agent by changing its plugins and, rarely, its loop. A change is kept only if it beats measured noise on paired tasks.",
+      "These are design notes. The repository is private and I’m not publishing numbers or results yet.",
+    ],
+    detailTitles: ["Kernel, plugins, proposer and gate", "A core that names no domain", "Three trust boundaries", "Splits the proposer never sees"],
+    note: "The repository is private and no results are published.",
     name: "Self-evolving agent harness",
     year: "2026",
     order: 40,
@@ -126,6 +207,11 @@ export const projects: Project[] = [
   },
   {
     slug: "hushnote",
+    story: [
+      "Hushnote is a meeting notebook for Apple Silicon Macs that keeps the work on the machine. It records the audio the Mac is playing, transcribes it on-device, labels speakers, and accepts a summary claim only if it cites the transcript.",
+    ],
+    detailTitles: ["Capture", "Speech", "Summaries with citations"],
+    timeline: ["hushnote"],
     name: "Hushnote",
     year: "2026",
     order: 30,
@@ -144,6 +230,25 @@ export const projects: Project[] = [
   },
   {
     slug: "dealproof",
+    story: [
+      "DealProof does the first-pass screening of an acquisition or investment target. I built it for ContextCon 05. It confirms which legal entity a company is, checks each claim the seller makes against outside records, and decides the next step with fixed rules.",
+      "A wrong answer is treated as worse than “cannot verify”. A named person approves any email before it goes to the seller, and it is sent once.",
+    ],
+    detailTitles: ["Identity first, then a claim ledger", "Rules decide, not the model", "Restartable, budgeted, send-once"],
+    tables: [
+      {
+        caption:
+          "Measured cost of the live showcase run on 22 Nov 2026, in Crustdata credits. All model calls together cost $0.018. Each case has a default budget of 150 credits.",
+        head: ["Run", "Credits"],
+        rows: [
+          ["Verify one company with 9 claims", "8.7"],
+          ["Discover and enrich 25 companies", "50.1"],
+          ["Investor search", "59.2"],
+        ],
+        numeric: [1],
+      },
+    ],
+    timeline: ["DealProof (ContextCon)"],
     name: "DealProof",
     year: "2026",
     order: 20,
@@ -166,6 +271,13 @@ export const projects: Project[] = [
   },
   {
     slug: "openlane",
+    story: [
+      "Openlane is a job and internship finder that filters on eligibility and is backed by live employer inventories. It is a solo project.",
+    ],
+    detailTitles: ["Where it stands"],
+    role: "Solo project",
+    timeline: ["Openlane: job & internship finder"],
+    note: "The repository is private, so there is nothing to link to.",
     name: "Openlane",
     year: "2026",
     order: 10,
