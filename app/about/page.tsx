@@ -3,13 +3,15 @@ import { Contact, HomeClocks } from "@/components/site";
 import { ArrowLink, Button, DashList, MetaList, Prose, Row, RowList, Section } from "@/components/ui";
 import { education, roles, skills } from "@/content/experience";
 import { about, site } from "@/content/site";
+import { pageMeta } from "@/lib/meta";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "About",
   description:
     "I work on backend services, the infrastructure around them, and AI agents with guardrails and evals. Experience, skills, education and resume.",
-  alternates: { canonical: "/about/" },
-};
+  path: "/about/",
+  image: "/og/about.png",
+});
 
 export default function AboutPage() {
   return (

@@ -1,14 +1,10 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/meta";
 import { PageHeader, ResearchRow, Section, StatusDot } from "@/components/ui";
 import { IndexList } from "@/components/research";
 import { research, researchEmpty, researchIntro, researchTypeLabel } from "@/content/research";
 
-export const metadata: Metadata = {
-  title: "Research",
-  description: researchIntro,
-  alternates: { canonical: "/research/" },
-  openGraph: { title: "Research", description: researchIntro, url: "/research/" },
-};
+export const metadata: Metadata = pageMeta({ title: "Research", description: researchIntro, path: "/research/" });
 
 export default function ResearchPage() {
   const count = research.length;

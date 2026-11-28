@@ -77,3 +77,28 @@ pnpm exec next dev -p 47831    # or: pnpm exec next build, then serve out/
 Inside any text: `` `code` ``, `**strong**`, `*em*`, `[label](href)`, `[@2]` to cite source no. 2 from `sources`, and `[^]` to place a paragraph's note number (it goes at the end if you leave it out). A source without `href` is shown unlinked, for private material.
 
 The index adapts as it grows: a plain list in series order at first, a type filter from five entries of more than one type, and year groups (newest first) once entries span more than one year. With no entries the index shows `researchEmpty` and Home hides its research section.
+
+## Project pages, the commit record and share images
+
+A project page is built from the same object in `content/projects.ts`. These optional fields fill it in:
+
+| Field | Shows as |
+|---|---|
+| `story` | "What and why", first person, one string per paragraph |
+| `detailTitles` | Short titles for the numbered steps in `details`, same order |
+| `tables` | Numbered tables under "Numbers". Put the conditions in `caption`; `numeric` right-aligns columns, `mono` sets them in mono |
+| `role` | A "Role" line in the header. Leave it out unless it is sourced |
+| `timeline` | Labels from `content/timeline.json`; their commits become the "Commits" strip |
+| `note` | The line shown where links would be, for private work |
+
+Hand-made pictures are registered by slug in `components/projects/visuals.tsx`: `specimen` is a recreated piece of the interface under the header (label made-up numbers with `SampleTag` and say so in the caption), and `diagram` opens "How it works". A project with no entry there has neither and still looks complete.
+
+**Commit record.** `/projects/#record` loads the live `timeline.json` from the profile repository and falls back to `content/timeline.json`. To refresh the bundled copy, overwrite that file with the live one. `lib/timeline.ts` is where a label gets folded into a broader theme (`FOLD`) and where links are dropped from anything not marked public.
+
+**Share images.** `public/og/<slug>.png`, `projects.png`, `about.png`, `default.png` and `app/apple-icon.png` are generated. After adding a project or changing a summary:
+
+```sh
+pnpm exec next build && node scripts/og-images.mjs   # needs Google Chrome, installs nothing
+```
+
+A page gets complete metadata from `pageMeta()` in `lib/meta.ts`; pass `image` to use its own share image, otherwise it gets `default.png`.
