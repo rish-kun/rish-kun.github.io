@@ -1,0 +1,1 @@
+Rishit Verma: I build backends, the infrastructure they run on, and AI agents with guardrails and evals.
