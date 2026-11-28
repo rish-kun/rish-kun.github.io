@@ -1,36 +1,32 @@
-import type { Metadata } from "next";
-import { Open_Sans } from "next/font/google";
-import Navbar from "@/components/Navbar";
+import type { Metadata, Viewport } from "next";
+import { Inter_Tight, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
-const openSans = Open_Sans({
-  subsets: ["latin"],
-  variable: "--font-open-sans",
-  display: "swap",
-});
+const sans = Inter_Tight({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
+const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono", display: "swap", weight: ["400", "500"] });
 
 export const metadata: Metadata = {
-  title: "Rishit — CS Student",
+  title: "Rishit Verma — Backend, Infrastructure & AI Agents",
   description:
-    "Portfolio of Rishit — CS Student working on Backend, DevOps, and ML/Agentic systems.",
+    "Computer science student at BITS Pilani (2024–2028). I build backends, the infrastructure they run on, and AI agents with guardrails and evals.",
   openGraph: {
-    title: "Rishit — CS Student",
-    description: "Backend · DevOps · ML",
+    title: "Rishit Verma",
+    description: "Backend, infrastructure, and AI agents with guardrails and evals.",
     type: "website",
   },
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f5f5f7" },
+    { media: "(prefers-color-scheme: dark)", color: "#000000" },
+  ],
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={openSans.variable}>
-      <body className="bg-[#faf8f4] text-neutral-900 font-sans antialiased">
-        <Navbar />
-        {children}
-      </body>
+    <html lang="en" className={`${sans.variable} ${mono.variable}`}>
+      <body>{children}</body>
     </html>
   );
 }
