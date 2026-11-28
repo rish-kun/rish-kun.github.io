@@ -17,7 +17,7 @@ export function siteItems(): SearchItem[] {
     { id: "page-skills", group: "Pages", title: "Skills", subtitle: "Languages, backend, data, infrastructure", href: "/about/#skills", keywords: allSkills },
     { id: "page-education", group: "Pages", title: "Education", subtitle: "BITS Pilani, B.E. Computer Science", href: "/about/#education", keywords: "school university degree" },
     { id: "page-contact", group: "Pages", title: "Contact", subtitle: site.email, href: "/about/#contact" },
-    { id: "page-activity", group: "Pages", title: "Commit timeline", subtitle: "Monthly commits, last 8 months", href: "/now/#activity", keywords: "github activity chart" },
+    { id: "page-activity", group: "Pages", title: "Commit timeline", subtitle: "Monthly commits, latest 8 months in the snapshot", href: "/now/#activity", keywords: "github activity chart" },
   ];
 
   const roles: SearchItem[] = experience.map((r) => ({

@@ -16,9 +16,9 @@ export function Overview() {
         written atomically.
       </p>
       <p>
-        What it doesn’t have is a semantic hit rate I’d quote. My own eval says none of the three local embedding
-        models I tried is safe enough to serve cached answers, so this page gives the scan numbers and the method
-        instead. The{" "}
+        What it doesn’t have is a semantic hit rate I’d quote. In my own eval, none of the three local embedding
+        models I tried reached both zero held-out false hits and at least 20% paraphrase recall, so this page gives
+        the scan numbers and the method instead. The{" "}
         <TextLink href="/research/evaluating-semantic-caching/">study in Research</TextLink> has the details.
       </p>
     </>

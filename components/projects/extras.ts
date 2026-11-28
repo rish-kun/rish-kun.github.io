@@ -41,7 +41,7 @@ const RESUME_FESTS = "Resume · Production Backend for BITS Festivals";
 export const extras: Record<string, ProjectExtra> = {
   "claude-tracker": {
     headline: "I’m building claude-tracker, usage tracking for a team that shares Claude subscriptions.",
-    lede: "A Rust CLI reads Claude Code’s session transcripts on each machine and uploads token counts to a Go API. The prompts, the responses and the files stay where they are.",
+    lede: "A Rust CLI reads Claude Code’s session transcripts on each machine and uploads usage counts and session metadata to a Go API. The raw prompts, responses and file contents stay on the machine.",
     context: { label: "Runs as", value: "CLI, plugin, API and dashboard" },
     flow: ["Session transcripts", "cctrack (Rust)", "Go API", "Postgres", "React dashboard"],
     numbers: [
