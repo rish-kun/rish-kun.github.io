@@ -5,15 +5,10 @@ export function Overview() {
   return (
     <>
       <p>
-        A call to an LLM is slow and costs tokens, and a lot of prompts are repeats or near-repeats. semantic-cache
-        (the binary is <code>llmcache</code>) sits in front of an OpenAI-compatible API and answers from memory when
-        it can: an exact match first, then a nearest-neighbour search over prompt embeddings. On a miss it calls the
-        model and indexes the result.
-      </p>
-      <p>
-        Every part is built so I can measure it. The vectors live in one contiguous block of floats, the dot product
-        has NEON and AVX2 kernels, eviction knows what a response cost to generate, and snapshots are checksummed and
-        written atomically.
+        semantic-cache (the binary is <code>llmcache</code>) sits in front of an OpenAI-compatible API. On a miss it
+        calls the model and indexes the result. Every part is built so I can measure it. The vectors live in one
+        contiguous block of floats, the dot product has NEON and AVX2 kernels, eviction knows what a response cost to
+        generate, and snapshots are checksummed and written atomically.
       </p>
       <p>
         What it doesn’t have is a semantic hit rate I’d quote. In my own eval, none of the three local embedding
@@ -93,11 +88,8 @@ function Pipeline() {
             </Node>
             {s.exit && (
               <div className="pj-exit">
-                <i aria-hidden="true" />
-                <span>
-                  <b>{s.exit.title}</b>
-                  {s.exit.detail}
-                </span>
+                <b>{s.exit.title}</b>
+                {s.exit.detail}
               </div>
             )}
           </li>
@@ -133,15 +125,17 @@ function Layout() {
         <div className="pj-mem-row">
           <span>floats</span>
           <ul className="pj-cells" data-tall="">
-            <li>row 0</li>
-            <li>row 1</li>
-            <li>row 2</li>
+            <li className="done">row 0</li>
+            <li className="done">row 1</li>
+            <li className="at">row 2</li>
             <li className="gap">…</li>
             <li>row n−1</li>
           </ul>
         </div>
         <div className="pj-scan" aria-hidden="true" />
-        <p className="pj-scan-l">one row per embedding, 768 floats each here; a scan walks them in order</p>
+        <p className="pj-scan-l">
+          One row per embedding, 768 floats each here. A scan walks them in order; the dark cell is where it is now.
+        </p>
       </div>
     </Figure>
   );

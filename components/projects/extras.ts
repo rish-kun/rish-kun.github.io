@@ -5,8 +5,9 @@
  * stack table. A project with no entry here still gets a complete page
  * built from `content/projects.ts` alone.
  *
- * No JSX in this file: the ⌘K index imports it (lib/search/sources/projects.ts).
- * Longer write-ups and diagrams live in components/projects/bodies/.
+ * Plain data only, no JSX: the ⌘K index (lib/search/sources/projects.ts)
+ * and the Numbers database (lib/numbers.ts) both read it. Longer write-ups
+ * and diagrams live in components/projects/bodies/.
  */
 import type { Metric, Project } from "@/content/projects";
 
@@ -17,12 +18,21 @@ export interface StackLayer {
   path?: string;
 }
 
+/** The one trade-off a flagship page opens with: what forced it, what I chose, what the evidence showed. */
+export interface DecisionRecord {
+  constraint: string;
+  choice: string;
+  evidence: string;
+  /** Where the evidence can be checked: anchors on the page, other pages, or public URLs. */
+  links: { label: string; href: string }[];
+}
+
 export interface ProjectExtra {
   /** The page H1: present tense where the work is current, first person. */
   headline: string;
   /** First-person lede. Falls back to the project's summary. */
   lede?: string;
-  /** Third cell of the properties strip, e.g. { label: "Built for", value: "…" }. */
+  /** One row of the properties block, e.g. { label: "Built for", value: "…" }. */
   context?: { label: string; value: string };
   /** Month range, only when the resume backs it. Falls back to the year. */
   when?: string;
@@ -30,10 +40,14 @@ export interface ProjectExtra {
   flow?: string[];
   /** Sourced numbers beyond the three in content/projects.ts. */
   numbers?: Metric[];
-  /** Replaces the flat tag list under "Stack". */
+  /** A "Stack" section with one row per layer. The chips in the properties block still come from content/projects.ts. */
   stack?: StackLayer[];
+  /** Leaves the Stack row out, for a project whose `stack` in content/projects.ts names no technology. */
+  noStack?: boolean;
   /** Shown under "Numbers" when there are none to show. */
   noNumbers?: string;
+  /** The decision record under the title. Flagships only; every line needs a source on the page or behind a link. */
+  decision?: DecisionRecord;
 }
 
 const RESUME_FESTS = "Resume · Production Backend for BITS Festivals";
@@ -41,7 +55,22 @@ const RESUME_FESTS = "Resume · Production Backend for BITS Festivals";
 export const extras: Record<string, ProjectExtra> = {
   "claude-tracker": {
     headline: "I’m building claude-tracker, usage tracking for a team that shares Claude subscriptions.",
-    lede: "A Rust CLI reads Claude Code’s session transcripts on each machine and uploads usage counts and session metadata to a Go API. The raw prompts, responses and file contents stay on the machine.",
+    lede: "A team sharing a few Claude subscriptions needs to know where the plan goes. I wrote a Rust CLI that parses Claude Code’s session transcripts on each machine and uploads usage counts and session metadata to a Go API, with a dashboard on top.",
+    decision: {
+      constraint:
+        "The team needs usage per person, but the transcripts that hold it also hold everyone’s prompts and code.",
+      choice:
+        "Parse the transcripts on each machine in the Rust CLI, and send the Go API usage counts and session metadata only.",
+      evidence:
+        "The upload is token counts, model, speed and session metadata, plus an optional 1–2 line summary. Raw prompts, responses and file contents never leave the machine. One limit: plan-limit percentages come from an undocumented local file that may be missing.",
+      links: [
+        {
+          label: "What is collected",
+          href: "https://github.com/rish-kun/claude-tracker/blob/main/docs/setup.md#what-is-collected",
+        },
+        { label: "The data flow", href: "#how-it-works" },
+      ],
+    },
     context: { label: "Runs as", value: "CLI, plugin, API and dashboard" },
     flow: ["Session transcripts", "cctrack (Rust)", "Go API", "Postgres", "React dashboard"],
     numbers: [
@@ -68,7 +97,18 @@ export const extras: Record<string, ProjectExtra> = {
   },
   "semantic-cache": {
     headline: "I’m building semantic-cache, a C++20 cache that sits in front of an LLM API.",
-    lede: "It answers from memory when it can: an exact match first, then a nearest-neighbour scan over prompt embeddings. On a miss it calls the model and indexes the result.",
+    lede: "A call to an LLM is slow and costs tokens, and many prompts are repeats or near-repeats. I wrote a cache that answers from memory when it can: an exact match first, then a nearest-neighbour scan over prompt embeddings.",
+    decision: {
+      constraint:
+        "Every semantic lookup embeds the prompt first, and the two larger local models I tested take 90–100 ms at the median to do that.",
+      choice: "Keep an exact flat scan over one contiguous block of floats instead of reaching for an approximate index.",
+      evidence:
+        "The NEON scan covers 100,000 768-d vectors in about 10.9 ms, 2.99× the scalar kernel, so search is not the bottleneck at this size. The open problem is the embeddings: none of the three local models reached both zero held-out false hits and at least 20% paraphrase recall.",
+      links: [
+        { label: "Benchmark", href: "https://github.com/rish-kun/semantic-cache#simd-vs-scalar" },
+        { label: "Held-out results", href: "/research/evaluating-semantic-caching/#results" },
+      ],
+    },
     context: { label: "Runs as", value: "In-memory cache with a REPL and an eval harness" },
     flow: ["Prompt", "Exact match", "Embed", "SIMD flat scan", "LLM on a miss"],
     numbers: [
@@ -168,6 +208,7 @@ export const extras: Record<string, ProjectExtra> = {
     headline: "Openlane is my eligibility-aware job and internship finder.",
     lede: "A solo project that matches candidates against live employer listings and filters on whether they are eligible for the role.",
     context: { label: "Role", value: "Solo project" },
+    noStack: true,
   },
 };
 
@@ -176,12 +217,19 @@ export const getExtra = (slug: string): ProjectExtra | undefined => extras[slug]
 /** Every sourced number for a project: the three from content, then the extras. */
 export const allNumbers = (p: Project): Metric[] => [...p.metrics, ...(extras[p.slug]?.numbers ?? [])];
 
+/**
+ * The anchor of a number's row in the page's Numbers table. It is the same
+ * id the row has on /numbers/ (lib/numbers.ts), so ⌘K, the page and the
+ * database agree. `n` is the position in `allNumbers(p)`.
+ */
+export const numberId = (slug: string, n: number) => `${slug}-${n + 1}`;
+
 /** Section anchors on a project page. Shared by the page, its "On this page" list and ⌘K. */
 export const SECTION = {
+  decision: { id: "decision", title: "Decision record" },
   overview: { id: "overview", title: "What it is" },
   how: { id: "how-it-works", title: "How it works" },
   numbers: { id: "numbers", title: "Numbers" },
   stack: { id: "stack", title: "Stack" },
-  links: { id: "links", title: "Links" },
   research: { id: "research", title: "Research" },
 } as const;

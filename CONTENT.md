@@ -32,14 +32,19 @@ Edit `content/projects.ts` and append an object to `projects`:
 
 Optional flags: `flagship` (one of the two I point people at first), `pinned` (listed in the sidebar), `featured` (shown in "Selected work" on Home), `research` (slugs of related research entries).
 
-That one object is enough. The project gets a row on `/projects/`, its own page at `/projects/my-project/` (summary, `details` as "How it works", a sourced "Numbers" table, stack, links, related research, previous and next), a share image at `/projects/my-project/og.png`, a line in the sitemap, and entries in ⌘K for the project, its "How it works" section and each number.
+That one object is enough. The project gets a card, a table row and a board card on `/projects/` (and shows up under the area and public-source filters), its own page at `/projects/my-project/`, a share image at `/projects/my-project/og.png`, a line in the sitemap, rows on `/numbers/`, and entries in ⌘K for the project, its "How it works" section and each number.
 
-To make the page richer, there are two optional files in `components/projects/`:
+The page is built in this order: cover, icon, headline and lede, the links (or a note that the work is private), the properties block, "What it is", "How it works" (`details`, one paragraph each), the Numbers table, related research, "Mentioned in", and previous and next. The properties are Status (only "Building now", and only when the `Building` row of `content/now.ts` names the project), Area, Year, Stack, Source, Research and up to three of its numbers.
 
-- **`extras.ts`**: add an entry under the slug for the page headline (first person, present tense if the work is current), a first-person lede, the third cell of the properties strip (`context`), a sourced month range (`when`), the one-line `flow` shown on the index, more sourced `numbers`, and a `stack` table that replaces the tags. Use `noNumbers` to say why a project has no numbers.
-- **`bodies/`**: export `Overview` and `How` components for the project and register them in `bodies/index.ts`. They replace the summary and `details` on the page. `parts.tsx` has the building blocks (`Steps`, `Parts`, `Figure`, `Node`, `Join`, `Code`); the two flagship files show how the diagrams are built from them.
+To make the page richer, there are three optional places:
 
-A private project needs nothing extra: with `visibility: "private"` and an empty `links`, the page shows a Private badge and no link anywhere.
+- **`components/projects/extras.ts`**: add an entry under the slug for the page headline (first person, present tense if the work is current), a first-person lede that says what the problem was and what I built, one more properties row (`context`, e.g. "Runs as" or "Built for"), a sourced month range (`when`), the one-line `flow` that ⌘K shows, more sourced `numbers`, and a `stack` table (one row per layer) that adds a "Stack" section. Use `noNumbers` to say why a project has no numbers, and `noStack` when its `stack` names no technology.
+- **`decision` in the same entry** (the two flagships have one): three short lines, the constraint, the choice and what the evidence showed, plus links to where each can be checked. It sits under the links, before the properties, and gets its own ⌘K entry. Every line must be backed by the page or by one of its links.
+- **`components/projects/bodies/`**: export `Overview` and `How` components for the project and register them in `bodies/index.ts`. They replace the summary and `details` on the page. `parts.tsx` has the building blocks (`Steps`, `Parts`, `Figure`, `Node`, `Join`, `Code`); the two flagship files show how the diagrams are built from them. Numbered boxes and steps take the project's hue on their own. A short lookup table gets `<Table stack>` and a `data-label` on each cell; a table that compares things stays scrollable and is followed by a sentence with the result.
+
+The cover is a drawing in `components/covers/ProjectCover.tsx`: write a component that returns SVG for a 720×180 canvas, register it in `DRAWINGS`, and add a line to `coverCaption` saying what it shows. Keep the subject inside x 150–570 and y 46–146: a gallery card crops the sides, a page cover crops the top and bottom, and the caption sits over the top right. A drawing is a schematic and never shows a number. Without one the project gets its icon on a dotted field.
+
+A private project needs nothing extra: with `visibility: "private"` the page, the cards and the share image show a Private chip and no link anywhere, even if `links` is not empty.
 
 ## Add a research entry
 

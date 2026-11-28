@@ -1,21 +1,11 @@
-import Link from "next/link";
-import { projectHref, projects, type Project, type ProjectArea } from "@/content/projects";
+import { projectHref, projects } from "@/content/projects";
+import { AREAS, areaHue, isBuildingNow } from "@/content/wiki";
 import { pageMetadata } from "@/lib/metadata";
-import { getExtra } from "@/components/projects/extras";
-import {
-  Fact,
-  MetricStrip,
-  Page,
-  PageHeader,
-  Row,
-  Rows,
-  SectionHeader,
-  StatusBadge,
-  Table,
-  Tags,
-  TextLink,
-  type TocItem,
-} from "@/components/ui";
+import { ProjectBoard, ProjectGallery, ProjectTable } from "@/components/db/ProjectViews";
+import { IndexCover } from "@/components/projects/IndexCover";
+import { FilterBar, FilterScope } from "@/components/projects/ProjectFilters";
+import { Backlinks } from "@/components/wiki/Backlinks";
+import { Chip, Page, PageHeader, PageIcon, PageLink, Properties, TextLink, Views } from "@/components/ui";
 import "@/components/projects/projects.css";
 
 export const metadata = pageMetadata({
@@ -26,141 +16,106 @@ export const metadata = pageMetadata({
   image: "/projects/og.png",
 });
 
-const AREAS: ProjectArea[] = ["Backend", "Infrastructure", "AI agents", "Developer tools", "Apps"];
-
-const toc: TocItem[] = [
-  { id: "start-here", title: "Start here" },
-  { id: "more", title: "More work" },
-  { id: "by-area", title: "By area" },
-];
-
-function Aside({ p }: { p: Project }) {
-  return (
-    <>
-      {p.command && <span className="cmd">{p.command}</span>}
-      <span className="cmd">{getExtra(p.slug)?.when ?? p.year}</span>
-      {p.visibility === "private" && <StatusBadge tone="ring">Private</StatusBadge>}
-    </>
-  );
-}
-
 export default function Projects() {
-  const flagships = projects.filter((p) => p.flagship);
-  const rest = projects.filter((p) => !p.flagship);
+  const building = projects.filter(isBuildingNow);
   const open = projects.filter((p) => p.visibility === "public").length;
+  const areas = AREAS.filter((a) => projects.some((p) => p.areas.includes(a)));
 
   return (
-    <Page
-      toc={toc}
-      facts={{
-        title: "In short",
-        items: [
-          { label: "Projects", value: `${projects.length}, ${open} with public source` },
-          { label: "Start with", value: flagships.map((p) => p.name).join(" and ") },
-          { label: "Private work", value: "Described, never linked" },
-          { label: "Commit history", value: <TextLink href="/now/#activity">On the Now page</TextLink> },
-        ],
-      }}
-    >
+    <Page wide cover={<IndexCover projects={projects} />} icon={<PageIcon size="lg" icon="db" />}>
       <PageHeader
         eyebrow="Projects"
         title="What I’m building now, and the systems I’ve shipped."
         lede="Systems work, developer tools, and AI agents. Start with the first two: they are public, and each page has a diagram and the numbers I can back."
-        toc={toc}
-      />
-
-      <section aria-labelledby="start-here">
-        <SectionHeader id="start-here" title="Start here" note="The two I’d point you at first. Both are open source." />
-        <div className="pj-rows">
-        <Rows label="Flagship projects">
-          {flagships.map((p) => {
-            const flow = getExtra(p.slug)?.flow;
-            return (
-              <Row key={p.slug} href={projectHref(p.slug)} title={p.name} summary={p.summary} aside={<Aside p={p} />}>
-                {flow && (
-                  <ol className="pj-flow" aria-label={`How ${p.name} works, in order`}>
-                    {flow.map((step) => (
-                      <li key={step}>{step}</li>
-                    ))}
-                  </ol>
-                )}
-                <MetricStrip items={p.metrics} />
-                <Tags items={p.stack} label="Stack" />
-              </Row>
-            );
-          })}
-        </Rows>
-        </div>
-      </section>
-
-      <section aria-labelledby="more">
-        <SectionHeader
-          id="more"
-          title="More work"
-          note="Production backends, campus systems, agents and an app. Private repositories are described but not linked."
-        />
-        <div className="pj-rows">
-        <Rows label="More projects">
-          {rest.map((p) => {
-            const lead = p.metrics[0];
-            return (
-              <Row key={p.slug} href={projectHref(p.slug)} title={p.name} summary={p.summary} aside={<Aside p={p} />}>
-                <div className="pj-sub">
-                  <span>{p.areas.join(", ")}</span>
-                  {lead && (
-                    <>
-                      <span className="dot" aria-hidden="true" />
-                      <span>
-                        <span className="pj-inline-num">
-                          <Fact source={lead.source}>{lead.value}</Fact>
-                        </span>{" "}
-                        {lead.label}
+      >
+        <Properties
+          items={[
+            ...(building.length
+              ? [
+                  {
+                    label: "Building now",
+                    icon: "status" as const,
+                    value: (
+                      <span className="pj-mentions">
+                        {building.map((p) => (
+                          <PageLink key={p.slug} href={projectHref(p.slug)} />
+                        ))}
                       </span>
-                    </>
-                  )}
-                </div>
-              </Row>
-            );
-          })}
-        </Rows>
-        </div>
-      </section>
+                    ),
+                  },
+                ]
+              : []),
+            {
+              label: "Rows",
+              icon: "db",
+              value: (
+                <>
+                  <span className="num">{projects.length} projects</span>
+                  <span className="sub">{open} with public source</span>
+                </>
+              ),
+            },
+            {
+              label: "Private work",
+              icon: "lock",
+              value: (
+                <>
+                  <Chip outline icon="lock">
+                    Private
+                  </Chip>
+                  <span className="sub">Described, never linked</span>
+                </>
+              ),
+            },
+            {
+              label: "Commit history",
+              icon: "timeline",
+              value: <TextLink href="/now/#activity">On the Now page</TextLink>,
+            },
+          ]}
+        />
+      </PageHeader>
 
-      <section aria-labelledby="by-area">
-        <SectionHeader id="by-area" title="By area" note="The same projects, grouped by the kind of work." />
-        <Table stack label="Projects by area">
-          <thead className="sr-only">
-            <tr>
-              <th scope="col">Area</th>
-              <th scope="col">Projects</th>
-            </tr>
-          </thead>
-          <tbody>
-            {AREAS.map((area) => {
-              const inArea = projects.filter((p) => p.areas.includes(area));
-              if (!inArea.length) return null;
-              return (
-                <tr key={area}>
-                  <th scope="row" style={{ width: "30%" }}>
-                    {area}
-                  </th>
-                  <td>
-                    <ul className="pj-area-list">
-                      {inArea.map((p) => (
-                        <li key={p.slug}>
-                          <Link className="lnk" href={projectHref(p.slug)}>
-                            {p.name}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </Table>
-      </section>
+      {/* Without script the filter buttons can't do anything, so they are not shown. */}
+      <noscript>
+        <style>{".pjf{display:none}"}</style>
+      </noscript>
+
+      <FilterScope
+        items={projects.map((p) => ({
+          href: projectHref(p.slug),
+          areas: p.areas,
+          open: p.visibility === "public",
+        }))}
+        areas={areas.map((name) => ({ name, hue: areaHue[name] }))}
+      >
+        <h2 className="sr-only" id="database">
+          All projects
+        </h2>
+        <Views
+          label="Projects"
+          views={[
+            { id: "gallery", label: "Gallery", icon: "gallery" },
+            { id: "table", label: "Table", icon: "table" },
+            { id: "area", label: "By area", icon: "board", note: "A project in two areas has a card in both" },
+          ]}
+        >
+          <>
+            <FilterBar />
+            <ProjectGallery projects={projects} label="All projects" />
+          </>
+          <>
+            <FilterBar />
+            <ProjectTable projects={projects} />
+          </>
+          <>
+            <FilterBar />
+            <ProjectBoard projects={projects} />
+          </>
+        </Views>
+      </FilterScope>
+
+      <Backlinks path="/projects/" />
     </Page>
   );
 }
