@@ -1,126 +1,239 @@
-import { config } from "@/config";
-import Image from "next/image";
+import { education, outside, skills } from "@/content/about";
+import { experience, formatRange } from "@/content/experience";
+import { site, mailto } from "@/content/site";
+import { pageMetadata } from "@/lib/metadata";
+import {
+  ButtonLink,
+  ContactPanel,
+  Log,
+  LogRow,
+  Page,
+  PageHeader,
+  Prose,
+  SectionHeader,
+  Table,
+  Tags,
+  TextLink,
+  TocMobile,
+  type TocItem,
+} from "@/components/ui";
 
-const socialLinks = Object.values(config.social);
+export const metadata = pageMetadata({
+  title: "About",
+  description:
+    "What I work on, how I work, where I’ve worked, the tools I use, and my resume.",
+  path: "/about/",
+});
 
-const iconMap: Record<string, React.ReactNode> = {
-  github: (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-      <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2z" />
-    </svg>
-  ),
-  linkedin: (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-      <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
-    </svg>
-  ),
-  twitter: (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.73-8.835L1.254 2.25H8.08l4.259 5.631 5.905-5.631zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-    </svg>
-  ),
-};
+const toc: TocItem[] = [
+  { id: "working-on", title: "What I’m working on" },
+  { id: "how-i-work", title: "How I work" },
+  { id: "experience", title: "Experience" },
+  { id: "skills", title: "Skills" },
+  { id: "education", title: "Education" },
+  { id: "resume", title: "Resume" },
+  { id: "background", title: "Background" },
+  { id: "contact", title: "Contact" },
+];
 
 export default function About() {
   return (
-    <div className="min-h-dvh flex flex-col allow-scroll overflow-y-auto">
-      <main className="flex-1 px-8 lg:px-12 py-12">
-        <div className="max-w-3xl mx-auto flex flex-col items-center">
-          {/* Profile header — centered */}
-          <div className="flex flex-col items-center text-center gap-4 mb-14">
-            <div className="w-28 h-28 rounded-full overflow-hidden border border-neutral-200 flex-shrink-0">
-              <Image
-                src={config.avatar.src}
-                alt={config.avatar.alt}
-                width={112}
-                height={112}
-                className="w-full h-full object-cover"
-              />
-            </div>
-            <div>
-              <h2 className="text-2xl font-bold tracking-tight text-neutral-900">
-                {config.fullName}
-              </h2>
-              <p className="text-sm text-neutral-400 mt-1">{config.bio.short}</p>
-            </div>
+    <Page
+      toc={toc}
+      facts={{
+        title: "In short",
+        items: [
+          { label: "Focus", value: "Backend, infrastructure, AI agents" },
+          { label: "Degree", value: "B.E. Computer Science, BITS Pilani, 2024–2028" },
+          { label: "Based in", value: "Pilani, India" },
+          { label: "Resume", value: <TextLink href={site.resume}>One page, PDF</TextLink> },
+        ],
+      }}
+    >
+      <div className="about-top">
+        <PageHeader
+          eyebrow={
+            <>
+              About me
+              <i aria-hidden="true" />
+              {site.school}
+            </>
+          }
+          title="I work on backend services, the infrastructure around them, and AI agents held to rules and evals."
+          lede={
+            <>
+              I’m Rishit. I run the backends behind BITS Pilani’s fests, build the university’s internal systems, and
+              write developer tools and evaluated agents on my own time.{" "}
+              <strong>Right now I’m exploring agentic engineering and MLOps.</strong>
+            </>
+          }
+        >
+          <div className="cta">
+            <ButtonLink href={site.resume} variant="primary">
+              Resume (PDF)
+            </ButtonLink>
+            <ButtonLink href={mailto}>Email me</ButtonLink>
+            <span className="txt">
+              <TextLink href={site.github.href}>GitHub</TextLink>
+              <TextLink href={site.linkedin.href}>LinkedIn</TextLink>
+            </span>
           </div>
+        </PageHeader>
+        <figure className="portrait">
+          <img
+            src="/img/rishit-portrait.jpg"
+            alt="Rishit in sunglasses and a navy and white pullover, smiling, with a fort wall and scrubland behind him"
+            width={704}
+            height={800}
+          />
+        </figure>
+      </div>
+      <TocMobile items={toc} />
 
-          {/* Divider */}
-          <div className="w-full h-px bg-neutral-200 mb-14" />
+      <section aria-labelledby="working-on">
+        <SectionHeader id="working-on" title="What I’m working on" />
+        <Prose className="mt-s4">
+          <p>
+            Through the Department of Visual Media I run the backends behind BITS Pilani’s cultural and technical
+            fests: registration, payments, QR entry, notifications and food ordering. I also work on the university’s
+            own systems, including the hostel allocation portal, the Student Welfare Division portal redesign, and
+            internal ERP and complaints workflows.
+          </p>
+          <p>
+            On my own time I build developer tools and agents I can measure:{" "}
+            <TextLink href="/projects/claude-tracker/">claude-tracker</TextLink>, a usage tracker for teams sharing
+            Claude subscriptions; <TextLink href="/projects/semantic-cache/">semantic-cache</TextLink>, a C++20 cache
+            in front of an LLM API; and a <TextLink href="/projects/agent-harness/">self-evolving agent harness</TextLink>.
+          </p>
+          <p>
+            Since May 2026 I’ve also been one of nine CoSTAA members leading APOGEE ’27, where I head a 50-member
+            product and design team.
+          </p>
+        </Prose>
+      </section>
 
-          {/* Two-column: bio left, skills right */}
-          <div className="w-full grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16">
-            {/* Bio */}
-            <div className="flex flex-col gap-6">
-              <h3 className="text-xs uppercase tracking-[0.15em] text-neutral-400 font-medium">
-                About
+      <section aria-labelledby="how-i-work">
+        <SectionHeader id="how-i-work" title="How I work" />
+        <Prose className="mt-s4">
+          <p>
+            I prefer systems you can verify from code and tests: explicit memory and cost budgets, checksummed
+            persistence, reproducible benchmarks, and hard-negative eval sets rather than unmeasured claims.
+          </p>
+          <p>
+            That cuts both ways. When my own eval for semantic-cache showed that none of the three local embedding
+            models I tested met the bar, I wrote that down instead of quoting a hit rate. The{" "}
+            <TextLink href="/research/evaluating-semantic-caching/">study</TextLink> is in Research.
+          </p>
+          <p>
+            I constrain AI agents with deterministic rules and offline evals. In DealProof, fixed policy rules make the
+            final call and a named person approves any email before it is sent. In the agent harness, a change only
+            stays if it beats measured noise.
+          </p>
+        </Prose>
+      </section>
+
+      <section aria-labelledby="experience">
+        <SectionHeader id="experience" title="Experience" />
+        <Log wide label="Experience">
+          {experience.map((r) => (
+            <LogRow key={r.id} id={`exp-${r.id}`} when={formatRange(r.start, r.end)}>
+              <h3>
+                {r.title} <span>· {r.org}</span>
               </h3>
-              <div className="space-y-4 text-sm text-neutral-600 leading-relaxed">
-                {config.bio.long.map((paragraph, index) => (
-                  <p key={index} className={index === 3 ? "text-neutral-500" : ""}>
-                    {paragraph}
-                  </p>
+              <p className="ctx">{r.context}</p>
+              <ul className="bullets">
+                {r.bullets.map((b) => (
+                  <li key={b}>{b}</li>
                 ))}
-              </div>
-            </div>
+              </ul>
+            </LogRow>
+          ))}
+        </Log>
+      </section>
 
-            {/* Skills */}
-            <div className="flex flex-col gap-6">
-              <h3 className="text-xs uppercase tracking-[0.15em] text-neutral-400 font-medium">
-                Skills
-              </h3>
-              <div className="flex flex-wrap gap-2">
-                {config.skills.map((skill) => (
-                  <span
-                    key={skill}
-                    className="text-xs px-2 py-0.5 rounded bg-neutral-100 text-neutral-400"
-                  >
-                    {skill}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </div>
+      <section aria-labelledby="skills">
+        <SectionHeader
+          id="skills"
+          title="Skills"
+          note="Only what I’ve used in the work on this site or on my resume."
+        />
+        <Table stack label="Skills by area">
+          <thead className="sr-only">
+            <tr>
+              <th scope="col">Area</th>
+              <th scope="col">Tools</th>
+            </tr>
+          </thead>
+          <tbody>
+            {skills.map((s) => (
+              <tr key={s.area}>
+                <th scope="row" style={{ width: "34%" }}>
+                  {s.area}
+                </th>
+                <td>{s.tools.join(", ")}</td>
+              </tr>
+            ))}
+          </tbody>
+        </Table>
+      </section>
 
-          {/* Contact CTA */}
-          <div className="mt-16 w-full h-px bg-neutral-200" />
-          <div className="mt-10 flex flex-col items-center gap-4 text-center">
-            <p className="text-xs uppercase tracking-[0.15em] text-neutral-400 font-medium">
-              Get in touch
-            </p>
-            <a
-              href={`mailto:${config.email}`}
-              className="inline-flex items-center gap-2 text-sm text-accent border border-accent px-5 py-2.5 rounded-lg hover:bg-accent hover:text-white transition-all duration-200"
-            >
-              {config.email}
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-              >
-                <path d="M5 12h14M12 5l7 7-7 7" />
-              </svg>
-            </a>
-            <div className="flex items-center gap-3 mt-2">
-              {socialLinks.map((link) => (
-                <a
-                  key={link.label}
-                  href={link.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={link.label}
-                  className="w-9 h-9 rounded-full bg-neutral-900 text-white flex items-center justify-center hover:bg-neutral-700 transition-colors duration-200"
-                >
-                  {iconMap[link.icon]}
-                </a>
-              ))}
-            </div>
-          </div>
+      <section aria-labelledby="education">
+        <SectionHeader id="education" title="Education" />
+        <Table stack label="Education">
+          <thead className="sr-only">
+            <tr>
+              <th scope="col">School</th>
+              <th scope="col">Course and place</th>
+              <th scope="col">Years</th>
+            </tr>
+          </thead>
+          <tbody>
+            {education.map((e) => (
+              <tr key={e.school}>
+                <th scope="row">{e.school}</th>
+                <td>
+                  {e.detail}
+                  <small>{e.place}</small>
+                </td>
+                <td className="r">{e.years}</td>
+              </tr>
+            ))}
+          </tbody>
+        </Table>
+      </section>
+
+      <section aria-labelledby="resume">
+        <SectionHeader id="resume" title="Resume" />
+        <div className="download">
+          <p>
+            <b>Rishit Verma, resume</b>
+            One page, PDF. The same facts as this site, in the order a recruiter expects.
+          </p>
+          <ButtonLink href={site.resume}>
+            Open PDF <span aria-hidden="true">↓</span>
+          </ButtonLink>
         </div>
-      </main>
-    </div>
+      </section>
+
+      <section aria-labelledby="background">
+        <SectionHeader id="background" title="Background" />
+        <Prose className="mt-s4">
+          <p>
+            I grew up in Tokyo and finished school there in 2024, at the India International School in Japan. That
+            year I moved to Pilani to start a B.E. in computer science at BITS.
+          </p>
+          <p>
+            Away from a keyboard I run and go to the gym, I cook, and I plan trips. I’m always looking for music I
+            haven’t heard yet, and I enjoy hunting down a good deal.
+          </p>
+        </Prose>
+        <Tags items={outside} label="Outside tech" />
+      </section>
+
+      <section aria-labelledby="contact">
+        <SectionHeader id="contact" title="Contact" />
+        <ContactPanel />
+      </section>
+    </Page>
   );
 }
