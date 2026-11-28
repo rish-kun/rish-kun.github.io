@@ -346,11 +346,10 @@ button,
   font-size: 13px;
 }
 .toc .toc-sec {
-  grid-template-columns: 30px minmax(0, 1fr);
   padding-top: 3px;
   padding-bottom: 3px;
   padding-left: 34px;
-  grid-template-columns: 38px minmax(0, 1fr);
+  grid-template-columns: 46px minmax(0, 1fr);
   font-size: 13px;
   line-height: 18px;
   color: var(--text-3);

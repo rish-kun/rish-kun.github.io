@@ -208,8 +208,8 @@ export function How() {
         </tbody>
       </Table>
       <p>
-        Scanning 100,000 768-d vectors takes about 11 ms. Embedding the prompt takes 90–100 ms on the two larger
-        local models, so search is not the bottleneck at this scale. That is my argument for keeping the flat store
+        Scanning 100,000 768-d vectors takes about 11 ms. Embedding the prompt takes about 90 ms at the median on the two
+        larger local models, so search is not the bottleneck at this scale. That is my argument for keeping the flat store
         and not reaching for an approximate index.
       </p>
       <p>
