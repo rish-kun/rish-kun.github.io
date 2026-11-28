@@ -24,7 +24,7 @@ interface RowProps {
   children?: ReactNode;
 }
 
-/** The whole row is the link; Facts inside stay hoverable and focusable. */
+/** The whole row is the link; only real controls inside it (Facts, links) sit above that link. */
 export function Row({ href, title, aside, meta, summary, go = "Read", children }: RowProps) {
   return (
     <article className="row" role="listitem">
@@ -33,9 +33,9 @@ export function Row({ href, title, aside, meta, summary, go = "Read", children }
         <h3>
           <SmartLink href={href}>{title}</SmartLink>
         </h3>
-        {aside}
+        {aside && <span className="row-aside">{aside}</span>}
         <span className="go" aria-hidden="true">
-          {go} →
+          <span className="go-l">{go} </span>→
         </span>
       </div>
       {summary && <p>{summary}</p>}

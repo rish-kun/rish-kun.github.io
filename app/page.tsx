@@ -1,6 +1,6 @@
 import { experience, formatRange } from "@/content/experience";
 import { standing } from "@/content/now";
-import { featuredProjects, projectHref, projects } from "@/content/projects";
+import { featuredProjects, projectHref, projects, proofOf } from "@/content/projects";
 import { formatEntryDate, research, researchHref, statusLabel, typeLabel } from "@/content/research";
 import { site, mailto } from "@/content/site";
 import {
@@ -10,14 +10,12 @@ import {
   Kind,
   Log,
   LogRow,
-  MetricStrip,
   Page,
   Row,
   Rows,
   SectionHeader,
   StatusBadge,
   Table,
-  Tags,
   TextLink,
   type BadgeTone,
   type TocItem,
@@ -77,34 +75,17 @@ export default function Home() {
           <TextLink href="/projects/agent-harness/">self-evolving agent harness</TextLink>, exploring agentic
           engineering and MLOps, and leading APOGEE ’27 as a CoSTAAn.
         </p>
-        <p className="aside-note">
-          I like systems I can check, so this site is laid out like a reference: <kbd>⌘K</kbd> finds anything, and a
-          dotted underline, like{" "}
-          <Fact source="semantic-cache · README.md, “Vector search performance”">~10.9 ms</Fact>, shows where a
-          number comes from.
-        </p>
-
         <div className="cta">
-          <ButtonLink href="/projects/" variant="primary" arrow>
-            View projects
+          <ButtonLink href={site.resume} variant="primary">
+            Resume (PDF)
           </ButtonLink>
-          <ButtonLink href={site.resume}>Resume (PDF)</ButtonLink>
+          <ButtonLink href={mailto}>Email me</ButtonLink>
           <span className="txt">
-            <TextLink href={mailto}>Email</TextLink>
             <TextLink href={site.github.href}>GitHub</TextLink>
             <TextLink href={site.linkedin.href}>LinkedIn</TextLink>
           </span>
         </div>
         {site.availability && <p className="sec-note">{site.availability}</p>}
-
-        <div className="built-for">
-          <span id="built-for">Built for</span>
-          <ul aria-labelledby="built-for">
-            {site.builtFor.map((place) => (
-              <li key={place}>{place}</li>
-            ))}
-          </ul>
-        </div>
       </header>
 
       <section aria-labelledby="work">
@@ -114,25 +95,36 @@ export default function Home() {
           more={{ label: `All ${projects.length} projects`, href: "/projects/" }}
         />
         <Rows label="Selected work">
-          {featuredProjects.map((p) => (
-            <Row
-              key={p.slug}
-              href={projectHref(p.slug)}
-              title={p.name}
-              summary={p.summary}
-              aside={
-                <>
-                  {p.command && <span className="cmd">{p.command}</span>}
-                  <span className="cmd">{p.year}</span>
-                  {p.visibility === "private" && <StatusBadge tone="ring">Private</StatusBadge>}
-                </>
-              }
-            >
-              <MetricStrip items={p.metrics} />
-              <Tags items={p.stack} label="Stack" />
-            </Row>
-          ))}
+          {featuredProjects.map((p) => {
+            const proof = proofOf(p);
+            return (
+              <Row
+                key={p.slug}
+                href={projectHref(p.slug)}
+                title={p.name}
+                go="Case study"
+                summary={p.benefit ?? p.summary}
+                aside={
+                  <>
+                    {p.command && <span className="cmd">{p.command}</span>}
+                    <span className="cmd">{p.year}</span>
+                    {p.visibility === "private" && <StatusBadge tone="ring">Private</StatusBadge>}
+                  </>
+                }
+              >
+                {proof && (
+                  <p className="row-proof">
+                    <Fact source={proof.source}>{proof.value}</Fact> {proof.label}
+                  </p>
+                )}
+              </Row>
+            );
+          })}
         </Rows>
+        <p className="sec-note">
+          I like systems I can check, so a number with a dotted underline carries its source: hover, focus or tap it.
+          Search covers every page, number and action.
+        </p>
       </section>
 
       <section aria-labelledby="now">

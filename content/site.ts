@@ -18,8 +18,6 @@ export const site = {
    * the contact buttons on Home. Leave it null until you confirm.
    */
   availability: null as string | null,
-  /** Places I have built for, shown as a plain text strip on Home. */
-  builtFor: ["BITS Pilani", "Dept. of Visual Media", "Vitalize Healthcare", "The Wall Street Club", "APOGEE ’27"],
   email: "mail.rishit.verma@gmail.com",
   github: { handle: "rish-kun", href: "https://github.com/rish-kun" },
   linkedin: { handle: "in/rish-kun", href: "https://linkedin.com/in/rish-kun" },

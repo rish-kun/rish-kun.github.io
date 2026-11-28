@@ -30,6 +30,10 @@ export interface Project {
   summary: string;
   /** One short line for tables, the sidebar and search. */
   short: string;
+  /** What it does for the people using it, in plain words. Shown on Home and at the top of the projects index. */
+  benefit?: string;
+  /** Index into `metrics` of the one number shown beside the benefit. Defaults to the first. */
+  proof?: number;
   areas: ProjectArea[];
   visibility: "public" | "private";
   /** The two I point people at first. */
@@ -56,6 +60,7 @@ export const projects: Project[] = [
     summary:
       "Tracks Claude Code plan usage across a team sharing Claude subscriptions, with a Rust CLI, Go API, Postgres storage, React dashboard, and a Claude Code plugin.",
     short: "Claude Code usage tracking for a team sharing subscriptions.",
+    benefit: "Shows a team that shares Claude subscriptions where the plan goes, per person, device and session.",
     areas: ["Developer tools", "Backend"],
     visibility: "public",
     flagship: true,
@@ -98,6 +103,7 @@ export const projects: Project[] = [
     summary:
       "An in-memory semantic cache in C++20 sitting in front of an OpenAI-compatible LLM API, built around contiguous SIMD vector search, cost-aware eviction, and checksummed snapshots.",
     short: "C++20 semantic cache for LLM responses with SIMD search.",
+    benefit: "Checks for a repeat or near-repeat prompt in memory before calling the LLM.",
     areas: ["Infrastructure"],
     visibility: "public",
     flagship: true,
@@ -137,6 +143,7 @@ export const projects: Project[] = [
     summary:
       "Production Django backend powering registration, payments, QR entry, notifications, and food ordering for BITS Pilani’s cultural and technical fests, Oasis and Apogee.",
     short: "Registration, payments, QR entry and food ordering for Oasis and Apogee.",
+    benefit: "Ran registration, payments, QR entry and food ordering for BITS Pilani’s two fests.",
     areas: ["Backend", "Infrastructure"],
     visibility: "private",
     pinned: true,
@@ -273,3 +280,5 @@ export const flagshipProjects = projects.filter((p) => p.flagship);
 export const pinnedProjects = projects.filter((p) => p.pinned);
 export const featuredProjects = projects.filter((p) => p.featured);
 export const projectHref = (slug: string) => `/projects/${slug}/`;
+/** The one number shown beside a project's benefit line. */
+export const proofOf = (p: Project): Metric | undefined => p.metrics[p.proof ?? 0];

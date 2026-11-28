@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { IntentLink as Link } from "@/components/ui/IntentLink";
 import { projectHref, projects, type Project, type ProjectArea } from "@/content/projects";
 import { pageMetadata } from "@/lib/metadata";
 import { getExtra } from "@/components/projects/extras";
@@ -12,7 +12,6 @@ import {
   SectionHeader,
   StatusBadge,
   Table,
-  Tags,
   TextLink,
   type TocItem,
 } from "@/components/ui";
@@ -56,7 +55,6 @@ export default function Projects() {
         title: "In short",
         items: [
           { label: "Projects", value: `${projects.length}, ${open} with public source` },
-          { label: "Start with", value: flagships.map((p) => p.name).join(" and ") },
           { label: "Private work", value: "Described, never linked" },
           { label: "Commit history", value: <TextLink href="/now/#activity">On the Now page</TextLink> },
         ],
@@ -65,18 +63,25 @@ export default function Projects() {
       <PageHeader
         eyebrow="Projects"
         title="What I’m building now, and the systems I’ve shipped."
-        lede="Systems work, developer tools, and AI agents. Start with the first two: they are public, and each page has a diagram and the numbers I can back."
+        lede="Systems work, developer tools, and AI agents. Two are open source with a diagram and the numbers I can back; the rest follow."
         toc={toc}
       />
 
       <section aria-labelledby="start-here">
-        <SectionHeader id="start-here" title="Start here" note="The two I’d point you at first. Both are open source." />
+        <SectionHeader id="start-here" title="Start here" />
         <div className="pj-rows">
         <Rows label="Flagship projects">
           {flagships.map((p) => {
             const flow = getExtra(p.slug)?.flow;
             return (
-              <Row key={p.slug} href={projectHref(p.slug)} title={p.name} summary={p.summary} aside={<Aside p={p} />}>
+              <Row
+                key={p.slug}
+                href={projectHref(p.slug)}
+                title={p.name}
+                go="Case study"
+                summary={p.benefit ?? p.summary}
+                aside={<Aside p={p} />}
+              >
                 {flow && (
                   <ol className="pj-flow" aria-label={`How ${p.name} works, in order`}>
                     {flow.map((step) => (
@@ -85,7 +90,6 @@ export default function Projects() {
                   </ol>
                 )}
                 <MetricStrip items={p.metrics} />
-                <Tags items={p.stack} label="Stack" />
               </Row>
             );
           })}
