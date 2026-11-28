@@ -88,7 +88,7 @@ export const projects: Project[] = [
       "An in-memory semantic cache in C++20 sitting in front of an OpenAI-compatible LLM API, built around contiguous SIMD vector search, cost-aware eviction, and checksummed snapshots.",
     evidence: { value: "~10.9 ms", caption: "to scan 100,000 × 768-d" },
     how: [
-      "It checks normalized exact matches first, then runs a nearest-neighbor scan over prompt embeddings stored in `FlatVectorStore`, a single contiguous row-major `std::vector<float>` rather than per-entry heap allocations, using NEON and AVX2 dot-product kernels. On Apple Silicon (Release, NEON), scanning 100,000 768-d vectors takes ~10.9 ms (2.99× over scalar) and holds ~26.3 GiB/s from 1,000 to 100,000 vectors.",
+      "It checks normalized exact matches first, then runs a nearest-neighbor scan over prompt embeddings stored in `FlatVectorStore`, a single contiguous row-major `std::vector<float>` rather than per-entry heap allocations, using NEON and AVX2 dot-product kernels. On Apple Silicon (Release, NEON), scanning 100,000 768-d vectors takes ~10.9 ms (2.99× over scalar), a SIMD throughput of 26.1 GiB/s.",
       "It enforces a deterministic accounted memory budget with Greedy-Dual-Size (GDS) eviction weighted by generation latency and token count, transactionally removing evicted entries across the entry store, exact index, vector index, and priority heap.",
       "Warm cache state persists to a versioned, CRC-32 checksummed little-endian binary snapshot written via temp file, flush/sync, and atomic rename; corrupt or unreadable snapshots are left untouched rather than overwritten.",
       "It ships an offline replay eval harness over 190 labelled prompts across 25 clusters (including 50 hard negatives like `sort a list in Python` vs `sort a list in C++`), split 15/10 for threshold calibration and held-out testing across local embedding models.",
@@ -96,7 +96,7 @@ export const projects: Project[] = [
     numbers: [
       ["~10.9 ms", "to scan 100,000 768-d vectors (Apple Silicon, Release, NEON)"],
       ["2.99×", "over the scalar kernel on the same scan"],
-      ["~26.3 GiB/s", "held from 1,000 to 100,000 vectors"],
+      ["26.1 GiB/s", "SIMD throughput on that scan"],
       ["190", "labelled eval prompts across 25 clusters, 50 of them hard negatives"],
     ],
     stack: ["C++20", "SIMD (NEON / AVX2)", "CMake", "Python"],
