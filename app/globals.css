@@ -1,24 +1,124 @@
 @tailwind base;
-@tailwind components;
-@tailwind utilities;
 
 * {
   box-sizing: border-box;
 }
-
 html {
   -webkit-text-size-adjust: 100%;
 }
-
 body {
   margin: 0;
-  background: #f4f2ec;
-  color: #16150f;
+  background: #cfc6b4;
+  color: #2d2622;
 }
-
 @media (prefers-color-scheme: dark) {
   body {
-    background: #0e0e0f;
-    color: #eceae4;
+    background: #1b1a21;
+    color: #f1e8d6;
   }
+}
+
+.skip {
+  position: fixed;
+  left: 12px;
+  top: -80px;
+  z-index: 50;
+  padding: 10px 16px;
+  background: #2d2622;
+  color: #fff6e2;
+  border-radius: 6px;
+  font: 600 15px/1 var(--serif), Georgia, serif;
+}
+.skip:focus {
+  top: 12px;
+}
+
+/* ───────── the cover: what you see before the painting has loaded (and all you need without JS) ───────── */
+.cover {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background:
+    radial-gradient(60% 34% at 62% 63%, rgba(251, 210, 143, 0.9), rgba(242, 154, 127, 0.5) 45%, transparent 75%),
+    linear-gradient(180deg, #343a66 0%, #5a5488 30%, #a9769a 52%, #f0a58e 66%, #f8d3a4 74%, #f5edda 74.2%);
+  color: #fff6e2;
+  font-family: var(--serif), Georgia, serif;
+  transition: opacity 0.9s ease 0.15s, visibility 0s linear 1.1s;
+}
+.cover::after {
+  /* a skyline cut out of the paper */
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 66%;
+  height: 8.3%;
+  background:
+    linear-gradient(#4a4878, #4a4878) 6% 100% / 5% 62% no-repeat,
+    linear-gradient(#57528a, #57528a) 13% 100% / 4% 88% no-repeat,
+    linear-gradient(#4a4878, #4a4878) 21% 100% / 7% 48% no-repeat,
+    linear-gradient(#5f5890, #5f5890) 33% 100% / 3% 100% no-repeat,
+    linear-gradient(#4a4878, #4a4878) 41% 100% / 6% 56% no-repeat,
+    linear-gradient(#57528a, #57528a) 52% 100% / 4% 76% no-repeat,
+    linear-gradient(#4a4878, #4a4878) 71% 100% / 8% 44% no-repeat,
+    linear-gradient(#5f5890, #5f5890) 83% 100% / 4% 92% no-repeat,
+    linear-gradient(#4a4878, #4a4878) 93% 100% / 6% 60% no-repeat;
+  opacity: 0.8;
+  pointer-events: none;
+}
+html[data-atlas="ready"] .cover {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.cover-in {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 720px);
+  margin-top: -18vh;
+  text-shadow: 0 2px 22px rgba(30, 26, 70, 0.5);
+}
+.cover-kicker {
+  margin: 0 0 6px;
+  font-family: var(--hand), cursive;
+  font-size: clamp(20px, 3.4vw, 28px);
+  font-weight: 600;
+  color: #ffd9a0;
+}
+.cover h1 {
+  margin: 0;
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(54px, 12vw, 124px);
+  line-height: 0.92;
+  letter-spacing: -0.02em;
+  font-variation-settings: "SOFT" 100, "WONK" 1;
+}
+.cover-line {
+  margin: 18px 0 0;
+  font-family: var(--hand), cursive;
+  font-size: clamp(22px, 3.6vw, 31px);
+  line-height: 1.08;
+  font-weight: 600;
+  max-width: 22em;
+}
+.cover nav {
+  margin-top: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  font-size: 16px;
+}
+.cover nav a {
+  color: inherit;
+  text-underline-offset: 4px;
+}
+.cover-wait {
+  margin: 22px 0 0;
+  font-family: var(--hand), cursive;
+  font-size: 20px;
+  opacity: 0.85;
 }

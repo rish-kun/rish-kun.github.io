@@ -1,0 +1,96 @@
+.plain {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 28px 22px 40px;
+  font-family: var(--serif), Georgia, serif;
+  font-size: 15px;
+  line-height: 1.45;
+  color: #2d2622;
+  background: #f5edda;
+  min-height: 100dvh;
+  box-shadow: 0 0 0 100vmax #f5edda;
+  clip-path: inset(0 -100vmax);
+}
+@media (prefers-color-scheme: dark) {
+  .plain {
+    color: #f1e8d6;
+    background: #1f1e25;
+    box-shadow: 0 0 0 100vmax #1f1e25;
+  }
+  .plain a {
+    color: #f0a45f !important;
+  }
+}
+.plain a {
+  color: #8f2f1c;
+  text-underline-offset: 3px;
+}
+.plain h1 {
+  margin: 0;
+  font-style: italic;
+  font-weight: 520;
+  font-size: clamp(38px, 6vw, 56px);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variation-settings: "SOFT" 100, "WONK" 1;
+}
+.pl-k {
+  margin: 0 0 4px;
+  font-family: var(--hand), cursive;
+  font-size: 22px;
+  font-weight: 600;
+  opacity: 0.8;
+}
+.pl-lede {
+  font-size: 19px;
+  line-height: 1.3;
+  margin: 10px 0 6px;
+  max-width: 40em;
+}
+.plain header p {
+  max-width: 52em;
+  margin: 0 0 8px;
+}
+.plain nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  font-weight: 600;
+  font-size: 16px;
+  margin-top: 10px;
+}
+.plain h2 {
+  margin: 22px 0 8px;
+  font-family: var(--hand), cursive;
+  font-size: 28px;
+  line-height: 1;
+}
+.pl-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+  gap: 12px 28px;
+}
+.plain h3 {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 650;
+}
+.plain h3 span {
+  font-weight: 400;
+  font-size: 13px;
+  opacity: 0.75;
+  white-space: nowrap;
+}
+.plain article p {
+  margin: 2px 0 0;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.plain ul {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 14px;
+}
+.plain li {
+  margin: 2px 0;
+}
