@@ -5,13 +5,8 @@ export function Overview() {
   return (
     <>
       <p>
-        A call to an LLM is slow and costs tokens, and a lot of prompts are repeats or near-repeats. semantic-cache
-        (the binary is <code>llmcache</code>) sits in front of an OpenAI-compatible API and answers from memory when
-        it can: an exact match first, then a nearest-neighbour search over prompt embeddings. On a miss it calls the
-        model and indexes the result.
-      </p>
-      <p>
-        Every part is built so I can measure it. The vectors live in one contiguous block of floats, the dot product
+        semantic-cache (the binary is <code>llmcache</code>) sits in front of an OpenAI-compatible API. On a miss it
+        calls the model and indexes the result. Every part is built so I can measure it. The vectors live in one contiguous block of floats, the dot product
         has NEON and AVX2 kernels, eviction knows what a response cost to generate, and snapshots are checksummed and
         written atomically.
       </p>

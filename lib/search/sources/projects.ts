@@ -1,11 +1,12 @@
 import { projects, projectHref } from "@/content/projects";
-import { SECTION, allNumbers, getExtra } from "@/components/projects/extras";
+import { SECTION, allNumbers, getExtra, numberId } from "@/components/projects/extras";
 import type { SearchItem } from "../types";
 
 /**
  * Projects, the sections of each project page, and every sourced number.
  * Numbers come from `metrics` in content/projects.ts plus the extra ones
- * in components/projects/extras.ts, and land on the page's #numbers table.
+ * in components/projects/extras.ts, and each lands on its own row of the
+ * page's Numbers table.
  */
 export function projectItems(): SearchItem[] {
   const items: SearchItem[] = [];
@@ -44,7 +45,7 @@ export function projectItems(): SearchItem[] {
         title: m.value,
         subtitle: m.label,
         hint: p.name,
-        href: `${href}#${SECTION.numbers.id}`,
+        href: `${href}#${numberId(i)}`,
         keywords: m.source,
       });
     });

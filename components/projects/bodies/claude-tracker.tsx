@@ -5,11 +5,8 @@ export function Overview() {
   return (
     <>
       <p>
-        A team that shares a few Claude subscriptions needs to know where the plan goes. claude-tracker records
-        Claude Code usage per person, device and session, and shows it on a dashboard.
-      </p>
-      <p>
-        It has four parts: a Rust CLI called <code>cctrack</code> on each developer’s machine, a Claude Code plugin
+        claude-tracker records Claude Code usage per person, device and session, and shows it on a dashboard. It has
+        four parts: a Rust CLI called <code>cctrack</code> on each developer’s machine, a Claude Code plugin
         that runs it, a Go API with Postgres behind it, and a React dashboard. Once the plugin is on, Claude Code
         refuses to work until <code>cctrack login</code> has succeeded, and usage uploads after every turn, so nobody
         has to remember to report anything.
@@ -124,7 +121,7 @@ export function How() {
       <p>
         Pushing a <code>cli-v*</code> tag builds four binaries, each with a SHA-256 checksum file beside it:
       </p>
-      <Table label="Release binaries">
+      <Table stack label="Release binaries">
         <thead>
           <tr>
             <th scope="col">Machine</th>

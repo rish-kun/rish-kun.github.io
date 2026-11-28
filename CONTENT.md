@@ -32,14 +32,24 @@ Edit `content/projects.ts` and append an object to `projects`:
 
 Optional flags: `flagship` (one of the two I point people at first), `pinned` (listed in the sidebar), `featured` (shown in "Selected work" on Home), `research` (slugs of related research entries).
 
-That one object is enough. The project gets a row on `/projects/`, its own page at `/projects/my-project/` (summary, `details` as "How it works", a sourced "Numbers" table, stack, links, related research, previous and next), a share image at `/projects/my-project/og.png`, a line in the sitemap, and entries in ⌘K for the project, its "How it works" section and each number.
+That one object is enough. The project gets an entry on `/projects/`, its own page at `/projects/my-project/` (summary, `details` as "How it works", a sourced "Numbers" table, stack, links, related research, previous and next), a share image at `/projects/my-project/og.png`, a line in the sitemap, and entries in ⌘K for the project, its "How it works" section and each number (a number opens on its own row of the table).
+
+On `/projects/` a flagship is a pinned card with its `flow`, its three `metrics` and its stack; every other project is one entry with `short` and its first metric. The area filter and its counts are built from `areas`.
+
+Two things on the index and the page are read from other content, never typed in here:
+
+- **The month tag** (`2026.11`, `2026.06 – 2026.07`). It comes from the row in `content/now.ts` → `log` that has `project: "my-project"` and a `dated` source, or from the résumé dates of the role named by `role` in `extras.ts`. With neither, the tag is the project's `year`.
+- **"In progress"** (the amber badge and the lit node). A project gets it when the "Building" row in `content/now.ts` → `standing` names it. Take the name out of that sentence and the badge goes.
 
 To make the page richer, there are two optional files in `components/projects/`:
 
-- **`extras.ts`**: add an entry under the slug for the page headline (first person, present tense if the work is current), a first-person lede, the third cell of the properties strip (`context`), a sourced month range (`when`), the one-line `flow` shown on the index, more sourced `numbers`, and a `stack` table that replaces the tags. Use `noNumbers` to say why a project has no numbers.
-- **`bodies/`**: export `Overview` and `How` components for the project and register them in `bodies/index.ts`. They replace the summary and `details` on the page. `parts.tsx` has the building blocks (`Steps`, `Parts`, `Figure`, `Node`, `Join`, `Code`); the two flagship files show how the diagrams are built from them.
+- **`extras.ts`**: add an entry under the slug for the page headline (first person, present tense if the work is current), a first-person lede, the third cell of the properties strip (`context`), a sourced month range (`when`), the `role` in `content/experience.ts` whose résumé dates the project carries, the one-line `flow` shown on the index, more sourced `numbers`, and a `stack` table that replaces the tags. Use `noNumbers` to say why a project has no numbers.
+- **`extras.ts` → `decision`** (flagships): the record the page opens with. `constraint`, `choice` and `evidence` are one or two sentences each, and `links` say where the evidence can be checked. A number the evidence sentence states (written the same way as in `metrics` or `numbers`, e.g. "10.9 ms") becomes a receipt where it stands. If the sentence states none, the project's first metric is printed under it. A project without a `decision` opens with its first metric instead.
+- **`bodies/`**: export `Overview` and `How` components for the project and register them in `bodies/index.ts`. They replace the summary and `details` on the page. `parts.tsx` has the building blocks (`Steps`, `Parts`, `Figure`, `Node`, `Join`, `Code`); the two flagship files show how the diagrams are built from them. A `Figure` prints its `label` in the title bar and numbers itself.
 
-A private project needs nothing extra: with `visibility: "private"` and an empty `links`, the page shows a Private badge and no link anywhere.
+A private project needs nothing extra: with `visibility: "private"` and an empty `links`, the index and the page show a Private badge and no link anywhere.
+
+Share images are drawn by `lib/og.tsx` in the dark palette. It repeats the dark colour tokens from `app/globals.css` as constants, so change both together.
 
 ## Add a research entry
 

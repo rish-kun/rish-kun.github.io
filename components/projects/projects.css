@@ -1,17 +1,120 @@
 /* ==========================================================================
-   Projects: the index, the project page and its diagrams.
+   Projects: the index, the project page, its diagrams, and the 404 page.
    Everything here uses the tokens from app/globals.css. No new colours.
-   Imported by app/projects/page.tsx and app/projects/[slug]/page.tsx.
+   Imported by app/projects/page.tsx, app/projects/[slug]/page.tsx and
+   app/not-found.tsx.
    ========================================================================== */
 
-/* ---------- index: the path through a system, in a few words ---------- */
+/* ---------- index: the changelog rail, used as a catalogue ---------- */
+.pj-bar {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  margin-top: 22px;
+}
+.pj-seg {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.pj-index > .section:first-child {
+  margin-top: 40px;
+}
+.pj-cl {
+  margin-top: 10px;
+}
+.pj-e {
+  padding: 14px 0 18px;
+}
+.pj-top {
+  display: flex;
+  align-items: baseline;
+  gap: 2px 8px;
+}
+.pj-e h3 {
+  margin: 0;
+  font: 600 16px/24px var(--sans);
+  font-stretch: 104%;
+  letter-spacing: -0.012em;
+}
+.pj-e h3 a {
+  border-radius: 2px;
+}
+.pj-e:not(:has(.pj-pin)) h3 a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.pj-e .cmd {
+  font: 400 12px/1 var(--mono);
+  letter-spacing: -0.02em;
+  color: var(--text-3);
+}
+.pj-e .go {
+  margin-left: auto;
+  font-size: 14px;
+  color: var(--text-3);
+  transition: color var(--fast), transform 180ms var(--ease);
+}
+.pj-e:hover .go {
+  color: var(--accent-text);
+  transform: translateX(2px);
+}
+.pj-sum {
+  max-width: 62ch;
+  margin: 2px 0 0;
+  line-height: 24px;
+  color: var(--text-2);
+  text-wrap: pretty;
+}
+.pj-e .cl-badges {
+  align-items: center;
+  margin: 2px 0 3px;
+}
+.pj-areas {
+  font: 400 11.5px/18px var(--mono);
+  letter-spacing: -0.01em;
+  color: var(--text-3);
+}
+
+/* A flagship: the same entry, with its body as a pinned card like the ones on Home. */
+.pj-pin {
+  padding: 12px 16px 14px;
+}
+.pj-pin > .cl-badges {
+  margin: 0 0 4px;
+  font-size: inherit;
+}
+.pj-pin > .pj-sum {
+  margin-top: 3px;
+}
+.pj-pin > .cl-src {
+  margin: 10px 0 0;
+  font: 400 11px/17px var(--mono);
+  letter-spacing: -0.01em;
+  color: var(--text-3);
+}
+.pj-pin .metrics {
+  margin-top: 12px;
+  background: var(--bg);
+}
+.pj-pin .tags {
+  margin-top: 12px;
+}
+/* The title link covers the card; only the receipts sit above it. */
+.pj-pin .fact {
+  position: relative;
+  z-index: 1;
+}
+
+/* The path through a system, in a few words. */
 .pj-flow {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 0;
-  margin: 14px 0 0;
-  font: 400 12.5px/20px var(--mono);
+  gap: 4px 0;
+  margin: 12px 0 0;
+  font: 400 12px/20px var(--mono);
   letter-spacing: -0.02em;
   color: var(--text-2);
 }
@@ -25,47 +128,47 @@
   margin: 0 8px;
   color: var(--text-3);
 }
-.pj-flow + .metrics {
-  margin-top: 12px;
+
+/* The area filter sets data-filter on the list; a section with nothing left goes too. */
+.pj-index[data-filter="backend"] .pj-e:not([data-area~="backend"]),
+.pj-index[data-filter="infrastructure"] .pj-e:not([data-area~="infrastructure"]),
+.pj-index[data-filter="ai-agents"] .pj-e:not([data-area~="ai-agents"]),
+.pj-index[data-filter="developer-tools"] .pj-e:not([data-area~="developer-tools"]),
+.pj-index[data-filter="apps"] .pj-e:not([data-area~="apps"]),
+.pj-index[data-filter="backend"] .section:not(:has([data-area~="backend"])),
+.pj-index[data-filter="infrastructure"] .section:not(:has([data-area~="infrastructure"])),
+.pj-index[data-filter="ai-agents"] .section:not(:has([data-area~="ai-agents"])),
+.pj-index[data-filter="developer-tools"] .section:not(:has([data-area~="developer-tools"])),
+.pj-index[data-filter="apps"] .section:not(:has([data-area~="apps"])) {
+  display: none;
+}
+.pj-index:not([data-filter="all"]) .cl-e::before {
+  top: 0;
+  bottom: 0;
+  height: auto;
+}
+.pj-index:not([data-filter="all"]) .section {
+  margin-top: 40px;
 }
 
-/* A second, quieter line under a row: areas and visibility. */
-.pj-sub {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 12px;
-  margin-top: 12px;
-  font-size: 13px;
-  line-height: 20px;
-  color: var(--text-3);
-}
-.pj-sub .dot {
-  width: 3px;
-  height: 3px;
-  border-radius: 50%;
-  background: var(--line-strong);
-}
-.pj-inline-num {
-  font-family: var(--mono);
-  font-size: 12.5px;
-  letter-spacing: -0.02em;
-  color: var(--text);
-}
-
-/* Area index: project names are links, set as a wrapped list. */
-.pj-area-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px 0;
-}
-.pj-area-list li:not(:last-child)::after {
-  content: ",";
-  margin-right: 6px;
-  color: var(--text-3);
+/* A receipt that is one or two characters long ("0", "579") still needs room for a finger. */
+.pj-e .cl-stats .fact,
+.pj-e .metrics .fact,
+.pj-dec .cl-stats .fact,
+.pj-out .fact,
+.pj-nums .fact {
+  margin: -4px -6px;
+  padding: 4px 6px;
 }
 
 /* ---------- project page ---------- */
+.pj-head .eyebrow a,
+.pj-dec-links a {
+  padding: 2px 0;
+}
+.pj-rail-links a {
+  padding: 3px 0;
+}
 .pj-head .cmd {
   font: 400 12.5px/1 var(--mono);
   letter-spacing: -0.02em;
@@ -76,6 +179,109 @@
   font-size: 14px;
   line-height: 22px;
   color: var(--text-3);
+}
+
+/* Decision record: the one trade-off a flagship page opens with. */
+.pj-dec {
+  margin: 28px 0 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-l);
+  background: var(--bg-subtle);
+}
+.pj-dec h2 {
+  margin: 0;
+  padding: 8px 14px 7px;
+  border-bottom: 1px solid var(--line-strong);
+  font: 500 11.5px/16px var(--mono);
+  letter-spacing: -0.01em;
+  color: var(--text-3);
+}
+.pj-dec > dl {
+  margin: 0;
+}
+.pj-dec > dl > div {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 12px;
+  padding: 10px 14px 11px;
+  border-bottom: 1px solid var(--line);
+}
+.pj-dec > dl > div > dt {
+  font: 400 11.5px/22px var(--mono);
+  letter-spacing: -0.01em;
+  color: var(--text-3);
+}
+.pj-dec > dl > div > dd {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 22px;
+  color: var(--text);
+  text-wrap: pretty;
+}
+.pj-dec .cl-stats {
+  margin: 8px 0 2px;
+  background: var(--bg);
+}
+.pj-dec-f {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 20px;
+  padding: 8px 14px 9px;
+}
+.pj-dec-f .cl-src {
+  flex: 1 1 280px;
+  margin: 0;
+}
+.pj-dec-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+  margin: 0;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--text-2);
+}
+/* A project with no decision record opens with one sourced number instead. */
+.pj-out {
+  margin-top: 24px;
+}
+.pj-out .cl-stats {
+  margin-top: 0;
+}
+/* The rail carries date, areas and source on wide screens. */
+@media (min-width: 1181px) {
+  .pj-props {
+    display: none;
+  }
+}
+
+/* Numbers: every value is a receipt, and its source is also printed under it. */
+.pj-nums th[scope="row"].num {
+  width: 24%;
+  white-space: nowrap;
+}
+.pj-what {
+  color: var(--text);
+}
+.pj-nums td small.pj-src {
+  margin-top: 2px;
+  font: 400 11px/17px var(--mono);
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.pj-src span {
+  margin-right: 4px;
+  color: var(--accent-text);
+}
+/* A number opened from search lands on its own row. */
+.pj-nums tr:target {
+  background: var(--bg-inset);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+.pj-nums tr:target > th[scope="row"] {
+  padding-left: 10px;
 }
 
 /* Numbered steps. The numbers match the ones in the diagram above them. */
@@ -98,11 +304,12 @@
   place-items: center;
   width: 22px;
   height: 22px;
-  margin-top: 2px;
-  border: 1px solid var(--line-strong);
-  border-radius: 50%;
-  font: 500 11.5px/1 var(--mono);
-  color: var(--text-2);
+  margin-top: 1px;
+  border: 1px solid var(--line-ui);
+  border-radius: var(--r-s);
+  background: var(--bg-subtle);
+  font: 500 11px/1 var(--mono);
+  color: var(--text);
 }
 .pj-steps b {
   display: block;
@@ -133,7 +340,7 @@
   margin: 16px 0 0;
   padding: 14px 16px;
   overflow-x: auto;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-strong);
   border-radius: var(--r-l);
   background: var(--bg-subtle);
   font: 400 12.5px/21px var(--mono);
@@ -147,12 +354,39 @@
   font: inherit;
 }
 
-/* Figures. */
+/* Figures: a frame with a numbered mono title bar, the drawing, and the caption. */
+.prose {
+  counter-reset: pj-fig;
+}
 .pj-fig {
   margin: 24px 0 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-l);
+  background: var(--bg-subtle);
+  overflow: hidden;
+  counter-increment: pj-fig;
+}
+.pj-fig-h {
+  display: flex;
+  gap: 10px;
+  padding: 8px 14px 7px;
+  border-bottom: 1px solid var(--line-strong);
+  font: 400 11.5px/16px var(--mono);
+  letter-spacing: -0.01em;
+  color: var(--text-2);
+}
+.pj-fig-h::before {
+  content: "fig " counter(pj-fig);
+  flex: none;
+  color: var(--text-3);
+}
+.pj-fig-b {
+  padding: 16px;
+  background: var(--bg);
 }
 .pj-fig figcaption {
-  margin-top: 10px;
+  padding: 10px 14px 11px;
+  border-top: 1px solid var(--line-strong);
   font-size: 13px;
   line-height: 20px;
   color: var(--text-3);
@@ -197,10 +431,11 @@
   width: 20px;
   height: 20px;
   margin-top: 1px;
-  border-radius: 50%;
-  background: var(--text);
+  border: 1px solid var(--line-ui);
+  border-radius: var(--r-s);
+  background: var(--bg-subtle);
   font: 500 11px/1 var(--mono);
-  color: var(--bg);
+  color: var(--text);
 }
 .pj-node b {
   display: block;
@@ -263,13 +498,14 @@
 }
 .pj-lane-h {
   margin: 0 0 10px;
-  font: 500 12px/16px var(--sans);
+  font: 400 11.5px/16px var(--mono);
+  letter-spacing: -0.01em;
   color: var(--text-3);
 }
 .pj-keep {
   margin-top: auto;
   padding: 9px 12px 10px;
-  border: 1px dashed var(--line-strong);
+  border: 1px dashed var(--line-ui);
   border-radius: var(--r-m);
   font-size: 12.5px;
   line-height: 18px;
@@ -333,9 +569,8 @@
 /* ---------- semantic-cache: the request pipeline ---------- */
 .pj-pipe {
   position: relative;
-  padding: 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-l);
+}
+.pj-pipe .pj-node {
   background: var(--bg-subtle);
 }
 .pj-pipe > li {
@@ -408,10 +643,7 @@
 
 /* ---------- semantic-cache: how the vectors sit in memory ---------- */
 .pj-mem {
-  padding: 14px 16px 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-l);
-  background: var(--bg-subtle);
+  padding: 0;
 }
 .pj-mem-row {
   display: grid;
@@ -432,7 +664,7 @@
   grid-template-columns: repeat(3, minmax(0, 1fr)) 40px minmax(0, 1fr);
   border: 1px solid var(--line-strong);
   border-radius: var(--r-s);
-  background: var(--bg);
+  background: var(--bg-subtle);
   overflow: hidden;
 }
 .pj-cells > li {
@@ -451,7 +683,7 @@
 }
 .pj-cells > li.gap {
   color: var(--text-3);
-  background: var(--bg-subtle);
+  background: var(--bg);
 }
 .pj-cells[data-tall] > li {
   padding: 13px 4px;
@@ -521,22 +753,41 @@
 }
 
 /* ---------- 404 ---------- */
-.nf-url {
-  display: block;
+/* The request, as a line of mono: the address that was asked for and what came back. */
+.nf-req {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  max-width: 100%;
+  margin: 20px 0 0;
+  padding: 9px 12px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-m);
+  background: var(--bg-subtle);
   font: 400 12.5px/20px var(--mono);
   letter-spacing: -0.02em;
   color: var(--text-3);
+}
+.nf-req b {
+  min-width: 0;
+  font-weight: 500;
+  color: var(--text);
   overflow-wrap: anywhere;
 }
-.nf-path {
-  display: inline-block;
-  max-width: 100%;
-  padding: 2px 6px;
-  border-radius: var(--r-s);
-  background: var(--bg-inset);
-  font: 400 0.86em/1.5 var(--mono);
-  letter-spacing: -0.02em;
-  color: var(--text);
+.nf-req .nf-code {
+  color: var(--text-2);
+}
+.nf-near {
+  margin-top: 40px;
+}
+.nf-near .row {
+  padding: 14px 0 15px;
+}
+.nf-near .row > p {
+  margin-top: 2px;
+}
+.nf-near .row .cmd {
   overflow-wrap: anywhere;
 }
 
@@ -561,7 +812,7 @@
 }
 .prose .pj-pipe {
   margin: 0;
-  padding: 16px;
+  padding: 0;
 }
 .prose .pj-pipe > li {
   margin-top: 0;
@@ -598,11 +849,40 @@
 .prose .pj-fig .pj-lane-h {
   margin: 0 0 10px;
 }
+.prose .pj-fig .cl-stats,
+.prose .cl-stats {
+  list-style: none;
+}
 
 @media (max-width: 880px) {
-  /* The whole row is already the link; the "Read" label only costs a line here. */
-  .pj-rows .row .go {
-    display: none;
+  .pj-bar {
+    margin-top: 18px;
+  }
+  .pj-index > .section:first-child {
+    margin-top: 32px;
+  }
+  .pj-e {
+    padding: 10px 0 16px;
+  }
+  .pj-e h3 a {
+    display: inline-block;
+    padding: 4px 0;
+  }
+  .pj-pin {
+    padding: 10px 12px 12px;
+  }
+  .pj-flow {
+    font-size: 11.5px;
+  }
+  .pj-flow li:not(:last-child)::after {
+    margin: 0 6px;
+  }
+  .pj-dec > dl > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .pj-fig-b {
+    padding: 12px;
   }
   .pj-ct {
     grid-template-columns: minmax(0, 1fr);
@@ -626,9 +906,6 @@
     margin: 0;
     padding: 0;
   }
-  .prose .pj-pipe {
-    padding: 12px;
-  }
   .pj-pipe > li {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -640,9 +917,6 @@
   .pj-exit::before,
   .pj-exit::after {
     display: none;
-  }
-  .pj-mem {
-    padding: 12px;
   }
   .pj-mem-row {
     grid-template-columns: 1fr;
@@ -659,7 +933,14 @@
   .pj-links span {
     max-width: 100%;
   }
-  .pj-parts th[scope="row"] {
+  .pj-parts th[scope="row"],
+  .pj-nums th[scope="row"].num {
     width: auto;
+  }
+  .pj-nums tr:target > th[scope="row"] {
+    padding-left: 0;
+  }
+  .pj-nums .tbl-stack tr:target {
+    padding-left: 10px;
   }
 }
