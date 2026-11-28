@@ -12,13 +12,6 @@ html {
 
 body {
   margin: 0;
-  background: #f4f2ec;
-  color: #16150f;
-}
-
-@media (prefers-color-scheme: dark) {
-  body {
-    background: #0e0e0f;
-    color: #eceae4;
-  }
+  background: #0b0a1f;
+  color: #fff6d0;
 }
