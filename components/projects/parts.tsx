@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { Table } from "@/components/ui";
+import { Icon, Table, TextLink } from "@/components/ui";
+import type { DecisionRecord } from "./extras";
 
 /** Numbered steps on hairlines. Numbers line up with the ones in a diagram. */
 export function Steps({ children, label }: { children: ReactNode; label: string }) {
@@ -83,5 +84,41 @@ export function Parts({ label, rows }: { label: string; rows: { part: string; do
         </tbody>
       </Table>
     </div>
+  );
+}
+
+/**
+ * Constraint, choice, evidence: the one trade-off a flagship page opens
+ * with, before the first body section. `id` is its anchor in "On this page".
+ */
+export function Decision({ record, id, title }: { record: DecisionRecord; id: string; title: string }) {
+  const lines: [string, string][] = [
+    ["Constraint", record.constraint],
+    ["Choice", record.choice],
+    ["Evidence", record.evidence],
+  ];
+  return (
+    <section className="pj-dec" aria-labelledby={id}>
+      <h2 id={id}>
+        <Icon name="compass" size={14} />
+        {title}
+      </h2>
+      <dl>
+        {lines.map(([label, text]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{text}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="pj-dec-links">
+        <span>Check it:</span>
+        {record.links.map((l) => (
+          <TextLink key={l.href} href={l.href}>
+            {l.label}
+          </TextLink>
+        ))}
+      </p>
+    </section>
   );
 }

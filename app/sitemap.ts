@@ -17,6 +17,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...projects.map((p) => page(projectHref(p.slug), p.flagship ? 0.9 : 0.7)),
     page("/research/", 0.8),
     ...research.map((e) => page(researchHref(e.slug), 0.7)),
+    page("/numbers/", 0.6),
     page("/about/", 0.8),
     page("/now/", 0.6),
   ];

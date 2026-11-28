@@ -111,10 +111,198 @@ const Entry: Drawing = ({ uid }) => (
   </>
 );
 
+/** University admin systems: hostel wings on a plan, their rooms filling up to capacity. */
+const ROOMS: number[][] = [
+  [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1],
+  [2, 2, 2, 2, 2, 2, 2, 3, 1, 1, 1, 1],
+  [2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1],
+];
+
+const Wings: Drawing = ({ uid }) => (
+  <>
+    <defs>
+      <pattern id={`${uid}-g`} width="24" height="24" patternUnits="userSpaceOnUse">
+        <path className="s1" d="M24 .5H.5V24" strokeWidth="1" />
+      </pattern>
+    </defs>
+    <rect width="720" height="180" fill={`url(#${uid}-g)`} />
+    <path className="s2" d="M279 93h24M417 93h24" strokeWidth="1.5" strokeDasharray="1 5" strokeLinecap="round" />
+    {ROOMS.map((wing, w) => (
+      <g key={w} transform={`translate(${165 + w * 138} 48)`}>
+        <rect className="sh" width="114" height="90" rx="9" />
+        <rect className="s2" x=".75" y=".75" width="112.5" height="88.5" rx="8.25" strokeWidth="1.5" />
+        {wing.map((room, r) => (
+          <rect
+            key={r}
+            className={`c${room}`}
+            x={12 + (r % 4) * 24}
+            y={12 + Math.floor(r / 4) * 24}
+            width="18"
+            height="18"
+            rx="4"
+          />
+        ))}
+      </g>
+    ))}
+  </>
+);
+
+/** Agent harness: an ordered list of plugins with one changed, the loop that runs them, and the gate with its noise band. */
+const Loop: Drawing = ({ uid }) => (
+  <>
+    <defs>
+      <pattern id={`${uid}-d`} width="18" height="18" patternUnits="userSpaceOnUse">
+        <circle className="c1" cx="9" cy="9" r="1.6" />
+      </pattern>
+    </defs>
+    <rect width="720" height="180" fill={`url(#${uid}-d)`} />
+    <path className="s2" d="M0 96h720" strokeWidth="1.5" strokeDasharray="1 7" strokeLinecap="round" />
+    <path className="s2" d="M290 96h26M404 96h26" strokeWidth="2" strokeLinecap="round" />
+    <g transform="translate(160 46)">
+      <rect className="sh" width="126" height="100" rx="10" />
+      <rect className="s2" x=".75" y=".75" width="124.5" height="98.5" rx="9.25" strokeWidth="1.5" />
+      <rect className="c2" x="14" y="12" width="98" height="10" rx="5" />
+      <rect className="c2" x="14" y="28.5" width="78" height="10" rx="5" />
+      <rect className="c3" x="14" y="45" width="98" height="10" rx="5" />
+      <rect className="c2" x="14" y="61.5" width="64" height="10" rx="5" />
+      <rect className="c2" x="14" y="78" width="88" height="10" rx="5" />
+    </g>
+    <g transform="translate(360 96)">
+      <circle className="sh" r="38" />
+      <circle className="s2" r="37.25" strokeWidth="1.5" />
+      <path
+        className="s3"
+        d="M19.3 -9A21.3 21.3 0 0 0 -18.4 -10.6M-19.3 9A21.3 21.3 0 0 0 18.4 10.6"
+        strokeWidth="2.6"
+        strokeLinecap="round"
+      />
+      <path
+        className="s3"
+        d="M20.8 -20.5v11.8H9M-20.8 20.5V8.7H-9"
+        strokeWidth="2.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </g>
+    <g transform="translate(434 46)">
+      <rect className="sh" width="126" height="100" rx="10" />
+      <rect className="s2" x=".75" y=".75" width="124.5" height="98.5" rx="9.25" strokeWidth="1.5" />
+      <rect className="c1" x="1.5" y="44" width="123" height="28" />
+      <path className="s2" d="M14 58h98" strokeWidth="1.5" strokeDasharray="3 5" strokeLinecap="round" />
+      <path className="s2" d="M30 62V52M63 55v10" strokeWidth="1.5" strokeLinecap="round" />
+      <path className="s3" d="M96 60V24" strokeWidth="1.5" strokeLinecap="round" />
+      <circle className="c2" cx="30" cy="62" r="4.5" />
+      <circle className="c2" cx="30" cy="52" r="4.5" />
+      <circle className="c2" cx="63" cy="55" r="4.5" />
+      <circle className="c2" cx="63" cy="65" r="4.5" />
+      <circle className="c2" cx="96" cy="60" r="4.5" />
+      <circle className="c3" cx="96" cy="24" r="5.5" />
+    </g>
+  </>
+);
+
+/** Hushnote: system audio as a waveform, turning into speaker-labelled transcript lines. */
+const WAVE = Array.from({ length: 72 }, (_, i) =>
+  Math.round(8 + 54 * Math.abs(Math.sin(i * 0.9) * Math.sin(i * 0.23 + 1))),
+);
+const LINES: { who: 2 | 3; a: number; b: number }[] = [
+  { who: 3, a: 132, b: 84 },
+  { who: 2, a: 104, b: 0 },
+  { who: 3, a: 148, b: 56 },
+];
+
+const Wave: Drawing = () => (
+  <>
+    {WAVE.map((h, i) => (
+      <rect key={i} className={i < 33 ? "c2" : "c1"} x={i * 10 + 3} y={96 - h / 2} width="4" height={h} rx="2" />
+    ))}
+    <path className="s3" d="M335 40v112" strokeWidth="2" strokeLinecap="round" />
+    <g transform="translate(352 46)">
+      <rect className="sh" width="218" height="100" rx="10" />
+      <rect className="s2" x=".75" y=".75" width="216.5" height="98.5" rx="9.25" strokeWidth="1.5" />
+      {LINES.map((l, i) => (
+        <g key={i} transform={`translate(16 ${16 + i * 29})`}>
+          <circle className={`c${l.who}`} cx="6" cy="6" r="6" />
+          <rect className="c2" x="22" y="-1" width={l.a} height="6" rx="3" />
+          {l.b > 0 && <rect className="c1" x="22" y="10" width={l.b} height="6" rx="3" />}
+        </g>
+      ))}
+    </g>
+  </>
+);
+
+/** DealProof: a claim ledger, each row a claim with its status mark. */
+const Ledger: Drawing = ({ uid }) => (
+  <>
+    <defs>
+      <pattern id={`${uid}-l`} width="720" height="18" patternUnits="userSpaceOnUse">
+        <path className="s1" d="M0 17.5h720" strokeWidth="1" />
+      </pattern>
+    </defs>
+    <rect width="720" height="180" fill={`url(#${uid}-l)`} />
+    <path className="s1" d="M96.5 0v180M623.5 0v180" strokeWidth="1" />
+    <g transform="translate(206 46)">
+      <rect className="sh" width="308" height="100" rx="10" />
+      <rect className="s2" x=".75" y=".75" width="306.5" height="98.5" rx="9.25" strokeWidth="1.5" />
+      <path className="s1" d="M1.5 25h305M1.5 50h305M1.5 75h305" strokeWidth="1.5" />
+      <path className="s1" d="M258.5 1.5v97" strokeWidth="1.5" />
+      <rect className="c2" x="16" y="9" width="150" height="7" rx="3.5" />
+      <rect className="c2" x="16" y="34" width="118" height="7" rx="3.5" />
+      <rect className="c2" x="16" y="59" width="172" height="7" rx="3.5" />
+      <rect className="c2" x="16" y="84" width="96" height="7" rx="3.5" />
+      <rect className="c1" x="176" y="9" width="56" height="7" rx="3.5" />
+      <rect className="c1" x="144" y="34" width="72" height="7" rx="3.5" />
+      <rect className="c1" x="122" y="84" width="64" height="7" rx="3.5" />
+      {/* supported, contradicted, cannot verify, not checked */}
+      <circle className="c3" cx="283" cy="12.5" r="8" />
+      <path className="s0" d="m279.2 12.7 2.7 2.7 4.7-5.4" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <circle className="s3" cx="283" cy="37.5" r="7.25" strokeWidth="1.5" />
+      <path className="s3" d="m280 34.5 6 6M286 34.5l-6 6" strokeWidth="1.8" strokeLinecap="round" />
+      <circle className="s2" cx="283" cy="62.5" r="7.25" strokeWidth="1.5" />
+      <path className="s3" d="M279.5 62.5h7" strokeWidth="1.8" strokeLinecap="round" />
+      <circle className="s2" cx="283" cy="87.5" r="7.25" strokeWidth="1.5" strokeDasharray="3 3.5" />
+    </g>
+  </>
+);
+
+/** Openlane: listings in lanes, and a filter that only the eligible ones pass. */
+const LISTED: [number, number][] = [
+  [150, 0], [204, 0], [276, 0],
+  [176, 1], [244, 1],
+  [150, 2], [212, 2], [270, 2],
+  [186, 3], [258, 3],
+];
+const PASSED: [number, number][] = [
+  [408, 0],
+  [462, 2], [528, 2],
+  [420, 3],
+];
+
+const Lanes: Drawing = () => (
+  <>
+    <path className="s1" d="M0 30h720M0 60h720M0 90h720M0 120h720M0 150h720" strokeWidth="2" strokeDasharray="14 10" />
+    {LISTED.map(([x, lane]) => (
+      <rect key={`${x}-${lane}`} className="c2" x={x} y={37 + lane * 30} width="40" height="16" rx="5" />
+    ))}
+    <rect className="sh" x="340" y="22" width="16" height="136" rx="8" />
+    <rect className="s2" x="340.75" y="22.75" width="14.5" height="134.5" rx="7.25" strokeWidth="1.5" />
+    <path className="s2" d="M348 34v112" strokeWidth="1.5" strokeDasharray="1 6" strokeLinecap="round" />
+    <path className="s2" d="M364 45h36M364 105h90M364 135h48" strokeWidth="1.5" strokeDasharray="1 5" strokeLinecap="round" />
+    {PASSED.map(([x, lane]) => (
+      <rect key={`${x}-${lane}`} className="c3" x={x} y={37 + lane * 30} width="40" height="16" rx="5" />
+    ))}
+  </>
+);
+
 const DRAWINGS: Record<string, Drawing> = {
   "claude-tracker": Pipeline,
   "semantic-cache": Cells,
   "bits-fest-backend": Entry,
+  "university-admin-systems": Wings,
+  "agent-harness": Loop,
+  hushnote: Wave,
+  dealproof: Ledger,
+  openlane: Lanes,
 };
 
 /** What each drawing shows, for a page cover's label and caption. */
@@ -122,6 +310,11 @@ export const coverCaption: Record<string, string> = {
   "claude-tracker": "Transcripts, the cctrack CLI, the API, Postgres and the dashboard, in order",
   "semantic-cache": "One contiguous block of memory cells, scanned in order",
   "bits-fest-backend": "A QR entry code, drawn as a schematic",
+  "university-admin-systems": "Hostel wings, their rooms filling up to capacity",
+  "agent-harness": "Ordered plugins, the loop that runs them, and the noise gate",
+  hushnote: "A waveform becoming a speaker-labelled transcript",
+  dealproof: "A claim ledger, each claim with its status mark",
+  openlane: "Listings in lanes, and the filter only eligible ones pass",
 };
 
 /**

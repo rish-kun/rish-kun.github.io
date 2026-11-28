@@ -1,96 +1,332 @@
 /* ==========================================================================
-   Projects: the index, the project page and its diagrams.
-   Everything here uses the tokens from app/globals.css. No new colours.
-   Imported by app/projects/page.tsx and app/projects/[slug]/page.tsx.
+   Projects: the index, the project page and its diagrams, and the 404 page.
+   Everything here uses the tokens and hues from app/globals.css. No new
+   colours. The primitives (cards, chips, tables, properties, rows) are
+   styled there; this file only adds what those pages need on top.
+   Imported by app/projects/page.tsx, app/projects/[slug]/page.tsx and
+   app/not-found.tsx.
    ========================================================================== */
 
-/* ---------- index: the path through a system, in a few words ---------- */
-.pj-flow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 0;
-  margin: 14px 0 0;
-  font: 400 12.5px/20px var(--mono);
-  letter-spacing: -0.02em;
-  color: var(--text-2);
+/* ---------- index: the cover, one tile per project in each of its areas ---------- */
+.pjc {
+  position: absolute;
+  inset: 36px 0 14px var(--cv-left);
+  display: grid;
+  align-content: space-between;
 }
-.pj-flow li {
-  display: inline-flex;
+.pjc li {
+  display: flex;
   align-items: center;
+  gap: 12px;
+  height: 18px;
+}
+.pjc li > span {
+  flex: none;
+  width: 104px;
+  color: var(--ink-2);
+  font: 500 11.5px/18px var(--sans);
   white-space: nowrap;
 }
-.pj-flow li:not(:last-child)::after {
-  content: "→";
-  margin: 0 8px;
-  color: var(--text-3);
+.pjc-t {
+  display: flex;
+  gap: 5px;
 }
-.pj-flow + .metrics {
-  margin-top: 12px;
+.pjc-t i {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 18px;
+  padding: 0 7px 0 5px;
+  border-radius: 5px;
+  background: var(--c1);
+  color: var(--c3);
+  font: 500 11.5px/18px var(--sans);
+  white-space: nowrap;
+}
+.pjc-t b {
+  font-weight: 500;
+}
+.pjc-t .i {
+  stroke-width: 1.6;
 }
 
-/* A second, quieter line under a row: areas and visibility. */
-.pj-sub {
+/* ---------- index: the database ---------- */
+.pjx .gallery {
+  --cols: 4;
+}
+.pjx .db-bar {
+  margin-top: 0;
+}
+/* The header's properties end on a rule, so the tabs sit close under it. */
+.page-body > header + .pjx {
+  margin-top: 28px;
+}
+
+/* Filters: area (one at a time) and public source. They sit under the view tabs, as in any database. */
+.pjf {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 12px;
-  margin-top: 12px;
-  font-size: 13px;
-  line-height: 20px;
-  color: var(--text-3);
+  gap: 8px 16px;
+  margin: 0 0 16px;
 }
-.pj-sub .dot {
-  width: 3px;
-  height: 3px;
-  border-radius: 50%;
-  background: var(--line-strong);
-}
-.pj-inline-num {
-  font-family: var(--mono);
-  font-size: 12.5px;
-  letter-spacing: -0.02em;
-  color: var(--text);
-}
-
-/* Area index: project names are links, set as a wrapped list. */
-.pj-area-list {
+.pjf-g {
   display: flex;
   flex-wrap: wrap;
-  gap: 2px 0;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
 }
-.pj-area-list li:not(:last-child)::after {
-  content: ",";
-  margin-right: 6px;
-  color: var(--text-3);
+.pjf-l {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-right: 3px;
+  color: var(--ink-3);
+  font-size: 12.5px;
+  line-height: 20px;
+}
+.pjf-b {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--r-row);
+  background: var(--sheet);
+  box-shadow: inset 0 0 0 1px var(--line-ui);
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+  white-space: nowrap;
+  transition:
+    background var(--fast) ease-out,
+    box-shadow var(--fast) ease-out,
+    color var(--fast) ease-out;
+}
+.pjf-b:hover {
+  background: var(--inset);
+  box-shadow: inset 0 0 0 1px var(--ink-2);
+  color: var(--ink);
+}
+/* An area's dot is its hue everywhere on the site; the pressed pill takes the chip's fill and a ring. */
+.pjf-b[class*="h-"]::before {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--c3);
+}
+.pjf-b[aria-pressed="true"] {
+  background: var(--ink);
+  box-shadow: none;
+  color: var(--sheet);
+  font-weight: 600;
+}
+.pjf-b[class*="h-"][aria-pressed="true"] {
+  background: var(--cb);
+  box-shadow: inset 0 0 0 1.5px var(--ct);
+  color: var(--ct);
+}
+.pjf-b .i {
+  stroke-width: 1.6;
+}
+.pjf-n {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+  color: var(--ink-3);
+  font-size: 12.5px;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.pjf-x {
+  height: 28px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  text-decoration: underline;
+  text-decoration-color: var(--line-ui);
+  text-underline-offset: 3px;
+}
+.pjf-x:hover {
+  color: var(--ink);
+  text-decoration-color: var(--ink);
+}
+.pjx-none {
+  padding: 22px 16px;
+  border-radius: var(--r-sheet);
+  background: var(--inset);
+  color: var(--ink-2);
+  font-size: 14.5px;
+  line-height: 22px;
 }
 
-/* ---------- project page ---------- */
-.pj-head .cmd {
-  font: 400 12.5px/1 var(--mono);
-  letter-spacing: -0.02em;
-  color: var(--text-3);
+@media (max-width: 1240px) {
+  .pjx .gallery {
+    --cols: 3;
+  }
 }
+@media (max-width: 1040px) {
+  .pjx .gallery {
+    --cols: 2;
+  }
+}
+
+/* ---------- project page: cover ---------- */
+/* A project drawing is made for a 4:1 canvas and is cropped to fill its box. On a wide sheet the cover band is
+   much flatter than that, so the drawing keeps a 5:1 box in the middle and fades into the band's wash. */
+.pj-cover {
+  position: absolute;
+  inset: 0 auto 0 50%;
+  width: min(100%, 820px);
+  transform: translateX(-50%);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 64px, #000 calc(100% - 64px), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 64px, #000 calc(100% - 64px), transparent);
+}
+
+/* ---------- project page: header ---------- */
 .pj-private {
-  margin: 16px 0 0;
+  display: flex;
+  gap: 9px;
+  max-width: 620px;
+  margin-top: 18px;
+  color: var(--ink-3);
   font-size: 14px;
   line-height: 22px;
-  color: var(--text-3);
+}
+.pj-private > .i {
+  margin-top: 4px;
+}
+
+/* The decision record: the one trade-off a flagship page opens with. */
+.pj-dec {
+  margin-top: 24px;
+  padding: 14px 16px 13px;
+  border-radius: var(--r-card);
+  background: var(--inset);
+}
+.pj-dec h2 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--ink);
+  font: 600 13.5px/20px var(--sans);
+  scroll-margin-top: calc(var(--gap) + var(--bar) + 30px);
+}
+.pj-dec h2 .i {
+  color: var(--ink-3);
+}
+.pj-dec dl {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+.pj-dec dl > div {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 0 12px;
+}
+.pj-dec dt {
+  color: var(--ink-3);
+  font-size: 13px;
+  line-height: 23px;
+}
+.pj-dec dd {
+  color: var(--ink-2);
+  font-size: 14.5px;
+  line-height: 23px;
+  text-wrap: pretty;
+}
+.pj-dec-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  margin-top: 11px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line-2);
+  font-size: 13.5px;
+  line-height: 22px;
+}
+.pj-dec-links > span {
+  color: var(--ink-3);
+}
+.pj-dec-links .lnk {
+  font-weight: 550;
+}
+
+/* Properties: source links, research mentions and the three numbers. */
+.pj-src,
+.pj-mentions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  min-width: 0;
+}
+.pj-src .lnk {
+  overflow-wrap: anywhere;
+}
+.pj-pn {
+  display: grid;
+  gap: 2px;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 22px;
+}
+.pj-pn .fact {
+  color: var(--ink);
+  font-weight: 650;
+}
+.pj-pn .all {
+  color: var(--ink-3);
+  font-size: 13px;
+}
+
+.pj-rail ul {
+  display: grid;
+  gap: 6px;
+}
+
+/* ---------- project page: body ---------- */
+.pj-prose .tbl {
+  margin-top: 16px;
+}
+.pj-prose .pj-fig + p,
+.pj-prose .tbl + p,
+.pj-prose .pj-steps + p,
+.pj-prose .pj-code + p,
+.pj-prose .pj-parts + p {
+  margin-top: 20px;
+}
+.pj-prose > .pj-parts:first-child .tbl,
+.pj-prose > .pj-steps:first-child,
+.pj-prose > .pj-fig:first-child {
+  margin-top: 0;
 }
 
 /* Numbered steps. The numbers match the ones in the diagram above them. */
 .pj-steps {
-  margin: 20px 0 0;
-  border-top: 1px solid var(--line);
+  margin-top: 20px;
   counter-reset: step;
 }
 .pj-steps > li {
   display: grid;
-  grid-template-columns: 28px minmax(0, 1fr);
+  grid-template-columns: 22px minmax(0, 1fr);
   gap: 0 12px;
-  padding: 14px 0;
+  padding: 13px 0;
   border-bottom: 1px solid var(--line);
   counter-increment: step;
+}
+.pj-steps > li:first-child {
+  border-top: 1px solid var(--line);
 }
 .pj-steps > li::before {
   content: counter(step);
@@ -98,34 +334,26 @@
   place-items: center;
   width: 22px;
   height: 22px;
-  margin-top: 2px;
-  border: 1px solid var(--line-strong);
-  border-radius: 50%;
-  font: 500 11.5px/1 var(--mono);
-  color: var(--text-2);
+  margin-top: 1px;
+  border-radius: 6px;
+  background: var(--cb);
+  color: var(--ct);
+  font: 600 12px/1 var(--sans);
+  font-variant-numeric: tabular-nums;
 }
 .pj-steps b {
   display: block;
+  color: var(--ink);
   font-size: 15px;
-  line-height: 24px;
   font-weight: 600;
-  color: var(--text);
+  line-height: 24px;
 }
 .pj-steps p {
-  margin: 2px 0 0;
+  margin-top: 1px;
+  color: var(--ink-2);
   font-size: 15px;
   line-height: 24px;
-  color: var(--text-2);
   text-wrap: pretty;
-}
-.pj-steps code,
-.pj-parts code {
-  padding: 2px 5px;
-  border-radius: var(--r-s);
-  background: var(--bg-inset);
-  font: 400 0.84em/1 var(--mono);
-  letter-spacing: -0.02em;
-  color: var(--text);
 }
 
 /* Code block. */
@@ -133,222 +361,215 @@
   margin: 16px 0 0;
   padding: 14px 16px;
   overflow-x: auto;
-  border: 1px solid var(--line);
-  border-radius: var(--r-l);
-  background: var(--bg-subtle);
+  border-radius: var(--r-card);
+  background: var(--inset);
+  color: var(--ink);
   font: 400 12.5px/21px var(--mono);
-  letter-spacing: -0.02em;
-  color: var(--text);
   tab-size: 2;
 }
-.pj-code code {
+.prose .pj-code code {
   padding: 0;
   background: none;
   font: inherit;
 }
 
-/* Figures. */
+/* Figures: a drawing, then its caption. */
 .pj-fig {
-  margin: 24px 0 0;
-}
-.pj-fig figcaption {
-  margin-top: 10px;
-  font-size: 13px;
-  line-height: 20px;
-  color: var(--text-3);
-  text-wrap: pretty;
-}
-.pj-fig figcaption b {
-  font-weight: 550;
-  color: var(--text-2);
-}
-.prose .pj-fig + p,
-.prose .tbl + p,
-.prose .pj-steps + p,
-.prose .pj-code + p {
   margin-top: 20px;
 }
-.prose .tbl {
-  margin-top: 16px;
+.pj-fig figcaption {
+  max-width: 640px;
+  margin-top: 9px;
+  color: var(--ink-3);
+  font-size: 13px;
+  line-height: 20px;
+  text-wrap: pretty;
 }
-.prose .tbl table {
-  font-size: 14px;
+.prose .pj-fig figcaption b {
+  color: var(--ink-2);
+  font-weight: 600;
 }
 
 /* ---------- diagram parts, shared ---------- */
+/* A numbered box is a raised card, like a card on a board; a box with no number is data at rest, so it is only outlined. */
 .pj-node {
   position: relative;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: 0 10px;
   align-items: start;
-  padding: 10px 12px 11px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--r-m);
-  background: var(--bg);
+  padding: 9px 12px 10px;
+  border-radius: 9px;
+  background: var(--sheet);
+  box-shadow: var(--shadow);
 }
 .pj-node[data-plain] {
   grid-template-columns: minmax(0, 1fr);
-  border-color: var(--line);
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--line-2);
 }
+/* The step number, on the project's hue. */
 .pj-n {
-  display: grid;
+  display: inline-grid;
   place-items: center;
+  flex: none;
   width: 20px;
   height: 20px;
-  margin-top: 1px;
-  border-radius: 50%;
-  background: var(--text);
-  font: 500 11px/1 var(--mono);
-  color: var(--bg);
+  border-radius: 6px;
+  background: var(--cb);
+  color: var(--ct);
+  font: 600 11.5px/1 var(--sans);
+  font-variant-numeric: tabular-nums;
 }
-.pj-node b {
+.prose .pj-node b {
   display: block;
+  color: var(--ink);
   font-size: 14px;
-  line-height: 20px;
   font-weight: 600;
-  color: var(--text);
+  line-height: 20px;
 }
 .pj-node span.d {
   display: block;
   margin-top: 1px;
+  color: var(--ink-2);
   font-size: 12.5px;
   line-height: 18px;
-  color: var(--text-2);
   text-wrap: pretty;
 }
 .pj-node .m {
   font-family: var(--mono);
   font-size: 0.92em;
-  letter-spacing: -0.02em;
 }
-/* A short vertical connector between two stacked nodes, with a verb beside it. */
+/* A short connector between two stacked boxes, with a verb beside it. Connectors carry meaning, so they use the 3:1 line. */
 .pj-join {
   position: relative;
   height: 24px;
   margin-left: 21px;
   padding-left: 14px;
-  border-left: 1px solid var(--line-strong);
-  font: 400 11.5px/24px var(--mono);
-  letter-spacing: -0.02em;
-  color: var(--text-3);
+  border-left: 1px solid var(--line-ui);
+  color: var(--ink-3);
+  font-size: 12px;
+  line-height: 24px;
 }
 .pj-join::after {
   content: "";
   position: absolute;
   left: -4px;
-  bottom: 0;
+  bottom: 2px;
   width: 7px;
   height: 7px;
-  border-right: 1px solid var(--line-strong);
-  border-bottom: 1px solid var(--line-strong);
+  border: solid var(--line-ui);
+  border-width: 0 1px 1px 0;
   transform: rotate(45deg);
-  transform-origin: center;
-  translate: 0 -2px;
 }
 
 /* ---------- claude-tracker: two lanes and what crosses between them ---------- */
 .pj-ct {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 132px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) 148px minmax(0, 1fr);
   align-items: stretch;
 }
 .pj-lane {
   display: flex;
   flex-direction: column;
-  padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-l);
-  background: var(--bg-subtle);
+  padding: 10px;
+  border-radius: var(--r-sheet);
+  background: var(--inset);
 }
-.pj-lane-h {
-  margin: 0 0 10px;
-  font: 500 12px/16px var(--sans);
-  color: var(--text-3);
+.prose .pj-lane-h {
+  margin: 0 2px 8px;
+  color: var(--ink-2);
+  font: 550 13px/21px var(--sans);
 }
 .pj-keep {
-  margin-top: auto;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 9px;
+  margin-top: 14px;
   padding: 9px 12px 10px;
-  border: 1px dashed var(--line-strong);
-  border-radius: var(--r-m);
+  border: 1px dashed var(--line-ui);
+  border-radius: 9px;
+  color: var(--ink-2);
   font-size: 12.5px;
   line-height: 18px;
-  color: var(--text-2);
 }
-.pj-keep b {
+.pj-keep .i {
+  margin-top: 3px;
+  color: var(--ink-3);
+}
+.prose .pj-keep b {
   display: block;
-  font-weight: 600;
-  color: var(--text);
-}
-.pj-lane .pj-keep {
-  margin-top: 14px;
-}
-.pj-lane > .pj-spacer {
-  flex: 1;
+  font-size: 13px;
+  line-height: 20px;
 }
 .pj-wire {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 0 0 0 0;
   text-align: center;
 }
 .pj-wire-l {
-  font: 500 11.5px/16px var(--mono);
-  letter-spacing: -0.02em;
-  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 20px;
 }
 .pj-wire-line {
   position: relative;
   height: 1px;
-  margin: 8px 0;
-  background: var(--line-strong);
+  margin: 9px 0;
+  background: var(--line-ui);
 }
 .pj-wire-line::after {
   content: "";
   position: absolute;
-  right: 0;
+  right: 1px;
   top: -3px;
   width: 7px;
   height: 7px;
-  border-top: 1px solid var(--text-3);
-  border-right: 1px solid var(--text-3);
+  border: solid var(--line-ui);
+  border-width: 1px 1px 0 0;
   transform: rotate(45deg);
 }
-.pj-wire ul {
+.prose .pj-wire ul {
+  margin: 0;
   padding: 0 10px;
-  font-size: 12px;
-  line-height: 17px;
-  color: var(--text-2);
+  list-style: none;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  line-height: 19px;
 }
-.pj-wire small {
-  display: block;
-  margin-top: 6px;
-  padding: 0 10px;
-  font-size: 11.5px;
-  line-height: 16px;
-  color: var(--text-3);
+.prose .pj-wire li {
+  margin: 0;
+  padding: 0;
 }
 
 /* ---------- semantic-cache: the request pipeline ---------- */
-.pj-pipe {
+.prose .pj-pipe {
   position: relative;
-  padding: 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-l);
-  background: var(--bg-subtle);
+  margin: 0;
+  padding: 12px;
+  border-radius: var(--r-sheet);
+  background: var(--inset);
+  list-style: none;
 }
-.pj-pipe > li {
+.prose .pj-pipe > li {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 156px;
-  gap: 0 14px;
+  grid-template-columns: minmax(0, 1fr) 176px;
+  gap: 0 36px;
   align-items: center;
+  margin: 0;
+  padding: 0;
 }
-.pj-pipe > li + li {
+.prose .pj-pipe > li + li {
   margin-top: 24px;
 }
-/* The line that runs down through the numbers. */
+/* The line that runs down through the numbers, labelled with what is passed on. */
 .pj-pipe > li + li::before {
   content: attr(data-via);
   position: absolute;
@@ -356,310 +577,338 @@
   top: -24px;
   height: 24px;
   padding-left: 14px;
-  border-left: 1px solid var(--line-strong);
-  font: 400 11.5px/24px var(--mono);
-  letter-spacing: -0.02em;
-  color: var(--text-3);
+  border-left: 1px solid var(--line-ui);
+  color: var(--ink-3);
+  font-size: 12px;
+  line-height: 24px;
   white-space: nowrap;
 }
+/* A way out of the pipeline: the request is answered here. Tinted in the project's hue. */
 .pj-exit {
   position: relative;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding-left: 30px;
+  padding: 7px 11px 8px;
+  border-radius: 9px;
+  background: var(--c0);
+  box-shadow: inset 0 0 0 1px var(--c2);
+  color: var(--ink-2);
   font-size: 12.5px;
   line-height: 18px;
-  color: var(--text-2);
 }
 .pj-exit::before {
   content: "";
   position: absolute;
-  left: -14px;
+  left: -36px;
   top: 50%;
-  width: 36px;
+  width: 34px;
   height: 1px;
-  background: var(--line-strong);
+  background: var(--line-ui);
 }
 .pj-exit::after {
   content: "";
   position: absolute;
-  left: 16px;
+  left: -10px;
   top: 50%;
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
   margin-top: -3px;
-  border-top: 1px solid var(--text-3);
-  border-right: 1px solid var(--text-3);
+  border: solid var(--line-ui);
+  border-width: 1px 1px 0 0;
   transform: rotate(45deg);
 }
-.pj-exit b {
+.prose .pj-exit b {
   display: block;
-  font-weight: 600;
-  color: var(--text);
-}
-.pj-exit i {
-  flex: none;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--ok);
+  color: var(--c3);
+  font-size: 13px;
+  line-height: 19px;
 }
 
 /* ---------- semantic-cache: how the vectors sit in memory ---------- */
 .pj-mem {
-  padding: 14px 16px 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-l);
-  background: var(--bg-subtle);
+  padding: 14px 16px 15px;
+  border-radius: var(--r-sheet);
+  background: var(--inset);
 }
 .pj-mem-row {
   display: grid;
-  grid-template-columns: 76px minmax(0, 1fr);
+  grid-template-columns: 56px minmax(0, 1fr);
   gap: 12px;
   align-items: center;
 }
 .pj-mem-row + .pj-mem-row {
-  margin-top: 8px;
+  margin-top: 6px;
 }
 .pj-mem-row > span {
+  color: var(--ink-2);
   font: 400 12px/16px var(--mono);
-  letter-spacing: -0.02em;
-  color: var(--text-2);
 }
-.pj-cells {
+.prose .pj-cells {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr)) 40px minmax(0, 1fr);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--r-s);
-  background: var(--bg);
-  overflow: hidden;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) 36px minmax(0, 1fr);
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.pj-cells > li {
-  padding: 6px 4px;
-  border-left: 1px solid var(--line-strong);
-  font: 400 11.5px/16px var(--mono);
-  letter-spacing: -0.03em;
-  color: var(--text-2);
+.prose .pj-cells > li {
+  margin: 0;
+  padding: 5px 4px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--sheet);
+  box-shadow: var(--shadow);
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
   text-align: center;
-  white-space: nowrap;
-  overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.pj-cells > li:first-child {
-  border-left: 0;
+.prose .pj-cells > li.gap {
+  background: none;
+  box-shadow: none;
+  color: var(--ink-3);
 }
-.pj-cells > li.gap {
-  color: var(--text-3);
-  background: var(--bg-subtle);
+.prose .pj-cells[data-tall] > li {
+  padding: 12px 4px;
+  color: var(--ink);
 }
-.pj-cells[data-tall] > li {
-  padding: 13px 4px;
-  color: var(--text);
+/* Rows the scan has passed are tinted; the row under the scan head is the deep tone, as on the cover. */
+.prose .pj-cells > li.done {
+  background: var(--c1);
+  box-shadow: none;
+  color: var(--c3);
+}
+.prose .pj-cells > li.at {
+  background: var(--c3);
+  box-shadow: none;
+  color: var(--sheet);
+  font-weight: 600;
 }
 .pj-scan {
   position: relative;
   height: 1px;
-  margin: 12px 0 0 88px;
-  background: var(--text-3);
+  margin: 12px 0 0 68px;
+  background: var(--line-ui);
 }
 .pj-scan::after {
   content: "";
   position: absolute;
-  right: 0;
+  right: 1px;
   top: -3px;
   width: 7px;
   height: 7px;
-  border-top: 1px solid var(--text-3);
-  border-right: 1px solid var(--text-3);
+  border: solid var(--line-ui);
+  border-width: 1px 1px 0 0;
   transform: rotate(45deg);
 }
-.pj-scan-l {
-  margin: 6px 0 0 88px;
-  font: 400 11.5px/16px var(--mono);
-  letter-spacing: -0.02em;
-  color: var(--text-3);
+.prose .pj-fig .pj-scan-l {
+  margin: 6px 0 0 68px;
+  color: var(--ink-3);
+  font-size: 12px;
+  line-height: 17px;
 }
 
 /* ---------- parts table (label + description) ---------- */
 .pj-parts th[scope="row"] {
-  width: 32%;
+  width: 30%;
 }
-
-/* ---------- links ---------- */
-.pj-links {
-  border-bottom: 1px solid var(--line);
+.pj-parts td {
+  color: var(--ink-2);
 }
-.pj-links li {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 12px 0;
-  border-top: 1px solid var(--line);
+.pj-parts .tbl table {
+  font-size: 14px;
+  line-height: 21px;
 }
-.pj-links li:first-child {
-  border-top: 0;
-}
-.pj-links a {
-  font-weight: 550;
-}
-.pj-links span {
-  min-width: 0;
-  font: 400 12.5px/20px var(--mono);
-  letter-spacing: -0.02em;
-  color: var(--text-3);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.pj-rail-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px 12px;
+.pj-parts small.mono {
+  font-size: 12px;
 }
 
 /* ---------- 404 ---------- */
-.nf-url {
-  display: block;
-  font: 400 12.5px/20px var(--mono);
-  letter-spacing: -0.02em;
-  color: var(--text-3);
-  overflow-wrap: anywhere;
+.nf-tiles {
+  position: absolute;
+  inset: 0 0 0 var(--cv-left);
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  gap: 8px;
+}
+.nf-tiles i {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--c1);
+  color: var(--c3);
+}
+.nf-tiles i.none {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--c2);
+  color: var(--ink-3);
+  font: 500 13px/1 var(--sans);
+  font-style: normal;
 }
 .nf-path {
   display: inline-block;
   max-width: 100%;
-  padding: 2px 6px;
-  border-radius: var(--r-s);
-  background: var(--bg-inset);
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--inset);
+  color: var(--ink);
   font: 400 0.86em/1.5 var(--mono);
-  letter-spacing: -0.02em;
-  color: var(--text);
+  overflow-wrap: anywhere;
+  vertical-align: 1px;
+}
+.nf-url {
+  color: var(--ink-3);
+  font: 400 12px/20px var(--mono);
   overflow-wrap: anywhere;
 }
-
-/* ---------- inside <Prose>: undo its list styling for the diagram and step lists ---------- */
-.prose .pj-steps,
-.prose .pj-pipe,
-.prose .pj-cells,
-.prose .pj-wire ul {
-  list-style: none;
+.nf-near {
+  margin-top: 40px;
 }
-.prose .pj-steps {
-  margin: 20px 0 0;
-  padding: 0;
-}
-.prose > .pj-steps:first-child {
-  margin-top: 0;
-  border-top: 0;
-}
-.prose .pj-steps > li {
-  margin-top: 0;
-  padding: 14px 0;
-}
-.prose .pj-pipe {
-  margin: 0;
-  padding: 16px;
-}
-.prose .pj-pipe > li {
-  margin-top: 0;
-  padding-left: 0;
-}
-.prose .pj-pipe > li + li {
-  margin-top: 24px;
-}
-.prose .pj-cells {
-  margin: 0;
-  padding: 0;
-}
-.prose .pj-cells > li {
-  margin-top: 0;
-  padding: 6px 4px;
-}
-.prose .pj-cells[data-tall] > li {
-  padding: 13px 4px;
-}
-.prose .pj-wire ul {
-  margin: 0;
-  padding: 0 10px;
-}
-.prose .pj-wire li {
-  margin-top: 0;
-  padding-left: 0;
-}
-.prose .pj-fig p {
-  margin: 0;
-}
-.prose .pj-fig .pj-scan-l {
-  margin: 6px 0 0 88px;
-}
-.prose .pj-fig .pj-lane-h {
-  margin: 0 0 10px;
+.nf-near .row > p {
+  margin-top: 3px;
 }
 
 @media (max-width: 880px) {
-  /* The whole row is already the link; the "Read" label only costs a line here. */
-  .pj-rows .row .go {
+  .pjc {
+    inset: 9px 0 9px var(--cv-left);
+  }
+  .pjc li {
+    gap: 8px;
+    height: 14px;
+  }
+  .pjc li > span {
+    width: 92px;
+    font-size: 10.5px;
+    line-height: 14px;
+  }
+  .pjc-t {
+    gap: 3px;
+  }
+  .pjc-t i {
+    justify-content: center;
+    width: 22px;
+    height: 14px;
+    padding: 0;
+    border-radius: 4px;
+  }
+  .pjc-t b {
     display: none;
   }
+  .pjc-t .i {
+    width: 9px;
+    height: 9px;
+  }
+  .pjf {
+    gap: 10px 16px;
+  }
+  .pjf-g {
+    gap: 6px;
+  }
+  .pjf-l {
+    width: 100%;
+  }
+  .pjf-b,
+  .pjf-x {
+    height: 36px;
+  }
+  .pjf-b {
+    padding: 0 12px;
+    font-size: 13.5px;
+  }
+  .pjf-n {
+    margin-left: 0;
+  }
+
+  /* On a phone the band is close to the drawing's own shape, so it runs edge to edge. */
+  .pj-cover {
+    inset: 0 -16px;
+    width: auto;
+    transform: none;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .pj-dec {
+    padding: 13px 14px 12px;
+  }
+  .pj-dec dl > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pj-dec dt {
+    line-height: 19px;
+  }
+  /* The table below has every number; one is enough in the header on a phone. */
+  .pj-pn li:nth-child(n + 2):not(.all) {
+    display: none;
+  }
+
   .pj-ct {
     grid-template-columns: minmax(0, 1fr);
   }
   .pj-wire {
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 2px 10px;
-    margin-left: 21px;
+    align-items: flex-start;
+    margin-left: 31px;
     padding: 10px 0 12px 14px;
-    border-left: 1px solid var(--line-strong);
+    border-left: 1px solid var(--line-ui);
     text-align: left;
   }
   .pj-wire-line {
     display: none;
   }
+  .pj-wire-l {
+    margin-bottom: 4px;
+  }
   .prose .pj-wire ul {
-    width: 100%;
-    margin: 0;
     padding: 0;
   }
   .prose .pj-pipe {
-    padding: 12px;
+    padding: 10px;
   }
-  .pj-pipe > li {
+  .prose .pj-pipe > li {
     grid-template-columns: minmax(0, 1fr);
   }
   .pj-exit {
-    margin: 8px 0 0 21px;
-    padding-left: 14px;
-    border-left: 1px solid var(--line-strong);
+    margin: 8px 0 0 35px;
   }
-  .pj-exit::before,
+  .pj-exit::before {
+    left: -14px;
+    top: -8px;
+    width: 1px;
+    height: 50%;
+    min-height: 26px;
+  }
   .pj-exit::after {
-    display: none;
+    left: -14px;
+    top: 50%;
+    width: 12px;
+    height: 0;
+    margin-top: 0;
+    border-width: 1px 0 0;
+    transform: none;
   }
   .pj-mem {
     padding: 12px;
   }
   .pj-mem-row {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 4px;
   }
   .pj-scan,
   .prose .pj-fig .pj-scan-l {
     margin-left: 0;
   }
-  .pj-links li {
-    flex-direction: column;
-    gap: 0;
-  }
-  .pj-links span {
-    max-width: 100%;
-  }
   .pj-parts th[scope="row"] {
     width: auto;
+  }
+  .nf-tiles {
+    gap: 5px;
+  }
+  .nf-tiles i {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
   }
 }
