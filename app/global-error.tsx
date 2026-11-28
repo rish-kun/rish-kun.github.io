@@ -1,51 +1,18 @@
 "use client";
 
-export default function GlobalError({
-  error,
-  reset,
-}: {
-  error: Error & { digest?: string };
-  reset: () => void;
-}) {
-  const isChunkLoadError =
-    error.message?.includes("Loading chunk") ||
-    error.message?.includes("ChunkLoadError");
-
-  if (isChunkLoadError) {
-    return (
-      <html lang="en">
-        <body>
-          <div className="min-h-screen flex items-center justify-center bg-[#faf8f4]">
-            <div className="text-center p-8">
-              <h2 className="text-xl font-semibold mb-4">
-                A new version is available
-              </h2>
-              <button
-                onClick={() => window.location.reload()}
-                className="px-4 py-2 bg-neutral-900 text-white rounded hover:bg-neutral-700"
-              >
-                Refresh Page
-              </button>
-            </div>
-          </div>
-        </body>
-      </html>
-    );
-  }
-
+export default function GlobalError({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
   return (
     <html lang="en">
-      <body>
-        <div className="min-h-screen flex items-center justify-center bg-[#faf8f4]">
-          <div className="text-center p-8">
-            <h2 className="text-xl font-semibold mb-4">Something went wrong</h2>
-            <button
-              onClick={() => reset()}
-              className="px-4 py-2 bg-neutral-900 text-white rounded hover:bg-neutral-700"
-            >
-              Try again
+      <body style={{ fontFamily: "system-ui, sans-serif", display: "grid", placeItems: "center", minHeight: "100vh", margin: 0 }}>
+        <div style={{ textAlign: "center", padding: 32 }}>
+          <h2 style={{ fontSize: 20, fontWeight: 600, marginBottom: 16 }}>Something went wrong.</h2>
+          <p style={{ marginBottom: 16 }}>
+            <a href="/plain/">Read the plain version</a> or{" "}
+            <button type="button" onClick={() => (reset ? reset() : window.location.reload())}>
+              try again
             </button>
-          </div>
+            .
+          </p>
         </div>
       </body>
     </html>
