@@ -5,10 +5,12 @@ import { getResearch, researchHref, statusLabel, typeLabel, formatEntryDate } fr
 import { mailto } from "@/content/site";
 import { pageMetadata } from "@/lib/metadata";
 import { bodies } from "@/components/projects/bodies";
-import { SECTION, allNumbers, getExtra } from "@/components/projects/extras";
-import { Parts } from "@/components/projects/parts";
+import { SECTION, allNumbers, getExtra, numberId } from "@/components/projects/extras";
+import { Decision, Parts, Sources, Stats, WhenTag } from "@/components/projects/parts";
+import { inProgress, projectWhen, shown } from "@/components/projects/when";
 import {
   ButtonLink,
+  Fact,
   Kind,
   Note,
   Page,
@@ -60,10 +62,14 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
 
   const extra = getExtra(p.slug);
   const body = bodies[p.slug];
-  const numbers = allNumbers(p);
+  const numbers = shown(allNumbers(p));
   const related = (p.research ?? []).map(getResearch).filter((e) => !!e);
   const isPrivate = p.visibility === "private";
-  const when = extra?.when ?? p.year;
+  const when = projectWhen(p);
+  const building = inProgress(p);
+  // A flagship opens with its decision record; any other project with its first sourced number.
+  const outcome = extra?.decision ? [] : numbers.slice(0, 1);
+  const whenTag = <WhenTag when={when} />;
 
   // A project with a write-up but no "How" (too little is public) skips the section.
   const showHow = body ? !!body.How : p.details.length > 0;
@@ -88,9 +94,13 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
       facts={{
         title: "Project",
         items: [
-          { label: "When", value: when },
+          { label: "When", value: whenTag },
           { label: "Areas", value: p.areas.join(", ") },
+          ...(extra?.context ? [extra.context] : []),
           { label: "Source", value: isPrivate ? "Private" : "Public" },
+          ...(when.changelog
+            ? [{ label: "Changelog", value: <TextLink href={when.changelog}>{when.label}</TextLink> }]
+            : []),
           ...(p.links.length
             ? [
                 {
@@ -118,6 +128,8 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
               <i aria-hidden="true" />
               <b>{p.name}</b>
               {p.command && <span className="cmd">{p.command}</span>}
+              {building && <StatusBadge tone="progress">In progress</StatusBadge>}
+              {isPrivate && <StatusBadge tone="ring">Private</StatusBadge>}
             </>
           }
           title={extra?.headline ?? p.name}
@@ -133,21 +145,31 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
               ))}
             </div>
           )}
-          <Properties
-            items={[
-              { label: "When", value: <span className="num">{when}</span> },
-              { label: "Areas", value: p.areas.join(", ") },
-              extra?.context ?? { label: "Kind", value: p.short },
-              {
-                label: "Source",
-                value: isPrivate ? (
-                  <StatusBadge tone="ring">Private</StatusBadge>
-                ) : (
-                  <StatusBadge tone="ok">Public</StatusBadge>
-                ),
-              },
-            ]}
-          />
+          {extra?.decision && <Decision record={extra.decision} numbers={numbers} />}
+          {outcome.length > 0 && (
+            <div className="pj-out">
+              <Stats items={outcome} label="One number from this project" />
+              <Sources sources={outcome.map((m) => m.source)} />
+            </div>
+          )}
+          {/* Date, areas and source come after the opening. The rail shows the same facts on wide screens, so this strip is for narrow ones. */}
+          <div className="pj-props">
+            <Properties
+              items={[
+                { label: "When", value: whenTag },
+                { label: "Areas", value: p.areas.join(", ") },
+                extra?.context ?? { label: "Kind", value: p.short },
+                {
+                  label: "Source",
+                  value: isPrivate ? (
+                    <StatusBadge tone="ring">Private</StatusBadge>
+                  ) : (
+                    <StatusBadge tone="ok">Public</StatusBadge>
+                  ),
+                },
+              ]}
+            />
+          </div>
         </PageHeader>
       </div>
 
@@ -176,6 +198,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             note={numbers.length ? "Each one with where it comes from. If I can’t source a number, it isn’t here." : undefined}
           />
           {numbers.length > 0 ? (
+            <div className="pj-nums">
             <Table stack label={`Numbers for ${p.name}`}>
               <thead>
                 <tr>
@@ -184,19 +207,22 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                 </tr>
               </thead>
               <tbody>
-                {numbers.map((m) => (
-                  <tr key={m.value + m.label}>
-                    <th scope="row" className="num" style={{ whiteSpace: "nowrap", width: "24%" }}>
-                      {m.value}
+                {numbers.map((m, n) => (
+                  <tr key={m.value + m.label} id={numberId(n)}>
+                    <th scope="row" className="num">
+                      <Fact source={m.source}>{m.value}</Fact>
                     </th>
                     <td>
-                      <span className="text-ink">{m.label}</span>
-                      <small>{m.source}</small>
+                      <span className="pj-what">{m.label}</span>
+                      <small className="pj-src">
+                        <span>src</span> {m.source}
+                      </small>
                     </td>
                   </tr>
                 ))}
               </tbody>
             </Table>
+            </div>
           ) : (
             <Note>{extra?.noNumbers}</Note>
           )}

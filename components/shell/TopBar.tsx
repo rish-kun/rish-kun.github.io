@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSelectedLayoutSegment } from "next/navigation";
 import { MenuIcon, SearchIcon } from "@/components/ui/Icons";
 import { usePalette } from "@/components/palette/PaletteProvider";
 import { Drawer, type DrawerProps } from "./Drawer";
@@ -60,6 +60,9 @@ function Crumbs({ pathname }: { pathname: string }) {
 export function TopBar({ name, version, links, resume, drawer }: Props) {
   const raw = usePathname() || "/";
   const pathname = raw.endsWith("/") ? raw : `${raw}/`;
+  // The exported 404.html is one file for every unknown address, and the path differs between
+  // the build and the browser. The route segment does not, so the path shown there is neutral.
+  const missing = useSelectedLayoutSegment() === "/_not-found";
   const palette = usePalette();
   const dialog = useRef<HTMLDialogElement>(null);
 
@@ -78,7 +81,7 @@ export function TopBar({ name, version, links, resume, drawer }: Props) {
       </div>
 
       <div className="top-mid">
-        <Crumbs pathname={pathname} />
+        <Crumbs pathname={missing ? "/404/" : pathname} />
         <button
           type="button"
           className="cmdk"
