@@ -1,19 +1,24 @@
-import { useId, type ReactNode } from "react";
+import type { ReactNode } from "react";
+import { Marginal } from "./Marginal";
 
 /**
- * A number that carries its source. Hover or focus shows where it comes
- * from. Only wrap a value that has a real source (a repo path, the resume,
- * timeline.json).
+ * A receipt: a number that carries its source. The number is marked in the
+ * text and the source is printed in the margin beside it (or opens under
+ * the line on a tap where there is no margin). Only wrap a value that has a
+ * real source: a repo path, the resume, timeline.json.
  */
 export function Fact({ source, children }: { source: string; children: ReactNode }) {
-  const id = useId();
   return (
-    <span className="fact" tabIndex={0} aria-describedby={id}>
+    <Marginal
+      kind="src"
+      slip={
+        <>
+          <b>{children}</b>
+          {source}
+        </>
+      }
+    >
       {children}
-      <span className="fact-tip" role="tooltip" id={id}>
-        <b>Source</b>
-        {source}
-      </span>
-    </span>
+    </Marginal>
   );
 }

@@ -2,6 +2,7 @@ import type { SearchItem } from "./types";
 import { siteItems } from "./sources/site";
 import { projectItems } from "./sources/projects";
 import { researchItems } from "./sources/research";
+import { addressOf } from "@/lib/handbook";
 
 /**
  * Builds the whole ⌘K index from the content files. Runs at build time
@@ -16,7 +17,11 @@ export function buildSearchIndex(): SearchItem[] {
     if (seen.has(item.id)) throw new Error(`Duplicate search item id: ${item.id}`);
     seen.add(item.id);
   }
-  return items;
+  // Every internal target gets its handbook address, so "1.2" or "4.3" finds it.
+  return items.map((item) => {
+    const no = item.no ?? (item.href ? addressOf(item.href) : undefined);
+    return no ? { ...item, no } : item;
+  });
 }
 
 export const SEARCH_INDEX_URL = "/search-index.json";

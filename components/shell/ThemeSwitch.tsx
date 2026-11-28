@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getTheme, setTheme, THEME_EVENT, type Theme } from "@/lib/theme";
+import { getTheme, setTheme, syncThemeColor, THEME_EVENT, type Theme } from "@/lib/theme";
 
 const OPTIONS: { value: Theme; label: string }[] = [
   { value: "system", label: "System" },
@@ -20,6 +20,7 @@ export function ThemeSwitch() {
   useEffect(() => {
     const sync = () => setLocal(getTheme());
     sync();
+    syncThemeColor();
     window.addEventListener(THEME_EVENT, sync);
     return () => window.removeEventListener(THEME_EVENT, sync);
   }, []);

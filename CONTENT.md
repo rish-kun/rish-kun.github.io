@@ -1,6 +1,6 @@
 # Adding content
 
-Everything on the site is read from typed files in `content/`. Adding a project, a research entry or a role is a one-file change; the sidebar, Home, the index pages and ⌘K search pick it up at the next build.
+Everything on the site is read from typed files in `content/`. Adding a project, a research entry or a role is a one-file change; the contents sidebar, Home, the index pages, the section numbers and ⌘K search pick it up at the next build.
 
 Two rules apply to every file:
 
@@ -8,6 +8,32 @@ Two rules apply to every file:
 - **Dates need a source too.** If you don't have a real date, show the year or leave it out. Don't guess a month.
 
 After any change, run `pnpm exec next build`. TypeScript will tell you if a field is missing.
+
+## Numbers and the margin
+
+The site is set as a numbered handbook. Nothing in `content/` carries a number: `lib/handbook.ts` derives every one from the order of the content files.
+
+- Chapters are fixed: 0 Start here, 1 Projects, 2 Research, 3 Now, 4 About, then appendices A Glossary and B Index of numbers.
+- A project's number is its position in `content/projects.ts` (the second project is 1.2). Add new projects at the end and the existing numbers stay put.
+- A research entry's number goes oldest first, so a new entry takes the next number (2.3) and the old ones keep theirs. The index still lists newest first.
+- Sections inside a page (1.2.3, 4.3) are numbered by the page itself, in the order the headings appear. Adding a `<SectionHeader>` or an H2 in a research body is enough.
+- URLs stay slug-based. A number is an address for readers and for ⌘K (typing `1.2` goes there); it is never a link target, so renumbering breaks nothing.
+
+Three components put things in the margin column. Below 1240px there is no margin: block notes move under the block they belong to, and a marked number or term opens its slip under the line when tapped.
+
+| Component | Use |
+|---|---|
+| `Fact` | A number with its source. `<Fact source="repo · file, “section”">~10.9 ms</Fact>` in a paragraph marks the number and prints the source beside the line. |
+| `Term` | `<Term id="costaan">CoSTAAn</Term>` marks a term and prints its definition from `content/glossary.ts`. Mark a term once per page, at first use. `TermNote` is the same definition as a block, for a term that sits in a table or a strip. |
+| `Spread` + `MarginNote` | `<Spread margin={<MarginNote label="…">…</MarginNote>}>…</Spread>` prints a note beside the top of a block. `kind` is `note`, `src`, `def` or `spec` (label and value pairs in a `<dl>`). |
+
+`MetricStrip` prints its sources in the margin by itself. `Wide` (or the `wide` class) lets a figure or table run across the text and the margin.
+
+## Add a glossary term
+
+Append to `glossary` in `content/glossary.ts`: an `id`, the `term`, a `definition`, and `from`, which says where the wording comes from. The same rule as numbers applies: a definition says only what a source says. The term then appears on `/glossary/` and in ⌘K, and `<Term id>` can use it.
+
+Appendix B (`/numbers/`) needs nothing: `lib/numbers.ts` collects every project metric, every entry in `content/research/numbers.ts` and every role's `numbers`.
 
 ## Add a project
 
@@ -99,7 +125,7 @@ What the kit gives you:
 | `Code` | Code block with a label and Copy. With `shell`, `$ ` lines are commands and `#` lines are comments; Copy takes the commands. |
 | `NoteRef` + `Notes` | A numbered note that opens beside the text (hover, focus or tap) and is listed again at the end. Keep the notes in one array and use it for both. |
 | `Cite` + `Sources` | `[1]` in the text, pointing at the numbered source list. A source without `href` is listed as private. |
-| `Fact`, `Note` (from `@/components/ui`) | A number with its source on hover; an accent-ruled aside. |
+| `Fact`, `Term`, `Note` (from `@/components/ui`) | A number with its source in the margin; a term with its definition in the margin; a ruled aside with a hanging label. |
 | `StackBar`, `GateBars`, `SweepCharts` | Charts in HTML, CSS and SVG: parts of a whole, bars against a bar to clear, and lines across a sweep. |
 | `Flow`, `Box` | A row of numbered steps; nested process and sandbox boxes. |
 | `DataDetails` | "Show the numbers" under a chart. |
@@ -125,7 +151,7 @@ Edit `content/now.ts`. `standing` is what I'm doing at the moment (Home and the 
 ## Skills, education, contact
 
 - `content/about.ts`: skills by area, education, and the "outside tech" list.
-- `content/site.ts`: name, positioning line, email, GitHub, LinkedIn, resume path, and the "Built for" strip. It also holds `availability`, which is `null` on purpose: set it to a short line only once you want the site to say you are open to roles.
+- `content/site.ts`: name, positioning line, email, GitHub, LinkedIn and resume path. (`builtFor` is kept in the file but no longer shown; those names are in Experience.) It also holds `availability`, which is `null` on purpose: set it to a short line only once you want the site to say you are open to roles.
 
 ## Commit data
 
@@ -133,7 +159,7 @@ Edit `content/now.ts`. `standing` is what I'm doing at the moment (Home and the 
 
 ## Search (⌘K)
 
-The index is built from the content files by `lib/search/` and written to `/search-index.json`. New projects, research entries, roles and metrics are indexed with no extra work. To index something else, return `SearchItem`s for it from a file in `lib/search/sources/`.
+The index is built from the content files by `lib/search/` and written to `/search-index.json`. New projects, research entries, roles, metrics and glossary terms are indexed with no extra work, and every internal target gets its section number, so typing `2.1` or `4.3` finds it. To index something else, return `SearchItem`s for it from a file in `lib/search/sources/`.
 
 ## Replace the resume or photo
 

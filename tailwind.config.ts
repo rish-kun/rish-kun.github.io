@@ -24,12 +24,15 @@ const config: Config = {
         accent: "var(--accent)",
         "accent-soft": "var(--accent-soft)",
         "accent-text": "var(--accent-text)",
+        "on-accent": "var(--on-accent)",
+        ctl: "var(--ctl)",
         ok: "var(--ok)",
         warn: "var(--warn)",
         bad: "var(--bad)",
       },
       fontFamily: {
         sans: ["var(--sans)"],
+        serif: ["var(--serif)"],
         mono: ["var(--mono)"],
       },
       borderRadius: {
@@ -49,8 +52,9 @@ const config: Config = {
         s9: "96px",
       },
       screens: {
+        // md: the contents sidebar is on screen. lg: the margin column is on screen.
         md: "881px",
-        lg: "1181px",
+        lg: "1240px",
       },
     },
   },

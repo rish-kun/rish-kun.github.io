@@ -1,21 +1,24 @@
 import { education, outside, skills } from "@/content/about";
 import { experience, formatRange } from "@/content/experience";
 import { site, mailto } from "@/content/site";
+import { aboutSections } from "@/lib/handbook";
 import { pageMetadata } from "@/lib/metadata";
 import {
   ButtonLink,
   ContactPanel,
   Log,
   LogRow,
+  MarginNote,
   Page,
   PageHeader,
   Prose,
   SectionHeader,
+  Spread,
   Table,
   Tags,
+  Term,
+  TermNote,
   TextLink,
-  TocMobile,
-  type TocItem,
 } from "@/components/ui";
 
 export const metadata = pageMetadata({
@@ -25,33 +28,24 @@ export const metadata = pageMetadata({
   path: "/about/",
 });
 
-const toc: TocItem[] = [
-  { id: "working-on", title: "What I’m working on" },
-  { id: "how-i-work", title: "How I work" },
-  { id: "experience", title: "Experience" },
-  { id: "skills", title: "Skills" },
-  { id: "education", title: "Education" },
-  { id: "resume", title: "Resume" },
-  { id: "background", title: "Background" },
-  { id: "contact", title: "Contact" },
-];
+/** Sections come from lib/handbook.ts, so the contents, ⌘K and this page share one list. */
+const title = (id: string) => aboutSections.find((s) => s.id === id)!.title;
 
 export default function About() {
+  const firstCrore = experience.find((r) => r.bullets.some((b) => /\bCr\b/.test(b)))?.id;
   return (
-    <Page
-      toc={toc}
-      facts={{
-        title: "In short",
-        items: [
-          { label: "Focus", value: "Backend, infrastructure, AI agents" },
-          { label: "Degree", value: "B.E. Computer Science, BITS Pilani, 2024–2028" },
-          { label: "Based in", value: "Pilani, India" },
-          { label: "Resume", value: <TextLink href={site.resume}>One page, PDF</TextLink> },
-        ],
-      }}
-    >
+    <Page>
       <div className="about-top">
+        <figure className="portrait">
+          <img
+            src="/img/rishit-portrait.jpg"
+            alt="Rishit in sunglasses and a navy and white pullover, smiling, with a fort wall and scrubland behind him"
+            width={704}
+            height={800}
+          />
+        </figure>
         <PageHeader
+          opener
           eyebrow={
             <>
               About me
@@ -62,37 +56,30 @@ export default function About() {
           title="I work on backend services, the infrastructure around them, and AI agents held to rules and evals."
           lede={
             <>
-              I’m Rishit. I lead APOGEE ’27 as a CoSTAAn, build the university’s internal systems, and
-              write developer tools and evaluated agents on my own time.{" "}
+              I’m Rishit. I lead APOGEE ’27 as a <Term id="costaan">CoSTAAn</Term>, build the university’s internal
+              systems, and write developer tools and evaluated agents on my own time.{" "}
               <strong>Right now I’m exploring agentic engineering and MLOps.</strong>
             </>
           }
+          toc={aboutSections}
         >
           <div className="cta">
             <ButtonLink href={site.resume} variant="primary">
-              Resume (PDF)
+              Résumé (PDF)
             </ButtonLink>
             <ButtonLink href={mailto}>Email me</ButtonLink>
             <span className="txt">
+              <TextLink href="#experience">Experience</TextLink>
               <TextLink href={site.github.href}>GitHub</TextLink>
               <TextLink href={site.linkedin.href}>LinkedIn</TextLink>
             </span>
           </div>
         </PageHeader>
-        <figure className="portrait">
-          <img
-            src="/img/rishit-portrait.jpg"
-            alt="Rishit in sunglasses and a navy and white pullover, smiling, with a fort wall and scrubland behind him"
-            width={704}
-            height={800}
-          />
-        </figure>
       </div>
-      <TocMobile items={toc} />
 
       <section aria-labelledby="working-on">
-        <SectionHeader id="working-on" title="What I’m working on" />
-        <Prose className="mt-s4">
+        <SectionHeader id="working-on" title={title("working-on")} />
+        <Prose>
           <p>
             Through the Department of Visual Media I built and ran the backends behind BITS Pilani’s cultural and
             technical fests from 2025 to 2026: registration, payments, QR entry, notifications and food ordering. I also work on the university’s
@@ -113,8 +100,8 @@ export default function About() {
       </section>
 
       <section aria-labelledby="how-i-work">
-        <SectionHeader id="how-i-work" title="How I work" />
-        <Prose className="mt-s4">
+        <SectionHeader id="how-i-work" title={title("how-i-work")} />
+        <Prose>
           <p>
             I prefer systems you can verify from code and tests: explicit memory and cost budgets, checksummed
             persistence, reproducible benchmarks, and hard-negative eval sets rather than unmeasured claims.
@@ -133,31 +120,64 @@ export default function About() {
       </section>
 
       <section aria-labelledby="experience">
-        <SectionHeader id="experience" title="Experience" />
+        <SectionHeader id="experience" title={title("experience")} />
         <Log wide label="Experience">
-          {experience.map((r) => (
-            <LogRow key={r.id} id={`exp-${r.id}`} when={formatRange(r.start, r.end)}>
-              <h3>
-                {r.title} <span>· {r.org}</span>
-              </h3>
-              <p className="ctx">{r.context}</p>
-              <ul className="bullets">
-                {r.bullets.map((b) => (
-                  <li key={b}>{b}</li>
-                ))}
-              </ul>
-            </LogRow>
-          ))}
+          {experience.map((r) => {
+            // Define "Cr" once, beside the first role that uses it.
+            const hasCrore = r.id === firstCrore;
+            const role = (
+              <>
+                <h3>
+                  {r.title} <span>· {r.org}</span>
+                </h3>
+                <p className="ctx">{r.context}</p>
+                <ul className="bullets">
+                  {r.bullets.map((b) => (
+                    <li key={b}>{b}</li>
+                  ))}
+                </ul>
+              </>
+            );
+            return (
+              <LogRow key={r.id} id={`exp-${r.id}`} when={formatRange(r.start, r.end)}>
+                {r.numbers?.length || hasCrore ? (
+                  <Spread
+                    margin={
+                      <>
+                        {r.numbers && r.numbers.length > 0 && (
+                          <MarginNote kind="spec" label="In numbers" className="mn-wide-only">
+                            <dl>
+                              {r.numbers.map((n) => (
+                                <div key={n.value}>
+                                  <dt className="num">{n.value}</dt>
+                                  <dd>{n.label}</dd>
+                                </div>
+                              ))}
+                            </dl>
+                          </MarginNote>
+                        )}
+                        {hasCrore && <TermNote id="crore" />}
+                      </>
+                    }
+                  >
+                    {role}
+                  </Spread>
+                ) : (
+                  role
+                )}
+              </LogRow>
+            );
+          })}
         </Log>
       </section>
 
       <section aria-labelledby="skills">
         <SectionHeader
           id="skills"
-          title="Skills"
+          title={title("skills")}
           note="Only what I’ve used in the work on this site or on my resume."
         />
-        <Table stack label="Skills by area">
+        <Table stack flush label="Skills by area">
           <thead className="sr-only">
             <tr>
               <th scope="col">Area</th>
@@ -178,8 +198,8 @@ export default function About() {
       </section>
 
       <section aria-labelledby="education">
-        <SectionHeader id="education" title="Education" />
-        <Table stack label="Education">
+        <SectionHeader id="education" title={title("education")} />
+        <Table stack flush label="Education">
           <thead className="sr-only">
             <tr>
               <th scope="col">School</th>
@@ -203,7 +223,7 @@ export default function About() {
       </section>
 
       <section aria-labelledby="resume">
-        <SectionHeader id="resume" title="Resume" />
+        <SectionHeader id="resume" title={title("resume")} />
         <div className="download">
           <p>
             <b>Rishit Verma, resume</b>
@@ -216,8 +236,8 @@ export default function About() {
       </section>
 
       <section aria-labelledby="background">
-        <SectionHeader id="background" title="Background" />
-        <Prose className="mt-s4">
+        <SectionHeader id="background" title={title("background")} />
+        <Prose>
           <p>
             I grew up in Tokyo and finished school there in 2024, at the India International School in Japan. That
             year I moved to Pilani to start a B.E. in computer science at BITS.
@@ -231,7 +251,7 @@ export default function About() {
       </section>
 
       <section aria-labelledby="contact">
-        <SectionHeader id="contact" title="Contact" />
+        <SectionHeader id="contact" title={title("contact")} />
         <ContactPanel />
       </section>
     </Page>

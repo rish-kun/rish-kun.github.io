@@ -1,84 +1,93 @@
-import { projects, pinnedProjects, projectHref } from "@/content/projects";
-import { research, researchHref } from "@/content/research";
+import { projects, projectHref } from "@/content/projects";
+import { research } from "@/content/research";
+import { researchHref } from "@/content/research";
 import { site } from "@/content/site";
+import {
+  APPENDIX,
+  CHAPTER,
+  aboutSections,
+  knownSections,
+  numbered,
+  pageAddresses,
+  projectNo,
+  researchByNo,
+  researchNo,
+  type NumberedSection,
+} from "./handbook";
 
-export interface NavItem {
+/** One line of the contents: a chapter, a section under it, or an appendix. */
+export interface ContentsItem {
+  /** "1", "1.2", "A". */
+  no: string;
   label: string;
   href: string;
-  /** Mono count on the right. */
-  count?: number;
-  /** Mono note on the right ("PDF ↗"). */
-  ext?: string;
-  children?: NavItem[];
+  /** Printed at the end of the dotted leader, where a book has a page number. */
+  tail?: string;
+  /** Always listed under its chapter. Unpinned children show only inside that chapter. */
+  pinned?: boolean;
+  children?: ContentsItem[];
 }
 
-export interface NavGroup {
-  title?: string;
-  items: NavItem[];
+export interface Contents {
+  chapters: ContentsItem[];
+  appendices: ContentsItem[];
+  /** Path → number and title, for the running head. */
+  pages: Record<string, { no: string; title: string }>;
+  /** Path → its numbered sections, where they are known at build time. */
+  sections: Record<string, NumberedSection[]>;
 }
 
-/** How many research entries the sidebar lists before "All entries" is the only way in. */
-const RESEARCH_IN_NAV = 5;
+/** How many research entries the contents list before the chapter page is the way in. */
+const RESEARCH_IN_CONTENTS = 5;
 
 /**
- * The sidebar, built from the content files. Pinned projects and the
- * newest research entries appear on their own; a group with nothing in it
- * collapses to its single link.
+ * The table of contents, built from the content files. It is the whole
+ * information architecture: the sidebar, the mobile drawer and the
+ * running head all read it.
  */
-export function buildNav(): NavGroup[] {
-  return [
+export function buildContents(): Contents {
+  const experience = numbered(CHAPTER.about.no, aboutSections).find((s) => s.id === "experience");
+
+  const chapters: ContentsItem[] = [
+    { ...pick(CHAPTER.home) },
     {
-      items: [
-        { label: "Home", href: "/" },
-        { label: "Now", href: "/now/" },
-      ],
+      ...pick(CHAPTER.projects),
+      tail: String(projects.length),
+      children: projects.map((p) => ({
+        no: projectNo(p.slug)!,
+        label: p.name,
+        href: projectHref(p.slug),
+        pinned: !!p.pinned,
+      })),
     },
     {
-      title: "Work",
-      items: [
-        {
-          label: "Projects",
-          href: "/projects/",
-          count: projects.length,
-          children: pinnedProjects.map((p) => ({ label: p.name, href: projectHref(p.slug) })),
-        },
-      ],
+      ...pick(CHAPTER.research),
+      tail: research.length ? String(research.length) : undefined,
+      children: researchByNo.map((e, i) => ({
+        no: researchNo(e.slug)!,
+        label: e.navTitle ?? e.title,
+        href: researchHref(e.slug),
+        pinned: i >= researchByNo.length - RESEARCH_IN_CONTENTS,
+      })),
     },
+    { ...pick(CHAPTER.now) },
     {
-      title: "Research",
-      items: [
-        {
-          label: "All entries",
-          href: "/research/",
-          count: research.length || undefined,
-          children: research
-            .slice(0, RESEARCH_IN_NAV)
-            .map((e) => ({ label: e.navTitle ?? e.title, href: researchHref(e.slug) })),
-        },
-      ],
-    },
-    {
-      title: "About",
-      items: [
-        { label: "About me", href: "/about/" },
-        { label: "Experience", href: "/about/#experience" },
-        { label: "Contact", href: "/about/#contact" },
-        { label: "Resume", href: site.resume, ext: "PDF ↗" },
-      ],
+      ...pick(CHAPTER.about),
+      children: experience
+        ? [{ no: experience.no, label: experience.title, href: `${CHAPTER.about.href}#${experience.id}`, pinned: true }]
+        : [],
     },
   ];
+
+  const appendices: ContentsItem[] = [
+    { ...pick(APPENDIX.glossary) },
+    { ...pick(APPENDIX.numbers) },
+    { no: "C", label: "Résumé", href: site.resume, tail: "PDF" },
+  ];
+
+  return { chapters, appendices, pages: pageAddresses(), sections: knownSections() };
 }
 
-/** Path → title, for the breadcrumb in the top bar. */
-export function routeTitles(): Record<string, string> {
-  const titles: Record<string, string> = {
-    "/": "Home",
-    "/now/": "Now",
-    "/projects/": "Projects",
-    "/research/": "Research",
-    "/about/": "About me",
-  };
-  for (const p of projects) titles[projectHref(p.slug)] = p.name;
-  for (const e of research) titles[researchHref(e.slug)] = e.title;
-  return titles;
+function pick(c: { no: string; title: string; href: string }): ContentsItem {
+  return { no: c.no, label: c.title, href: c.href };
 }

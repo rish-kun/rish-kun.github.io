@@ -1,10 +1,25 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  createContext,
+  lazy,
+  Suspense,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import type { SearchItem } from "@/lib/search/types";
-import { CommandPalette } from "./CommandPalette";
 
 const INDEX_URL = "/search-index.json";
+
+// The dialog and the matching code load the first time the palette is opened.
+const CommandPalette = lazy(() => import("./CommandPalette").then((m) => ({ default: m.CommandPalette })));
+
+export type IndexStatus = "idle" | "loading" | "ready" | "error";
 
 interface PaletteContext {
   /** Open the palette, optionally with a query already typed. */
@@ -25,30 +40,40 @@ export function usePalette(): PaletteContext {
   return ctx;
 }
 
-const isTyping = (el: EventTarget | null) => {
-  const t = el as HTMLElement | null;
-  return !!t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
-};
+/** "⌘K" on Apple keyboards, "Ctrl K" elsewhere. "⌘K" until the browser is known. */
+export function useShortcutLabel(): string {
+  const [label, setLabel] = useState("⌘K");
+  useEffect(() => {
+    if (!/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) setLabel("Ctrl K");
+  }, []);
+  return label;
+}
 
 /**
- * Owns the palette: the keyboard shortcuts (⌘K, Ctrl+K, /), the lazily
+ * Owns the palette: the keyboard shortcut (⌘K or Ctrl+K), the lazily
  * fetched index, and the dialog itself. Mounted once in the root layout.
  */
 export function PaletteProvider({ children }: { children: ReactNode }) {
   const [isOpen, setOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
   const [initialQuery, setInitialQuery] = useState("");
   const [index, setIndex] = useState<SearchItem[] | null>(null);
+  const [status, setStatus] = useState<IndexStatus>("idle");
   const pending = useRef<Promise<SearchItem[]> | null>(null);
 
   const load = useCallback(() => {
-    pending.current ??= fetch(INDEX_URL)
+    if (pending.current) return pending.current;
+    setStatus("loading");
+    pending.current = fetch(INDEX_URL)
       .then((r) => (r.ok ? (r.json() as Promise<SearchItem[]>) : Promise.reject(new Error(String(r.status)))))
       .then((items) => {
         setIndex(items);
+        setStatus("ready");
         return items;
       })
       .catch(() => {
         pending.current = null;
+        setStatus("error");
         return [];
       });
     return pending.current;
@@ -57,6 +82,7 @@ export function PaletteProvider({ children }: { children: ReactNode }) {
   const open = useCallback(
     (query?: string) => {
       setInitialQuery(typeof query === "string" ? query : "");
+      setMounted(true);
       setOpen(true);
       void load();
     },
@@ -75,23 +101,32 @@ export function PaletteProvider({ children }: { children: ReactNode }) {
       if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setInitialQuery("");
+        setMounted(true);
         setOpen((v) => !v);
         void load();
-      } else if (e.key === "/" && !e.metaKey && !e.ctrlKey && !e.altKey && !isTyping(e.target)) {
-        e.preventDefault();
-        open();
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [load, open]);
+  }, [load]);
 
   const value = useMemo(() => ({ open, close, index, load }), [open, close, index, load]);
 
   return (
     <Ctx.Provider value={value}>
       {children}
-      <CommandPalette open={isOpen} onClose={close} index={index} initialQuery={initialQuery} />
+      {mounted && (
+        <Suspense fallback={null}>
+          <CommandPalette
+            open={isOpen}
+            onClose={close}
+            index={index}
+            status={status}
+            retry={load}
+            initialQuery={initialQuery}
+          />
+        </Suspense>
+      )}
     </Ctx.Provider>
   );
 }

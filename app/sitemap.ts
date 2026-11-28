@@ -19,5 +19,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...research.map((e) => page(researchHref(e.slug), 0.7)),
     page("/about/", 0.8),
     page("/now/", 0.6),
+    page("/glossary/", 0.4),
+    page("/numbers/", 0.5),
   ];
 }

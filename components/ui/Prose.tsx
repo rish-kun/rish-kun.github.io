@@ -1,15 +1,15 @@
 import type { ReactNode } from "react";
 
-/** Long-form text at 16/27. Research extends this with figures, code and footnotes. */
+/** Long-form text. Research extends this with figures, code and footnotes. */
 export function Prose({ children, className = "" }: { children: ReactNode; className?: string }) {
   return <div className={`prose ${className}`.trim()}>{children}</div>;
 }
 
-/** Accent-ruled aside. One of the few places the accent appears. */
-export function Note({ title, children }: { title?: string; children: ReactNode }) {
+/** A ruled aside with its label hanging in a left column. */
+export function Note({ title = "Note", children }: { title?: string; children: ReactNode }) {
   return (
     <aside className="note">
-      {title && <b className="note-title">{title}</b>}
+      <b className="note-title">{title}</b>
       <p>{children}</p>
     </aside>
   );

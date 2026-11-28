@@ -22,7 +22,27 @@ function scoreField(hay: string, token: string, weights: [number, number, number
   return /[\s\-/(.:·]/.test(before) ? weights[1] : weights[2];
 }
 
+/** "1", "2.1", "2.1.4", "a": something that could be a section address. */
+const ADDRESS = /^(?:\d+(?:\.\d+)*\.?|[a-z])$/;
+
+/**
+ * A query that is an address ranks the page or section at that address
+ * first, then everything under it in order ("2.1" → 2.1, 2.1.1, 2.1.2 …).
+ */
+function scoreAddress(item: SearchItem, query: string): number {
+  if (!item.no || item.group === "Numbers" || !ADDRESS.test(query)) return 0;
+  const no = item.no.toLowerCase();
+  const q = query.replace(/\.$/, "");
+  if (no === q) return 1000;
+  if (/^\d/.test(q) && no.startsWith(`${q}.`)) return 600 - no.split(".").length * 20;
+  return 0;
+}
+
 export function scoreItem(item: SearchItem, tokens: string[]): number {
+  if (tokens.length === 1) {
+    const byAddress = scoreAddress(item, tokens[0]);
+    if (byAddress) return byAddress;
+  }
   const title = normalize(item.title);
   const sub = normalize(item.subtitle ?? "");
   const extra = normalize(`${item.keywords ?? ""} ${item.hint ?? ""}`);

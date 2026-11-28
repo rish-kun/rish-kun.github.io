@@ -4,16 +4,21 @@
  * /search-index.json.
  */
 
-export const SEARCH_GROUPS = ["Pages", "Projects", "Research", "Numbers", "Experience", "Actions"] as const;
+export const SEARCH_GROUPS = ["Pages", "Projects", "Research", "Numbers", "Glossary", "Experience", "Actions"] as const;
 export type SearchGroup = (typeof SEARCH_GROUPS)[number];
 
 /** Things the palette does instead of navigating. */
-export type SearchAction = "copy-email" | "theme-system" | "theme-light" | "theme-dark";
+export type SearchAction = "copy-email" | "print" | "theme-system" | "theme-light" | "theme-dark";
 
 export interface SearchItem {
   /** Unique across the whole index. */
   id: string;
   group: SearchGroup;
+  /**
+   * Section address in the handbook ("1.2", "2.1.4", "A"). Filled in for
+   * every internal href by lib/search/index.ts; typing it in ⌘K goes there.
+   */
+  no?: string;
   /** Main text. For a number, the value itself ("~10.9 ms"). */
   title: string;
   /** Dimmed text after the title. */

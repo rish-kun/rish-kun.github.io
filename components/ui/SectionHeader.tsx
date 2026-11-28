@@ -2,15 +2,19 @@ import type { ReactNode } from "react";
 import { SmartLink } from "./SmartLink";
 
 interface Props {
-  /** Also the section's anchor; put the same id in the page's "On this page" list. */
+  /** Also the section's anchor. */
   id: string;
   title: string;
   more?: { label: string; href: string };
-  /** One quiet line under the rule. */
+  /** One quiet line under the heading. */
   note?: ReactNode;
 }
 
-/** H2 on a hairline, with an optional "more" link on the right. */
+/**
+ * A numbered section heading on an ink rule. The number is printed from
+ * the page's address and the heading's position, so sections renumber
+ * themselves when one is added or removed.
+ */
 export function SectionHeader({ id, title, more, note }: Props) {
   return (
     <>
