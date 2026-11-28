@@ -1,36 +1,43 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
+
+type Open = false | "hover" | "pinned";
 
 /**
- * A numbered note marker. The note opens beside the text: on hover or
- * keyboard focus with a mouse, on tap with a finger (tap again, tap
- * elsewhere or press Escape to close). The same note is listed under
- * "Notes" at the foot of the entry, and with a mouse or keyboard the
- * marker links there, so nothing depends on JavaScript.
+ * A numbered side note. It behaves like <Fact>: hover shows the note, a
+ * click or tap pins it open, Escape closes it without moving focus, and the
+ * note is nudged sideways so it stays inside the text column and the
+ * screen. The same note is listed under "Notes" at the foot of the entry,
+ * and without script the marker is a plain link to it.
  */
 export function NoteRef({ n, children }: { n: number; children: ReactNode }) {
-  const [open, setOpen] = useState(false);
+  const id = useId();
+  const [open, setOpen] = useState<Open>(false);
   const wrap = useRef<HTMLSpanElement>(null);
-  const tipId = useId();
+  const tip = useRef<HTMLSpanElement>(null);
 
-  /** Keep the note inside the text column, and flip it below near the top of the window. */
-  const place = useCallback(() => {
-    const el = wrap.current;
-    const column = el?.closest(".rs");
-    if (!el || !column) return;
-    const col = column.getBoundingClientRect();
-    const at = el.getBoundingClientRect();
-    const width = Math.min(320, col.width);
-    const left = Math.min(Math.max(at.left + at.width / 2 - width / 2, col.left), col.right - width);
-    el.style.setProperty("--tip-x", `${Math.round(left - at.left)}px`);
-    el.style.setProperty("--tip-w", `${Math.round(width)}px`);
-    el.dataset.side = at.top < 240 ? "below" : "above";
-  }, []);
+  // Keep the note inside the paper column, and inside the viewport.
+  useLayoutEffect(() => {
+    const el = tip.current;
+    if (!open || !el) return;
+    el.style.setProperty("--shift", "0px");
+    const r = el.getBoundingClientRect();
+    const pad = 12;
+    const column = wrap.current?.closest(".split-prose")?.getBoundingClientRect();
+    const min = Math.max(pad, (column?.left ?? 0) + pad);
+    const max = Math.min(document.documentElement.clientWidth, column?.right ?? Infinity) - pad;
+    let shift = 0;
+    if (r.right > max) shift = max - r.right;
+    if (r.left + shift < min) shift = min - r.left;
+    el.style.setProperty("--shift", `${Math.round(shift)}px`);
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
     const onDown = (e: PointerEvent) => {
       if (!wrap.current?.contains(e.target as Node)) setOpen(false);
     };
@@ -42,26 +49,47 @@ export function NoteRef({ n, children }: { n: number; children: ReactNode }) {
     };
   }, [open]);
 
+  const toggle = () => setOpen((o) => (o === "pinned" ? false : "pinned"));
+
   const onClick = (e: MouseEvent<HTMLAnchorElement>) => {
-    // With a mouse the note is already showing on hover, so the click follows the link.
-    if (window.matchMedia("(hover: hover)").matches) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
-    place();
-    setOpen((v) => !v);
+    toggle();
+  };
+  const onKeyDown = (e: KeyboardEvent<HTMLAnchorElement>) => {
+    if (e.key !== " ") return;
+    e.preventDefault();
+    toggle();
   };
 
   return (
-    <span className="rs-ref" ref={wrap} data-open={open || undefined} onPointerEnter={place} onFocus={place}>
+    <span
+      className="rs-ref"
+      ref={wrap}
+      data-open={open ? "true" : undefined}
+      onPointerEnter={(e) => {
+        if (e.pointerType === "mouse") setOpen((o) => o || "hover");
+      }}
+      onPointerLeave={(e) => {
+        if (e.pointerType === "mouse") setOpen((o) => (o === "hover" ? false : o));
+      }}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOpen(false);
+      }}
+    >
       <a
         href={`#note-${n}`}
         id={`note-ref-${n}`}
+        role="button"
         aria-label={`Note ${n}`}
-        aria-describedby={tipId}
+        aria-expanded={open === "pinned"}
+        aria-describedby={id}
         onClick={onClick}
+        onKeyDown={onKeyDown}
       >
         {n}
       </a>
-      <span className="rs-tip" role="tooltip" id={tipId}>
+      <span className="rs-tip" role="note" id={id} hidden={!open} ref={tip}>
         <b>Note {n}</b>
         {children}
       </span>

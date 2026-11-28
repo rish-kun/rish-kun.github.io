@@ -1,13 +1,17 @@
 /**
  * Results worth finding by value in ⌘K ("Numbers" group). Add a list under
  * an entry's slug; `section` is the id of the H2 the number appears in.
- * Same rule as everywhere else: no source, no number.
+ * `lit` is the id of the line that shows it in one of the entry's exhibits
+ * (the ids are listed in the entry's exhibits.tsx); with it, ⌘K lands on
+ * that line and lights it. Same rule as everywhere else: no source, no
+ * number.
  */
 export interface ResearchNumber {
   value: string;
   label: string;
   section: string;
   source: string;
+  lit?: string;
 }
 
 export const researchNumbers: Record<string, ResearchNumber[]> = {
@@ -17,36 +21,42 @@ export const researchNumbers: Record<string, ResearchNumber[]> = {
       label: "local embedding models had both zero held-out false hits and at least 20% paraphrase recall",
       section: "results",
       source: "semantic-cache · README.md, “Embedding-model evidence”",
+      lit: "ev-bar",
     },
     {
       value: "50 hard negatives",
       label: "in the 190-prompt eval dataset",
       section: "dataset",
       source: "semantic-cache · README.md, “The eval harness”",
+      lit: "ds-neg",
     },
     {
       value: "0.133",
       label: "best held-out paraphrase recall (embeddinggemma, with 1 false hit)",
       section: "results",
       source: "semantic-cache · README.md, “Embedding-model evidence”",
+      lit: "ev-m0",
     },
     {
       value: "20%",
       label: "paraphrase recall bar, with zero held-out false hits",
       section: "question",
       source: "semantic-cache · README.md, “Embedding-model evidence”",
+      lit: "rq-recall",
     },
     {
       value: "26.1 GiB/s",
       label: "NEON scan throughput at 100,000 × 768",
       section: "scan",
       source: "semantic-cache · README.md, “SIMD vs scalar”",
+      lit: "sn-throughput",
     },
     {
       value: "+18.9%",
       label: "throughput from the contiguous layout at 100,000 vectors",
       section: "scan",
       source: "semantic-cache · README.md, “Why the layout is contiguous”",
+      lit: "ly-gain",
     },
   ],
 };

@@ -4,12 +4,26 @@ import { getProject, projectHref } from "@/content/projects";
 import { formatEntryDate, getResearch, research, researchHref, statusLabel, typeLabel } from "@/content/research";
 import { bodies } from "@/content/research/bodies";
 import { pageMetadata } from "@/lib/metadata";
-import { Kind, Page, PageHeader, Pager, Properties, StatusBadge, Tags, TextLink, type TocItem } from "@/components/ui";
-import { statusTone } from "@/components/research";
+import { researchSections } from "@/lib/sections/research";
+import {
+  ExBody,
+  Exhibit,
+  Fields,
+  Kind,
+  PageHeader,
+  Pager,
+  Split,
+  StatusBadge,
+  TextLink,
+  TocMobile,
+  type FieldItem,
+} from "@/components/ui";
+import { EndMatter, statusTone } from "@/components/research";
+import { LandOnLit } from "@/components/research/LandOnLit";
 
 /*
  * The entry template. Everything around the text comes from the entry's
- * meta.ts; the text itself is content/research/<slug>/body.tsx.
+ * meta.ts; the rows themselves are content/research/<slug>/body.tsx.
  */
 
 /** A static export cannot have a dynamic route with no pages, so an empty index still emits one path that 404s. */
@@ -35,93 +49,106 @@ export default async function ResearchEntryPage({ params }: Props) {
   if (!entry) notFound();
   const body = bodies[entry.slug];
   if (!body) throw new Error(`research/${entry.slug}: no body registered in content/research/bodies.tsx`);
-  const { Body, properties } = body;
+  const { Body, notes, sources, sourcesNote, properties = [], card, intro, jump = [] } = body;
 
   const project = entry.project ? getProject(entry.project) : undefined;
   const at = research.findIndex((e) => e.slug === entry.slug);
   const newer = research[at - 1];
   const older = research[at + 1];
 
-  const toc: TocItem[] = [
-    ...(entry.sections ?? []),
-    { id: "notes", title: "Notes" },
-    { id: "sources", title: "Sources" },
+  // The same list the sidebar shows under this entry.
+  const toc = researchSections()[researchHref(entry.slug)] ?? [];
+
+  const jumps = jump.map((id) => {
+    const section = entry.sections?.find((s) => s.id === id);
+    if (!section) throw new Error(`research/${entry.slug}: jump link "${id}" is not a section in meta.ts`);
+    return section;
+  });
+
+  // The card beside the title: what the entry is about and what it rests on.
+  const hasProject = properties.some((p) => p.label === "Project");
+  const facts: FieldItem[] = [
+    ...(entry.updated
+      ? [{ name: "updated", value: formatEntryDate({ year: entry.year, date: entry.updated }) }]
+      : []),
+    ...(project && !hasProject
+      ? [{ name: "project", value: <TextLink href={projectHref(project.slug)}>{project.name}</TextLink> }]
+      : []),
+    ...properties.map((p) => ({ name: p.label.toLowerCase(), value: p.value })),
+    { name: "topics", value: entry.tags.join(", ") },
   ];
 
   return (
-    <Page
-      toc={toc}
-      facts={{
-        title: "Entry",
-        items: [
-          { label: "Type", value: typeLabel[entry.type] },
-          { label: "Status", value: statusLabel[entry.status] },
-          { label: entry.date ? "Published" : "Year", value: formatEntryDate(entry) },
-          ...(entry.updated
-            ? [{ label: "Updated", value: formatEntryDate({ year: entry.year, date: entry.updated }) }]
-            : []),
-          ...(project
-            ? [{ label: "Project", value: <TextLink href={projectHref(project.slug)}>{project.name}</TextLink> }]
-            : []),
-          ...(entry.links.length
-            ? [
-                {
-                  label: "Links",
-                  value: entry.links.map((l) => (
-                    <span key={l.href} style={{ display: "block" }}>
-                      <TextLink href={l.href}>{l.label}</TextLink>
-                    </span>
-                  )),
-                },
-              ]
-            : []),
-          { label: "Topics", value: entry.tags.join(", ") },
-        ],
-      }}
-    >
-      <div className="rs-head">
-        <PageHeader
-          eyebrow={
-            <>
-              <Kind>{typeLabel[entry.type]}</Kind>
-              <span className="when">{formatEntryDate(entry)}</span>
-              <StatusBadge tone={statusTone[entry.status]}>{statusLabel[entry.status]}</StatusBadge>
-            </>
-          }
-          title={entry.title}
-          lede={entry.abstract}
-          toc={toc}
-        >
-          {properties && properties.length > 0 && (
-            <div className="rs-props">
-              <Properties items={properties.slice(0, 4)} />
-            </div>
-          )}
-        </PageHeader>
-      </div>
+    <>
+      <Split
+        as="header"
+        paneLabel="this entry"
+        pane={
+          <Exhibit title="entry" note={statusLabel[entry.status].toLowerCase()} source={card?.source} footnote={card?.footnote}>
+            <ExBody>
+              <Fields kind="prose" label="About this entry" items={facts} />
+            </ExBody>
+          </Exhibit>
+        }
+      >
+        <div className="rs-head">
+          <PageHeader
+            eyebrow={
+              <>
+                <Kind>{typeLabel[entry.type]}</Kind>
+                <span className="when">{formatEntryDate(entry)}</span>
+                <StatusBadge tone={statusTone[entry.status]}>{statusLabel[entry.status]}</StatusBadge>
+              </>
+            }
+            title={entry.title}
+            lede={entry.abstract}
+          >
+            {jumps.length > 0 && (
+              <p className="rs-jump">
+                <span>Jump to</span>
+                {jumps.map((s) => (
+                  <a key={s.id} className="lnk" href={`#${s.id}`}>
+                    {s.title}
+                  </a>
+                ))}
+              </p>
+            )}
+            {intro}
+          </PageHeader>
+        </div>
+        <TocMobile items={toc} />
+      </Split>
 
       <Body />
 
-      <div className="rs-foot">
-        <Tags items={entry.tags} label="Topics" />
-        <div className="rs-foot-links">
-          {entry.links.map((l) => (
-            <TextLink key={l.href} href={l.href}>
-              {l.label}
-            </TextLink>
-          ))}
-          <TextLink href="/research/">All research</TextLink>
-        </div>
-      </div>
-
-      <Pager
-        prev={
-          newer
-            ? { href: researchHref(newer.slug), title: newer.title, label: "Newer" }
-            : { href: "/research/", title: "Research index", label: "Back" }
+      <EndMatter
+        notes={notes}
+        sources={sources}
+        sourcesNote={sourcesNote}
+        tail={
+          <>
+            <div className="rs-foot">
+              {entry.links.map((l) => (
+                <TextLink key={l.href} href={l.href}>
+                  {l.label}
+                </TextLink>
+              ))}
+              {project && <TextLink href={projectHref(project.slug)}>Project: {project.name}</TextLink>}
+              <TextLink href="/research/">All research</TextLink>
+            </div>
+            <Pager
+              prev={
+                newer
+                  ? { href: researchHref(newer.slug), title: newer.title }
+                  : { href: "/research/", title: "Research index", label: "Back" }
+              }
+              next={older ? { href: researchHref(older.slug), title: older.title } : undefined}
+            />
+          </>
         }
-        next={older ? { href: researchHref(older.slug), title: older.title, label: "Older" } : undefined}
       />
-    </Page>
+
+      <LandOnLit />
+    </>
   );
 }

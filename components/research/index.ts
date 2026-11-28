@@ -1,18 +1,20 @@
-/** Long-form components for research entries. Import from "@/components/research". */
-export {
-  Article,
-  sectionHeadings,
-  H3,
-  Figure,
-  Panel,
-  DataDetails,
-  Code,
-  Cite,
-  Notes,
-  Sources,
-  type Source,
-} from "./Longform";
+/** The research kit. Import from "@/components/research". */
+export { entryKit, H3, Caption, Figure, Code, Cite, EndMatter, type Source } from "./Entry";
 export { NoteRef } from "./NoteRef";
-export { StackBar, GateBars, SweepCharts, type StackPart, type GateRow, type SweepSeries } from "./Charts";
-export { Flow, Box, type FlowStep } from "./Diagrams";
+export {
+  lit,
+  litAlso,
+  Miss,
+  CountBars,
+  GateTrack,
+  SweepChart,
+  Steps,
+  Box,
+  Listing,
+  Quote,
+  type CountRow,
+  type SweepSeries,
+  type Step,
+  type FileRow,
+} from "./Exhibits";
 export { statusTone } from "./status";

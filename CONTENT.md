@@ -59,7 +59,7 @@ A private project needs nothing extra: with `visibility: "private"` and an empty
      tags: ["evals"],
      links: [],
      project: "my-project",         // optional, a slug from content/projects.ts
-     sections: [{ id: "method", title: "Method" }],  // H2s, for ⌘K and "On this page"
+     sections: [{ id: "method", title: "Method" }],  // H2s, for the sidebar and ⌘K
    };
 
    export default entry;
@@ -67,52 +67,81 @@ A private project needs nothing extra: with `visibility: "private"` and an empty
 
 2. Import it in `content/research/index.ts` and add it to the `all` array.
 
-3. Write the text in `content/research/<slug>/body.tsx`, using only the components in `components/research`, and register it in `content/research/bodies.tsx`. The smallest body:
+3. Write the entry in `content/research/<slug>/body.tsx` and register it in `content/research/bodies.tsx`. An entry is a stack of rows like every other page: a section's text on paper, and the exhibit that backs it in the pane. The smallest body:
 
    ```tsx
-   import { Article, Notes, Sources, sectionHeadings } from "@/components/research";
+   import type { ReactNode } from "react";
+   import { ExBody, Exhibit, Fields, Mark } from "@/components/ui";
+   import { Cite, entryKit, type Source } from "@/components/research";
    import meta from "./meta";
 
-   const S = sectionHeadings(meta);   // <S id="method" /> renders the H2 from meta.sections
+   const { Row, S } = entryKit(meta);   // headings take their titles from meta.sections
+
+   export const notes: ReactNode[] = [];
+   export const sources: Source[] = [{ title: "my-project · README.md", href: "https://github.com/..." }];
 
    export default function Body() {
      return (
-       <Article>
-         <S id="method" />
-         <p>Plain paragraphs, lists and <code>code</code> work as they are.</p>
-         <Notes items={[]} />
-         <Sources items={[{ title: "my-project · README.md", href: "https://github.com/..." }]} />
-       </Article>
+       <Row
+         id="method"
+         paneLabel="the run"
+         pane={
+           <Exhibit title="bench" source="my-project · README.md, “Benchmarks”">
+             <ExBody>
+               <Fields items={[{ name: "p50", value: "42 ms", lit: "my-p50" }]} />
+             </ExBody>
+           </Exhibit>
+         }
+       >
+         <p>
+           Plain paragraphs, lists and <code>code</code> work as they are. The median is <Mark to="my-p50">42 ms</Mark>.
+           <Cite n={1} />
+         </p>
+       </Row>
      );
    }
    ```
 
-   The build fails if a body uses a section id that is not in `meta.ts`, or if an entry has no registered body, so the page, "On this page" and ⌘K cannot drift apart.
+   In `bodies.tsx`, list `Body`, `notes` and `sources`. The template adds the title row, the last row (notes on paper, sources as the final exhibit) and previous / next. The build fails if a body uses a section id that is not in `meta.ts`, or if an entry has no registered body or no source, so the page, the sidebar and ⌘K cannot drift apart.
 
-What the kit gives you:
+How a body is put together:
+
+- **One `<Row id>` per section that has an exhibit.** A section without one shares the row above: put `<S id="limits" />` inside that row. A `<Row>` without an `id` continues the section above with a new exhibit.
+- **Exhibits are real artefacts only**: a table from a README, a function from the repository, a report's own header, a directory listing. Copy the values into `content/research/<slug>/data.ts` with a comment naming the file they came from, build the exhibits in `content/research/<slug>/exhibits.tsx`, and give every one a `source`. Notes with no results (design notes) show design artefacts and say so; they never show output.
+- **Keep an exhibit about as tall as its text.** The pane is roughly 350px wide, so wide tables become record tables (see `ResultsExhibit`), and variants of one thing (three models, four sizes) become `Tabs`.
+- **A marked number points at its line.** `<Mark to="id">` in the text and `lit: "id"` (or `{...lit("id")}`) on the line light each other. Prefix the ids per entry; they are global to the page.
+
+What the kit gives you (`@/components/research`):
 
 | Component | Use |
 |---|---|
-| `sectionHeadings(meta)` → `<S id>` | H2 with an anchor. The title comes from `meta.sections`. |
+| `entryKit(meta)` → `Row`, `S` | A row with its H2, and a second H2 inside a row. |
+| `Caption` | The caption of a numbered exhibit, set in the text beside it ("Table 2. …"). Put the same label in the exhibit's `note`. |
+| `NoteRef` | A numbered side note. Hover shows it, a tap pins it, Escape closes it. Keep the notes in one exported array and read from it. |
+| `Cite` | `[1]` in the text. It lights source 1 in the last exhibit. A source without `href` is listed as private. |
+| `Figure` | A numbered table or figure that belongs in the text itself: an example, not evidence. Use `Table stack` inside so it stacks on phones. |
+| `Code` | Commands the reader is meant to run, with Copy. With `shell`, `$ ` lines are commands and `#` lines are comments; Copy takes the commands. |
 | `H3` | Sub-heading with an anchor. |
-| `Figure` + `Panel` | A numbered figure (`kind="Figure"`) or table (`kind="Table"`) with a caption. Wrap charts and diagrams in `Panel`; put a `Table` from `@/components/ui` straight inside. |
-| `Code` | Code block with a label and Copy. With `shell`, `$ ` lines are commands and `#` lines are comments; Copy takes the commands. |
-| `NoteRef` + `Notes` | A numbered note that opens beside the text (hover, focus or tap) and is listed again at the end. Keep the notes in one array and use it for both. |
-| `Cite` + `Sources` | `[1]` in the text, pointing at the numbered source list. A source without `href` is listed as private. |
-| `Fact`, `Note` (from `@/components/ui`) | A number with its source on hover; an accent-ruled aside. |
-| `StackBar`, `GateBars`, `SweepCharts` | Charts in HTML, CSS and SVG: parts of a whole, bars against a bar to clear, and lines across a sweep. |
-| `Flow`, `Box` | A row of numbered steps; nested process and sandbox boxes. |
-| `DataDetails` | "Show the numbers" under a chart. |
+| `CountBars`, `GateTrack`, `SweepChart`, `Miss` | Chart parts for the pane: counts on one scale, a value against a bar it has to clear, two lines across a sweep, a failing value. |
+| `Steps`, `Box` | A numbered loop with its outcomes; nested process and sandbox boxes. |
+| `Listing`, `Quote` | A directory as the repository lists it; a sentence quoted word for word. |
+| `Mark`, `Fact`, `Note` (from `@/components/ui`) | A number that points at its exhibit line; a number with its source in a note (when there is no line); a ruled aside. |
 
-Three more optional files sit next to an entry:
+Optional exports from `body.tsx`, registered in `bodies.tsx`:
 
-- `export const properties` from `body.tsx`: up to four label/value cells shown under the title.
-- `data.ts`: the numbers behind the entry's tables and charts, each with a comment saying which file in the source repository it was copied from.
-- `content/research/numbers.ts`: results worth finding by value in ⌘K. Add a list under the entry's slug; each needs the id of the section it appears in, and a source.
+- `properties`: up to four label/value lines for the card beside the title.
+- `card`: `{ source }` or `{ footnote }` printed under that card (where the facts come from, or why there is no link).
+- `intro`: something to read before the first section, shown under the abstract.
+- `jump`: ids of sections that get a link beside the abstract.
+
+Two more files:
+
+- `content/research/leads.tsx`: the one exhibit shown beside the entry on the research index (its headline result, or for notes its central design artefact).
+- `content/research/numbers.ts`: results worth finding by value in ⌘K. Each needs the id of the section it appears in and a source. Add `lit` (the id of its line in an exhibit) and ⌘K lands on that line and lights it.
 
 The words used for types and statuses are explained on the Research page from `content/research/labels.ts`.
 
-How the index grows: one or two entries are plain rows. From six entries a filter by type appears. Once entries span more than one year they are grouped under year headings. With zero entries the Research page shows one line of text, the Home section is left out, and the sidebar group collapses to a single link.
+How the index grows: every entry is a row with its lead exhibit. From six entries a filter by type appears. Once entries span more than one year, each year gets a heading. With zero entries the Research page says so in one line, the Home section is left out, and the sidebar group collapses to a single link.
 
 ## Add a role
 
