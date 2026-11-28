@@ -92,3 +92,51 @@ Home reads the last 8 months at build time (`lib/timeline.ts`).
 
 - `public/resume.pdf` — the resume (no phone number).
 - `public/portrait.jpg` — the About photo (466×520).
+
+## Research: writing an entry body
+
+Pieces live in `components/research` (import from `@/components/research`);
+`Noted`, `NoteRef`, `Dashes` and `TextLink` come from `@/components/ui`.
+
+A body is a list of sections. The headings are numbered and the table of
+contents (“On this page”) is built from the same list:
+
+```tsx
+export const Body = longform([
+  {
+    id: "method",                  // the #anchor
+    title: "Method",
+    body: (
+      <>
+        <p>Plain paragraphs. `code`, <strong>strong</strong>.<Cite id="a" /></p>
+        <Noted n={1} note={<>A sidenote. It follows the paragraph on small screens.</>}>
+          A paragraph with a note.<NoteRef n={1} />
+        </Noted>
+      </>
+    ),
+  },
+  { id: "sources", title: "Sources", body: <Sources items={[{ id: "a", title: "…", href: "…" }]} /> },
+]);
+```
+
+Each `body` is a fragment of block elements (no wrapper `<div>`): that is what
+gives them their spacing.
+
+| Piece | Use |
+|---|---|
+| `Noted` + `NoteRef` | Numbered sidenote: in the aside at ≥1024px, after the paragraph below that. Keep notes short, and not on consecutive paragraphs. |
+| `Cite` + `Sources` | Lettered sources (`a`, `b`…) listed at the end. Every number in an entry should reach one. |
+| `Figure n caption` | Numbered figure. `wide` spans the measure and the aside. |
+| `DataTable n caption head rows` | Numbered table; numbers are mono and right-aligned. `wide` as above. Put the columns that matter first: it scrolls sideways on phones. `<Miss>` marks a value that misses a stated bar (say so in the caption). |
+| `Code label` | Code block from a template string; `#` comments are quiet. |
+| `DatasetGrid`, `PairedBars`, `Steps`, `Boundaries` | The four figure kinds used so far: a one-cell-per-item grid, paired bars on one scale, a numbered sequence, and a host/sandbox diagram. All take data as props. |
+
+Do not put a sidenote on the paragraph next to a `wide` figure or table; they
+use the same space.
+
+### How the index grows
+
+`/research/` changes shape on its own (`components/research/ResearchIndex.tsx`):
+no entries → one sentence; 1–6 → a flat list; 7 or more → grouped by year with
+the year in the margin; a type filter appears once two types have two entries
+each. Home shows the latest two and drops the section at zero.
