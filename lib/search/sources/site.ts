@@ -20,7 +20,7 @@ export function siteItems(): SearchItem[] {
     { id: "page-contact", group: "Pages", title: "Contact", subtitle: site.email, href: "/about/#contact" },
     { id: "page-glossary", group: "Pages", title: "Glossary", subtitle: "Every term the margins define", href: "/glossary/", keywords: "appendix terms definitions" },
     { id: "page-numbers", group: "Pages", title: "Index of numbers", subtitle: "Every marked number, with its source", href: "/numbers/", keywords: "appendix receipts sources facts" },
-    { id: "page-activity", group: "Pages", title: "Commit timeline", subtitle: "Monthly commits, last 8 months", href: "/now/#activity", keywords: "github activity chart" },
+    { id: "page-activity", group: "Pages", title: "Commit timeline", subtitle: "Monthly commits, latest 8 months in the snapshot", href: "/now/#activity", keywords: "github activity chart" },
   ];
 
   const roles: SearchItem[] = experience.map((r) => ({

@@ -81,10 +81,8 @@ export default function About() {
         <SectionHeader id="working-on" title={title("working-on")} />
         <Prose>
           <p>
-            Through the Department of Visual Media I built and ran the backends behind BITS Pilani’s cultural and
-            technical fests from 2025 to 2026: registration, payments, QR entry, notifications and food ordering. I also work on the university’s
-            own systems, including the hostel allocation portal, the Student Welfare Division portal redesign, and
-            internal ERP and complaints workflows.
+            I work on the university’s own systems, including the hostel allocation portal, the Student Welfare
+            Division portal redesign, and internal ERP and complaints workflows.
           </p>
           <p>
             On my own time I build developer tools and agents I can measure:{" "}
@@ -95,6 +93,11 @@ export default function About() {
           <p>
             Since May 2026 I’ve also been one of nine CoSTAA members leading APOGEE ’27, where I head a 50-member
             product and design team.
+          </p>
+          <p>
+            Before that, from April 2025 to May 2026, I built and ran the backends behind BITS Pilani’s cultural and
+            technical fests through the Department of Visual Media: registration, payments, QR entry, notifications
+            and food ordering.
           </p>
         </Prose>
       </section>
@@ -108,7 +111,8 @@ export default function About() {
           </p>
           <p>
             That cuts both ways. When my own eval for semantic-cache showed that none of the three local embedding
-            models I tested met the bar, I wrote that down instead of quoting a hit rate. The{" "}
+            models I tested reached both zero false hits and at least 20% paraphrase recall on the held-out split, I
+            wrote that down instead of quoting a hit rate. The{" "}
             <TextLink href="/research/evaluating-semantic-caching/">study</TextLink> is in Research.
           </p>
           <p>

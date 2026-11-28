@@ -17,7 +17,7 @@ import {
 
 export const metadata = pageMetadata({
   title: "Now",
-  description: "What I’m working on at the moment, a dated log of what came before, and my commit timeline.",
+  description: "What I’m building right now, a dated log of what came before, and my commit timeline.",
   path: "/now/",
 });
 
@@ -56,7 +56,15 @@ export default async function Now() {
         opener
         eyebrow="Now"
         title="Right now I’m building developer tooling and evaluated AI agents, and leading APOGEE ’27."
-        lede="What I’m working on at the moment, then a dated record of what came before, and my commit timeline."
+        lede={
+          <>
+            <TextLink href="/projects/claude-tracker/">claude-tracker</TextLink> and{" "}
+            <TextLink href="/projects/semantic-cache/">semantic-cache</TextLink> are public, and the design of my
+            self-evolving agent harness is written up as{" "}
+            <TextLink href="/research/self-evolving-agent-harness/">working notes</TextLink>. Alongside them I ship
+            internal campus portals at BITS Pilani.
+          </>
+        }
         toc={nowSections}
       />
 
@@ -114,8 +122,8 @@ export default async function Now() {
           }
         >
           <p className="sec-note">
-            Monthly commits across my public, private, and organization repositories, refreshed weekly from GitHub’s
-            contributor stats. Private and org repositories are grouped by project theme instead of named.
+            Monthly commits across my public, private, and organization repositories, from GitHub’s contributor
+            stats. Private and org repositories are grouped by project theme instead of named.
           </p>
           <ActivityChart months={timeline.months} window={8} />
         </Spread>
