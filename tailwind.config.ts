@@ -8,12 +8,8 @@ const config: Config = {
   ],
   theme: {
     extend: {
-      colors: {
-        accent: "#3b82f6",
-        "accent-light": "#eff6ff",
-      },
       fontFamily: {
-        sans: ["var(--font-open-sans)", "ui-sans-serif", "system-ui", "sans-serif"],
+        sans: ["var(--font-grotesk)", "Helvetica Neue", "Helvetica", "Arial", "sans-serif"],
       },
     },
   },

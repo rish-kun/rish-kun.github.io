@@ -1,36 +1,51 @@
-import type { Metadata } from "next";
-import { Open_Sans } from "next/font/google";
-import Navbar from "@/components/Navbar";
+import type { Metadata, Viewport } from "next";
+import { Inter_Tight, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 
-const openSans = Open_Sans({
+/*
+ * One family, used the Swiss way: size, weight and position do the work.
+ * Inter Tight is the closest open neo-grotesk to the Helvetica/Akzidenz
+ * tradition at display sizes. Plex Mono appears only for code identifiers.
+ */
+const grotesk = Inter_Tight({
   subsets: ["latin"],
-  variable: "--font-open-sans",
+  variable: "--font-grotesk",
+  display: "swap",
+});
+const mono = IBM_Plex_Mono({
+  subsets: ["latin"],
+  weight: ["400"],
+  variable: "--font-mono",
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Rishit — CS Student",
+  title: "Rishit Verma — Backend, Infrastructure & AI Agents",
   description:
-    "Portfolio of Rishit — CS Student working on Backend, DevOps, and ML/Agentic systems.",
+    "Computer science student at BITS Pilani (2024–2028). I build backends, the infrastructure they run on, and AI agents with guardrails and evals.",
   openGraph: {
-    title: "Rishit — CS Student",
-    description: "Backend · DevOps · ML",
+    title: "Rishit Verma",
+    description: "Backend, infrastructure, and AI agents with guardrails and evals.",
     type: "website",
   },
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f4f3ef" },
+    { media: "(prefers-color-scheme: dark)", color: "#0e0e0d" },
+  ],
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={openSans.variable}>
-      <body className="bg-[#faf8f4] text-neutral-900 font-sans antialiased">
-        <Navbar />
-        {children}
-      </body>
+    <html lang="en" className={`${grotesk.variable} ${mono.variable}`} suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }}
+        />
+      </head>
+      <body>{children}</body>
     </html>
   );
 }
