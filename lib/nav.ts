@@ -17,24 +17,26 @@ export interface NavGroup {
   items: NavItem[];
 }
 
-/** How many research entries the sidebar lists before "All entries" is the only way in. */
+/** How many research entries the sidebar lists before the index is the only way in. */
 const RESEARCH_IN_NAV = 5;
 
 /**
- * The sidebar, built from the content files. Pinned projects and the
- * newest research entries appear on their own; a group with nothing in it
- * collapses to its single link.
+ * The sidebar, built from the content files, in groups set apart by space
+ * rather than headings. Every top-level row is a real destination
+ * (Overview, Now, Projects, Research, About me); pinned
+ * projects and the newest research entries sit under their index. The
+ * sections of the page you are on are added by the sidebar itself, from
+ * lib/sections.
  */
 export function buildNav(): NavGroup[] {
   return [
     {
       items: [
-        { label: "Home", href: "/" },
+        { label: "Overview", href: "/" },
         { label: "Now", href: "/now/" },
       ],
     },
     {
-      title: "Work",
       items: [
         {
           label: "Projects",
@@ -45,12 +47,12 @@ export function buildNav(): NavGroup[] {
       ],
     },
     {
-      title: "Research",
       items: [
         {
-          label: "All entries",
+          label: "Research",
           href: "/research/",
           count: research.length || undefined,
+          // The full titles stay on the pages; `navTitle` is a sidebar-only short form.
           children: research
             .slice(0, RESEARCH_IN_NAV)
             .map((e) => ({ label: e.navTitle ?? e.title, href: researchHref(e.slug) })),
@@ -58,21 +60,20 @@ export function buildNav(): NavGroup[] {
       ],
     },
     {
-      title: "About",
+      // Email and the resume are also in the top bar on every page, so Contact needs no row of its own.
       items: [
         { label: "About me", href: "/about/" },
         { label: "Experience", href: "/about/#experience" },
-        { label: "Contact", href: "/about/#contact" },
         { label: "Resume", href: site.resume, ext: "PDF ↗" },
       ],
     },
   ];
 }
 
-/** Path → title, for the breadcrumb in the top bar. */
+/** Path → title, shown after the address in the top bar. */
 export function routeTitles(): Record<string, string> {
   const titles: Record<string, string> = {
-    "/": "Home",
+    "/": "Overview",
     "/now/": "Now",
     "/projects/": "Projects",
     "/research/": "Research",

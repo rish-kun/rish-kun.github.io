@@ -9,18 +9,27 @@ export interface TocItem {
   level?: 2 | 3;
 }
 
-/** Scroll-spied table of contents for the right rail. */
-export function OnThisPage({ items }: { items: TocItem[] }) {
-  const [active, setActive] = useState<string | null>(items[0]?.id ?? null);
+/**
+ * Which of these headings the reader is in. The sidebar uses it to mark
+ * the current section under the current page.
+ */
+export function useActiveSection(ids: string[]): string | null {
+  const key = ids.join("|");
+  const [active, setActive] = useState<string | null>(null);
 
   useEffect(() => {
-    const els = items.map((i) => document.getElementById(i.id)).filter((el): el is HTMLElement => !!el);
-    if (!els.length) return;
+    const list = key ? key.split("|") : [];
+    const els = list.map((id) => document.getElementById(id)).filter((el): el is HTMLElement => !!el);
+    if (!els.length) {
+      setActive(null);
+      return;
+    }
     let frame = 0;
     const update = () => {
       frame = 0;
-      const line = 96;
-      let current = els[0].id;
+      const line = 120;
+      // Above the first heading (the page header), no section is current.
+      let current: string | null = null;
       for (const el of els) {
         if (el.getBoundingClientRect().top - line <= 0) current = el.id;
       }
@@ -38,25 +47,15 @@ export function OnThisPage({ items }: { items: TocItem[] }) {
       window.removeEventListener("resize", onScroll);
       if (frame) cancelAnimationFrame(frame);
     };
-  }, [items]);
+  }, [key]);
 
-  return (
-    <nav aria-label="On this page">
-      <h2>On this page</h2>
-      <ol className="toc">
-        {items.map((i) => (
-          <li key={i.id} className={i.level === 3 ? "lvl-3" : undefined}>
-            <a href={`#${i.id}`} aria-current={active === i.id ? "true" : undefined}>
-              {i.title}
-            </a>
-          </li>
-        ))}
-      </ol>
-    </nav>
-  );
+  return active;
 }
 
-/** The same list as a collapsible block, shown under 1181px. */
+/**
+ * "On this page" as a collapsible block, for widths where the sidebar (and
+ * its section list) is in the drawer. Hidden from 1181px up.
+ */
 export function TocMobile({ items }: { items: TocItem[] }) {
   return (
     <details className="toc-m">

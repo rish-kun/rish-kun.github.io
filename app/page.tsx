@@ -1,26 +1,36 @@
+import Link from "next/link";
 import { experience, formatRange } from "@/content/experience";
 import { standing } from "@/content/now";
-import { featuredProjects, projectHref, projects } from "@/content/projects";
+import { featuredProjects, flagshipProjects, projectHref, projects } from "@/content/projects";
 import { formatEntryDate, research, researchHref, statusLabel, typeLabel } from "@/content/research";
 import { site, mailto } from "@/content/site";
+import { getTimeline, lastMonths } from "@/lib/timeline";
+import { getExtra } from "@/components/projects/extras";
+import {
+  CommitsExhibit,
+  ContactExhibit,
+  HeldOutExhibit,
+  IngestExhibit,
+  ProjectReceipts,
+  RolesExhibit,
+  ScanExhibit,
+} from "@/components/exhibits";
 import {
   ButtonLink,
   ContactPanel,
-  Fact,
   Kind,
   Log,
   LogRow,
-  MetricStrip,
-  Page,
+  Mark,
   Row,
   Rows,
   SectionHeader,
+  Split,
   StatusBadge,
   Table,
   Tags,
   TextLink,
   type BadgeTone,
-  type TocItem,
 } from "@/components/ui";
 
 const statusTone: Record<string, BadgeTone> = {
@@ -30,38 +40,36 @@ const statusTone: Record<string, BadgeTone> = {
   archived: "neutral",
 };
 
-export default function Home() {
+/** Which line of the first-screen exhibits backs each flagship's lead number. */
+const leadLine: Record<string, string> = {
+  "claude-tracker": "ct-nofield",
+  "semantic-cache": "sc-scan",
+};
+
+export default async function Home() {
+  const timeline = await getTimeline();
+  const months = lastMonths(timeline, 8);
   const latest = research.slice(0, 3);
   const snapshot = experience.filter((r) => r.snapshot);
 
-  const toc: TocItem[] = [
-    { id: "work", title: "Selected work" },
-    { id: "now", title: "Now" },
-    ...(latest.length ? [{ id: "research", title: "Latest research" }] : []),
-    { id: "experience", title: "Experience" },
-    { id: "contact", title: "Contact" },
-  ];
-
   return (
-    <Page
-      toc={toc}
-      facts={{
-        title: "At a glance",
-        items: [
-          { label: "Works on", value: "Backend, infrastructure, AI agents" },
-          { label: "Writes", value: "C++, Python, TypeScript, Go, Rust, Swift" },
-          { label: "Studying", value: "B.E. Computer Science, BITS Pilani, 2024–2028" },
-          { label: "Email", value: <TextLink href={mailto}>Say hello</TextLink> },
-          {
-            label: "Elsewhere",
-            value: <TextLink href={site.github.href}>github.com/{site.github.handle}</TextLink>,
-          },
-        ],
-      }}
-    >
-      <header>
+    <>
+      {/* First screen: who I am, how to reach me, and the two projects to open first, with their evidence. */}
+      <Split
+        as="header"
+        paneLabel="the two projects I point people at first"
+        pane={
+          <>
+            <p className="pane-note">
+              I like systems I can check. Here, what I say is on paper and what backs it is in ink, with its source.
+            </p>
+            <IngestExhibit />
+            <ScanExhibit />
+          </>
+        }
+      >
         <div className="hello">
-          <img src="/img/rishit-avatar.jpg" alt="Rishit, smiling, outdoors in the sun" width={56} height={56} />
+          <img src="/img/rishit-avatar.jpg" alt="Rishit, smiling, outdoors in the sun" width={48} height={48} />
           <div>
             <b>Hi, I’m {site.name}.</b>
             <p className="eyebrow">{site.school}</p>
@@ -77,65 +85,107 @@ export default function Home() {
           <TextLink href="/projects/agent-harness/">self-evolving agent harness</TextLink>, exploring agentic
           engineering and MLOps, and leading APOGEE ’27 as a CoSTAAn.
         </p>
-        <p className="aside-note">
-          I like systems I can check, so this site is laid out like a reference: <kbd>⌘K</kbd> finds anything, and a
-          dotted underline, like{" "}
-          <Fact source="semantic-cache · README.md, “Vector search performance”">~10.9 ms</Fact>, shows where a
-          number comes from.
-        </p>
 
         <div className="cta">
-          <ButtonLink href="/projects/" variant="primary" arrow>
-            View projects
+          <ButtonLink href={site.resume} variant="primary">
+            Resume (PDF)
           </ButtonLink>
-          <ButtonLink href={site.resume}>Resume (PDF)</ButtonLink>
+          <ButtonLink href={mailto}>Email me</ButtonLink>
           <span className="txt">
-            <TextLink href={mailto}>Email</TextLink>
             <TextLink href={site.github.href}>GitHub</TextLink>
             <TextLink href={site.linkedin.href}>LinkedIn</TextLink>
           </span>
         </div>
         {site.availability && <p className="sec-note">{site.availability}</p>}
 
-        <div className="built-for">
-          <span id="built-for">Built for</span>
-          <ul aria-labelledby="built-for">
-            {site.builtFor.map((place) => (
-              <li key={place}>{place}</li>
-            ))}
-          </ul>
+        <div className="start">
+          <p className="start-label">
+            <span id="start-here">Start here</span>
+            <Link href="/projects/">
+              All {projects.length} projects <span aria-hidden="true">→</span>
+            </Link>
+          </p>
+          <div role="list" aria-labelledby="start-here">
+            {flagshipProjects.map((p) => {
+              const lead = p.metrics[0];
+              return (
+                <article className="start-row" role="listitem" key={p.slug}>
+                  <h2>
+                    <Link href={projectHref(p.slug)}>{p.name}</Link>
+                    {p.command && <span className="cmd">{p.command}</span>}
+                  </h2>
+                  <p>
+                    {p.short}
+                    {lead && (
+                      <>
+                        {" "}
+                        {leadLine[p.slug] ? <Mark to={leadLine[p.slug]}>{lead.value}</Mark> : <b>{lead.value}</b>}{" "}
+                        {lead.label}.
+                      </>
+                    )}
+                  </p>
+                  <span className="go" aria-hidden="true">
+                    →
+                  </span>
+                </article>
+              );
+            })}
+          </div>
         </div>
-      </header>
+      </Split>
 
-      <section aria-labelledby="work">
-        <SectionHeader
-          id="work"
-          title="Selected work"
-          more={{ label: `All ${projects.length} projects`, href: "/projects/" }}
-        />
-        <Rows label="Selected work">
-          {featuredProjects.map((p) => (
-            <Row
-              key={p.slug}
-              href={projectHref(p.slug)}
-              title={p.name}
-              summary={p.summary}
-              aside={
-                <>
-                  {p.command && <span className="cmd">{p.command}</span>}
-                  <span className="cmd">{p.year}</span>
-                  {p.visibility === "private" && <StatusBadge tone="ring">Private</StatusBadge>}
-                </>
-              }
-            >
-              <MetricStrip items={p.metrics} />
+      {featuredProjects.map((p, i) => {
+        const flow = getExtra(p.slug)?.flow;
+        const when = getExtra(p.slug)?.when ?? p.year;
+        return (
+          <Split
+            key={p.slug}
+            labelledBy={i === 0 ? "work" : `work-${p.slug}`}
+            paneLabel={p.name}
+            tight={i > 0}
+            pane={<ProjectReceipts project={p} />}
+          >
+            {i === 0 && (
+              <SectionHeader
+                id="work"
+                title="Selected work"
+                more={{ label: `All ${projects.length} projects`, href: "/projects/" }}
+              />
+            )}
+            <article className="proj">
+              <div className="proj-top">
+                <h3 id={`work-${p.slug}`}>
+                  <Link href={projectHref(p.slug)}>{p.name}</Link>
+                </h3>
+                {p.command && <span className="cmd">{p.command}</span>}
+                <span className="cmd">{when}</span>
+                {p.visibility === "private" && <StatusBadge tone="ring">Private</StatusBadge>}
+              </div>
+              <p>{p.summary}</p>
+              {flow && (
+                <p className="flow" aria-label="How it flows">
+                  {flow.map((step) => (
+                    <span key={step}>{step}</span>
+                  ))}
+                </p>
+              )}
               <Tags items={p.stack} label="Stack" />
-            </Row>
-          ))}
-        </Rows>
-      </section>
+              <div className="row-links">
+                <Link className="lnk" href={projectHref(p.slug)}>
+                  Read the project <span aria-hidden="true">→</span>
+                </Link>
+                {p.links.map((l) => (
+                  <TextLink key={l.href} href={l.href}>
+                    {l.label}
+                  </TextLink>
+                ))}
+              </div>
+            </article>
+          </Split>
+        );
+      })}
 
-      <section aria-labelledby="now">
+      <Split labelledBy="now" paneLabel="commits per month" pane={<CommitsExhibit timeline={timeline} months={months} />}>
         <SectionHeader id="now" title="Now" more={{ label: "Full log", href: "/now/" }} />
         <Log label="What I’m doing now">
           {standing.map((row) => (
@@ -153,10 +203,10 @@ export default function Home() {
             </LogRow>
           ))}
         </Log>
-      </section>
+      </Split>
 
       {latest.length > 0 && (
-        <section aria-labelledby="research">
+        <Split labelledBy="research" paneLabel="held-out results" pane={<HeldOutExhibit />}>
           <SectionHeader id="research" title="Latest research" more={{ label: "Research index", href: "/research/" }} />
           <Rows label="Latest research">
             {latest.map((e) => (
@@ -175,10 +225,10 @@ export default function Home() {
               />
             ))}
           </Rows>
-        </section>
+        </Split>
       )}
 
-      <section aria-labelledby="experience">
+      <Split labelledBy="experience" paneLabel="numbers by role" pane={<RolesExhibit />}>
         <SectionHeader id="experience" title="Experience" more={{ label: "Full history", href: "/about/#experience" }} />
         <Table stack label="Experience">
           <thead>
@@ -203,12 +253,12 @@ export default function Home() {
             ))}
           </tbody>
         </Table>
-      </section>
+      </Split>
 
-      <section aria-labelledby="contact">
+      <Split labelledBy="contact" paneLabel="contact" pane={<ContactExhibit />}>
         <SectionHeader id="contact" title="Contact" />
         <ContactPanel />
-      </section>
-    </Page>
+      </Split>
+    </>
   );
 }

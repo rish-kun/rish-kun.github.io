@@ -4,7 +4,9 @@ import type { Config } from "tailwindcss";
  * Tailwind is here for one-off layout utilities. Every colour, radius and
  * font maps to a CSS variable defined in app/globals.css, so utilities stay
  * on the design system in both themes: `text-ink-2`, `bg-subtle`,
- * `border-line`, `rounded-l`, `font-mono`.
+ * `border-line`, `rounded-l`, `font-mono`. Inside the pane the same
+ * utilities resolve to the pane palette, because `.pane` re-points the
+ * variables.
  */
 const config: Config = {
   content: ["./components/**/*.{ts,tsx}", "./app/**/*.{ts,tsx}", "./content/**/*.{ts,tsx}"],
@@ -49,7 +51,8 @@ const config: Config = {
         s9: "96px",
       },
       screens: {
-        md: "881px",
+        // md: paper and pane sit side by side. lg: the sidebar is on screen too.
+        md: "941px",
         lg: "1181px",
       },
     },

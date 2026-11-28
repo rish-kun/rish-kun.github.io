@@ -1,16 +1,20 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { highlight, searchIndex } from "@/lib/search/match";
 import type { SearchItem } from "@/lib/search/types";
 import { setTheme } from "@/lib/theme";
-import { SearchIcon } from "@/components/ui/Icons";
+import { CloseIcon, SearchIcon } from "@/components/ui/Icons";
+import type { IndexStatus } from "./PaletteProvider";
 
 interface Props {
   open: boolean;
   onClose: () => void;
   index: SearchItem[] | null;
+  status: IndexStatus;
+  onRetry: () => void;
   initialQuery: string;
 }
 
@@ -25,9 +29,10 @@ function Marked({ text, query }: { text: string; query: string }) {
 /**
  * The ⌘K dialog. A native <dialog> gives the focus trap, Esc and the top
  * layer; the list follows the ARIA combobox pattern, so focus stays in the
- * input while the arrows move the selection.
+ * input while the arrows move the selection. Loaded on demand by
+ * PaletteProvider.
  */
-export function CommandPalette({ open, onClose, index, initialQuery }: Props) {
+export function CommandPalette({ open, onClose, index, status, onRetry, initialQuery }: Props) {
   const router = useRouter();
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -62,11 +67,14 @@ export function CommandPalette({ open, onClose, index, initialQuery }: Props) {
   const run = (item: SearchItem) => {
     if (item.action === "copy-email") {
       const email = item.subtitle ?? "";
-      void navigator.clipboard
-        ?.writeText(email)
-        .then(() => setNotice("Copied to the clipboard"))
-        .catch(() => setNotice(email));
-      window.setTimeout(onClose, 900);
+      const done = () => {
+        setNotice("Copied to the clipboard");
+        window.setTimeout(onClose, 1100);
+      };
+      // If the clipboard is blocked, leave the address on screen, where it can be selected.
+      const failed = () => setNotice(email);
+      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(email).then(done, failed);
+      else failed();
       return;
     }
     if (item.action?.startsWith("theme-")) {
@@ -83,6 +91,7 @@ export function CommandPalette({ open, onClose, index, initialQuery }: Props) {
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    // Home, End and the left/right arrows are left alone: they move the caret in the field.
     const last = flat.length - 1;
     if (e.key === "ArrowDown") {
       e.preventDefault();
@@ -90,17 +99,14 @@ export function CommandPalette({ open, onClose, index, initialQuery }: Props) {
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
       setSelected((s) => (s <= 0 ? last : s - 1));
-    } else if (e.key === "Home" && flat.length) {
-      e.preventDefault();
-      setSelected(0);
-    } else if (e.key === "End" && flat.length) {
-      e.preventDefault();
-      setSelected(last);
     } else if (e.key === "Enter" && active) {
       e.preventDefault();
       run(active);
     }
   };
+
+  const failed = !index && status === "error";
+  const loading = !index && !failed;
 
   return (
     <dialog
@@ -121,6 +127,7 @@ export function CommandPalette({ open, onClose, index, initialQuery }: Props) {
           onChange={(e) => {
             setQuery(e.target.value);
             setSelected(0);
+            setNotice(null);
           }}
           onKeyDown={onKeyDown}
           placeholder="Search projects, research, numbers…"
@@ -135,13 +142,40 @@ export function CommandPalette({ open, onClose, index, initialQuery }: Props) {
           spellCheck={false}
           enterKeyHint="go"
         />
-        <kbd aria-hidden="true">esc</kbd>
+        <button type="button" className="kp-close" onClick={onClose} aria-label="Close search">
+          <span className="kp-esc" aria-hidden="true">
+            esc
+          </span>
+          <CloseIcon />
+        </button>
       </div>
 
       <div className="kp-list" id="kp-list" role="listbox" aria-label="Results" ref={list}>
-        {!index && <p className="kp-empty">Loading the index…</p>}
+        {loading && (
+          <div className="kp-empty" role="status">
+            <p>Loading the index…</p>
+          </div>
+        )}
+        {failed && (
+          <div className="kp-empty" role="alert">
+            <p>The search index didn’t load. The pages are all still there.</p>
+            <div className="kp-links">
+              <button type="button" className="btn btn-primary btn-sm" onClick={onRetry}>
+                Try again
+              </button>
+              <Link className="btn btn-sm" href="/projects/" onClick={onClose}>
+                Projects
+              </Link>
+              <Link className="btn btn-sm" href="/research/" onClick={onClose}>
+                Research
+              </Link>
+            </div>
+          </div>
+        )}
         {index && flat.length === 0 && (
-          <p className="kp-empty">Nothing matches “{query}”. Try a project name, a tool, or a number.</p>
+          <div className="kp-empty" role="status">
+            <p>Nothing matches “{query}”. Try a project name, a tool, or a number.</p>
+          </div>
         )}
         {groups.map((g) => (
           <div key={g.group} role="group" aria-label={g.group}>
@@ -179,14 +213,16 @@ export function CommandPalette({ open, onClose, index, initialQuery }: Props) {
       </div>
 
       <div className="kp-f">
-        <span>
+        <span className="kp-keys" aria-hidden="true">
           <kbd>↑</kbd>
           <kbd>↓</kbd> move
         </span>
-        <span>
+        <span className="kp-keys" aria-hidden="true">
           <kbd>↵</kbd> open
         </span>
-        <span role="status">{notice ?? (index ? `${index.length} entries, indexed at build` : "")}</span>
+        <span role="status" data-strong={notice ? "true" : undefined}>
+          {notice ?? (index ? `${index.length} entries, indexed at build` : "")}
+        </span>
       </div>
     </dialog>
   );

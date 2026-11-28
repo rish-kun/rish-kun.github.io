@@ -1,48 +1,42 @@
 import type { ReactNode } from "react";
-import { OnThisPage, TocMobile, type TocItem } from "./OnThisPage";
+import { Exhibit, ExBody, Fields } from "./Exhibit";
+import { TocMobile, type TocItem } from "./OnThisPage";
+import { Split } from "./Split";
 
 interface PageProps {
   children: ReactNode;
-  /** Sections for "On this page". Ids must match the headings. */
+  /** Kept for older pages. Sections now come from lib/sections and show in the sidebar. */
   toc?: TocItem[];
-  /** Label/value pairs under the table of contents. */
+  /** Label/value pairs, shown as one exhibit in the pane. */
   facts?: { title: string; items: { label: string; value: ReactNode }[] };
-  /** Anything else for the right rail. */
+  /** Anything else for the pane. */
   rail?: ReactNode;
 }
 
 /**
- * The page template: a 680px content column and a 192px right rail. Every
- * page uses it. The rail hides under 1181px; pass `toc` to <PageHeader> as
- * well when a page is long enough to want the collapsible list on phones.
+ * A whole page as ONE row: everything on paper, a short card of facts in
+ * the pane. It keeps pages written for the old column-and-rail template
+ * working. New pages should be a stack of <Split> rows instead, so each
+ * section brings its own exhibit.
  */
-export function Page({ children, toc, facts, rail }: PageProps) {
-  const hasRail = (toc && toc.length > 0) || facts || rail;
+export function Page({ children, facts, rail }: PageProps) {
+  const pane =
+    facts || rail ? (
+      <>
+        {facts && (
+          <Exhibit title={facts.title}>
+            <ExBody>
+              <Fields kind="prose" items={facts.items.map((f) => ({ name: f.label, value: f.value }))} />
+            </ExBody>
+          </Exhibit>
+        )}
+        {rail}
+      </>
+    ) : undefined;
   return (
-    <div className="page">
+    <Split as="div" pane={pane}>
       <div className="page-body">{children}</div>
-      {hasRail && (
-        <aside className="rail" aria-label="Page details">
-          <div className="rail-inner">
-            {toc && toc.length > 0 && <OnThisPage items={toc} />}
-            {facts && (
-              <>
-                <h2>{facts.title}</h2>
-                <dl className="facts">
-                  {facts.items.map((f) => (
-                    <div key={f.label}>
-                      <dt>{f.label}</dt>
-                      <dd>{f.value}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </>
-            )}
-            {rail}
-          </div>
-        </aside>
-      )}
-    </div>
+    </Split>
   );
 }
 
@@ -51,7 +45,7 @@ interface PageHeaderProps {
   /** Small line above the title. */
   eyebrow?: ReactNode;
   lede?: ReactNode;
-  /** Renders the collapsible "On this page" under the header on narrow screens. */
+  /** Renders the collapsible "On this page" under the header where the sidebar is a drawer. */
   toc?: TocItem[];
   children?: ReactNode;
 }

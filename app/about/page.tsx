@@ -1,21 +1,26 @@
 import { education, outside, skills } from "@/content/about";
 import { experience, formatRange } from "@/content/experience";
+import { getProject, projectHref } from "@/content/projects";
 import { site, mailto } from "@/content/site";
 import { pageMetadata } from "@/lib/metadata";
+import { aboutSections } from "@/lib/sections/site";
+import { ContactExhibit, HeldOutExhibit, ResumeExhibit, RoleExhibit } from "@/components/exhibits";
 import {
   ButtonLink,
   ContactPanel,
-  Log,
-  LogRow,
-  Page,
+  ExBody,
+  Exhibit,
+  Fields,
+  Mark,
   PageHeader,
   Prose,
   SectionHeader,
+  SmartLink,
+  Split,
   Table,
   Tags,
   TextLink,
   TocMobile,
-  type TocItem,
 } from "@/components/ui";
 
 export const metadata = pageMetadata({
@@ -25,32 +30,39 @@ export const metadata = pageMetadata({
   path: "/about/",
 });
 
-const toc: TocItem[] = [
-  { id: "working-on", title: "What I’m working on" },
-  { id: "how-i-work", title: "How I work" },
-  { id: "experience", title: "Experience" },
-  { id: "skills", title: "Skills" },
-  { id: "education", title: "Education" },
-  { id: "resume", title: "Resume" },
-  { id: "background", title: "Background" },
-  { id: "contact", title: "Contact" },
-];
+/** The projects the first section names, in the order it names them. */
+const NAMED = ["university-admin-systems", "claude-tracker", "semantic-cache", "agent-harness", "bits-fest-backend"];
 
 export default function About() {
+  const named = NAMED.map((slug) => getProject(slug)).filter((p) => !!p);
+
   return (
-    <Page
-      toc={toc}
-      facts={{
-        title: "In short",
-        items: [
-          { label: "Focus", value: "Backend, infrastructure, AI agents" },
-          { label: "Degree", value: "B.E. Computer Science, BITS Pilani, 2024–2028" },
-          { label: "Based in", value: "Pilani, India" },
-          { label: "Resume", value: <TextLink href={site.resume}>One page, PDF</TextLink> },
-        ],
-      }}
-    >
-      <div className="about-top">
+    <>
+      <Split
+        as="header"
+        paneLabel="me, in short"
+        pane={
+          <figure className="portrait">
+            <div className="portrait-in">
+              <img
+                src="/img/rishit-portrait.jpg"
+                alt="Rishit in sunglasses and a navy and white pullover, smiling, with a fort wall and scrubland behind him"
+                width={704}
+                height={800}
+              />
+              <Fields
+                kind="prose"
+                label="In short"
+                items={[
+                  { name: "focus", value: "Backend, infrastructure, AI agents" },
+                  { name: "degree", value: "B.E. Computer Science", note: "BITS Pilani, 2024–2028" },
+                  { name: "based in", value: "Pilani, India" },
+                ]}
+              />
+            </div>
+          </figure>
+        }
+      >
         <PageHeader
           eyebrow={
             <>
@@ -75,25 +87,36 @@ export default function About() {
             </ButtonLink>
             <ButtonLink href={mailto}>Email me</ButtonLink>
             <span className="txt">
+              <TextLink href="#experience">Experience</TextLink>
               <TextLink href={site.github.href}>GitHub</TextLink>
               <TextLink href={site.linkedin.href}>LinkedIn</TextLink>
             </span>
           </div>
         </PageHeader>
-        <figure className="portrait">
-          <img
-            src="/img/rishit-portrait.jpg"
-            alt="Rishit in sunglasses and a navy and white pullover, smiling, with a fort wall and scrubland behind him"
-            width={704}
-            height={800}
-          />
-        </figure>
-      </div>
-      <TocMobile items={toc} />
+        <TocMobile items={aboutSections} />
+      </Split>
 
-      <section aria-labelledby="working-on">
+      <Split
+        labelledBy="working-on"
+        paneLabel="the projects named here"
+        pane={
+          <Exhibit title="projects" href="/projects/" note="named in this section">
+            <ExBody>
+              <Fields
+                kind="prose"
+                label="Projects named in this section"
+                items={named.map((p) => ({
+                  name: p.visibility === "private" ? "private" : "public",
+                  value: <SmartLink href={projectHref(p.slug)}>{p.name}</SmartLink>,
+                  note: p.short,
+                }))}
+              />
+            </ExBody>
+          </Exhibit>
+        }
+      >
         <SectionHeader id="working-on" title="What I’m working on" />
-        <Prose className="mt-s4">
+        <Prose>
           <p>
             I work on the university’s own systems, including the hostel allocation portal, the Student Welfare
             Division portal redesign, and internal ERP and complaints workflows.
@@ -114,20 +137,20 @@ export default function About() {
             and food ordering.
           </p>
         </Prose>
-      </section>
+      </Split>
 
-      <section aria-labelledby="how-i-work">
+      <Split labelledBy="how-i-work" paneLabel="the eval result I wrote down" pane={<HeldOutExhibit quote />}>
         <SectionHeader id="how-i-work" title="How I work" />
-        <Prose className="mt-s4">
+        <Prose>
           <p>
             I prefer systems you can verify from code and tests: explicit memory and cost budgets, checksummed
             persistence, reproducible benchmarks, and hard-negative eval sets rather than unmeasured claims.
           </p>
           <p>
-            That cuts both ways. When my own eval for semantic-cache showed that none of the three local embedding
-            models I tested reached both zero false hits and at least 20% paraphrase recall on the held-out split, I
-            wrote that down instead of quoting a hit rate. The{" "}
-            <TextLink href="/research/evaluating-semantic-caching/">study</TextLink> is in Research.
+            That cuts both ways. When my own eval for semantic-cache showed that{" "}
+            <Mark to="ev-verdict">none of the three</Mark> local embedding models I tested reached both zero false
+            hits and at least 20% paraphrase recall on the held-out split, I wrote that down instead of quoting a hit
+            rate. The <TextLink href="/research/evaluating-semantic-caching/">study</TextLink> is in Research.
           </p>
           <p>
             I constrain AI agents with deterministic rules and offline evals. In DealProof, fixed policy rules make the
@@ -135,28 +158,33 @@ export default function About() {
             stays if it beats measured noise.
           </p>
         </Prose>
-      </section>
+      </Split>
 
-      <section aria-labelledby="experience">
-        <SectionHeader id="experience" title="Experience" />
-        <Log wide label="Experience">
-          {experience.map((r) => (
-            <LogRow key={r.id} id={`exp-${r.id}`} when={formatRange(r.start, r.end)}>
-              <h3>
-                {r.title} <span>· {r.org}</span>
-              </h3>
-              <p className="ctx">{r.context}</p>
-              <ul className="bullets">
-                {r.bullets.map((b) => (
-                  <li key={b}>{b}</li>
-                ))}
-              </ul>
-            </LogRow>
-          ))}
-        </Log>
-      </section>
+      {experience.map((r, i) => (
+        <Split
+          key={r.id}
+          labelledBy={i === 0 ? "experience" : `exp-${r.id}`}
+          paneLabel={r.title}
+          tight={i > 0}
+          pane={<RoleExhibit role={r} />}
+        >
+          {i === 0 && <SectionHeader id="experience" title="Experience" />}
+          <article className="role" id={`exp-${r.id}`} style={i === 0 ? { marginTop: 20 } : undefined}>
+            <span className="when">{formatRange(r.start, r.end)}</span>
+            <h3>
+              {r.title} <span>· {r.org}</span>
+            </h3>
+            <p className="ctx">{r.context}</p>
+            <ul className="bullets">
+              {r.bullets.map((b) => (
+                <li key={b}>{b}</li>
+              ))}
+            </ul>
+          </article>
+        </Split>
+      ))}
 
-      <section aria-labelledby="skills">
+      <Split labelledBy="skills" paneLabel="my resume" pane={<ResumeExhibit />}>
         <SectionHeader
           id="skills"
           title="Skills"
@@ -180,49 +208,36 @@ export default function About() {
             ))}
           </tbody>
         </Table>
-      </section>
 
-      <section aria-labelledby="education">
-        <SectionHeader id="education" title="Education" />
-        <Table stack label="Education">
-          <thead className="sr-only">
-            <tr>
-              <th scope="col">School</th>
-              <th scope="col">Course and place</th>
-              <th scope="col">Years</th>
-            </tr>
-          </thead>
-          <tbody>
-            {education.map((e) => (
-              <tr key={e.school}>
-                <th scope="row">{e.school}</th>
-                <td>
-                  {e.detail}
-                  <small>{e.place}</small>
-                </td>
-                <td className="r">{e.years}</td>
+        <div className="section">
+          <SectionHeader id="education" title="Education" />
+          <Table stack label="Education">
+            <thead className="sr-only">
+              <tr>
+                <th scope="col">School</th>
+                <th scope="col">Course and place</th>
+                <th scope="col">Years</th>
               </tr>
-            ))}
-          </tbody>
-        </Table>
-      </section>
-
-      <section aria-labelledby="resume">
-        <SectionHeader id="resume" title="Resume" />
-        <div className="download">
-          <p>
-            <b>Rishit Verma, resume</b>
-            One page, PDF. The same facts as this site, in the order a recruiter expects.
-          </p>
-          <ButtonLink href={site.resume}>
-            Open PDF <span aria-hidden="true">↓</span>
-          </ButtonLink>
+            </thead>
+            <tbody>
+              {education.map((e) => (
+                <tr key={e.school}>
+                  <th scope="row">{e.school}</th>
+                  <td>
+                    {e.detail}
+                    <small>{e.place}</small>
+                  </td>
+                  <td className="r">{e.years}</td>
+                </tr>
+              ))}
+            </tbody>
+          </Table>
         </div>
-      </section>
+      </Split>
 
-      <section aria-labelledby="background">
+      <Split labelledBy="background" paneLabel="contact" pane={<ContactExhibit />}>
         <SectionHeader id="background" title="Background" />
-        <Prose className="mt-s4">
+        <Prose>
           <p>
             I grew up in Tokyo and finished school there in 2024, at the India International School in Japan. That
             year I moved to Pilani to start a B.E. in computer science at BITS.
@@ -233,12 +248,12 @@ export default function About() {
           </p>
         </Prose>
         <Tags items={outside} label="Outside tech" />
-      </section>
 
-      <section aria-labelledby="contact">
-        <SectionHeader id="contact" title="Contact" />
-        <ContactPanel />
-      </section>
-    </Page>
+        <div className="section">
+          <SectionHeader id="contact" title="Contact" />
+          <ContactPanel />
+        </div>
+      </Split>
+    </>
   );
 }

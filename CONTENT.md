@@ -135,6 +135,16 @@ Edit `content/now.ts`. `standing` is what I'm doing at the moment (Home and the 
 
 The index is built from the content files by `lib/search/` and written to `/search-index.json`. New projects, research entries, roles and metrics are indexed with no extra work. To index something else, return `SearchItem`s for it from a file in `lib/search/sources/`.
 
+## Evidence: exhibits, marks and receipts
+
+Every page is a stack of rows. The left side is what I say; the right side (the pane) shows what backs it, as an exhibit with its source printed underneath.
+
+- **An exhibit must be a real artefact**: a file, a command's output, a schema, a table from a README, numbers from `timeline.json` or the resume. If it is copied from a public source and has no home yet, put it in `content/exhibits.ts` with a comment naming the file and section it came from. Don't write sample data.
+- **Build one** from `Exhibit` and a body (`Code`, `Fields`, `Receipts`, `Bars`, a `.ptbl` table, `Tabs` for real variants) in `@/components/ui`. Always pass `source`.
+- **Point a number at its line** with `<Mark to="some-id">~10.9 ms</Mark>` in the prose and `lit: "some-id"` on the matching line of the exhibit. The two light each other up, and the link works without script.
+- **A number with no exhibit line** uses `<Fact source="repo · file, “Section”">190</Fact>`, which shows the source on hover or tap.
+- **Sections in the sidebar**: a page's H2s are listed under it in the sidebar from `lib/sections/` (`site.ts` for Home, Now and About; research entries come from `sections` in their `meta.ts`). Add or rename a section there and use the same id on the heading.
+
 ## Replace the resume or photo
 
 - Resume: overwrite `public/resume.pdf`. No phone number.

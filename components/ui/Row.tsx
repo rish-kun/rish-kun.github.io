@@ -35,7 +35,7 @@ export function Row({ href, title, aside, meta, summary, go = "Read", children }
         </h3>
         {aside}
         <span className="go" aria-hidden="true">
-          {go} →
+          {go} <span className="arr">→</span>
         </span>
       </div>
       {summary && <p>{summary}</p>}
