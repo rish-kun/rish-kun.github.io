@@ -42,6 +42,8 @@ export interface ResearchEntry {
   project?: string;
   /** H2 sections of the body, for ⌘K and "On this page". */
   sections?: ResearchSection[];
+  /** Ids from `sections` linked beside the abstract, so a reader can go straight to them. Two at most. */
+  jump?: string[];
 }
 
 export const typeLabel: Record<ResearchType, string> = {

@@ -12,6 +12,7 @@ const entry: ResearchEntry = {
   tags: ["evals", "embeddings", "caching", "SIMD", "C++20"],
   links: [{ label: "semantic-cache on GitHub", href: "https://github.com/rish-kun/semantic-cache" }],
   project: "semantic-cache",
+  jump: ["results", "reproduce"],
   sections: [
     { id: "question", title: "The question" },
     { id: "dataset", title: "The dataset" },

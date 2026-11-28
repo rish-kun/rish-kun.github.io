@@ -267,6 +267,15 @@ zero held-out false hits and at least{" "}
           </tbody>
         </Table>
       </Figure>
+      <p>
+        In counts, the held-out split has{" "}
+        <Fact source={`${REPORT}, “heldout.accuracy_by_role”`}>{split.heldOut.paraphrases}</Fact> paraphrases and{" "}
+        {split.heldOut.hardNegatives} hard negatives. <code>embeddinggemma</code> recovered {heldOut[0].paraphrases} of the paraphrases and served one hard
+        negative. <code>nomic-embed-text</code> recovered {heldOut[2].paraphrases} and{" "}
+        <code>qwen3-embedding:0.6b</code> recovered none; both rejected every hard negative. All three got every exact
+        variant right and none hit on an unrelated prompt.
+        <Cite n={2} />
+      </p>
       <Figure
         n={2}
         caption={
@@ -296,15 +305,6 @@ zero held-out false hits and at least{" "}
           />
         </Panel>
       </Figure>
-      <p>
-        In counts, the held-out split has{" "}
-        <Fact source={`${REPORT}, “heldout.accuracy_by_role”`}>{split.heldOut.paraphrases}</Fact> paraphrases and{" "}
-        {split.heldOut.hardNegatives} hard negatives. <code>embeddinggemma</code> recovered {heldOut[0].paraphrases} of the paraphrases and served one hard
-        negative. <code>nomic-embed-text</code> recovered {heldOut[2].paraphrases} and{" "}
-        <code>qwen3-embedding:0.6b</code> recovered none; both rejected every hard negative. All three got every exact
-        variant right and none hit on an unrelated prompt.
-        <Cite n={2} />
-      </p>
       <Note title="What I don’t claim">
         Because of this result, my resume and this site don’t quote a semantic hit rate, tokens saved, or spend
         reduction for semantic-cache.

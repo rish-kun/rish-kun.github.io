@@ -42,6 +42,10 @@ export default async function ResearchEntryPage({ params }: Props) {
   const newer = research[at - 1];
   const older = research[at + 1];
 
+  const jump = (entry.jump ?? [])
+    .map((id) => entry.sections?.find((s) => s.id === id))
+    .filter((s) => !!s);
+
   const toc: TocItem[] = [
     ...(entry.sections ?? []),
     { id: "notes", title: "Notes" },
@@ -92,6 +96,21 @@ export default async function ResearchEntryPage({ params }: Props) {
           lede={entry.abstract}
           toc={toc}
         >
+          {jump.length > 0 && (
+            <p className="rs-jump">
+              <span>Go to</span>
+              {jump.map((s) => (
+                <TextLink key={s.id} href={`#${s.id}`}>
+                  {s.title} <span aria-hidden="true">↓</span>
+                </TextLink>
+              ))}
+              {entry.links.slice(0, 1).map((l) => (
+                <TextLink key={l.href} href={l.href}>
+                  {l.label}
+                </TextLink>
+              ))}
+            </p>
+          )}
           {properties && properties.length > 0 && (
             <div className="rs-props">
               <Properties items={properties.slice(0, 4)} />

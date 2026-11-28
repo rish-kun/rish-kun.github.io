@@ -6,7 +6,7 @@ import type { SearchItem } from "../types";
  * Research entries, their sections, and their results. Sections come from
  * `sections` in each entry's meta.ts; results come from
  * content/research/numbers.ts and land in the "Numbers" group, pointing at
- * the section they appear in.
+ * the table or figure that shows them (or the section they appear in).
  */
 export function researchItems(): SearchItem[] {
   const items: SearchItem[] = [];
@@ -40,7 +40,7 @@ export function researchItems(): SearchItem[] {
         title: n.value,
         subtitle: n.label,
         hint: short,
-        href: `${researchHref(e.slug)}#${n.section}`,
+        href: `${researchHref(e.slug)}#${n.target ?? n.section}`,
         keywords: n.source,
       });
     });

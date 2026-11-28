@@ -7,7 +7,7 @@ const entry: ResearchEntry = {
   status: "working-notes",
   year: 2026,
   abstract:
-    "Design notes on a fixed kernel, an ordered list of plugins, a proposer that suggests one change at a time, and a gate that keeps a change only if it beats measured noise. No results claimed yet.",
+    "My design notes on a harness with a fixed kernel, an ordered list of plugins, a proposer that suggests one change at a time, and a gate that keeps a change only if it beats measured noise. I claim no results yet.",
   tags: ["agents", "evals", "sandboxing", "Python"],
   links: [],
   project: "agent-harness",

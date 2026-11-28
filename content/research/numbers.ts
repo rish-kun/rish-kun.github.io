@@ -7,6 +7,8 @@ export interface ResearchNumber {
   value: string;
   label: string;
   section: string;
+  /** Id of the table or figure that shows it ("table-2"). Search lands there; without it, on the section. */
+  target?: string;
   source: string;
 }
 
@@ -16,18 +18,21 @@ export const researchNumbers: Record<string, ResearchNumber[]> = {
       value: "0 of 3",
       label: "local embedding models had both zero held-out false hits and at least 20% paraphrase recall",
       section: "results",
+      target: "table-2",
       source: "semantic-cache · README.md, “Embedding-model evidence”",
     },
     {
       value: "50 hard negatives",
       label: "in the 190-prompt eval dataset",
       section: "dataset",
+      target: "figure-1",
       source: "semantic-cache · README.md, “The eval harness”",
     },
     {
       value: "0.133",
       label: "best held-out paraphrase recall (embeddinggemma, with 1 false hit)",
       section: "results",
+      target: "table-2",
       source: "semantic-cache · README.md, “Embedding-model evidence”",
     },
     {
@@ -40,12 +45,14 @@ export const researchNumbers: Record<string, ResearchNumber[]> = {
       value: "26.1 GiB/s",
       label: "NEON scan throughput at 100,000 × 768",
       section: "scan",
+      target: "table-3",
       source: "semantic-cache · README.md, “SIMD vs scalar”",
     },
     {
       value: "+18.9%",
       label: "throughput from the contiguous layout at 100,000 vectors",
       section: "scan",
+      target: "table-4",
       source: "semantic-cache · README.md, “Why the layout is contiguous”",
     },
   ],

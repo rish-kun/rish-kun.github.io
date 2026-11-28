@@ -10,7 +10,7 @@ import {
 } from "@/content/research";
 import { statusMeaning, typeMeaning } from "@/content/research/labels";
 import { pageMetadata } from "@/lib/metadata";
-import { Kind, Page, PageHeader, SectionHeader, StatusBadge, type TocItem } from "@/components/ui";
+import { Kind, Page, PageHeader, SectionHeader, StatusBadge } from "@/components/ui";
 import { ResearchIndex, type IndexEntry } from "@/components/research/ResearchIndex";
 import { statusTone } from "@/components/research/status";
 
@@ -20,13 +20,6 @@ export const metadata = pageMetadata({
     "Studies and working notes on the systems I’m building: how I evaluate them, the numbers, and where each number comes from.",
   path: "/research/",
 });
-
-const toc: TocItem[] = [
-  { id: "entries", title: "Entries" },
-  { id: "reading", title: "How to read an entry" },
-];
-
-const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 export default function Research() {
   const entries: IndexEntry[] = research.map((e) => {
@@ -52,7 +45,6 @@ export default function Research() {
 
   return (
     <Page
-      toc={toc}
       facts={
         research.length
           ? {
@@ -67,7 +59,6 @@ export default function Research() {
                   label: "By status",
                   value: tally(statuses, (s) => research.filter((e) => e.status === s).length, statusLabel),
                 },
-                { label: "Latest", value: formatEntryDate(research[0]) },
               ],
             }
           : undefined
@@ -76,15 +67,11 @@ export default function Research() {
       <PageHeader
         eyebrow="Research"
         title="Studies and working notes on the systems I’m building."
-        lede="I write up how I evaluate what I build: the method, the numbers, and where each number comes from. Every entry says how finished it is, and a result that says no is published like any other."
+        lede="I write up how I evaluate what I build: the method, the numbers, where each number comes from, and how finished the work is."
       />
 
       <section aria-labelledby="entries">
-        <SectionHeader
-          id="entries"
-          title="Entries"
-          note={research.length > 0 ? `${count(research.length, "entry", "entries")}, newest first.` : undefined}
-        />
+        <SectionHeader id="entries" title="Entries" />
         {entries.length === 0 ? (
           <p className="empty">Nothing published yet. Studies and working notes will be listed here.</p>
         ) : (
@@ -92,12 +79,12 @@ export default function Research() {
         )}
       </section>
 
-      <section aria-labelledby="reading">
-        <SectionHeader
-          id="reading"
-          title="How to read an entry"
-          note="Each entry carries a type and a status. Numbers with a dotted underline show their source on hover or focus, and every entry ends with its notes and sources."
-        />
+      <details className="rs-key">
+        <summary>What the type and status labels mean</summary>
+        <p>
+          Every entry carries a type and a status. A result that says no is published like any other. Numbers with a
+          dotted underline open their source, and every entry ends with its notes and sources.
+        </p>
         <div className="rs-legend">
           <h3>Type</h3>
           <dl>
@@ -122,7 +109,7 @@ export default function Research() {
             ))}
           </dl>
         </div>
-      </section>
+      </details>
     </Page>
   );
 }
