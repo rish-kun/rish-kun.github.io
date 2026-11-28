@@ -1,52 +1,16 @@
 "use client";
 
-export default function GlobalError({
-  error,
-  reset,
-}: {
-  error: Error & { digest?: string };
-  reset: () => void;
-}) {
-  const isChunkLoadError =
-    error.message?.includes("Loading chunk") ||
-    error.message?.includes("ChunkLoadError");
-
-  if (isChunkLoadError) {
-    return (
-      <html lang="en">
-        <body>
-          <div className="min-h-screen flex items-center justify-center bg-[#faf8f4]">
-            <div className="text-center p-8">
-              <h2 className="text-xl font-semibold mb-4">
-                A new version is available
-              </h2>
-              <button
-                onClick={() => window.location.reload()}
-                className="px-4 py-2 bg-neutral-900 text-white rounded hover:bg-neutral-700"
-              >
-                Refresh Page
-              </button>
-            </div>
-          </div>
-        </body>
-      </html>
-    );
-  }
-
+export default function GlobalError({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
   return (
     <html lang="en">
-      <body>
-        <div className="min-h-screen flex items-center justify-center bg-[#faf8f4]">
-          <div className="text-center p-8">
-            <h2 className="text-xl font-semibold mb-4">Something went wrong</h2>
-            <button
-              onClick={() => reset()}
-              className="px-4 py-2 bg-neutral-900 text-white rounded hover:bg-neutral-700"
-            >
-              Try again
-            </button>
-          </div>
-        </div>
+      <body style={{ font: "16px/1.5 system-ui, sans-serif", padding: "4rem 1.5rem", textAlign: "center" }}>
+        <h1 style={{ fontSize: "1.25rem" }}>Something went wrong.</h1>
+        <p>
+          <button type="button" onClick={() => reset()}>
+            Try again
+          </button>{" "}
+          or <a href="/resume.pdf">open the resume (PDF)</a>.
+        </p>
       </body>
     </html>
   );
