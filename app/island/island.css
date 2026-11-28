@@ -1018,10 +1018,13 @@ html:has(.isl) body {
     pointer-events: none;
   }
   .isl[data-open="true"] .isl-hero {
-    top: 12px;
+    display: none;
   }
-  .isl[data-open="true"] .isl-hero h1 {
-    font-size: 21px;
+  .isl-stats {
+    grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+  }
+  .isl-stats dt {
+    font-size: 20px;
   }
   .isl-card {
     left: 8px;

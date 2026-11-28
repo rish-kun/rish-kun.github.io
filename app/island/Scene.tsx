@@ -274,7 +274,7 @@ function World(p: SceneProps) {
     const place = p.sel ? PLACES.find((x) => x.id === p.sel) : null;
     const first = r.frame === 0;
     if (place) {
-      const pose: Pose = { look: place.look, ...place.view, dist: place.view.dist * (portrait ? 1.3 : 1) };
+      const pose: Pose = { look: place.look, ...place.view, dist: place.view.dist * (portrait ? 1.55 : 1) };
       const d = camera.position.distanceTo(posOf(pose));
       fly(pose, p.reduced || first ? 0 : 1.5 + Math.min(1.3, d / 70));
       r.hadSel = true;
