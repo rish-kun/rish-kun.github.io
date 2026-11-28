@@ -1,21 +1,63 @@
-import Hero from "@/components/Hero";
-import WireframeMeshClient from "@/components/WireframeMeshClient";
+import Link from "next/link";
+import "./index.css";
 
-export default function Home() {
+const concepts = [
+  {
+    href: "/c/desktop/",
+    n: "01",
+    name: "My desktop",
+    pitch:
+      "The site is my computer: draggable windows, a terminal replaying real cctrack output, and projects that open as rich windows.",
+    flagship: "claude-tracker",
+  },
+  {
+    href: "/c/scrapbook/",
+    n: "02",
+    name: "Scrapbook",
+    pitch:
+      "A desk of paper artifacts you can pick up: a claim-ledger receipt, a fest ticket stub, and a benchmark printout that re-runs in your browser.",
+    flagship: "semantic-cache",
+  },
+  {
+    href: "/c/story/",
+    n: "03",
+    name: "Story scroll",
+    pitch:
+      "Tokyo to Pilani to agents, told in first person with kinetic type, ending in a cache that takes itself apart as you scroll.",
+    flagship: "semantic-cache",
+  },
+];
+
+export default function Index() {
   return (
-    <div className="flex flex-col overflow-hidden" style={{ height: "calc(100dvh - 65px)" }}>
-      {/* Main hero: left text + right 3D */}
-      <main className="flex-1 flex flex-col md:flex-row overflow-hidden">
-        {/* Left: hero content */}
-        <div className="flex-1 flex items-stretch">
-          <Hero />
-        </div>
-
-        {/* Right: 3D wireframe mesh */}
-        <div className="w-full h-48 md:h-auto md:w-1/2 lg:w-[55%] flex-shrink-0">
-          <WireframeMeshClient />
-        </div>
-      </main>
-    </div>
+    <main className="ix">
+      <header>
+        <p className="ix-kicker">Round 4 · concepts-2</p>
+        <h1>Three ways my site could feel.</h1>
+        <p className="ix-sub">
+          Each is a first screen plus one flagship project, built to final quality. Pick the one that
+          feels most like me.
+        </p>
+      </header>
+      <ol>
+        {concepts.map((c) => (
+          <li key={c.href}>
+            <Link href={c.href}>
+              <span className="ix-n">{c.n}</span>
+              <span className="ix-body">
+                <span className="ix-name">{c.name}</span>
+                <span className="ix-pitch">{c.pitch}</span>
+                <span className="ix-meta">
+                  {c.href} · shows {c.flagship}
+                </span>
+              </span>
+              <span className="ix-go" aria-hidden>
+                →
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ol>
+    </main>
   );
 }
