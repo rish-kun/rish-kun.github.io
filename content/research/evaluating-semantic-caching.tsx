@@ -182,21 +182,12 @@ export const Body = longform([
             ["nomic-embed-text", <Miss key="r">0.033</Miss>, "0", "0.99", "1.000", "27.5 / 33.9 ms"],
           ]}
         />
-        <Noted
-          n={3}
-          note={
-            <>
-              My arithmetic, not the README’s: 10 held-out clusters with three paraphrases each is 30, so 0.133 is 4
-              hits and 0.033 is 1.
-            </>
-          }
-        >
+        <p>
           <code>embeddinggemma</code> found some paraphrases and served one wrong answer. The other two served no
           wrong answers, but only by refusing almost everything: at a threshold of 0.99,{" "}
           <code>qwen3-embedding:0.6b</code> matched no held-out paraphrase and <code>nomic-embed-text</code> matched
           0.033 of them.
-          <NoteRef n={3} />
-        </Noted>
+        </p>
         <p>
           For these two models on this dataset, the threshold that is safe leaves almost nothing to serve. That is why
           I don’t quote a semantic hit rate for the cache.
@@ -210,7 +201,7 @@ export const Body = longform([
     body: (
       <>
         <Noted
-          n={4}
+          n={3}
           note={
             <>
               Apple Silicon MacBook Air, Apple Clang 21, Release build, NEON kernel. 10 repetitions per cell, 0.5 s
@@ -221,7 +212,7 @@ export const Body = longform([
           The numbers above measure the pipeline. Separately, I measured the nearest-neighbour scan with no provider
           involved. <code>FlatVectorStore</code> holds every embedding in one contiguous row-major block, and a scan
           walks that block in a straight line with a SIMD dot-product kernel.
-          <NoteRef n={4} />
+          <NoteRef n={3} />
         </Noted>
         <Figure
           n={2}
