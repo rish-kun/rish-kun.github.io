@@ -42,3 +42,53 @@ export type ResearchMeta = {
   /** Slug in content/projects.ts, when the entry belongs to a project. */
   project?: string;
 };
+
+/* ────────────────────────────────────────────────────────────────────
+   Bodies. A body is a list of typed blocks in `<slug>.body.ts`, registered
+   in `bodies.ts`. See README.md in this folder.
+   ──────────────────────────────────────────────────────────────────── */
+
+/** A margin note. `[^n]` in a paragraph refers to `notes[n-1]`. Text is rich. */
+export type Sidenote = { text: string; source?: { label: string; href: string } };
+
+export type TableColumn = {
+  label: string;
+  /** Numbers read better right-aligned. */
+  align?: "left" | "right";
+  /** Set in the mono face (model names, numbers, paths). */
+  mono?: boolean;
+};
+
+export type Block =
+  /** A numbered section heading. `id` is the anchor and the contents entry. */
+  | { kind: "h2"; id: string; title: string }
+  | { kind: "h3"; title: string }
+  /** rich. A `[^n]` here puts note n in the margin beside this paragraph. */
+  | { kind: "p"; text: string }
+  /** rich items. `ruled` draws a hairline between items (for limits, caveats). */
+  | { kind: "list"; items: string[]; ordered?: boolean; ruled?: boolean }
+  /** A pull quote. Use once per entry at most. */
+  | { kind: "quote"; text: string }
+  /** A listing. `caption` is rich. Lines starting with "#" are dimmed, "$ " marks a prompt. */
+  | { kind: "code"; code: string; caption?: string }
+  /**
+   * A table. Cells are rich strings. `wide` lets it extend into the margin.
+   * `mark` picks out cells as [row, column] pairs (zero-based) in the accent.
+   */
+  | {
+      kind: "table";
+      caption?: string;
+      columns: TableColumn[];
+      rows: string[][];
+      wide?: boolean;
+      mark?: [number, number][];
+    }
+  /** A drawn figure: a key in components/research/figures/index.ts. */
+  | { kind: "figure"; figure: string; caption: string; wide?: boolean };
+
+export type ResearchBody = {
+  blocks: Block[];
+  notes?: Sidenote[];
+  /** rich. The documents the entry rests on, listed at the end. */
+  sources?: string[];
+};
