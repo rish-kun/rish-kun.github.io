@@ -19,7 +19,21 @@ export const site = {
   linkedin: "https://linkedin.com/in/rish-kun",
   resume: "/resume.pdf",
   contactLine: "Reach out by email for engineering roles or technical conversations.",
+  /**
+   * TODO(owner): availability. Nothing on the site says whether I am open to
+   * internships or roles. If you want that stated, set this to one short
+   * sentence (e.g. the kind of role and dates); Home and About show it under
+   * the intro when it is not empty.
+   */
+  availability: "",
 } as const;
+
+/** Home hero: what I am building and doing right now. Shown as "Currently" under the intro. */
+export const currently: string[] = [
+  "Building claude-tracker, semantic-cache and a self-evolving agent harness",
+  "Exploring agentic engineering and MLOps",
+  "CoSTAAn for APOGEE ’27",
+];
 
 export const nav: (LinkItem & { ja: string })[] = [
   { label: "Projects", href: "/projects/", ja: "制作" },
@@ -60,16 +74,23 @@ export const now: NowItem[] = [
   },
 ];
 
-/** About page prose. One string per paragraph. */
+/**
+ * About page. Headline and lede are present tense and about the work;
+ * background sits lower on the page. One string per paragraph.
+ */
 export const about = {
-  lede: "I grew up in Tokyo and now study computer science at BITS Pilani, in Rajasthan.",
-  story: [
-    "I finished school in Tokyo, at India International School in Japan, and moved to Pilani in 2024 for a B.E. in Computer Science.",
-    "I focus on backend services, the deployment and observability infrastructure around them, and AI agents constrained by deterministic rules and offline evals. Right now I’m exploring agentic engineering and MLOps.",
+  headline:
+    "I work on backend services, the infrastructure around them, and AI agents constrained by deterministic rules and offline evals.",
+  lede: "Right now I’m exploring agentic engineering and MLOps, leading APOGEE ’27 operations as a CoSTAAn, and shipping internal campus portals at BITS Pilani.",
+  focus: [
+    "I’m a computer science student at BITS Pilani (B.E., 2024–2028). I focus on backend services, the deployment and observability infrastructure around them, and AI agents constrained by deterministic rules and offline evals.",
     "At university, I run backend infrastructure for BITS Pilani’s cultural and tech fests through the Department of Visual Media. I also work on the university’s administrative systems, including the hostel allocation portal, the Student Welfare Division portal redesign, and internal ERP and complaints workflows.",
   ],
   work: [
     "I prefer systems you can verify from code and tests: explicit memory and cost budgets, checksummed persistence, reproducible benchmarks, and hard-negative eval sets rather than unmeasured claims.",
+  ],
+  background: [
+    "I grew up in Tokyo and finished school there, at India International School in Japan, then moved to Pilani, in Rajasthan, in 2024 for my degree. The two are always three and a half hours apart, which is where the clocks on this site come from.",
   ],
   outside: [
     "Outside of tech I run and go to the gym, cook, plan trips, look for new music, and hunt for a good deal.",

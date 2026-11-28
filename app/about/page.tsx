@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { Contact, HomeClocks } from "@/components/site";
-import { Button, DashList, MetaList, Prose, Row, RowList, Section } from "@/components/ui";
+import { ArrowLink, Button, DashList, MetaList, Prose, Row, RowList, Section } from "@/components/ui";
 import { education, roles, skills } from "@/content/experience";
 import { about, site } from "@/content/site";
 
 export const metadata: Metadata = {
   title: "About",
   description:
-    "I grew up in Tokyo and study computer science at BITS Pilani. How I work, experience, skills, education and resume.",
+    "I work on backend services, the infrastructure around them, and AI agents with guardrails and evals. Experience, skills, education and resume.",
   alternates: { canonical: "/about/" },
 };
 
@@ -19,34 +19,48 @@ export default function AboutPage() {
           <p className="mb-6 text-[14px] leading-5 text-ink-2">
             <b className="font-semibold text-ink">About</b> · {site.name}
           </p>
-          <h1 className="t-page">{about.lede}</h1>
+          <h1 className="t-page">{about.headline}</h1>
+          <p className="t-lede mt-6 max-w-measure sm:mt-8">{about.lede}</p>
+          {site.availability ? <p className="mt-4 max-w-measure text-ink">{site.availability}</p> : null}
+          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+            <Button href={site.resume} mark="↓">
+              Resume (PDF)
+            </Button>
+            <ul role="list" className="flex flex-wrap gap-x-5 gap-y-2">
+              <li>
+                <ArrowLink href={`mailto:${site.email}`} mark="↗">
+                  Email
+                </ArrowLink>
+              </li>
+              <li>
+                <ArrowLink href={site.github} mark="↗">
+                  GitHub
+                </ArrowLink>
+              </li>
+              <li>
+                <ArrowLink href={site.linkedin} mark="↗">
+                  LinkedIn
+                </ArrowLink>
+              </li>
+            </ul>
+          </div>
         </div>
         <HomeClocks className="mt-12 md:col-span-3 md:col-start-1 md:row-start-1 md:mt-0 md:self-end" />
       </header>
 
-      <Section id="story" label="About" ja="自己紹介">
+      <Section id="work" label="What I do" ja="自己紹介">
         <Prose>
-          {about.story.map((p) => (
+          {about.focus.map((p) => (
             <p key={p}>{p}</p>
           ))}
         </Prose>
-        <div className="mt-10 grid gap-8 sm:grid-cols-2 sm:gap-6">
-          <div className="border-t border-rule-2 pt-3">
-            <h3 className="t-label">How I work</h3>
-            <Prose className="t-body-s mt-2">
-              {about.work.map((p) => (
-                <p key={p}>{p}</p>
-              ))}
-            </Prose>
-          </div>
-          <div className="border-t border-rule-2 pt-3">
-            <h3 className="t-label">Outside tech</h3>
-            <Prose className="t-body-s mt-2">
-              {about.outside.map((p) => (
-                <p key={p}>{p}</p>
-              ))}
-            </Prose>
-          </div>
+        <div className="mt-10 max-w-measure border-t border-rule-2 pt-3">
+          <h3 className="t-label">How I work</h3>
+          <Prose className="t-body-s mt-2">
+            {about.work.map((p) => (
+              <p key={p}>{p}</p>
+            ))}
+          </Prose>
         </div>
       </Section>
 
@@ -83,6 +97,27 @@ export default function AboutPage() {
             </Row>
           ))}
         </RowList>
+      </Section>
+
+      <Section id="background" label="Background" ja="出身">
+        <div className="grid gap-8 sm:grid-cols-2 sm:gap-6">
+          <div className="border-t border-rule-2 pt-3">
+            <h3 className="t-label">Tokyo to Pilani</h3>
+            <Prose className="t-body-s mt-2">
+              {about.background.map((p) => (
+                <p key={p}>{p}</p>
+              ))}
+            </Prose>
+          </div>
+          <div className="border-t border-rule-2 pt-3">
+            <h3 className="t-label">Outside tech</h3>
+            <Prose className="t-body-s mt-2">
+              {about.outside.map((p) => (
+                <p key={p}>{p}</p>
+              ))}
+            </Prose>
+          </div>
+        </div>
       </Section>
 
       <Section id="resume" label="Resume" ja="履歴書">

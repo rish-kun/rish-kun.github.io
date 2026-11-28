@@ -12,7 +12,7 @@ import {
 import { education, roles } from "@/content/experience";
 import { allProjects, selectedProjects } from "@/content/projects";
 import { latestResearch } from "@/content/research";
-import { now, site } from "@/content/site";
+import { currently, now, site } from "@/content/site";
 
 const COUNT_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
 const countWord = (n: number) => COUNT_WORDS[n] ?? String(n);
@@ -34,25 +34,65 @@ export default function Home() {
             {site.positioning}
           </h1>
           <p className="t-lede mt-6 max-w-[38em] sm:mt-8">
-            I’m Rishit. I grew up in Tokyo and now study computer science at BITS Pilani, in Rajasthan.
-            Recent work spans{" "}
+            I’m Rishit, a computer science student at BITS Pilani (2024–2028). Recent work spans{" "}
             <TextLink href="/projects/claude-tracker/">a team Claude Code usage tracker</TextLink> in Rust
             and Go, <TextLink href="/projects/semantic-cache/">a C++20 semantic cache</TextLink> with SIMD
             search, and production backends for university fests and campus administration.
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Button href="/projects/" mark="→">
-              View projects
-            </Button>
-            <Button href={site.resume} variant="secondary" mark="↓">
-              Resume (PDF)
-            </Button>
+          <dl className="mt-6 max-w-[38em] border-t border-rule pt-4 sm:flex sm:gap-6">
+            <dt className="t-label shrink-0 sm:w-[5.5em]">Currently</dt>
+            <dd className="t-body-s mt-1 text-ink-2 sm:mt-0">
+              <ul role="list" className="space-y-1">
+                {currently.map((c) => (
+                  <li key={c}>{c}</li>
+                ))}
+              </ul>
+              {site.availability ? <p className="mt-2 text-ink">{site.availability}</p> : null}
+            </dd>
+          </dl>
+          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+            <div className="flex flex-wrap gap-3">
+              <Button href="/projects/" mark="→">
+                View projects
+              </Button>
+              <Button href={site.resume} variant="secondary" mark="↓">
+                Resume (PDF)
+              </Button>
+            </div>
+            <ul role="list" className="flex flex-wrap gap-x-5 gap-y-2">
+              <li>
+                <ArrowLink href={`mailto:${site.email}`} mark="↗">
+                  Email
+                </ArrowLink>
+              </li>
+              <li>
+                <ArrowLink href={site.github} mark="↗">
+                  GitHub
+                </ArrowLink>
+              </li>
+              <li>
+                <ArrowLink href={site.linkedin} mark="↗">
+                  LinkedIn
+                </ArrowLink>
+              </li>
+            </ul>
           </div>
         </div>
         <HomeClocks className="mt-12 md:col-span-3 md:col-start-1 md:row-start-1 md:mt-0 md:self-end" />
       </section>
 
       <DayLine className="mb-12 md:mb-18" />
+
+      <Section id="work" label="Selected work" ja="制作">
+        <RowList>
+          {selectedProjects.map((p) => (
+            <WorkRow key={p.slug} project={p} />
+          ))}
+        </RowList>
+        <ArrowLink href="/projects/" className="mt-2">
+          All {countWord(allProjects.length)} projects
+        </ArrowLink>
+      </Section>
 
       <Section id="now" label="Now" ja="近況">
         <ul role="list" className="grid gap-6 sm:grid-cols-2">
@@ -65,17 +105,6 @@ export default function Home() {
             </li>
           ))}
         </ul>
-      </Section>
-
-      <Section id="work" label="Selected work" ja="制作">
-        <RowList>
-          {selectedProjects.map((p) => (
-            <WorkRow key={p.slug} project={p} />
-          ))}
-        </RowList>
-        <ArrowLink href="/projects/" className="mt-2">
-          All {countWord(allProjects.length)} projects
-        </ArrowLink>
       </Section>
 
       {research.length ? (
