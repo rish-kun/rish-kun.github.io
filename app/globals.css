@@ -2,22 +2,312 @@
 @tailwind components;
 @tailwind utilities;
 
+/* =========================================================================
+   TOKENS — the only place colours, fonts and easing are defined.
+   Light = Pilani at noon (lime plaster, sandstone, sumi ink).
+   Dark  = Tokyo at night (blue-black, pale indigo).
+   Tailwind colour names (bg, wash, ink, ink-2, ink-3, rule, rule-2, accent,
+   accent-wash, sand) map to these variables in tailwind.config.ts.
+   ========================================================================= */
 :root {
-  --font-playfair: "Playfair Display", Georgia, serif;
-  --bg: #faf8f4;
+  --bg: #faf7f0;
+  --wash: #f2ecdf; /* code blocks, quiet fills. Do not put ink-3 text on it. */
+  --ink: #1c1a16;
+  --ink-2: #575248;
+  --ink-3: #736c5f; /* lightest text colour, 4.9:1 on bg */
+  --rule: #e3dbcb;
+  --rule-2: #cfc5b1;
+  --accent: #1f4079; /* indigo, the single accent */
+  --accent-wash: #e4e8f1; /* selected row, highlight */
+  --sand: #b5855a; /* non-text marks only (status dots) */
+
+  /* day line only */
+  --d-night: #22355f;
+  --d-dawn: #e3a983;
+  --d-day: #f3e3bc;
+  --d-noon: #fbf4df;
+  --d-late: #efd6a2;
+  --d-dusk: #d9895b;
+
+  --serif: var(--font-mincho), "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", Georgia, serif;
+  --sans: var(--font-sans), "Hiragino Sans", "Yu Gothic", system-ui, sans-serif;
+  --mono: var(--font-mono), ui-monospace, Menlo, monospace;
+  --deva: var(--font-deva), "Kohinoor Devanagari", "Noto Serif Devanagari", "Nirmala UI", serif;
+
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  color-scheme: light;
 }
 
-html,
-body {
-  overflow: hidden;
-  height: 100%;
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d1117;
+    --wash: #141a22;
+    --ink: #ece8df;
+    --ink-2: #abadb1;
+    --ink-3: #868b94;
+    --rule: #212833;
+    --rule-2: #323b49;
+    --accent: #a3bcf2;
+    --accent-wash: #1a2233;
+    --sand: #d2ae86;
+    --d-night: #2b4070;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d1117;
+  --wash: #141a22;
+  --ink: #ece8df;
+  --ink-2: #abadb1;
+  --ink-3: #868b94;
+  --rule: #212833;
+  --rule-2: #323b49;
+  --accent: #a3bcf2;
+  --accent-wash: #1a2233;
+  --sand: #d2ae86;
+  --d-night: #2b4070;
+  color-scheme: dark;
 }
 
-* {
-  box-sizing: border-box;
+/* =========================================================================
+   BASE
+   ========================================================================= */
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    scroll-padding-top: 24px;
+  }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font: 400 16px/26px var(--sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: "kern", "liga", "calt";
+  }
+  ::selection {
+    background: var(--accent);
+    color: var(--bg);
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-weight: 500;
+  }
+  code,
+  kbd,
+  pre {
+    font-family: var(--mono);
+  }
 }
 
-/* Smooth scrolling for subpages */
-.allow-scroll {
-  overflow-y: auto;
+/* =========================================================================
+   TYPE ROLES — use these instead of ad-hoc sizes.
+   ========================================================================= */
+@layer components {
+  /* Home h1 */
+  .t-display {
+    font: 500 clamp(31px, 4.05vw, 50px) / 1.24 var(--serif);
+    letter-spacing: -0.012em;
+    text-wrap: balance;
+  }
+  /* Inner page h1 */
+  .t-page {
+    font: 500 clamp(29px, 3.4vw, 40px) / 1.28 var(--serif);
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  /* Work row title, prose h2 */
+  .t-title {
+    font: 500 23px/32px var(--serif);
+    letter-spacing: -0.008em;
+  }
+  /* List row title, prose h3 */
+  .t-row {
+    font: 500 20px/28px var(--serif);
+    letter-spacing: -0.005em;
+  }
+  /* Big figures */
+  .t-fig {
+    font: 500 22px/28px var(--serif);
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+  .t-lede {
+    font: 400 17px/28px var(--sans);
+    color: var(--ink-2);
+    text-wrap: pretty;
+  }
+  .t-body {
+    font: 400 16px/26px var(--sans);
+  }
+  /* Long-form reading text (research entries, project write-ups) */
+  .t-read {
+    font: 400 17px/29px var(--sans);
+  }
+  .t-body-s {
+    font: 400 15px/24px var(--sans);
+  }
+  .t-small {
+    font: 400 13px/20px var(--sans);
+    color: var(--ink-3);
+  }
+  /* Section labels: sentence case, never uppercase */
+  .t-label {
+    font: 500 14px/24px var(--sans);
+  }
+  .t-mono {
+    font: 400 12.5px/20px var(--mono);
+    color: var(--ink-3);
+  }
+  @media (min-width: 641px) {
+    .t-title {
+      font-size: 25px;
+    }
+    .t-fig {
+      font-size: 26px;
+      line-height: 32px;
+    }
+    .t-lede {
+      font-size: 18px;
+      line-height: 30px;
+    }
+  }
+
+  /* Japanese gloss beside a Latin label. Always pair with lang="ja". */
+  .ja {
+    font-family: var(--serif);
+    font-weight: 500;
+    font-size: 0.8125em;
+    letter-spacing: 0.06em;
+    color: var(--ink-3);
+    white-space: nowrap;
+  }
+  /* Devanagari. Always pair with lang="hi". */
+  .hi {
+    font-family: var(--deva);
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+  .num {
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  /* Page frame and the 12-column grid */
+  .wrap {
+    max-width: 1168px;
+    margin-inline: auto;
+    padding-inline: 16px;
+  }
+  .grid-12 {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  @media (min-width: 641px) {
+    .wrap {
+      padding-inline: 24px;
+    }
+  }
+  @media (min-width: 901px) {
+    .grid-12 {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: 24px;
+    }
+  }
+
+  /* Inline text link: 1px underline that turns indigo */
+  .link {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--rule-2);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+    transition:
+      color 180ms var(--ease),
+      text-decoration-color 180ms var(--ease);
+  }
+  .link:hover {
+    color: var(--accent);
+    text-decoration-color: var(--accent);
+  }
+
+  /* Whole-row link target: put on the <a> inside a `relative` row */
+  .stretch::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+}
+
+/* =========================================================================
+   DAY LINE — the one place colour is allowed to be rich.
+   ========================================================================= */
+.dayband {
+  background: linear-gradient(
+    90deg,
+    var(--d-night) 0,
+    var(--d-night) 17%,
+    var(--d-dawn) 23.5%,
+    var(--d-day) 30%,
+    var(--d-noon) 50%,
+    var(--d-late) 69%,
+    var(--d-dusk) 76%,
+    var(--d-night) 82.5%,
+    var(--d-night) 100%
+  );
+  box-shadow: 0 0 0 1px var(--rule-2);
+}
+.daytick {
+  transition: left 900ms var(--ease);
+}
+
+/* Theme switch: the active half is decided in CSS so there is no flash
+   and no hydration mismatch. */
+.place-day {
+  background: var(--ink);
+  color: var(--bg);
+}
+.place-night {
+  color: var(--ink-3);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .place-day {
+    background: none;
+    color: var(--ink-3);
+  }
+  :root:not([data-theme="light"]) .place-night {
+    background: var(--ink);
+    color: var(--bg);
+  }
+}
+:root[data-theme="dark"] .place-day {
+  background: none;
+  color: var(--ink-3);
+}
+:root[data-theme="dark"] .place-night {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
 }
