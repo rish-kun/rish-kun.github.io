@@ -21,11 +21,14 @@ import {
 } from "@/components/ui";
 import { Clock } from "@/components/site/Clock";
 import { Contact } from "@/components/site/Contact";
+import { pageMeta } from "@/components/projects/metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "About",
   description: about.lede,
-};
+  path: "/about/",
+  type: "profile",
+});
 
 export default function AboutPage() {
   const [pilani, tokyo] = cities;
