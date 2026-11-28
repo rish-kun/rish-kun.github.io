@@ -13,7 +13,7 @@ export function Footer() {
         <a href={site.linkedin.href} target="_blank" rel="noopener noreferrer">
           LinkedIn
         </a>
-        <a href={site.resume}>Resume</a>
+        <a href={site.resume}>Résumé</a>
       </nav>
     </footer>
   );

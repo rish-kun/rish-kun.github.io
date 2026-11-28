@@ -1,38 +1,55 @@
 import type { ReactNode } from "react";
 import type { Viewport } from "next";
-import { Instrument_Sans, Geist_Mono } from "next/font/google";
+import { Archivo, JetBrains_Mono } from "next/font/google";
+import { flagshipProjects, projectHref } from "@/content/projects";
 import { site, mailto } from "@/content/site";
 import { rootMetadata } from "@/lib/metadata";
-import { buildNav, routeTitles } from "@/lib/nav";
-import { themeScript } from "@/lib/theme";
-import { getTimeline, lastMonths, monthLabel } from "@/lib/timeline";
+import { buildNav } from "@/lib/nav";
+import { THEME_COLOR, themeScript } from "@/lib/theme";
+import { formatCount, getTimeline, lastMonths, snapshotDate } from "@/lib/timeline";
 import { PaletteProvider } from "@/components/palette/PaletteProvider";
 import { Footer } from "@/components/shell/Footer";
-import { Sidebar, type ActivityData } from "@/components/shell/Sidebar";
+import { Shortcuts } from "@/components/shell/Shortcuts";
+import { Sidebar } from "@/components/shell/Sidebar";
+import { StatusBar } from "@/components/shell/StatusBar";
 import { TopBar } from "@/components/shell/TopBar";
 import "./globals.css";
 
-const sans = Instrument_Sans({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
-const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono", display: "swap" });
+// Archivo's width axis is what sets the headings apart: they run a little expanded.
+const sans = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-sans", display: "swap" });
+// Mono is used for small labels only, so it is not preloaded; the size-matched fallback covers the first paint.
+const mono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-mono",
+  display: "swap",
+  preload: false,
+});
 
 export const metadata = rootMetadata;
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#0e0f11" },
+    { media: "(prefers-color-scheme: light)", color: THEME_COLOR.light },
+    { media: "(prefers-color-scheme: dark)", color: THEME_COLOR.dark },
   ],
 };
 
+const WINDOW = 8;
+
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const timeline = await getTimeline();
-  const months = lastMonths(timeline, 8);
-  const activity: ActivityData = {
-    bars: months.map((m) => ({ label: monthLabel(m.month, true), total: m.total, initial: monthLabel(m.month)[0] })),
-    total: months.reduce((n, m) => n + m.total, 0),
-  };
+  const months = lastMonths(timeline, WINDOW);
   const nav = buildNav();
-  const sidebar = { nav, activity, name: site.name, place: site.focus };
+  const profiles = [
+    { label: "GitHub", href: site.github.href },
+    { label: "LinkedIn", href: site.linkedin.href },
+  ];
+  // The site's "version" is the month of the commit snapshot it was built from.
+  const stamp = new Date(timeline.generatedAt);
+  const version = Number.isNaN(stamp.getTime())
+    ? (months[months.length - 1]?.month ?? "").replace("-", ".")
+    : `${stamp.getUTCFullYear()}.${String(stamp.getUTCMonth() + 1).padStart(2, "0")}`;
 
   return (
     <html lang="en" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
@@ -44,28 +61,37 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           Skip to content
         </a>
         <PaletteProvider>
+          <TopBar
+            name={site.name}
+            version={{ tag: version, date: snapshotDate(timeline) }}
+            links={profiles}
+            resume={site.resume}
+            drawer={{
+              nav,
+              name: site.name,
+              resume: site.resume,
+              mailto,
+              links: profiles,
+              pinned: flagshipProjects.map((p) => ({ label: p.name, href: projectHref(p.slug) })),
+            }}
+          />
           <div className="shell">
             <aside className="side">
-              <div className="side-inner">
-                <Sidebar {...sidebar} />
-              </div>
+              <Sidebar nav={nav} />
             </aside>
             <div className="main">
-              <TopBar
-                titles={routeTitles()}
-                name={site.name}
-                place={site.focus}
-                links={[
-                  { label: "GitHub", href: site.github.href, external: true },
-                  { label: "LinkedIn", href: site.linkedin.href, external: true },
-                  { label: "Email", href: mailto },
-                ]}
-                drawer={<Sidebar {...sidebar} bare />}
-              />
-              <main id="content">{children}</main>
+              <main id="content" tabIndex={-1}>
+                {children}
+              </main>
               <Footer />
             </div>
           </div>
+          <StatusBar
+            commits={formatCount(months.reduce((n, m) => n + m.total, 0))}
+            months={months.length}
+            snapshot={snapshotDate(timeline)}
+          />
+          <Shortcuts />
         </PaletteProvider>
       </body>
     </html>

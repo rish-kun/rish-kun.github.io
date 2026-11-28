@@ -1,10 +1,14 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { isTyping, keysEnabled } from "@/lib/keys";
 import type { SearchItem } from "@/lib/search/types";
-import { CommandPalette } from "./CommandPalette";
 
 const INDEX_URL = "/search-index.json";
+
+// The dialog and the matching code load on first use, not with every page.
+const CommandPalette = dynamic(() => import("./CommandPalette").then((m) => m.CommandPalette), { ssr: false });
 
 interface PaletteContext {
   /** Open the palette, optionally with a query already typed. */
@@ -14,6 +18,8 @@ interface PaletteContext {
   index: SearchItem[] | null;
   /** Fetch the index now (it otherwise loads when the browser is idle). */
   load: () => Promise<SearchItem[]>;
+  /** Call on hover or focus of anything that opens the palette, so it is ready by the click. */
+  warm: () => void;
 }
 
 const Ctx = createContext<PaletteContext | null>(null);
@@ -25,19 +31,17 @@ export function usePalette(): PaletteContext {
   return ctx;
 }
 
-const isTyping = (el: EventTarget | null) => {
-  const t = el as HTMLElement | null;
-  return !!t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
-};
-
 /**
- * Owns the palette: the keyboard shortcuts (⌘K, Ctrl+K, /), the lazily
- * fetched index, and the dialog itself. Mounted once in the root layout.
+ * Owns the palette: the keyboard shortcuts (⌘K, Ctrl+K, and "/" unless
+ * single-key shortcuts are off), the lazily fetched index, and the dialog.
+ * Mounted once in the root layout.
  */
 export function PaletteProvider({ children }: { children: ReactNode }) {
   const [isOpen, setOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
   const [initialQuery, setInitialQuery] = useState("");
   const [index, setIndex] = useState<SearchItem[] | null>(null);
+  const [failed, setFailed] = useState(false);
   const pending = useRef<Promise<SearchItem[]> | null>(null);
 
   const load = useCallback(() => {
@@ -45,18 +49,26 @@ export function PaletteProvider({ children }: { children: ReactNode }) {
       .then((r) => (r.ok ? (r.json() as Promise<SearchItem[]>) : Promise.reject(new Error(String(r.status)))))
       .then((items) => {
         setIndex(items);
+        setFailed(false);
         return items;
       })
       .catch(() => {
         pending.current = null;
+        setFailed(true);
         return [];
       });
     return pending.current;
   }, []);
 
+  const warm = useCallback(() => {
+    setMounted(true);
+    void load();
+  }, [load]);
+
   const open = useCallback(
     (query?: string) => {
       setInitialQuery(typeof query === "string" ? query : "");
+      setMounted(true);
       setOpen(true);
       void load();
     },
@@ -75,9 +87,18 @@ export function PaletteProvider({ children }: { children: ReactNode }) {
       if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setInitialQuery("");
+        setMounted(true);
         setOpen((v) => !v);
         void load();
-      } else if (e.key === "/" && !e.metaKey && !e.ctrlKey && !e.altKey && !isTyping(e.target)) {
+      } else if (
+        e.key === "/" &&
+        !e.metaKey &&
+        !e.ctrlKey &&
+        !e.altKey &&
+        keysEnabled() &&
+        !isTyping(e.target) &&
+        !document.querySelector("dialog[open]")
+      ) {
         e.preventDefault();
         open();
       }
@@ -86,12 +107,21 @@ export function PaletteProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [load, open]);
 
-  const value = useMemo(() => ({ open, close, index, load }), [open, close, index, load]);
+  const value = useMemo(() => ({ open, close, index, load, warm }), [open, close, index, load, warm]);
 
   return (
     <Ctx.Provider value={value}>
       {children}
-      <CommandPalette open={isOpen} onClose={close} index={index} initialQuery={initialQuery} />
+      {mounted && (
+        <CommandPalette
+          open={isOpen}
+          onClose={close}
+          index={index}
+          failed={failed}
+          retry={load}
+          initialQuery={initialQuery}
+        />
+      )}
     </Ctx.Provider>
   );
 }

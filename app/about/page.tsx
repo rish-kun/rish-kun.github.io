@@ -1,12 +1,11 @@
 import { education, outside, skills } from "@/content/about";
 import { experience, formatRange } from "@/content/experience";
 import { site, mailto } from "@/content/site";
+import { calverRange } from "@/lib/changelog";
 import { pageMetadata } from "@/lib/metadata";
 import {
   ButtonLink,
   ContactPanel,
-  Log,
-  LogRow,
   Page,
   PageHeader,
   Prose,
@@ -31,7 +30,7 @@ const toc: TocItem[] = [
   { id: "experience", title: "Experience" },
   { id: "skills", title: "Skills" },
   { id: "education", title: "Education" },
-  { id: "resume", title: "Resume" },
+  { id: "resume", title: "Résumé" },
   { id: "background", title: "Background" },
   { id: "contact", title: "Contact" },
 ];
@@ -46,7 +45,7 @@ export default function About() {
           { label: "Focus", value: "Backend, infrastructure, AI agents" },
           { label: "Degree", value: "B.E. Computer Science, BITS Pilani, 2024–2028" },
           { label: "Based in", value: "Pilani, India" },
-          { label: "Resume", value: <TextLink href={site.resume}>One page, PDF</TextLink> },
+          { label: "Résumé", value: <TextLink href={site.resume}>One page, PDF</TextLink> },
         ],
       }}
     >
@@ -71,10 +70,11 @@ export default function About() {
         >
           <div className="cta">
             <ButtonLink href={site.resume} variant="primary">
-              Resume (PDF)
+              Résumé (PDF) <span aria-hidden="true">↓</span>
             </ButtonLink>
             <ButtonLink href={mailto}>Email me</ButtonLink>
             <span className="txt">
+              <TextLink href="#experience">Experience</TextLink>
               <TextLink href={site.github.href}>GitHub</TextLink>
               <TextLink href={site.linkedin.href}>LinkedIn</TextLink>
             </span>
@@ -139,21 +139,36 @@ export default function About() {
 
       <section aria-labelledby="experience">
         <SectionHeader id="experience" title="Experience" />
-        <Log wide label="Experience">
+        <ol className="cl cl-roles" aria-label="Experience">
           {experience.map((r) => (
-            <LogRow key={r.id} id={`exp-${r.id}`} when={formatRange(r.start, r.end)}>
-              <h3>
-                {r.title} <span>· {r.org}</span>
-              </h3>
-              <p className="ctx">{r.context}</p>
-              <ul className="bullets">
-                {r.bullets.map((b) => (
-                  <li key={b}>{b}</li>
-                ))}
-              </ul>
-            </LogRow>
+            <li
+              key={r.id}
+              id={`exp-${r.id}`}
+              className="cl-e"
+              data-kind="role"
+              data-state={r.end === "present" ? "now" : "shipped"}
+            >
+              <div className="cl-when">
+                <span className="cl-tag" aria-hidden="true">
+                  {calverRange(r.start, r.end)}
+                </span>
+                <span className="cl-kind">{formatRange(r.start, r.end)}</span>
+              </div>
+              <span className="cl-node" aria-hidden="true" />
+              <div className="cl-body">
+                <h3>
+                  {r.title} <span>· {r.org}</span>
+                </h3>
+                <p className="ctx">{r.context}</p>
+                <ul className="bullets">
+                  {r.bullets.map((b) => (
+                    <li key={b}>{b}</li>
+                  ))}
+                </ul>
+              </div>
+            </li>
           ))}
-        </Log>
+        </ol>
       </section>
 
       <section aria-labelledby="skills">
@@ -208,10 +223,10 @@ export default function About() {
       </section>
 
       <section aria-labelledby="resume">
-        <SectionHeader id="resume" title="Resume" />
+        <SectionHeader id="resume" title="Résumé" />
         <div className="download">
           <p>
-            <b>Rishit Verma, resume</b>
+            <b>Rishit Verma, résumé</b>
             One page, PDF. The same facts as this site, in the order a recruiter expects.
           </p>
           <ButtonLink href={site.resume}>

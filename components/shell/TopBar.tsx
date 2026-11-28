@@ -2,75 +2,115 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, type ReactNode } from "react";
-import { CloseIcon, MenuIcon, SearchIcon } from "@/components/ui/Icons";
+import { MenuIcon, SearchIcon } from "@/components/ui/Icons";
 import { usePalette } from "@/components/palette/PaletteProvider";
-import { Ident } from "./Sidebar";
+import { Drawer, type DrawerProps } from "./Drawer";
+import { useRef } from "react";
 
 interface Props {
-  titles: Record<string, string>;
   name: string;
-  place: string;
-  links: { label: string; href: string; external?: boolean }[];
-  /** The sidebar, rendered again inside the mobile drawer. */
-  drawer: ReactNode;
+  /** Month of the commit snapshot as a version-like tag ("2026.11"), and its full date. */
+  version: { tag: string; date: string };
+  links: { label: string; href: string }[];
+  resume: string;
+  drawer: Omit<DrawerProps, "dialog" | "onSearch">;
 }
 
-function crumbsFor(pathname: string, titles: Record<string, string>) {
-  if (pathname === "/") return [{ href: "/", title: titles["/"] ?? "Home" }];
+export function Ident({ name }: { name: string }) {
+  return (
+    <Link href="/" className="ident" aria-label={`${name}, home`}>
+      <img src="/img/rishit-avatar.jpg" alt="" width={28} height={28} />
+      <b>{name}</b>
+    </Link>
+  );
+}
+
+/** The address of the page, as a path: "~ / research / evaluating-semantic-caching". */
+function Crumbs({ pathname }: { pathname: string }) {
   const parts = pathname.split("/").filter(Boolean);
-  const out: { href: string; title: string }[] = [];
   let href = "/";
-  for (const part of parts) {
-    href += `${part}/`;
-    out.push({ href, title: titles[href] ?? part });
-  }
-  return out;
+  return (
+    <nav className="crumbs" aria-label="Breadcrumb">
+      {parts.length === 0 ? (
+        <span aria-current="page">~</span>
+      ) : (
+        <Link href="/" aria-label="Home">
+          ~
+        </Link>
+      )}
+      {parts.map((part, i) => {
+        href += `${part}/`;
+        const last = i === parts.length - 1;
+        return (
+          <span key={href} className="crumb">
+            <i aria-hidden="true">/</i>
+            {last ? <span aria-current="page">{part}</span> : <Link href={href}>{part}</Link>}
+          </span>
+        );
+      })}
+    </nav>
+  );
 }
 
-/** Sticky bar: breadcrumb and profile links on desktop; name, search and menu on phones. */
-export function TopBar({ titles, name, place, links, drawer }: Props) {
+/**
+ * The command bar across the top: who this is, where you are, the search
+ * field that opens ⌘K, and the three links a recruiter wants. On phones it
+ * is the name, a search button and the menu.
+ */
+export function TopBar({ name, version, links, resume, drawer }: Props) {
   const raw = usePathname() || "/";
   const pathname = raw.endsWith("/") ? raw : `${raw}/`;
   const palette = usePalette();
   const dialog = useRef<HTMLDialogElement>(null);
-  const crumbs = crumbsFor(pathname, titles);
-
-  // Navigating closes the drawer.
-  useEffect(() => {
-    if (dialog.current?.open) dialog.current.close();
-  }, [pathname]);
-
-  const close = () => dialog.current?.close();
 
   return (
-    <header className="bar">
-      <Ident name={name} place={place} />
-      <nav className="crumbs" aria-label="Breadcrumb">
-        {crumbs.map((c, i) =>
-          i === crumbs.length - 1 ? (
-            <span key={c.href} className="here" aria-current="page">
-              {c.title}
-            </span>
-          ) : (
-            <span key={c.href} style={{ display: "contents" }}>
-              <Link href={c.href}>{c.title}</Link>
-              <i aria-hidden="true">/</i>
-            </span>
-          ),
-        )}
-      </nav>
-      <nav className="bar-links" aria-label="Profiles">
+    <header className="top">
+      <div className="top-brand">
+        <Ident name={name} />
+        <Link
+          href="/changelog/#activity"
+          className="ver"
+          aria-label={`Commit data snapshot of ${version.date}. See the commit timeline.`}
+          title={`Commit data snapshot: ${version.date}`}
+        >
+          {version.tag}
+        </Link>
+      </div>
+
+      <div className="top-mid">
+        <Crumbs pathname={pathname} />
+        <button
+          type="button"
+          className="cmdk"
+          onClick={() => palette.open()}
+          onPointerEnter={palette.warm}
+          onFocus={palette.warm}
+          aria-keyshortcuts="Meta+K Control+K"
+        >
+          <SearchIcon />
+          <span>Search or jump to…</span>
+          <kbd aria-hidden="true">
+            <span className="k-mac">⌘K</span>
+            <span className="k-other">Ctrl K</span>
+          </kbd>
+        </button>
+      </div>
+
+      <nav className="top-links" aria-label="Profiles and résumé">
         {links.map((l) => (
-          <a key={l.href} href={l.href} {...(l.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+          <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer">
             {l.label}
-            {l.external && <span aria-hidden="true">↗</span>}
+            <span aria-hidden="true">↗</span>
           </a>
         ))}
+        <a className="btn btn-s" href={resume}>
+          Résumé
+        </a>
       </nav>
+
       <div className="mob">
         <button type="button" className="icon-btn" aria-label="Search everything" onClick={() => palette.open()}>
-          <SearchIcon size={17} />
+          <SearchIcon size={18} />
         </button>
         <button
           type="button"
@@ -83,26 +123,14 @@ export function TopBar({ titles, name, place, links, drawer }: Props) {
         </button>
       </div>
 
-      <dialog
-        ref={dialog}
-        className="drawer"
-        aria-label="Menu"
-        onClick={(e) => {
-          // A click on the backdrop lands on the dialog itself; a click on any link closes too.
-          const t = e.target as HTMLElement;
-          if (t === dialog.current || t.closest("a, .search")) close();
+      <Drawer
+        {...drawer}
+        dialog={dialog}
+        onSearch={() => {
+          dialog.current?.close();
+          palette.open();
         }}
-      >
-        <div className="side-inner">
-          <div className="drawer-head">
-            <Ident name={name} place={place} />
-            <button type="button" className="icon-btn" aria-label="Close menu" onClick={close}>
-              <CloseIcon />
-            </button>
-          </div>
-          {drawer}
-        </div>
-      </dialog>
+      />
     </header>
   );
 }

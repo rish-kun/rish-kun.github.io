@@ -2,15 +2,19 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { keysEnabled, setKeys } from "@/lib/keys";
 import { highlight, searchIndex } from "@/lib/search/match";
 import type { SearchItem } from "@/lib/search/types";
 import { setTheme } from "@/lib/theme";
-import { SearchIcon } from "@/components/ui/Icons";
+import { CloseIcon, SearchIcon } from "@/components/ui/Icons";
 
 interface Props {
   open: boolean;
   onClose: () => void;
   index: SearchItem[] | null;
+  /** The index request failed and nothing is loaded. */
+  failed: boolean;
+  retry: () => Promise<SearchItem[]>;
   initialQuery: string;
 }
 
@@ -27,7 +31,7 @@ function Marked({ text, query }: { text: string; query: string }) {
  * layer; the list follows the ARIA combobox pattern, so focus stays in the
  * input while the arrows move the selection.
  */
-export function CommandPalette({ open, onClose, index, initialQuery }: Props) {
+export function CommandPalette({ open, onClose, index, failed, retry, initialQuery }: Props) {
   const router = useRouter();
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -35,6 +39,8 @@ export function CommandPalette({ open, onClose, index, initialQuery }: Props) {
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(0);
   const [notice, setNotice] = useState<string | null>(null);
+  /** Shown as selectable text when the clipboard is not available. */
+  const [manual, setManual] = useState<string | null>(null);
 
   useEffect(() => {
     const el = dialog.current;
@@ -43,6 +49,7 @@ export function CommandPalette({ open, onClose, index, initialQuery }: Props) {
       setQuery(initialQuery);
       setSelected(0);
       setNotice(null);
+      setManual(null);
       el.showModal();
       input.current?.focus();
     } else if (!open && el.open) {
@@ -59,14 +66,35 @@ export function CommandPalette({ open, onClose, index, initialQuery }: Props) {
     list.current?.querySelector(`[data-id="${active.id}"]`)?.scrollIntoView({ block: "nearest" });
   }, [active]);
 
+  const go = (href: string) => {
+    onClose();
+    if (/^https?:\/\//.test(href) || /\.pdf$/.test(href)) window.open(href, "_blank", "noopener,noreferrer");
+    else if (href.startsWith("mailto:")) window.location.href = href;
+    else router.push(href);
+  };
+
   const run = (item: SearchItem) => {
     if (item.action === "copy-email") {
       const email = item.subtitle ?? "";
+      const fallback = () => {
+        setNotice("Copying isn’t available here. Select the address:");
+        setManual(email);
+      };
+      if (!navigator.clipboard) return fallback();
       void navigator.clipboard
-        ?.writeText(email)
-        .then(() => setNotice("Copied to the clipboard"))
-        .catch(() => setNotice(email));
-      window.setTimeout(onClose, 900);
+        .writeText(email)
+        .then(() => {
+          setManual(null);
+          setNotice(`Copied ${email}`);
+          window.setTimeout(onClose, 1100);
+        })
+        .catch(fallback);
+      return;
+    }
+    if (item.action === "keys-toggle") {
+      const on = !keysEnabled();
+      setKeys(on);
+      setNotice(on ? "Single-key shortcuts are on" : "Single-key shortcuts are off");
       return;
     }
     if (item.action?.startsWith("theme-")) {
@@ -74,12 +102,7 @@ export function CommandPalette({ open, onClose, index, initialQuery }: Props) {
       onClose();
       return;
     }
-    const href = item.href;
-    if (!href) return;
-    onClose();
-    if (/^https?:\/\//.test(href) || /\.pdf$/.test(href)) window.open(href, "_blank", "noopener,noreferrer");
-    else if (href.startsWith("mailto:")) window.location.href = href;
-    else router.push(href);
+    if (item.href) go(item.href);
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -90,17 +113,14 @@ export function CommandPalette({ open, onClose, index, initialQuery }: Props) {
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
       setSelected((s) => (s <= 0 ? last : s - 1));
-    } else if (e.key === "Home" && flat.length) {
-      e.preventDefault();
-      setSelected(0);
-    } else if (e.key === "End" && flat.length) {
-      e.preventDefault();
-      setSelected(last);
     } else if (e.key === "Enter" && active) {
       e.preventDefault();
       run(active);
     }
+    // Home, End and the other caret keys are left to the input.
   };
+
+  const idle = index ? `${index.length} entries, indexed at build` : "";
 
   return (
     <dialog
@@ -135,13 +155,52 @@ export function CommandPalette({ open, onClose, index, initialQuery }: Props) {
           spellCheck={false}
           enterKeyHint="go"
         />
-        <kbd aria-hidden="true">esc</kbd>
+        <button type="button" className="kp-x" aria-label="Close search" onClick={onClose}>
+          <kbd aria-hidden="true">esc</kbd>
+          <CloseIcon />
+        </button>
       </div>
 
       <div className="kp-list" id="kp-list" role="listbox" aria-label="Results" ref={list}>
-        {!index && <p className="kp-empty">Loading the index…</p>}
+        {!index && !failed && (
+          <p className="kp-empty" role="status">
+            Loading the index…
+          </p>
+        )}
+        {!index && failed && (
+          <div className="kp-empty" role="alert">
+            <p>The search index didn’t load.</p>
+            <p className="kp-recover">
+              <button type="button" className="btn btn-s" onClick={() => void retry()}>
+                Try again
+              </button>
+              <a
+                className="lnk"
+                href="/projects/"
+                onClick={(e) => {
+                  e.preventDefault();
+                  go("/projects/");
+                }}
+              >
+                Projects
+              </a>
+              <a
+                className="lnk"
+                href="/research/"
+                onClick={(e) => {
+                  e.preventDefault();
+                  go("/research/");
+                }}
+              >
+                Research
+              </a>
+            </p>
+          </div>
+        )}
         {index && flat.length === 0 && (
-          <p className="kp-empty">Nothing matches “{query}”. Try a project name, a tool, or a number.</p>
+          <p className="kp-empty" role="status">
+            Nothing matches “{query}”. Try a project name, a tool, or a number.
+          </p>
         )}
         {groups.map((g) => (
           <div key={g.group} role="group" aria-label={g.group}>
@@ -172,6 +231,9 @@ export function CommandPalette({ open, onClose, index, initialQuery }: Props) {
                   </span>
                 )}
                 {item.hint && <span className="hint">{item.hint}</span>}
+                <span className="ret" aria-hidden="true">
+                  ↵
+                </span>
               </div>
             ))}
           </div>
@@ -179,14 +241,28 @@ export function CommandPalette({ open, onClose, index, initialQuery }: Props) {
       </div>
 
       <div className="kp-f">
-        <span>
-          <kbd>↑</kbd>
-          <kbd>↓</kbd> move
+        <span className="kp-keys" aria-hidden="true">
+          <span>
+            <kbd>↑</kbd>
+            <kbd>↓</kbd> move
+          </span>
+          <span>
+            <kbd>↵</kbd> open
+          </span>
         </span>
-        <span>
-          <kbd>↵</kbd> open
+        <span className="kp-status" role="status">
+          {notice ?? idle}
+          {manual && (
+            <input
+              className="kp-manual"
+              readOnly
+              value={manual}
+              aria-label="Email address"
+              onFocus={(e) => e.currentTarget.select()}
+              size={manual.length}
+            />
+          )}
         </span>
-        <span role="status">{notice ?? (index ? `${index.length} entries, indexed at build` : "")}</span>
       </div>
     </dialog>
   );

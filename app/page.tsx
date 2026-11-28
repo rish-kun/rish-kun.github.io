@@ -1,43 +1,42 @@
 import { experience, formatRange } from "@/content/experience";
-import { standing } from "@/content/now";
-import { featuredProjects, projectHref, projects } from "@/content/projects";
-import { formatEntryDate, research, researchHref, statusLabel, typeLabel } from "@/content/research";
+import { flagshipProjects, projectHref, projects } from "@/content/projects";
 import { site, mailto } from "@/content/site";
+import { buildChangelog, type ChangeKind } from "@/lib/changelog";
+import { formatCount, getTimeline, lastMonths, monthLabel, snapshotDate } from "@/lib/timeline";
+import { Filter, Stream } from "@/components/changelog";
 import {
   ButtonLink,
   ContactPanel,
   Fact,
-  Kind,
-  Log,
-  LogRow,
-  MetricStrip,
   Page,
-  Row,
-  Rows,
   SectionHeader,
-  StatusBadge,
+  SmartLink,
   Table,
-  Tags,
   TextLink,
-  type BadgeTone,
   type TocItem,
 } from "@/components/ui";
 
-const statusTone: Record<string, BadgeTone> = {
-  "in-progress": "progress",
-  "working-notes": "ring",
-  published: "ok",
-  archived: "neutral",
-};
+const WINDOW = 8;
 
-export default function Home() {
-  const latest = research.slice(0, 3);
+export default async function Home() {
+  const timeline = await getTimeline();
+  const log = buildChangelog(timeline);
+  const now = log.now.filter((e) => e.home);
+  const shipped = log.shipped.filter((e) => e.home);
+  const shown = [...now, ...shipped];
+  const count = (k: ChangeKind) => shown.filter((e) => e.kind === k).length;
+  const earlier = log.now.length + log.shipped.length - shown.length;
+
   const snapshot = experience.filter((r) => r.snapshot);
+  const months = lastMonths(timeline, WINDOW);
+  const max = Math.max(1, ...months.map((m) => m.total));
+  const total = months.reduce((n, m) => n + m.total, 0);
 
   const toc: TocItem[] = [
-    { id: "work", title: "Selected work" },
-    { id: "now", title: "Now" },
-    ...(latest.length ? [{ id: "research", title: "Latest research" }] : []),
+    { id: "pinned", title: "Pinned" },
+    { id: "changelog", title: "Changelog" },
+    { id: "in-progress", title: "In progress", level: 3 },
+    { id: "shipped", title: "Shipped", level: 3 },
     { id: "experience", title: "Experience" },
     { id: "contact", title: "Contact" },
   ];
@@ -45,28 +44,52 @@ export default function Home() {
   return (
     <Page
       toc={toc}
+      rail={
+        <>
+          <h2 id="rail-activity">Activity</h2>
+          <SmartLink
+            href="/changelog/#activity"
+            className="mini"
+            aria-label={`${formatCount(total)} commits in the latest ${months.length} months of the snapshot of ${snapshotDate(timeline)}. See the commit timeline.`}
+          >
+            <span className="mini-bars" aria-hidden="true">
+              {months.map((m, i) => (
+                <i
+                  key={m.month}
+                  className={i === months.length - 1 ? "cur" : undefined}
+                  style={{ height: `${(m.total / max) * 100}%` }}
+                />
+              ))}
+            </span>
+            <span className="mini-ax" aria-hidden="true">
+              {months.map((m) => (
+                <span key={m.month}>{monthLabel(m.month)[0]}</span>
+              ))}
+            </span>
+            <span className="mini-cap" aria-hidden="true">
+              <b>{formatCount(total)}</b> commits, {monthLabel(months[0].month)} to{" "}
+              {monthLabel(months[months.length - 1].month, true)}
+            </span>
+          </SmartLink>
+        </>
+      }
       facts={{
         title: "At a glance",
         items: [
           { label: "Works on", value: "Backend, infrastructure, AI agents" },
           { label: "Writes", value: "C++, Python, TypeScript, Go, Rust, Swift" },
           { label: "Studying", value: "B.E. Computer Science, BITS Pilani, 2024–2028" },
-          { label: "Email", value: <TextLink href={mailto}>Say hello</TextLink> },
-          {
-            label: "Elsewhere",
-            value: <TextLink href={site.github.href}>github.com/{site.github.handle}</TextLink>,
-          },
         ],
       }}
     >
-      <header>
-        <div className="hello">
-          <img src="/img/rishit-avatar.jpg" alt="Rishit, smiling, outdoors in the sun" width={56} height={56} />
-          <div>
-            <b>Hi, I’m {site.name}.</b>
-            <p className="eyebrow">{site.school}</p>
-          </div>
-        </div>
+      <header className="hero">
+        <p className="hello">
+          <img src="/img/rishit-avatar.jpg" alt="Rishit, smiling, outdoors in the sun" width={44} height={44} />
+          <span>
+            <b>{site.name}</b>
+            <span>{site.school}</span>
+          </span>
+        </p>
 
         <h1 className="h1">{site.positioning}</h1>
 
@@ -77,106 +100,92 @@ export default function Home() {
           <TextLink href="/projects/agent-harness/">self-evolving agent harness</TextLink>, exploring agentic
           engineering and MLOps, and leading APOGEE ’27 as a CoSTAAn.
         </p>
-        <p className="aside-note">
-          I like systems I can check, so this site is laid out like a reference: <kbd>⌘K</kbd> finds anything, and a
-          dotted underline, like{" "}
-          <Fact source="semantic-cache · README.md, “Vector search performance”">~10.9 ms</Fact>, shows where a
-          number comes from.
-        </p>
 
         <div className="cta">
-          <ButtonLink href="/projects/" variant="primary" arrow>
-            View projects
+          <ButtonLink href={site.resume} variant="primary">
+            Résumé (PDF) <span aria-hidden="true">↓</span>
           </ButtonLink>
-          <ButtonLink href={site.resume}>Resume (PDF)</ButtonLink>
+          <ButtonLink href={mailto}>Email me</ButtonLink>
           <span className="txt">
-            <TextLink href={mailto}>Email</TextLink>
             <TextLink href={site.github.href}>GitHub</TextLink>
             <TextLink href={site.linkedin.href}>LinkedIn</TextLink>
           </span>
         </div>
         {site.availability && <p className="sec-note">{site.availability}</p>}
-
-        <div className="built-for">
-          <span id="built-for">Built for</span>
-          <ul aria-labelledby="built-for">
-            {site.builtFor.map((place) => (
-              <li key={place}>{place}</li>
-            ))}
-          </ul>
-        </div>
       </header>
 
-      <section aria-labelledby="work">
-        <SectionHeader
-          id="work"
-          title="Selected work"
-          more={{ label: `All ${projects.length} projects`, href: "/projects/" }}
-        />
-        <Rows label="Selected work">
-          {featuredProjects.map((p) => (
-            <Row
-              key={p.slug}
-              href={projectHref(p.slug)}
-              title={p.name}
-              summary={p.summary}
-              aside={
-                <>
+      <section aria-labelledby="pinned" className="pinned">
+        <div className="pin-h">
+          <h2 id="pinned">Pinned</h2>
+          <p>The two projects I point people at first</p>
+          <SmartLink className="more" href="/projects/">
+            All {projects.length} projects{" "}
+            <span className="arr" aria-hidden="true">
+              →
+            </span>
+          </SmartLink>
+        </div>
+        <div className="pins">
+          {flagshipProjects.map((p) => {
+            const lead = p.metrics[0];
+            return (
+              <article key={p.slug} className="pin">
+                <div className="pin-top">
+                  <h3>
+                    <SmartLink href={projectHref(p.slug)}>{p.name}</SmartLink>
+                  </h3>
                   {p.command && <span className="cmd">{p.command}</span>}
-                  <span className="cmd">{p.year}</span>
-                  {p.visibility === "private" && <StatusBadge tone="ring">Private</StatusBadge>}
-                </>
-              }
-            >
-              <MetricStrip items={p.metrics} />
-              <Tags items={p.stack} label="Stack" />
-            </Row>
-          ))}
-        </Rows>
-      </section>
-
-      <section aria-labelledby="now">
-        <SectionHeader id="now" title="Now" more={{ label: "Full log", href: "/now/" }} />
-        <Log label="What I’m doing now">
-          {standing.map((row) => (
-            <LogRow key={row.lead} when={row.when} live={row.live}>
-              <p>
-                <b>{row.lead}</b>
-                {row.rest}
-                {row.link && (
-                  <>
-                    {" "}
-                    <TextLink href={row.link.href}>{row.link.label}</TextLink>.
-                  </>
+                  <span className="go" aria-hidden="true">
+                    →
+                  </span>
+                </div>
+                <p>{p.short}</p>
+                {lead && (
+                  <p className="pin-n">
+                    <Fact source={lead.source}>{lead.value}</Fact> <span>{lead.label}</span>
+                  </p>
                 )}
-              </p>
-            </LogRow>
-          ))}
-        </Log>
+              </article>
+            );
+          })}
+        </div>
       </section>
 
-      {latest.length > 0 && (
-        <section aria-labelledby="research">
-          <SectionHeader id="research" title="Latest research" more={{ label: "Research index", href: "/research/" }} />
-          <Rows label="Latest research">
-            {latest.map((e) => (
-              <Row
-                key={e.slug}
-                href={researchHref(e.slug)}
-                title={e.title}
-                summary={e.abstract}
-                meta={
-                  <>
-                    <Kind>{typeLabel[e.type]}</Kind>
-                    <span className="when">{formatEntryDate(e)}</span>
-                    <StatusBadge tone={statusTone[e.status]}>{statusLabel[e.status]}</StatusBadge>
-                  </>
-                }
-              />
-            ))}
-          </Rows>
-        </section>
-      )}
+      <section aria-labelledby="changelog">
+        <SectionHeader
+          id="changelog"
+          title="Changelog"
+          more={{ label: "Full log and commit chart", href: "/changelog/" }}
+        />
+        <div className="cl-bar">
+          <p className="sec-note">
+            I like systems I can check, so this site reads like release notes. A month appears only when my résumé or
+            my commit history backs it, and a dotted number, like{" "}
+            <Fact source="semantic-cache · README.md, “Vector search performance”">~10.9 ms</Fact>, shows its source
+            in the bar at the bottom.
+          </p>
+          <Filter
+            target="home-log"
+            counts={{ all: shown.length, project: count("project"), research: count("research"), role: count("role") }}
+          />
+        </div>
+        <Stream
+          id="home-log"
+          groups={[
+            { id: "in-progress", title: "In progress", entries: now },
+            { id: "shipped", title: "Shipped", entries: shipped },
+          ]}
+        >
+          <p className="cl-more">
+            <SmartLink className="more" href="/changelog/#shipped">
+              {earlier > 0 ? `${earlier} more entries, and the commit chart` : "The full log, and the commit chart"}{" "}
+              <span className="arr" aria-hidden="true">
+                →
+              </span>
+            </SmartLink>
+          </p>
+        </Stream>
+      </section>
 
       <section aria-labelledby="experience">
         <SectionHeader id="experience" title="Experience" more={{ label: "Full history", href: "/about/#experience" }} />

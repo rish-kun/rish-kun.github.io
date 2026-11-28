@@ -58,7 +58,7 @@ export default function Projects() {
           { label: "Projects", value: `${projects.length}, ${open} with public source` },
           { label: "Start with", value: flagships.map((p) => p.name).join(" and ") },
           { label: "Private work", value: "Described, never linked" },
-          { label: "Commit history", value: <TextLink href="/now/#activity">On the Now page</TextLink> },
+          { label: "Commit history", value: <TextLink href="/changelog/#activity">In the changelog</TextLink> },
         ],
       }}
     >

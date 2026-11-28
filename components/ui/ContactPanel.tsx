@@ -11,7 +11,7 @@ export function ContactPanel() {
         <div className="contact-links">
           <TextLink href={site.github.href}>GitHub</TextLink>
           <TextLink href={site.linkedin.href}>LinkedIn</TextLink>
-          <TextLink href={site.resume}>Resume (PDF)</TextLink>
+          <TextLink href={site.resume}>Résumé (PDF)</TextLink>
         </div>
       </div>
       <ButtonLink href={mailto} mono>

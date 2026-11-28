@@ -323,7 +323,7 @@ export function OpenlaneOverview() {
       <p>
         It is a solo project and the largest single workstream on my 2026 commit timeline, with 579 commits in
         October 2026. The repository is private, so that is all I’ll say here for now. The{" "}
-        <TextLink href="/now/#activity">commit timeline</TextLink> shows where it sits.
+        <TextLink href="/changelog/#activity">commit timeline</TextLink> shows where it sits.
       </p>
     </>
   );

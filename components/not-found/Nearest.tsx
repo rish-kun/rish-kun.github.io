@@ -103,5 +103,5 @@ const FALLBACK: Pick<SearchItem, "title" | "subtitle" | "href">[] = [
   { title: "Projects", subtitle: "What I’m building now, and the systems I’ve shipped.", href: "/projects/" },
   { title: "Research", subtitle: "Studies and working notes.", href: "/research/" },
   { title: "About me", subtitle: "What I work on, experience, skills and my resume.", href: "/about/" },
-  { title: "Now", subtitle: "What I’m doing at the moment, and my commit timeline.", href: "/now/" },
+  { title: "Changelog", subtitle: "What I’m building now, what I shipped, and my commit timeline.", href: "/changelog/" },
 ];

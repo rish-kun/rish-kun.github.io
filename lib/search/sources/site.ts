@@ -9,7 +9,7 @@ export function siteItems(): SearchItem[] {
 
   const pages: SearchItem[] = [
     { id: "page-home", group: "Pages", title: "Home", subtitle: "Who I am and what I’m doing now", href: "/", suggested: true },
-    { id: "page-now", group: "Pages", title: "Now", subtitle: "What I’m working on, and the commit record", href: "/now/", keywords: "changelog log activity commits timeline", suggested: true },
+    { id: "page-changelog", group: "Pages", title: "Changelog", subtitle: "What I’m building now, what I shipped, and the commit record", href: "/changelog/", keywords: "now log activity commits timeline release notes", suggested: true },
     { id: "page-projects", group: "Pages", title: "Projects", subtitle: "Systems work, developer tools and AI agents", href: "/projects/", keywords: "work", suggested: true },
     { id: "page-research", group: "Pages", title: "Research", subtitle: "Studies and working notes", href: "/research/", keywords: "writing papers notes", suggested: true },
     { id: "page-about", group: "Pages", title: "About me", subtitle: "Tokyo to Pilani, and how I work", href: "/about/", keywords: "bio story", suggested: true },
@@ -17,7 +17,7 @@ export function siteItems(): SearchItem[] {
     { id: "page-skills", group: "Pages", title: "Skills", subtitle: "Languages, backend, data, infrastructure", href: "/about/#skills", keywords: allSkills },
     { id: "page-education", group: "Pages", title: "Education", subtitle: "BITS Pilani, B.E. Computer Science", href: "/about/#education", keywords: "school university degree" },
     { id: "page-contact", group: "Pages", title: "Contact", subtitle: site.email, href: "/about/#contact" },
-    { id: "page-activity", group: "Pages", title: "Commit timeline", subtitle: "Monthly commits, latest 8 months in the snapshot", href: "/now/#activity", keywords: "github activity chart" },
+    { id: "page-activity", group: "Pages", title: "Commit timeline", subtitle: "Monthly commits, latest 8 months in the snapshot", href: "/changelog/#activity", keywords: "github activity chart" },
   ];
 
   const roles: SearchItem[] = experience.map((r) => ({
@@ -44,12 +44,13 @@ export function siteItems(): SearchItem[] {
   const actions: SearchItem[] = [
     { id: "act-copy-email", group: "Actions", title: "Copy email address", subtitle: site.email, action: "copy-email", keywords: "mail contact", suggested: true },
     { id: "act-email", group: "Actions", title: "Write me an email", subtitle: site.email, href: mailto, keywords: "mail contact hello" },
-    { id: "act-resume", group: "Actions", title: "Open resume", hint: "PDF", href: site.resume, keywords: "cv download", suggested: true },
+    { id: "act-resume", group: "Actions", title: "Open résumé", hint: "PDF", href: site.resume, keywords: "cv resume download", suggested: true },
     { id: "act-github", group: "Actions", title: "Open GitHub", subtitle: site.github.handle, hint: "↗", href: site.github.href, keywords: "code repos", suggested: true },
     { id: "act-linkedin", group: "Actions", title: "Open LinkedIn", subtitle: site.linkedin.handle, hint: "↗", href: site.linkedin.href },
     { id: "act-theme-light", group: "Actions", title: "Use light theme", action: "theme-light", keywords: "appearance mode" },
     { id: "act-theme-dark", group: "Actions", title: "Use dark theme", action: "theme-dark", keywords: "appearance mode night" },
     { id: "act-theme-system", group: "Actions", title: "Follow system theme", action: "theme-system", keywords: "appearance mode auto" },
+    { id: "act-keys", group: "Actions", title: "Turn single-key shortcuts on or off", subtitle: "/ and G then a letter", action: "keys-toggle", keywords: "keyboard accessibility speech chord hotkeys" },
   ];
 
   return [...pages, ...roles, ...roleNumbers, ...actions];

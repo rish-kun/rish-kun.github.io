@@ -5,6 +5,8 @@ interface Props {
   months: TimelineMonth[];
   /** How many recent months the main chart shows. */
   window?: number;
+  /** Months ("YYYY-MM") that have an element with id "m-YYYY-MM" on the page; their bars link to it. */
+  anchors?: Set<string>;
 }
 
 /**
@@ -12,7 +14,7 @@ interface Props {
  * bars; the full record sits in a <details> below, grouped by year. No
  * client JavaScript.
  */
-export function ActivityChart({ months, window = 8 }: Props) {
+export function ActivityChart({ months, window = 8, anchors }: Props) {
   const recent = months.slice(-window);
   const max = Math.max(1, ...recent.map((m) => m.total));
   const allMax = Math.max(1, ...months.map((m) => m.total));
@@ -26,23 +28,40 @@ export function ActivityChart({ months, window = 8 }: Props) {
     years.set(y, [...(years.get(y) ?? []), m]);
   }
   const firstYear = months[0]?.month.slice(0, 4);
+  const summary = `Commits per month, ${monthLabel(recent[0].month, true)} to ${monthLabel(
+    recent[recent.length - 1].month,
+    true,
+  )}: ${recent.map((m) => `${monthLabel(m.month)} ${m.total}`).join(", ")}. ${formatCount(total)} in total.`;
 
   return (
     <figure className="chart" style={{ marginInline: 0 }}>
-      <div
-        className="chart-bars"
-        role="img"
-        aria-label={`Commits per month, ${monthLabel(recent[0].month, true)} to ${monthLabel(
-          recent[recent.length - 1].month,
-          true,
-        )}: ${recent.map((m) => `${monthLabel(m.month)} ${m.total}`).join(", ")}. ${formatCount(total)} in total.`}
-      >
-        {recent.map((m, i) => (
-          <div key={m.month} className={i === recent.length - 1 ? "chart-col cur" : "chart-col"}>
-            <span className="v">{formatCount(m.total)}</span>
-            <i style={{ height: `${(m.total / max) * 78}%` }} />
-          </div>
-        ))}
+      <p className="sr-only">{summary}</p>
+      <div className="chart-bars">
+        {recent.map((m, i) => {
+          const cls = i === recent.length - 1 ? "chart-col cur" : "chart-col";
+          const inner = (
+            <>
+              <span className="v" aria-hidden="true">
+                {formatCount(m.total)}
+              </span>
+              <i aria-hidden="true" style={{ height: `${(m.total / max) * 78}%` }} />
+            </>
+          );
+          return anchors?.has(m.month) ? (
+            <a
+              key={m.month}
+              className={cls}
+              href={`#m-${m.month}`}
+              aria-label={`${monthLabel(m.month, true)}: ${formatCount(m.total)} commits. Jump to that month in the log.`}
+            >
+              {inner}
+            </a>
+          ) : (
+            <div key={m.month} className={cls} aria-hidden="true">
+              {inner}
+            </div>
+          );
+        })}
       </div>
       <div className="chart-ax" aria-hidden="true">
         {recent.map((m) => (

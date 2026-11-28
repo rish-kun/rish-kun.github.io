@@ -9,47 +9,46 @@ export interface NavItem {
   count?: number;
   /** Mono note on the right ("PDF ↗"). */
   ext?: string;
+  /** Second key of the "G then …" shortcut, e.g. "P". See lib/keys.ts. */
+  chord?: string;
   children?: NavItem[];
 }
 
 export interface NavGroup {
+  /** Optional label above the group. This design leaves it out: every section is its own link. */
   title?: string;
   items: NavItem[];
 }
 
-/** How many research entries the sidebar lists before "All entries" is the only way in. */
+/** How many research entries the sidebar lists under "Research". */
 const RESEARCH_IN_NAV = 5;
 
 /**
- * The sidebar, built from the content files. Pinned projects and the
- * newest research entries appear on their own; a group with nothing in it
- * collapses to its single link.
+ * The sidebar, built from the content files. Every section (Projects,
+ * Research, About) is a real destination; pinned projects and the newest
+ * research entries sit under their section.
  */
 export function buildNav(): NavGroup[] {
   return [
     {
       items: [
-        { label: "Home", href: "/" },
-        { label: "Now", href: "/now/" },
+        { label: "Home", href: "/", chord: "H" },
+        { label: "Changelog", href: "/changelog/", chord: "C" },
       ],
     },
     {
-      title: "Work",
       items: [
         {
           label: "Projects",
           href: "/projects/",
+          chord: "P",
           count: projects.length,
           children: pinnedProjects.map((p) => ({ label: p.name, href: projectHref(p.slug) })),
         },
-      ],
-    },
-    {
-      title: "Research",
-      items: [
         {
-          label: "All entries",
+          label: "Research",
           href: "/research/",
+          chord: "R",
           count: research.length || undefined,
           children: research
             .slice(0, RESEARCH_IN_NAV)
@@ -58,25 +57,30 @@ export function buildNav(): NavGroup[] {
       ],
     },
     {
-      title: "About",
       items: [
-        { label: "About me", href: "/about/" },
-        { label: "Experience", href: "/about/#experience" },
-        { label: "Contact", href: "/about/#contact" },
-        { label: "Resume", href: site.resume, ext: "PDF ↗" },
+        {
+          label: "About",
+          href: "/about/",
+          chord: "A",
+          children: [
+            { label: "Experience", href: "/about/#experience" },
+            { label: "Contact", href: "/about/#contact" },
+          ],
+        },
+        { label: "Résumé", href: site.resume, ext: "PDF ↗" },
       ],
     },
   ];
 }
 
-/** Path → title, for the breadcrumb in the top bar. */
+/** Path → title, for anything that needs a page's name from its address. */
 export function routeTitles(): Record<string, string> {
   const titles: Record<string, string> = {
     "/": "Home",
-    "/now/": "Now",
+    "/changelog/": "Changelog",
     "/projects/": "Projects",
     "/research/": "Research",
-    "/about/": "About me",
+    "/about/": "About",
   };
   for (const p of projects) titles[projectHref(p.slug)] = p.name;
   for (const e of research) titles[researchHref(e.slug)] = e.title;

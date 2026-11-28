@@ -1,6 +1,6 @@
 # Adding content
 
-Everything on the site is read from typed files in `content/`. Adding a project, a research entry or a role is a one-file change; the sidebar, Home, the index pages and ⌘K search pick it up at the next build.
+Everything on the site is read from typed files in `content/`. Adding a project, a research entry or a role is a one-file change; the sidebar, Home, the changelog, the index pages and ⌘K search pick it up at the next build.
 
 Two rules apply to every file:
 
@@ -118,9 +118,24 @@ How the index grows: one or two entries are plain rows. From six entries a filte
 
 Edit `content/experience.ts` and append to `experience`. `start` and `end` are `"YYYY-MM"` (`end` can be `"present"`). Set `snapshot: true` to show the role in the short table on Home. `numbers` makes figures from the role findable in ⌘K.
 
-## Update "Now"
+## Update the changelog
 
-Edit `content/now.ts`. `standing` is what I'm doing at the moment (Home and the top of `/now/`); `log` is the dated record below it. Use "Now" or "Ongoing" as the label when there is no sourced month. Give `live: true` to one row only.
+The changelog on Home and on `/changelog/` is assembled by `lib/changelog.ts` from files you already keep: `content/now.ts`, `content/research/`, `content/experience.ts` and the commit data. You only ever edit `content/now.ts`.
+
+`standing` is what I'm doing at the moment (the "In progress" group); `log` is the dated record below it ("Shipped"). A row is `when`, `lead` (the bold opening words) and `rest`, plus these optional fields:
+
+| Field | What it does |
+|---|---|
+| `kind` | `"project"` (default), `"research"` or `"role"`. Prints `+ project`, `~ research` or `@ role` and picks the node shape. |
+| `month` | `"YYYY-MM"`. Prints the tag (`2026.11`) and sorts the row. Only set it when a source backs the month. |
+| `since` | `"YYYY-MM"`. With `month` it prints a range (`2026.06 – 2026.07`); alone it means "still running" (`2026.05 →`). |
+| `dated` | `"resume"` or `"timeline"`: what backs the month. Required with `month` or `since`; the build fails without it. |
+| `theme` | A group label from `timeline.json`. Its commit count for `month` is read from the data and printed with its source. If the sentence already states that count, the count in the sentence becomes the receipt. |
+| `project` | A slug from `content/projects.ts`. Up to two of its sourced metrics are printed under the row. |
+| `role` | An id from `content/experience.ts`. Its numbers are printed under the row. |
+| `home` | `false` keeps the row off Home; it still shows on `/changelog/`. |
+
+A row with no `month` and no `since` is tagged `now`, unless its `when` label carries years of its own ("2024 – 2028"). Research entries appear in the stream on their own, tagged with their year (or their real `date`, if `meta.ts` has one), under "In progress" while their status is in progress or working notes. A role in `content/experience.ts` that no row points at with `role` is added too, on `/changelog/` only.
 
 ## Skills, education, contact
 
@@ -137,5 +152,5 @@ The index is built from the content files by `lib/search/` and written to `/sear
 
 ## Replace the resume or photo
 
-- Resume: overwrite `public/resume.pdf`. No phone number.
+- Résumé: overwrite `public/resume.pdf`. No phone number.
 - Photos: `public/img/rishit-avatar.jpg` (square, 224px) and `public/img/rishit-portrait.jpg` (704×800).

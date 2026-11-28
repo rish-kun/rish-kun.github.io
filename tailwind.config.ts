@@ -18,6 +18,7 @@ const config: Config = {
         raise: "var(--bg-raise)",
         line: "var(--line)",
         "line-strong": "var(--line-strong)",
+        "line-ui": "var(--line-ui)",
         ink: "var(--text)",
         "ink-2": "var(--text-2)",
         "ink-3": "var(--text-3)",
