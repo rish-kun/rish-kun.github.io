@@ -502,12 +502,21 @@
 .pj-nums > li.landed,
 .pj-nums > li:target {
   box-shadow: none;
-  animation: pj-landed 2400ms ease-out 1;
+  animation: pj-landed var(--t-landed, 1400ms) linear 1;
 }
+/* Same timing as the site's: held, then a 180ms fade. */
 @keyframes pj-landed {
   0%,
-  35% {
+  87% {
     background-color: var(--accent-soft);
+    animation-timing-function: ease-out;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pj-nums > li.landed,
+  .pj-nums > li:target {
+    background-color: var(--accent-soft);
+    box-shadow: none;
   }
 }
 

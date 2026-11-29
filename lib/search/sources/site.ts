@@ -8,8 +8,8 @@ export function siteItems(): SearchItem[] {
   const allSkills = skills.flatMap((s) => s.tools).join(" ");
 
   const pages: SearchItem[] = [
-    { id: "page-home", group: "Pages", title: "Home", subtitle: "Who I am and what I’m doing now", href: "/", suggested: true },
-    { id: "page-now", group: "Pages", title: "Now", subtitle: "What I’m working on, and the commit record", href: "/now/", keywords: "changelog log activity commits timeline", suggested: true },
+    { id: "page-home", group: "Pages", title: "Home", href: "/", suggested: true },
+    { id: "page-now", group: "Pages", title: "Now", subtitle: "Current work and commit timeline", href: "/now/", keywords: "changelog log activity commits timeline", suggested: true },
     { id: "page-projects", group: "Pages", title: "Projects", subtitle: "Systems work, developer tools and AI agents", href: "/projects/", keywords: "work", suggested: true },
     { id: "page-research", group: "Pages", title: "Research", subtitle: "Studies and working notes", href: "/research/", keywords: "writing papers notes", suggested: true },
     { id: "page-about", group: "Pages", title: "About", subtitle: "What I work on, experience, skills and resume", href: "/about/", keywords: "about me bio story tokyo pilani", suggested: true },

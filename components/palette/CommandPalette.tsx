@@ -40,7 +40,8 @@ function markTarget(href: string) {
     const el = window.location.pathname === path ? document.getElementById(hash) : null;
     if (el) {
       el.classList.add("landed");
-      window.setTimeout(() => el.classList.remove("landed"), 2600);
+      // A little after the tint has faded (--t-landed, 1400ms).
+      window.setTimeout(() => el.classList.remove("landed"), 1500);
     } else if (++tries < 40) {
       window.setTimeout(look, 100);
     }
@@ -131,6 +132,27 @@ export function CommandPalette({ open, onClose, index, status, onRetry, initialQ
       el.close();
     }
   }, [open, initialQuery]);
+
+  // A phone keyboard can shrink only the visual viewport, which 100dvh does not follow. While the
+  // dialog is open its height and top come from visualViewport instead (app/globals.css reads them).
+  useEffect(() => {
+    const el = dialog.current;
+    const vv = typeof window !== "undefined" ? window.visualViewport : null;
+    if (!open || !el || !vv) return;
+    const fit = () => {
+      el.style.setProperty("--kp-vh", `${Math.round(vv.height)}px`);
+      el.style.setProperty("--kp-vt", `${Math.round(vv.offsetTop)}px`);
+    };
+    fit();
+    vv.addEventListener("resize", fit);
+    vv.addEventListener("scroll", fit);
+    return () => {
+      vv.removeEventListener("resize", fit);
+      vv.removeEventListener("scroll", fit);
+      el.style.removeProperty("--kp-vh");
+      el.style.removeProperty("--kp-vt");
+    };
+  }, [open]);
 
   const groups = useMemo(() => (index ? searchIndex(index, query) : []), [index, query]);
   const flat = useMemo(() => groups.flatMap((g) => g.items), [groups]);

@@ -70,6 +70,10 @@
   --t-hover: 140ms;
   --t-enter: 200ms;
   --t-move: 240ms;
+  /* The pointer's light on the sidebar and on cards fades in and out on this. */
+  --t-spot: 200ms;
+  /* A search destination: tint held, then a 180ms fade (see .landed). */
+  --t-landed: 1400ms;
   --fast: 120ms ease-out;
 
   color-scheme: light;
@@ -145,6 +149,8 @@
    ========================================================================== */
 html {
   -webkit-text-size-adjust: 100%;
+  /* A classic scrollbar appearing on a longer page never moves the shell sideways. */
+  scrollbar-gutter: stable;
   scroll-padding-top: calc(var(--bar) + 20px);
   background: var(--bg);
 }
@@ -243,7 +249,7 @@ kbd,
     transparent 72%
   );
   opacity: 0;
-  transition: opacity 320ms ease-out;
+  transition: opacity var(--t-spot) ease-out;
 }
 .side[data-lit]:hover::before {
   opacity: 1;
@@ -497,21 +503,13 @@ kbd,
   flex: 1;
   border-radius: 2px 2px 0 0;
   background: var(--line-strong);
-  transform-origin: 50% 100%;
-  transition:
-    background var(--fast),
-    transform var(--t-move) var(--spring);
-  transition-delay: calc(var(--i, 0) * 14ms);
+  transition: background var(--fast);
 }
 .act-bars i.cur {
   background: var(--accent);
 }
 .act:hover .act-bars i:not(.cur) {
   background: var(--text-3);
-}
-/* One short lift, left to right, when the pointer arrives. The bars keep their true heights at rest. */
-.act:hover .act-bars i {
-  transform: scaleY(1.08);
 }
 .act-ax {
   display: flex;
@@ -2179,9 +2177,13 @@ h3:hover .anc,
   flex-direction: column;
   width: calc(100% - 32px);
   max-width: 600px;
-  /* Fits what is left of the screen when a phone keyboard is open. */
-  max-height: min(540px, calc(100dvh - 13vh - 16px));
-  margin: 13vh auto 0;
+  /*
+   * Fits what is left of the screen when a phone keyboard is open: the
+   * palette sets --kp-vh/--kp-vt from visualViewport while it is open;
+   * 100dvh is the fallback without script or the API.
+   */
+  max-height: min(540px, calc(var(--kp-vh, 100dvh) - 13vh - 16px));
+  margin: calc(var(--kp-vt, 0px) + 13vh) auto 0;
   padding: 0;
   border: 0;
   border-radius: 14px;
@@ -2773,6 +2775,16 @@ h3:hover .anc,
 .copy[data-state="done"] {
   color: var(--text);
 }
+.copy-w {
+  display: grid;
+  text-align: left;
+}
+.copy-w > * {
+  grid-area: 1 / 1;
+}
+.copy-w > [aria-hidden] {
+  visibility: hidden;
+}
 
 /* ---------- 404 ---------- */
 .nf-url {
@@ -3064,8 +3076,8 @@ h3:hover .anc,
     gap: 3px;
   }
   .kp {
-    max-height: calc(100dvh - 24px);
-    margin-top: 12px;
+    max-height: calc(var(--kp-vh, 100dvh) - 24px);
+    margin-top: calc(var(--kp-vt, 0px) + 12px);
   }
   .kp-i {
     min-height: 44px;
@@ -3080,13 +3092,15 @@ h3:hover .anc,
 .landed,
 tr:target,
 figure:target {
-  animation: landed 2400ms ease-out 1;
+  animation: landed var(--t-landed) linear 1;
 }
+/* Held for 1220ms so the eye finds it, then a 180ms fade (the last 13%). */
 @keyframes landed {
   0%,
-  35% {
+  87% {
     background-color: var(--accent-soft);
     box-shadow: 0 0 0 6px var(--accent-soft);
+    animation-timing-function: ease-out;
   }
 }
 
@@ -3107,10 +3121,19 @@ figure:target {
     animation: none !important;
     scroll-behavior: auto !important;
   }
-  /* No fade: a steady tint while the palette's mark lasts. */
-  .landed {
+  /* No fade: a steady tint while the palette's mark lasts, and on a pasted link for as long as it is the target. */
+  .landed,
+  tr:target,
+  figure:target {
     background-color: var(--accent-soft);
     box-shadow: 0 0 0 6px var(--accent-soft);
+  }
+  /* The drawer's and the palette's veil and blur are there at once and gone at once. */
+  .drawer::backdrop,
+  .kp::backdrop,
+  .drawer[open]::backdrop,
+  .kp[open]::backdrop {
+    transition: none !important;
   }
   /* Pages swap without a transition, and the pointer's light is never drawn. */
   ::view-transition-group(*),

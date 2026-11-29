@@ -46,7 +46,12 @@ export function CopyButton({ text, label, selects }: Props) {
         <Icon name="copy" size={14} />
         <Icon name="check" size={14} />
       </span>
-      <span aria-live="polite">{state === "done" ? "Copied" : state === "selected" ? "Selected" : "Copy"}</span>
+      {/* The two longer words are laid in the same cell, unseen, so the button is as wide as its longest state and never moves the row. */}
+      <span className="copy-w">
+        <span aria-live="polite">{state === "done" ? "Copied" : state === "selected" ? "Selected" : "Copy"}</span>
+        <span aria-hidden="true">Copied</span>
+        <span aria-hidden="true">Selected</span>
+      </span>
     </button>
   );
 }

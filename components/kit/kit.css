@@ -486,6 +486,19 @@
   outline-offset: -1.5px;
 }
 
+.kit-sweep-short {
+  display: none;
+}
+/* Below this a full model id no longer fits under its plot: the family name is shown instead (the cover's label keeps the full ids). */
+@container (max-width: 440px) {
+  .kit-sweep-full {
+    display: none;
+  }
+  .kit-sweep-short {
+    display: inline;
+  }
+}
+
 @container (max-width: 520px) {
   .kit-sweep {
     gap: 12px;

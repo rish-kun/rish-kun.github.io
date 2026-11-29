@@ -55,26 +55,39 @@ function apply(theme: Theme) {
 
 type TransitionDocument = Document & { startViewTransition?: (update: () => void) => { finished: Promise<unknown> } };
 
+/** The theme most recently asked for, and the number of the transition that owns `data-vt`. */
+let wanted: Theme | null = null;
+let owner = 0;
+
 /**
  * Changes the theme. Where the browser has view transitions, and the reader
  * has not asked for less motion, the two themes cross-fade over 200ms
  * instead of every colour snapping at once; `data-vt="theme"` on <html>
  * tells the stylesheet which transition this is (app/globals.css).
+ *
+ * Rapid changes: a newer transition skips the one before it. Each one only
+ * clears `data-vt` if it is still the newest, so a superseded transition
+ * finishing late cannot take the marker (and the cross-fade) away from the
+ * one running now, and every update applies the latest choice, so the last
+ * click always wins whatever order the callbacks run in.
  */
 export function setTheme(theme: Theme) {
   const root = document.documentElement;
   const doc = document as TransitionDocument;
   const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (!doc.startViewTransition || still || theme === getTheme()) {
+  const id = ++owner;
+  wanted = theme;
+  const done = () => {
+    if (id === owner) delete root.dataset.vt;
+  };
+  if (!doc.startViewTransition || still || (theme === getTheme() && !root.dataset.vt)) {
+    done();
     apply(theme);
     return;
   }
   root.dataset.vt = "theme";
-  const done = () => {
-    delete root.dataset.vt;
-  };
   try {
-    doc.startViewTransition(() => apply(theme)).finished.then(done, done);
+    doc.startViewTransition(() => apply(wanted ?? theme)).finished.then(done, done);
   } catch {
     done();
     apply(theme);

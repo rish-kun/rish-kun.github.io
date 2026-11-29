@@ -29,6 +29,15 @@
   z-index: 2;
   transform: none;
 }
+/*
+ * A card whose receipt is open (tap, click) or reached by keyboard sits above
+ * its neighbours, so a receipt wider than the card stays readable and its
+ * source link stays reachable over the next card in the row.
+ */
+.kit-card[data-spot]:has(.fact[data-open]),
+.kit-card[data-spot]:has(.fact :focus-visible) {
+  z-index: 4;
+}
 .kit-card[data-spot]:active {
   transform: scale(0.992);
   transition-duration: 200ms, var(--t-press, 80ms);
@@ -40,7 +49,7 @@
   inset: 0;
   border-radius: inherit;
   opacity: 0;
-  transition: opacity 260ms ease-out;
+  transition: opacity var(--t-spot, 200ms) ease-out;
   pointer-events: none;
 }
 /* The edge: a 1px ring that is only bright near the pointer. */
@@ -95,11 +104,13 @@
 /* ---------- 2. cover one-shots ---------- */
 /*
  * A cover that should play gets the keyframe names as custom properties;
- * each moving part reads its own with `none` as the fallback. Leaving the
- * hover drops the names, the parts return to rest, and the next hover
- * plays it again from the start.
+ * each moving part reads its own with `none` as the fallback. A card keeps
+ * them while Pointer.tsx marks it data-playing (the length of the longest
+ * one-shot), so a pointer passing through lets the drawing finish; after
+ * that, leaving drops the names and the next hover plays it again.
  */
 @media (prefers-reduced-motion: no-preference) {
+  .kit-card[data-playing] .kit-cover,
   .kit-card:hover .kit-cover,
   .kit-card:has(.kit-card-link:focus-visible) .kit-cover,
   .kit-cover[data-play="hover"]:hover,

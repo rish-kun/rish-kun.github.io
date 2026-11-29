@@ -2,7 +2,7 @@
 
 import { IntentLink as Link } from "@/components/ui/IntentLink";
 import { usePathname } from "next/navigation";
-import { useId, useState, type CSSProperties } from "react";
+import { useId, useState } from "react";
 import type { NavGroup, NavItem } from "@/lib/nav";
 import { SmartLink } from "@/components/ui/SmartLink";
 import { SearchIcon } from "@/components/ui/Icons";
@@ -200,7 +200,7 @@ export function Sidebar({ nav, activity, name, place, resume, mailto, drawer }: 
                 key={b.label}
                 className={i === activity.bars.length - 1 ? "cur" : undefined}
                 // Linear, with no floor: a month too small to draw shows the baseline tick only.
-                style={{ height: `${(b.total / max) * 100}%`, "--i": i } as CSSProperties}
+                style={{ height: `${(b.total / max) * 100}%` }}
                 title={`${b.label}: ${b.total.toLocaleString("en-US")}`}
               />
             ))}

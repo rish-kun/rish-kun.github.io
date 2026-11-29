@@ -20,6 +20,14 @@ export interface SweepSeries {
 
 const fx2 = (n: number) => n.toFixed(2);
 
+/** A model's family for a narrow plot label: "qwen3-embedding:0.6b" → "qwen3". The full id stays in the label and the article. */
+const shortModel = (name: string) =>
+  name
+    .split(":")[0]
+    .replace(/embedding|embed/g, "")
+    .split("-")
+    .find(Boolean) ?? name;
+
 /**
  * A threshold sweep as small multiples, one per series: the filled area is
  * what is recovered, the line is false hits, the dashed tick is the frozen
@@ -69,7 +77,10 @@ export function SweepCover({
                 <path className="false" d={line("falseHits")} />
                 {f >= 0 && <path className="frozen" d={`M${f} 0V${yMax}`} />}
               </svg>
-              <span>{s.name}</span>
+              <span>
+                <span className="kit-sweep-full">{s.name}</span>
+                <span className="kit-sweep-short">{shortModel(s.name)}</span>
+              </span>
             </div>
           );
         })}
