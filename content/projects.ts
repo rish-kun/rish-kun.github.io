@@ -180,7 +180,7 @@ export const projects: Project[] = [
     metrics: [
       {
         value: "5,000+",
-        label: "students placed by the hostel allocation model",
+        label: "students covered by the hostel allocation model",
         source: "Resume · Hostel Allocation Portal",
       },
     ],
@@ -235,7 +235,7 @@ export const projects: Project[] = [
     areas: ["AI agents", "Backend"],
     visibility: "public",
     details: [
-      "Confirms legal entity identity on corroborating identifiers before attaching records, then evaluates seller claims against live Crustdata and web sources into a cited claim ledger (supported, contradicted, cannot_verify, not_checked).",
+      "Confirms legal entity identity on corroborating identifiers before attaching records, then evaluates seller claims against live Crustdata and web sources into a cited claim ledger (supported, contradicted, partially_corroborated, conflicting_evidence, cannot_verify, not_checked).",
       "Uses deterministic policy rules rather than LLM judgment for the final disposition, backed by ~770 pytest tests.",
       "Runs resumable PostgreSQL step workers (SELECT ... FOR UPDATE SKIP LOCKED with 60s leases), enforces per-case credit budgets in a cost ledger, and requires named approval for immutable, idempotent send-once emails via Resend.",
     ],
@@ -260,7 +260,7 @@ export const projects: Project[] = [
     areas: ["Backend"],
     visibility: "private",
     details: [
-      "A solo project and the largest single workstream on my 2026 commit timeline (579 commits in October 2026), built to match candidates against live employer listings while filtering on role eligibility.",
+      "A solo project and my largest workstream in October 2026 (579 commits), built to match candidates against live employer listings while filtering on role eligibility.",
     ],
     metrics: [
       {

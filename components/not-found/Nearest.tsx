@@ -74,7 +74,7 @@ export function Nearest() {
 
       <div className="cta">
         <button type="button" className="btn btn-primary" onClick={() => open(words)}>
-          {words ? `Search for “${words}”` : "Search the site"}
+          Search the site
         </button>
         <Link className="btn" href="/">
           Go home
