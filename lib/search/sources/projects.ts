@@ -1,5 +1,5 @@
 import { projects, projectHref } from "@/content/projects";
-import { SECTION, allNumbers, getExtra, numberId } from "@/components/projects/extras";
+import { SECTION, allNumbers, getExtra, hasHow, numberId, stackOf } from "@/components/projects/extras";
 import type { SearchItem } from "../types";
 
 /**
@@ -22,13 +22,14 @@ export function projectItems(): SearchItem[] {
       subtitle: p.short,
       hint,
       href,
-      keywords: [p.command, p.summary, extra?.headline, extra?.flow?.join(" "), p.stack.join(" "), p.areas.join(" ")]
+      keywords: [p.command, p.summary, extra?.headline, extra?.flow?.join(" "), stackOf(p).join(" "), p.areas.join(" ")]
         .filter(Boolean)
         .join(" "),
       suggested: p.flagship,
     });
 
-    items.push({
+    // Only where the page has the section.
+    if (hasHow(p)) items.push({
       id: `project-${p.slug}-how`,
       group: "Projects",
       title: `How ${p.name} works`,
