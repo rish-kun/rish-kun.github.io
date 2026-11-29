@@ -18,7 +18,7 @@ export default function Projects() {
 
   return (
     // The atmosphere is the two flagships' hues: claude-tracker's clay and semantic-cache's teal.
-    <Page wide light="accent">
+    <Page wide>
       <PageHeader icon="projects" eyebrow="Projects" title="What I’m building now, and what I’ve shipped." />
 
       <section aria-labelledby="start-here">
