@@ -35,9 +35,9 @@ export const trackerFlow = {
   server: {
     title: "Deployed once",
     nodes: [
-      { n: 4, title: "Go API", detail: "/api/*, Google sign-in from allowed domains or emails only", mono: "/api/*" },
+      { n: 4, title: "Go API", detail: "/api/*, Google sign-in restricted to allowed domains or emails", mono: "/api/*" },
       { title: "Neon Postgres", detail: "Usage per response and per session" },
-      { n: 5, title: "React dashboard", detail: "Your usage; admins see everyone’s and can revoke a token" },
+      { n: 5, title: "React dashboard", detail: "Your usage; admins see the whole team and can revoke tokens" },
     ] as FlowNode[],
     joins: ["stores", "read by"],
   },
@@ -66,13 +66,13 @@ export const cachePipeline: { label: string; stages: PipelineStage[] } = {
       n: 2,
       via: "miss",
       title: "Embed the prompt",
-      detail: "One call to the embedding model: 90–100 ms median for the two larger local models",
+      detail: "One call to the embedding model: 90–100 ms median on the two larger local models",
     },
     {
       n: 3,
       via: "embedding",
       title: "Scan every stored vector",
-      detail: "FlatVectorStore with NEON and AVX2 dot products: ~10.9 ms for 100,000 × 768 on Apple Silicon (NEON)",
+      detail: "FlatVectorStore with NEON and AVX2 dot products: ~10.9 ms (2.99× scalar, 26.1 GiB/s) for 100,000 × 768 on Apple Silicon (NEON)",
     },
     {
       n: 4,
@@ -85,13 +85,13 @@ export const cachePipeline: { label: string; stages: PipelineStage[] } = {
       n: 5,
       via: "below threshold",
       title: "Call the LLM",
-      detail: "API keys rotate round-robin and switch at once on HTTP 429",
+      detail: "API keys rotate round-robin and switch immediately on HTTP 429",
     },
     {
       n: 6,
       via: "response",
       title: "Store, account, evict",
-      detail: "Index the entry, charge it to the memory budget, evict by Greedy-Dual-Size, checkpoint a snapshot every 100 retained writes (configurable)",
+      detail: "Index the entry, charge the memory budget, evict via Greedy-Dual-Size, and checkpoint every 100 retained writes (configurable)",
     },
   ],
 };

@@ -58,9 +58,9 @@ export const projects: Project[] = [
     command: "cctrack",
     year: "2026",
     summary:
-      "Tracks Claude Code plan usage across a team sharing Claude subscriptions, with a Rust CLI, Go API, Postgres storage, React dashboard, and a Claude Code plugin.",
-    short: "Claude Code usage tracking for a team sharing subscriptions.",
-    benefit: "Shows a team that shares Claude subscriptions where the plan goes, per person, device and session.",
+      "Tracks Claude Code plan usage for a team sharing Claude subscriptions: Rust CLI, Go API, Postgres, React dashboard, and Claude Code plugin.",
+    short: "Claude Code usage tracking for teams sharing subscriptions.",
+    benefit: "Tracks shared Claude Code subscription usage per person, device, and session.",
     areas: ["Developer tools", "Backend"],
     visibility: "public",
     flagship: true,
@@ -75,12 +75,12 @@ export const projects: Project[] = [
     metrics: [
       {
         value: "0",
-        label: "raw prompts, responses or file contents leave the machine",
+        label: "raw prompts, responses, or file contents leave the machine",
         source: "claude-tracker · docs/setup.md, “What is collected”",
       },
       {
         value: "4 components",
-        label: "tested in CI on every push to main and every pull request",
+        label: "tested in CI on every push to main and PR",
         source: "claude-tracker · .github/workflows/ci.yml",
       },
       {
@@ -101,16 +101,16 @@ export const projects: Project[] = [
     command: "llmcache",
     year: "2026",
     summary:
-      "An in-memory semantic cache in C++20 sitting in front of an OpenAI-compatible LLM API, built around contiguous SIMD vector search, cost-aware eviction, and checksummed snapshots.",
+      "In-memory C++20 semantic cache for OpenAI-compatible LLM APIs with contiguous SIMD vector search, cost-aware eviction, and checksummed snapshots.",
     short: "C++20 semantic cache for LLM responses with SIMD search.",
-    benefit: "Checks for a repeat or near-repeat prompt in memory before calling the LLM.",
+    benefit: "Answers repeat and near-repeat prompts from memory before calling the LLM.",
     areas: ["Infrastructure"],
     visibility: "public",
     flagship: true,
     pinned: true,
     featured: true,
     details: [
-      "Checks normalized exact matches first, then runs a nearest-neighbor scan over prompt embeddings stored in FlatVectorStore, a single contiguous row-major std::vector<float> rather than per-entry heap allocations, using NEON and AVX2 dot-product kernels. On Apple Silicon (Release, NEON), scanning 100,000 768-d vectors takes ~10.9 ms (2.99× over scalar) at 26.1 GiB/s. In a separate layout comparison, the contiguous block holds 26.3–26.4 GiB/s from 1,000 to 100,000 vectors.",
+      "Checks normalized exact matches first, then runs a nearest-neighbour scan over prompt embeddings stored in FlatVectorStore, a single contiguous row-major std::vector<float> rather than per-entry heap allocations, using NEON and AVX2 dot-product kernels. On Apple Silicon (Release, NEON), scanning 100,000 768-d vectors takes ~10.9 ms (2.99× over scalar) at 26.1 GiB/s. In a separate layout comparison, the contiguous block holds 26.3–26.4 GiB/s from 1,000 to 100,000 vectors.",
       "Enforces a deterministic accounted memory budget with Greedy-Dual-Size (GDS) eviction weighted by generation latency and token count, transactionally removing evicted entries across the entry store, exact index, vector index, and priority heap.",
       "Persists warm cache state to a versioned, CRC-32 checksummed little-endian binary snapshot written via temp file, flush/sync, and atomic rename; corrupt or unreadable snapshots are left untouched rather than overwritten.",
       "Ships an offline replay eval harness over 190 labelled prompts across 25 clusters (including 50 hard negatives like “sort a list in Python” vs “sort a list in C++”) split 15/10 for threshold calibration and held-out testing across local embedding models.",
@@ -128,7 +128,7 @@ export const projects: Project[] = [
       },
       {
         value: "190 prompts",
-        label: "in the offline eval, 50 of them hard negatives",
+        label: "in offline eval (50 hard negatives)",
         source: "semantic-cache · README.md, “The eval harness”",
       },
     ],
@@ -142,8 +142,8 @@ export const projects: Project[] = [
     year: "2025–2026",
     summary:
       "Production Django backend that powered registration, payments, QR entry, notifications, and food ordering for BITS Pilani’s cultural and technical fests, Oasis and Apogee.",
-    short: "Registration, payments, QR entry and food ordering for Oasis and Apogee.",
-    benefit: "Ran registration, payments, QR entry and food ordering for BITS Pilani’s two fests.",
+    short: "Registration, payments, QR entry, and food ordering for Oasis and Apogee.",
+    benefit: "Powered registration, payments, QR entry, and food ordering for Oasis and Apogee.",
     areas: ["Backend", "Infrastructure"],
     visibility: "private",
     pinned: true,
@@ -151,14 +151,14 @@ export const projects: Project[] = [
     details: [
       "Handled ₹2 Cr+ in fest revenue and 6,000+ participants, plus a TOTP QR entry system serving 50,000+ requests across 100+ events and a real-time Firestore food-ordering backend processing 50,000+ orders.",
       "Automated 10,000+ transactional emails and dynamic FCM notifications through Amazon SES and Celery queues.",
-      "Operated as Dockerized services behind NGINX with Cloudflare DDoS protection, rate limiting, IP-restricted SSH-tunneled admin access, and Prometheus, Loki, Grafana, and Sentry observability.",
+      "Operated as Dockerized services behind NGINX with Cloudflare DDoS protection, rate limiting, IP-restricted SSH-tunnelled admin access, and Prometheus, Loki, Grafana, and Sentry observability.",
     ],
     metrics: [
       { value: "₹2 Cr+", label: "in fest revenue handled", source: "Resume · Production Backend for BITS Festivals" },
       { value: "6,000+", label: "participants registered", source: "Resume · Production Backend for BITS Festivals" },
       {
         value: "50,000+",
-        label: "food orders through the Firestore backend",
+        label: "food orders processed via Firestore",
         source: "Resume · Production Backend for BITS Festivals",
       },
     ],
@@ -169,12 +169,12 @@ export const projects: Project[] = [
     slug: "university-admin-systems",
     name: "University admin systems",
     year: "2025–2026",
-    summary: "Internal administrative and student-service platforms built for BITS Pilani campus operations.",
-    short: "Hostel allocation, the student welfare portal, ERP and complaints.",
+    summary: "Internal administrative and student-service platforms for BITS Pilani campus operations.",
+    short: "Hostel allocation, student welfare portal, ERP, and complaints.",
     areas: ["Backend"],
     visibility: "private",
     details: [
-      "Modeled BITS Pilani’s official hostel allocation for 5,000+ students as a capacity-constrained multiple-knapsack problem, backed by Express.js APIs and MongoDB to enforce wing preferences and batch-specific occupancy rules.",
+      "Modelled BITS Pilani’s official hostel allocation for 5,000+ students as a capacity-constrained multiple-knapsack problem, backed by Express.js APIs and MongoDB to enforce wing preferences and batch-specific occupancy rules.",
       "Building the Student Welfare Division portal redesign with a React frontend and Go API, alongside internal campus systems for student services ERP and a complaints workflow.",
     ],
     metrics: [
@@ -192,7 +192,7 @@ export const projects: Project[] = [
     name: "Self-evolving agent harness",
     year: "2026",
     summary:
-      "A domain-agnostic Python harness that iterates on an agent’s plugins and loop against paired noise-gated evals inside isolated sandboxes.",
+      "Domain-agnostic Python harness that iterates on an agent’s plugins and loop against paired, noise-gated evals in isolated sandboxes.",
     short: "Iterates on an agent’s plugins against paired, noise-gated evals.",
     areas: ["AI agents"],
     visibility: "private",
@@ -242,7 +242,7 @@ export const projects: Project[] = [
     metrics: [
       {
         value: "~770",
-        label: "pytest tests behind the deterministic policy rules",
+        label: "pytest tests covering the deterministic policy rules",
         source: "contextcon · README.md",
       },
     ],

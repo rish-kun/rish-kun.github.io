@@ -6,10 +6,9 @@ export function Overview() {
   return (
     <>
       <p>
-        semantic-cache sits in front of an OpenAI-compatible API. On a miss it calls the model and indexes the
-        result. The vectors live in one contiguous block of floats, the dot product
-        has NEON and AVX2 kernels, eviction knows what a response cost to generate, and snapshots are checksummed and
-        written atomically.
+        semantic-cache sits in front of any OpenAI-compatible API, forwarding misses to the model and indexing
+        responses. Embeddings live in a single contiguous float buffer scanned with NEON and AVX2 dot-product kernels,
+        eviction weights responses by generation cost, and snapshots are CRC-32 checksummed and written atomically.
       </p>
     </>
   );
@@ -70,18 +69,17 @@ function Layout() {
 export function How() {
   return (
     <>
-      <h3 id="flat-store">The flat store, and why it is flat</h3>
+      <h3 id="flat-store">Contiguous flat vector store</h3>
       <p>
-        The store first held one heap allocation per vector. I moved every embedding into a single shared block, and
-        that is the whole reason the SIMD kernel pays off: the scan reads memory in order.
+        The store originally used one heap allocation per vector. Moving every embedding into a single contiguous block
+        lets the scan stream sequentially through memory, which is why the SIMD kernel pays off.
       </p>
       <Layout />
       <p>
-        Both columns below scan the identical store with the same query and seed. Only the dot-product kernel
-        differs. Measured on an Apple Silicon MacBook Air, Release build, NEON kernel, 10 repetitions per cell,
-        median CPU time.
+        Both columns scan the same store with the same query and seed, differing only in the dot-product kernel.
+        Measured on an Apple Silicon MacBook Air (Release build, NEON kernel, 10 repetitions per cell, median CPU time).
       </p>
-      <Table label="SIMD against scalar, by store size">
+      <Table label="SIMD vs scalar, by store size">
         <thead>
           <tr>
             <th scope="col">Store × dimension</th>
@@ -120,51 +118,50 @@ export function How() {
         </tbody>
       </Table>
       <p>
-        The layout change itself was worth +18.9% throughput at 100,000 vectors with the same kernel and data. The old
-        layout lost speed as the store grew, from 25.7 GiB/s at 1,000 vectors down to 22.1 at 100,000. The contiguous
-        block holds 26.3–26.4 GiB/s at every size. The scalar path didn’t move (−1.1% mean, inside noise), which is
-        the control I expected: that kernel is compute-bound, so layout shouldn’t help it.
+        Switching to the contiguous layout was worth +18.9% throughput at 100,000 vectors with the same kernel and data.
+        Per-vector allocations fell from 25.7 GiB/s at 1,000 vectors to 22.1 GiB/s at 100,000, while the contiguous
+        block held 26.3–26.4 GiB/s at every size. The scalar path didn’t move (−1.1% mean, within noise), which is the
+        control I expected: scalar execution is compute-bound, so layout shouldn’t help it.
       </p>
 
-      <h3 id="eviction">Eviction that knows what a response cost</h3>
+      <h3 id="eviction">Cost-aware eviction (Greedy-Dual-Size)</h3>
       <p>
-        The memory cap is enforced with Greedy-Dual-Size. Each entry gets a replacement cost from how long it took to
-        generate and how many tokens it used:
+        The memory cap uses Greedy-Dual-Size eviction, weighting each entry by its generation latency and token count:
       </p>
       <Code>{`replacement_cost = latency_weight * generation_latency_seconds
                  + token_weight * (input_tokens + output_tokens)
 priority         = inflation + replacement_cost / max(size_bytes, 1)`}</Code>
       <p>
-        Hits refresh priority. On eviction the global inflation value advances to the evicted priority, so responses
-        that are reused often or expensive to recompute outlive large, cheap ones. The budget is deterministic
-        accounted memory, not RSS, and eviction removes an entry from the entry store, the exact-key index, the vector
-        index and the priority heap as one transaction.
+        Cache hits refresh priority. On eviction, global inflation advances to the evicted priority so responses that
+        are reused often or expensive to recompute outlive large, cheap ones. The cap tracks deterministic accounted
+        memory rather than RSS, and eviction removes an entry from the entry store, exact-key index, vector index, and
+        priority heap as one transaction.
       </p>
 
-      <h3 id="snapshots">Snapshots that can’t half-write</h3>
+      <h3 id="snapshots">Atomic, checksummed snapshots</h3>
       <p>
-        Warm state is saved to a versioned, fixed-width, little-endian binary format with a CRC-32 in the header. A
-        save writes the whole image to a temporary file beside the target, flushes and syncs it, then renames it over
-        the destination. A failure before the rename leaves the previous snapshot in place.
+        Warm state persists to a versioned, fixed-width, little-endian binary format with a CRC-32 header checksum.
+        Saves write the full image to a temporary file beside the target, flush and sync it, then atomically rename it
+        over the destination so a mid-write failure leaves the previous snapshot in place.
       </p>
       <p>
-        Loading validates the header, lengths, checksum and every cross-index relationship before it touches live
-        state. A corrupt or unreadable snapshot is left untouched, reported as a warning, and turns off automatic
-        saves for that run so the suspect file can’t be overwritten.
+        Loading validates the header, lengths, checksum, and every cross-index invariant before touching live state. A
+        corrupt or unreadable snapshot is left untouched with a warning, and automatic saves turn off for that run so
+        the suspect file can’t be overwritten.
       </p>
 
-      <h3 id="eval">The eval harness</h3>
+      <h3 id="eval">Offline replay eval harness</h3>
       <p>
-        <code>llmcache_eval --record</code> calls the live providers once and writes fixtures; after that the replay
-        is offline and deterministic. The dataset is 190 labelled prompts across 25 clusters. Each cluster has a seed,
-        a whitespace and case variant that must hit exactly, three paraphrases that should hit semantically, and two
-        hard negatives: prompts that share the seed’s vocabulary but need a different answer, like “sort a list in
-        Python” against “sort a list in C++”.
+        <code>llmcache_eval --record</code> calls live providers once to write fixtures; after that, replays run offline
+        and deterministically. The dataset holds 190 labelled prompts across 25 clusters. Each cluster has a seed, a
+        whitespace and case variant that must exact-hit, three paraphrases that should semantic-hit, and two hard
+        negatives sharing the seed’s vocabulary while needing a different answer (like “sort a list in Python” vs “sort
+        a list in C++”).
       </p>
       <Note title="What the eval found">
-        With thresholds chosen on 15 clusters and frozen before replaying the other 10, none of the three local
-        embedding models reached zero held-out false hits with at least 20% paraphrase recall. That is why I don’t
-        claim a hit rate, tokens saved or a spend reduction.
+        With thresholds calibrated on 15 clusters and frozen before replaying the remaining 10, none of the three local
+        embedding models reached zero held-out false hits with at least 20% paraphrase recall. That is why I don’t quote
+        a semantic hit rate, tokens saved, or spend reduction.
       </Note>
     </>
   );

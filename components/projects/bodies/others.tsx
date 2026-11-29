@@ -23,7 +23,7 @@ export function FestHow() {
           },
           {
             part: "Notifications",
-            does: "10,000+ transactional emails and dynamic FCM notifications, sent through Amazon SES and Celery queues.",
+            does: "10,000+ transactional emails and dynamic FCM notifications via Amazon SES and Celery queues.",
           },
           {
             part: "Operations",
@@ -31,7 +31,7 @@ export function FestHow() {
           },
           {
             part: "Observability",
-            does: "Prometheus, Loki and Grafana for metrics and logs, Sentry for errors.",
+            does: "Prometheus, Loki, and Grafana for metrics and logs; Sentry for error tracking.",
           },
         ]}
       />
@@ -48,11 +48,11 @@ export function AdminHow() {
       rows={[
         {
           part: "Hostel allocation",
-          does: "The official allocation for 5,000+ students, modelled as a capacity-constrained multiple-knapsack problem. Express.js APIs and MongoDB enforce wing preferences and batch-specific occupancy rules.",
+          does: "The official allocation for 5,000+ students, modelled as a capacity-constrained multiple-knapsack problem. Express.js APIs over MongoDB enforce wing preferences and batch-specific occupancy rules.",
         },
         {
           part: "Student Welfare Division portal",
-          does: "A redesign I’m building now, with a React frontend and a Go API.",
+          does: "A redesign I’m building now, with a React frontend and Go API.",
         },
         {
           part: "Student services ERP",
@@ -73,7 +73,8 @@ export function HarnessOverview() {
   return (
     <>
       <p>
-        The harness is built around one question: when a change to an agent looks better, is it better than noise?
+        The harness is built around one question: when an agent change scores higher, did it actually beat run-to-run
+        noise?
       </p>
     </>
   );
@@ -84,19 +85,18 @@ export function HarnessHow() {
     <>
       <Steps label="One iteration of the harness">
         <Step title="The kernel runs the agent">
-          A fixed agent loop, the kernel, runs an ordered list of small plugins on each task.
+          A fixed loop (the kernel) runs an ordered list of small plugins on each task.
         </Step>
         <Step title="A proposer suggests one change">
-          A proposer model reads the earlier runs and proposes a single change. One at a time, so an effect can be
-          attributed.
+          A proposer model inspects earlier runs and suggests a single change, so each effect stays attributable.
         </Step>
-        <Step title="The gate compares against noise">
-          The change is scored on paired tasks: the same task with the same seed. It stays only if it beats the noise
-          measured from repeated baseline runs.
+        <Step title="The gate tests against measured noise">
+          Changes run on paired tasks (same task, same seed) and stay only if they beat noise calibrated from repeated
+          baseline runs.
         </Step>
-        <Step title="Plugins move often, the kernel rarely">
-          Plugins can change every iteration. The kernel changes only after the plugin search plateaus, and under a
-          higher bar.
+        <Step title="Plugins change often, the kernel rarely">
+          Plugins can change every iteration. The kernel changes only after plugin search plateaus, and under a stricter
+          bar.
         </Step>
       </Steps>
 
@@ -104,7 +104,7 @@ export function HarnessHow() {
       <Parts
         label="Trust boundaries in the harness"
         rows={[
-          { part: "Host CLI", does: "Brokers every model and tool call over JSON lines. Network egress is allow-listed." },
+          { part: "Host CLI", does: "Brokers every model and tool call over JSON lines with allow-listed network egress." },
           { part: "Core", does: "Runs in its own sandbox." },
           { part: "Workers", does: "One sandboxed worker per task." },
         ]}
@@ -112,16 +112,15 @@ export function HarnessHow() {
 
       <h3 id="splits">Data the proposer never sees</h3>
       <p>
-        Tasks are split into search, validation and test sets. The proposer never sees validation or test. Test runs
-        only for the final report, and every look at it is logged.
+        Tasks are split into search, validation, and test sets. The proposer never sees validation or test. Test runs
+        only for the final report, with every access logged.
       </p>
 
-      <h3 id="domain-agnostic">A core that names no domain</h3>
+      <h3 id="domain-agnostic">Domain-agnostic core</h3>
       <p>
-        The core never names a domain, tool, language or answer format, and a grep test enforces that. What the agent
-        works on comes from swappable evaluator modules; a toy evaluator and a codegen evaluator ship with it. It runs
-        against Claude or any OpenAI-compatible backend, including local Ollama or vLLM, and there is an offline demo
-        on mock models.
+        The core never names a domain, tool, language, or answer format, enforced by a grep test. Task semantics live in
+        swappable evaluator modules (a toy evaluator and a codegen evaluator ship with it). It supports Claude and any
+        OpenAI-compatible backend, including local Ollama or vLLM, plus an offline mock-model demo.
       </p>
     </>
   );
@@ -133,12 +132,11 @@ export function HushnoteOverview() {
   return (
     <>
       <p>
-        Because it records the audio the Mac is playing, a call in any app can be captured without a virtual audio
-        device.
+        By capturing system audio directly, Hushnote records calls from any app without a virtual audio device.
       </p>
       <p>
-        Nothing leaves the machine unless you pick a cloud summarizer. It is a developer-signed prototype: capture quality in real call apps, long sessions and sleep and wake still need
-        checking on actual Macs.
+        Nothing leaves the Mac unless you choose a cloud summarizer. It is a developer-signed prototype: call-app
+        capture quality, long sessions, and sleep/wake behaviour still need checking on actual Macs.
       </p>
     </>
   );
@@ -147,7 +145,7 @@ export function HushnoteOverview() {
 export function HushnoteHow() {
   return (
     <>
-      <p>Three pipelines run independently, over one store.</p>
+      <p>Three independent pipelines share one SQLite store.</p>
       <Parts
         label="Hushnote pipelines"
         rows={[
@@ -155,9 +153,9 @@ export function HushnoteHow() {
             part: "Capture",
             does: (
               <>
-                An actor that records system audio through CoreAudio process taps. Audio is normalized to 48 kHz mono
-                LPCM and written to a CAF file as it arrives, so a crash still leaves a playable file. Each attempt
-                writes its own numbered take, because opening a file for writing truncates it.
+                An actor records system audio via CoreAudio process taps, normalizing to 48 kHz mono LPCM and writing
+                incrementally to a CAF file so crashes still leave playable audio. Each attempt writes a numbered take
+                because opening a file for writing truncates it.
               </>
             ),
           },
@@ -165,9 +163,8 @@ export function HushnoteHow() {
             part: "Speech",
             does: (
               <>
-                WhisperKit, twice: a live streaming decoder during capture, then an accuracy-first pass over the whole
-                file after Stop that replaces every segment. FluidAudio then diarizes the recording and attributes
-                speakers.
+                Two WhisperKit passes: a live streaming decoder during capture, followed by an accuracy-first full-file
+                pass after Stop that replaces every segment. FluidAudio then diarizes and attributes speakers.
               </>
             ),
           },
@@ -175,21 +172,20 @@ export function HushnoteHow() {
             part: "Insight",
             does: (
               <>
-                Summarizers behind one protocol: a managed local <code>llama-server</code>, or a cloud provider if you
-                choose one. A summary or answer claim that can’t be tied to a transcript segment is rejected, not
-                shown.
+                Pluggable summarizers behind one protocol: a managed local <code>llama-server</code> or an optional
+                cloud provider. Any summary or Q&amp;A claim that cannot cite a transcript segment is rejected.
               </>
             ),
           },
           {
             part: "Storage",
-            does: <>GRDB over SQLite with numbered migrations. Transcript search is FTS5.</>,
+            does: <>GRDB over SQLite with numbered migrations and FTS5 transcript search.</>,
           },
         ]}
       />
       <Note title="Why Summary waits for Stop">
-        Summary and Ask aren’t available during live capture. The final pass is about to re-mint every segment
-        identifier, and citations made against provisional text would all dangle.
+        Summary and Ask stay disabled during live capture because the final pass re-mints every segment ID, which would
+        break citations made against provisional text.
       </Note>
     </>
   );
@@ -201,12 +197,13 @@ export function DealProofOverview() {
   return (
     <>
       <p>
-        DealProof does the first-pass screening of an acquisition or investment target: the research an analyst does
-        by hand across company databases, registry lookups and the seller’s deck.
+        DealProof handles first-pass screening of acquisition or investment targets: the research an analyst does by
+        hand across company databases, registries, and seller pitch decks.
       </p>
       <p>
-        The design rule is that a wrong answer is worse than “cannot verify”. The model only extracts and drafts.
-        Fixed rules decide, every fact links to a record, and a person approves the one email that leaves.
+        The core rule is that a wrong answer is worse than “cannot verify”. The model only extracts and drafts. Fixed
+        rules decide the outcome, every fact links to a source record, and a person approves the single email sent to
+        the seller.
       </p>
     </>
   );
@@ -217,24 +214,23 @@ export function DealProofHow() {
     <>
       <Steps label="How DealProof screens a company">
         <Step title="Confirm which company this is">
-          Identity is <code>confirmed</code> only on a corroborating identifier such as a domain, a registry id or a
-          founding year. A name match alone never confirms, and nothing is attached to a lookalike.
+          Identity is <code>confirmed</code> only on a corroborating identifier such as a domain, registry ID, or
+          founding year. A name match alone never confirms, so nothing attaches to a lookalike.
         </Step>
         <Step title="Check each claim against outside records">
-          Seller claims are checked against live Crustdata and web sources. Each extracted value is compared with its
+          Seller claims are checked against live Crustdata and web sources. Each extracted value is checked against its
           source span before the rules use it.
         </Step>
         <Step title="Write the claim ledger">
-          Every claim gets one status and the source link, exact passage and record date behind it. A claim no source
-          can settle is <code>cannot_verify</code> and names the document that would settle it.
+          Each claim gets a status along with the source link, exact passage, and record date. A claim no source can
+          settle is marked <code>cannot_verify</code> and names the missing document.
         </Step>
         <Step title="Let the rules decide">
-          The disposition comes from deterministic policy rules, not from the model’s judgment. About 770 pytest tests
-          cover them.
+          The disposition comes from deterministic policy rules rather than model judgment, covered by ~770 pytest tests.
         </Step>
         <Step title="Ask a person before anything is sent">
-          The request to the seller is drafted as one email. A named, signed-in user approves one immutable revision,
-          and it is sent at most once.
+          The request to the seller is drafted as one email. A named, signed-in user approves an immutable revision,
+          which is sent at most once.
         </Step>
       </Steps>
 
@@ -249,11 +245,11 @@ export function DealProofHow() {
         <tbody>
           {[
             ["supported", "An outside record backs the claim."],
-            ["contradicted", "An outside record says otherwise. Silence in a source never counts as this."],
-            ["partially_corroborated", "Some parts of the claim match a record; the rest stay unsettled."],
+            ["contradicted", "An outside record contradicts the claim. Silence never counts as contradiction."],
+            ["partially_corroborated", "Part of the claim matches a record; the rest stays unsettled."],
             ["conflicting_evidence", "Adequate sources disagree with each other."],
-            ["cannot_verify", "No source can settle it. The ledger names what is missing."],
-            ["not_checked", "The check was skipped, for example because the case budget was reached."],
+            ["cannot_verify", "No source can settle the claim; the ledger names what is missing."],
+            ["not_checked", "The check was skipped, for example when the case credit budget was reached."],
           ].map(([status, meaning]) => (
             <tr key={status}>
               <th scope="row" className="mono">
@@ -267,13 +263,13 @@ export function DealProofHow() {
 
       <h3 id="restart">Budgets and restarts</h3>
       <p>
-        Runs are steps in PostgreSQL. Workers claim a step with <code>SELECT … FOR UPDATE SKIP LOCKED</code> and a
-        60-second lease. If the process is killed, expired leases are reclaimed on restart, cached calls replay
-        without charge, and the send-once rule still holds.
+        Runs are resumable steps in PostgreSQL. Workers claim a step with{" "}
+        <code>SELECT … FOR UPDATE SKIP LOCKED</code> and a 60-second lease. If a worker dies, expired leases are
+        reclaimed on restart, cached provider calls replay free, and the send-once rule still holds.
       </p>
       <p>
-        Each case has a credit budget, reserved before every paid call, and every call is written to a cost ledger.
-        If a provider’s response is lost, the cost is stored as unknown, not as zero.
+        Each case reserves from its credit budget before every paid call and logs every call to a cost ledger. If a
+        provider’s response is lost, the cost is stored as unknown rather than zero.
       </p>
     </>
   );

@@ -7,7 +7,7 @@ import "@/components/projects/projects.css";
 export const metadata = pageMetadata({
   title: "Projects",
   description:
-    "What I’m building now and what I’ve shipped: a Claude Code usage tracker, a C++20 semantic cache, fest backends, campus systems and evaluated AI agents.",
+    "A Claude Code usage tracker, a C++20 semantic cache, BITS fest backends, campus systems, and evaluated AI agents.",
   path: "/projects/",
   image: "/projects/og.png",
 });
@@ -19,7 +19,7 @@ export default function Projects() {
   return (
     // The atmosphere is the two flagships' hues: claude-tracker's clay and semantic-cache's teal.
     <Page wide mesh={["clay", "teal"]}>
-      <PageHeader icon="projects" eyebrow="Projects" title="What I’m building now, and the systems I’ve shipped." />
+      <PageHeader icon="projects" eyebrow="Projects" title="What I’m building now, and what I’ve shipped." />
 
       <section aria-labelledby="start-here">
         <SectionHeader id="start-here" title="Flagships" bare />
