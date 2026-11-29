@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { Metric } from "@/content/projects";
+import { Unbroken } from "@/components/kit/Unbroken";
 import { Fact, TextLink } from "@/components/ui";
 import { numberId, type DecisionRecord } from "./extras";
 
@@ -78,7 +79,9 @@ export function Numbers({ label, items }: { label: string; items: Metric[] }) {
           <span className="pj-num">
             <Fact source={m.source}>{m.value}</Fact>
           </span>
-          <span className="pj-num-l">{m.label}</span>
+          <span className="pj-num-l">
+            <Unbroken>{m.label}</Unbroken>
+          </span>
         </li>
       ))}
     </ul>
@@ -99,7 +102,9 @@ export function Decision({ record }: { record: DecisionRecord }) {
         {lines.map(([label, text]) => (
           <div key={label}>
             <dt>{label}</dt>
-            <dd>{text}</dd>
+            <dd>
+              <Unbroken>{text}</Unbroken>
+            </dd>
           </div>
         ))}
       </dl>

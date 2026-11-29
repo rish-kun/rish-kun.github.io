@@ -1453,14 +1453,37 @@ h3:hover .anc,
   grid-template-columns: 156px minmax(0, 1fr);
   padding: 20px 0;
 }
+/*
+ * A role and where it was, on one line when they fit. When they do not, the
+ * place moves to the next line whole (never one stray word), and the dot
+ * between them, which sits in the place's left padding, falls in the
+ * heading's clipped left margin at the start of that line.
+ */
 .log h3 {
-  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 0 0 -14px;
+  clip-path: inset(-4px -4px -4px 14px);
   font: 600 16px/24px var(--sans);
   letter-spacing: -0.008em;
+}
+.log h3 > * {
+  position: relative;
+  padding-left: 14px;
+}
+.log h3 b {
+  font-weight: inherit;
 }
 .log h3 span {
   font-weight: 400;
   color: var(--text-2);
+}
+.log h3 span::before {
+  content: "\00b7" / "";
+  position: absolute;
+  left: 0;
+  width: 14px;
+  text-align: center;
 }
 .log .ctx {
   margin-top: 2px;
@@ -1648,8 +1671,13 @@ h3:hover .anc,
   gap: 6px;
   margin: 14px 0 0;
 }
+/* A technology or a topic: outlined and mono, at the height of the kit's chips (22px) so the two sit level wherever they meet. */
 .tag {
-  padding: 4px 6px;
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 22px;
+  padding: 0 6px;
   border: 1px solid var(--line);
   border-radius: var(--r-s);
   background: var(--bg);
@@ -1659,8 +1687,8 @@ h3:hover .anc,
 }
 /* Words that are not technology (interests): the same chip in the text face. */
 .tags-plain .tag {
-  padding: 5px 8px;
-  font: 450 12.5px/1 var(--sans);
+  padding: 0 8px;
+  font: 450 12px/1 var(--sans);
   letter-spacing: 0;
 }
 .meta-line {

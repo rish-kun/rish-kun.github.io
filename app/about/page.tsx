@@ -127,7 +127,7 @@ export default function About() {
           {experience.map((r) => (
             <LogRow key={r.id} id={`exp-${r.id}`} when={formatRange(r.start, r.end)}>
               <h3>
-                {r.title} <span>· {r.org}</span>
+                <b>{r.title}</b> <span>{r.org}</span>
               </h3>
               <p className="ctx">{r.context}</p>
               <ul className="bullets">

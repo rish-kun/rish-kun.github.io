@@ -4,7 +4,7 @@ import { ButtonLink } from "./Button";
 import { CopyButton } from "./CopyButton";
 import { TextLink } from "./TextLink";
 
-/** The contact block used on Home and About: the address (write, or copy it), then the profiles. Details come from content/site.ts. */
+/** The contact block used on Home and About: the address (write, or copy it), then the profiles. The resume is not a way to reach me; the footer under this panel and the sidebar carry it. Details come from content/site.ts. */
 export function ContactPanel() {
   return (
     <div className="contact">
@@ -18,7 +18,6 @@ export function ContactPanel() {
       <div className="contact-links">
         <TextLink href={site.github.href}>GitHub</TextLink>
         <TextLink href={site.linkedin.href}>LinkedIn</TextLink>
-        <TextLink href={site.resume}>Resume (PDF)</TextLink>
       </div>
     </div>
   );
