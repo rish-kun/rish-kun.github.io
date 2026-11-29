@@ -69,9 +69,7 @@ export default async function ResearchEntryPage({ params }: Props) {
   ];
 
   return (
-    // The atmosphere is in the entry's own hue, the same one its cover, its figures and its sidebar tile use.
     <Page
-      mesh={[look.hue, "grey"]}
       toc={toc}
       // The rail carries the entry's own facts. Type, year and status are in the eyebrow, and the topics close the page.
       facts={

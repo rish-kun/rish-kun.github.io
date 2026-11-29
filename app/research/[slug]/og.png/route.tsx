@@ -14,7 +14,7 @@ export function generateStaticParams() {
 
 /**
  * /research/<slug>/og.png: the entry's glyph tile, its type, status and
- * date, and its title, under its own hue. The abstract is two or three
+ * date, and its title. The abstract is two or three
  * sentences, too long for an image, so it stays on the page.
  */
 export async function GET(_: Request, { params }: { params: Promise<{ slug: string }> }) {
@@ -26,7 +26,6 @@ export async function GET(_: Request, { params }: { params: Promise<{ slug: stri
     section: `${typeLabel[e.type]} · ${statusLabel[e.status]} · ${formatEntryDate(e)}`,
     title: e.title,
     path: researchHref(e.slug),
-    mesh: [look.hue, "grey"],
     glyph: look,
   });
 }

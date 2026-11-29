@@ -11,8 +11,7 @@ export default function Home() {
   const snapshot = experience.filter((r) => r.snapshot);
 
   return (
-    // The atmosphere is mixed from the hues of the three things I'm building: claude-tracker, semantic-cache, the agent harness.
-    <Page wide mesh={["clay", "teal", "violet"]}>
+    <Page wide>
       <header className="hero">
         <div className="hello">
           <img src="/img/rishit-avatar.jpg" alt="Rishit, smiling, outdoors in the sun" width={40} height={40} />

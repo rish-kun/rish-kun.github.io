@@ -9,7 +9,7 @@ export function generateStaticParams() {
   return projects.map((p) => ({ slug: p.slug }));
 }
 
-/** /projects/<slug>/og.png: the project's glyph tile and name, one line, and up to three sourced numbers, under its own hue. */
+/** /projects/<slug>/og.png: the project's glyph tile and name, one line, and up to three sourced numbers. */
 export async function GET(_: Request, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const p = getProject(slug);
@@ -21,7 +21,6 @@ export async function GET(_: Request, { params }: { params: Promise<{ slug: stri
     lede: p.short,
     path: projectHref(p.slug),
     cells: p.metrics,
-    mesh: [look.hue, "grey"],
     glyph: look,
   });
 }

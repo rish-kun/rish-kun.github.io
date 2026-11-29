@@ -7,11 +7,10 @@ import type { Hue } from "@/lib/kit/looks";
 
 /**
  * Open Graph images, drawn at build time in the site's own look: a white
- * page, ink type, hairlines, and the page's atmosphere: soft lights in its
- * hues (the same hues its <Page mesh> uses) over the site's graph paper,
- * whose lines take a light's hue where it falls. A project's or a research
- * entry's image carries its glyph tile. No cover drawings and nothing the
- * pages don't say.
+ * page, ink type, hairlines, and the site's atmosphere: one soft graphite
+ * light over graph paper, whose lines are pencil lines where it falls. It
+ * has no hue, as on the pages; the only colour is a project's or a research
+ * entry's own glyph tile. No cover drawings and nothing the pages don't say.
  *
  * Type is the site's own face, Instrument Sans, read from lib/og-fonts/
  * (static Regular and Bold, SIL Open Font License; the renderer can't use
@@ -29,17 +28,19 @@ const INK_2 = "#50535b";
 const INK_3 = "#64676f";
 const LINE = "#e9e9ec";
 const INSET = "#f1f1f3";
+/** The one light on the paper: --light in globals.css. Graphite; it has no hue. */
+const GRAPHITE = "#1f2228";
 
-/** The light palettes from components/kit/kit.css: the atmosphere's light, the tile's fill, the glyph's ink. */
-const PALETTE: Record<Hue, { glow: string; chip: string; ink: string }> = {
-  grey: { glow: "#8c8a84", chip: "#ecebe7", ink: "#55534d" },
-  clay: { glow: "#d9733a", chip: "#f5e6da", ink: "#8a4520" },
-  amber: { glow: "#e0a91c", chip: "#f6ebc8", ink: "#74540a" },
-  green: { glow: "#2fae6a", chip: "#dcefe1", ink: "#1d6a43" },
-  teal: { glow: "#18a8a6", chip: "#d6eeed", ink: "#11636a" },
-  blue: { glow: "#3b7ddb", chip: "#dde8f8", ink: "#24568f" },
-  violet: { glow: "#7a5ee6", chip: "#e9e4f8", ink: "#5444a6" },
-  rose: { glow: "#e04c82", chip: "#f8e0e8", ink: "#9a3257" },
+/** The light palettes from components/kit/kit.css: a glyph tile's fill and the glyph's ink. */
+const PALETTE: Record<Hue, { chip: string; ink: string }> = {
+  grey: { chip: "#ecebe7", ink: "#55534d" },
+  clay: { chip: "#f5e6da", ink: "#8a4520" },
+  amber: { chip: "#f6ebc8", ink: "#74540a" },
+  green: { chip: "#dcefe1", ink: "#1d6a43" },
+  teal: { chip: "#d6eeed", ink: "#11636a" },
+  blue: { chip: "#dde8f8", ink: "#24568f" },
+  violet: { chip: "#e9e4f8", ink: "#5444a6" },
+  rose: { chip: "#f8e0e8", ink: "#9a3257" },
 };
 
 /**
@@ -118,8 +119,6 @@ interface OgOptions {
   path?: string;
   /** Up to three numbers in a strip. */
   cells?: OgCell[];
-  /** The page's atmosphere: the same one to three hues as its <Page mesh>. */
-  mesh?: Hue[];
   /** A glyph tile beside the section line. With a hue it is the project's own tile; without, a neutral one. */
   glyph?: { icon: string; hue?: Hue };
 }
@@ -140,32 +139,25 @@ const loadFonts = () =>
     asset("node_modules/next/dist/compiled/@vercel/og/Geist-Regular.ttf").catch(() => null),
   ]));
 
-const rgba = (hex: string, a: number) => {
-  const n = parseInt(hex.slice(1), 16);
-  return `rgba(${n >> 16}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
-};
-
 /**
- * One light of the mesh: a circle centred at (x, y) that has faded out by
- * `r`. Peak 14%, the same falloff as `.mesh i` in globals.css. The stops are
- * in pixels, so the light never shows the edge of a box.
+ * The light: a circle centred at (x, y) that has faded out by `r`, in graphite, with the same
+ * falloff as `.mesh i` in globals.css. It rests a third of the way across, above the title's
+ * first words, as on the pages. It is drawn twice: a wash at --mesh-a (4.5%) that eases out
+ * downwards by WASH_END, and a stronger copy seen only through the paper's lines.
  */
-function Light({ hue, x, y, r, k = 1 }: { hue: Hue; x: number; y: number; r: number; k?: number }) {
-  const c = PALETTE[hue].glow;
-  const stop = (a: number, at: number) => `${rgba(c, a * k)} ${Math.round(r * at)}px`;
-  return (
-    <div
-      style={{
-        position: "absolute",
-        left: 0,
-        top: 0,
-        width: OG_SIZE.width,
-        height: OG_SIZE.height,
-        backgroundImage: `radial-gradient(circle at ${x}px ${y}px, ${stop(0.14, 0)}, ${stop(0.078, 0.4)}, ${stop(0.022, 0.72)}, ${stop(0, 1)})`,
-      }}
-    />
-  );
-}
+const LIGHT = { x: 400, y: 56, r: 640 };
+const WASH = 0.045;
+const WASH_END = 440;
+/** A lit line's strength at the heart of the light (--grid-a; a touch firmer, since an image is shown small), and an unlit line's (--grid-rest). */
+const LIT_PEAK = 0.44;
+const REST = 0.025;
+/** The light's falloff, as [offset, share of its peak]. */
+const FALLOFF = [
+  [0, 1],
+  [0.4, 0.56],
+  [0.72, 0.16],
+  [1, 0],
+];
 
 /*
  * The graph paper of `.mesh-grid` in globals.css, at the image's scale. The text block is 1072
@@ -176,31 +168,40 @@ const CELL = 33.5;
 const ORIGIN = { x: 64, y: 56 };
 const gx = (col: number) => ORIGIN.x + Math.round(col * CELL);
 const gy = (row: number) => ORIGIN.y + Math.round(row * CELL);
-/** Cells that hold the light, as [column, row, strength], in three groups: one under each light, a strong cell and a soft one. All clear of the name block and the title. */
-const LIT: [number, number, number][][] = [
-  [
-    [5, -1, 0.3],
-    [10, 0, 0.2],
-  ],
-  [
-    [19, -1, 0.2],
-    [21, 1, 0.34],
-  ],
-  [
-    [28, 0, 0.3],
-    [31, -1, 0.2],
-  ],
+/** Cells that hold the light, as [column, row, strength of the pencil]. Each is hatched; all are clear of the name block and the title, and one shows only as far as the light reaches it. */
+const LIT: [number, number, number][] = [
+  [5, -1, 0.9],
+  [10, 0, 0.55],
+  [19, -1, 0.6],
+  [21, 1, 0.9],
+  [28, 0, 0.8],
+  [31, -1, 0.55],
 ];
-/** A lit line's strength at the heart of a light (--grid-a), and a grey light's share of it (--grid-grey). */
-const LIT_PEAK = 0.37;
-const LIT_GREY = 0.35;
+/** Where the paper ends, and how much of it is left at a height: the fade of #og-fade below. */
+const PAPER_END = 310;
+const fadeAt = (y: number) => {
+  const t = y / PAPER_END;
+  const stops = [
+    [0.16, 1],
+    [0.4, 0.7],
+    [0.7, 0.3],
+    [1, 0],
+  ];
+  if (t <= stops[0][0]) return 1;
+  for (let i = 1; i < stops.length; i++) {
+    const [t0, a0] = stops[i - 1];
+    const [t1, a1] = stops[i];
+    if (t <= t1) return a0 + ((a1 - a0) * (t - t0)) / (t1 - t0);
+  }
+  return 0;
+};
 
 /**
- * The paper under the lights: a second, stronger copy of each light seen only through a mask of
- * grid lines and a few cells, over a whisper of ink, fading out above the title. A grey light
- * barely lifts a line and fills no cells, as on the pages.
+ * The atmosphere: the wash, and over it the paper: a second, stronger copy of the light seen only
+ * through a mask of grid lines and a few hatched cells, over a whisper of ink, fading out above
+ * the title.
  */
-function Paper({ lights }: { lights: { hue: Hue; x: number; y: number; r: number; k?: number }[] }) {
+function Paper() {
   const { width: W, height: H } = OG_SIZE;
   const cols = Array.from({ length: 37 }, (_, i) => i - 2).filter((c) => gx(c) >= 0 && gx(c) < W);
   const rows = Array.from({ length: 14 }, (_, i) => i - 2).filter((r) => gy(r) >= 0 && gy(r) < 320);
@@ -208,23 +209,36 @@ function Paper({ lights }: { lights: { hue: Hue; x: number; y: number; r: number
   return (
     <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: "absolute", left: 0, top: 0 }}>
       <defs>
-        {lights.map((l, i) => {
-          const peak = LIT_PEAK * (l.k ?? 1) * (l.hue === "grey" ? LIT_GREY : 1);
-          return (
-            <radialGradient key={i} id={`og-l${i}`} gradientUnits="userSpaceOnUse" cx={l.x} cy={l.y} r={l.r}>
-              <stop offset="0" stopColor={PALETTE[l.hue].glow} stopOpacity={peak} />
-              <stop offset="0.4" stopColor={PALETTE[l.hue].glow} stopOpacity={peak * 0.56} />
-              <stop offset="0.72" stopColor={PALETTE[l.hue].glow} stopOpacity={peak * 0.16} />
-              <stop offset="1" stopColor={PALETTE[l.hue].glow} stopOpacity="0" />
-            </radialGradient>
-          );
-        })}
-        <linearGradient id="og-fade" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="310">
+        {[
+          ["og-wash", WASH] as const,
+          ["og-light", LIT_PEAK] as const,
+        ].map(([id, peak]) => (
+          <radialGradient key={id} id={id} gradientUnits="userSpaceOnUse" cx={LIGHT.x} cy={LIGHT.y} r={LIGHT.r}>
+            {FALLOFF.map(([at, k]) => (
+              <stop key={at} offset={at} stopColor={GRAPHITE} stopOpacity={peak * k} />
+            ))}
+          </radialGradient>
+        ))}
+        {/* The wash eases out downwards, like --mesh-down on the pages, so the pool never shows its lower rim. */}
+        <linearGradient id="og-down" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2={WASH_END}>
+          <stop offset="0.12" stopColor="#fff" />
+          <stop offset="0.44" stopColor="#fff" stopOpacity="0.62" />
+          <stop offset="0.76" stopColor="#fff" stopOpacity="0.16" />
+          <stop offset="1" stopColor="#fff" stopOpacity="0" />
+        </linearGradient>
+        <mask id="og-wash-mask" maskUnits="userSpaceOnUse" x="0" y="0" width={W} height={H}>
+          <rect width={W} height={WASH_END} fill="url(#og-down)" />
+        </mask>
+        <linearGradient id="og-fade" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2={PAPER_END}>
           <stop offset="0.16" stopColor="#fff" />
           <stop offset="0.4" stopColor="#fff" stopOpacity="0.7" />
           <stop offset="0.7" stopColor="#fff" stopOpacity="0.3" />
           <stop offset="1" stopColor="#fff" stopOpacity="0" />
         </linearGradient>
+        {/* Pencil hatching: diagonal strokes 6px apart, the image's scale of the pages' 4px. */}
+        <pattern id="og-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+          <rect width="6" height="1.5" fill="#fff" />
+        </pattern>
         <mask id="og-paper" maskUnits="userSpaceOnUse" x="0" y="0" width={W} height={H}>
           <g fill="url(#og-fade)">
             {cols.map((c) => (
@@ -233,44 +247,34 @@ function Paper({ lights }: { lights: { hue: Hue; x: number; y: number; r: number
             {rows.map((r) => (
               <rect key={`r${r}`} x="0" y={gy(r) - 1} width={W} height="1" fillOpacity={major(r) ? 1 : 0.5} />
             ))}
-            {LIT.flatMap((group, i) =>
-              lights[i].hue === "grey"
-                ? []
-                : group.map(([c, r, a]) => (
-                    <rect
-                      key={`l${c}.${r}`}
-                      x={gx(c)}
-                      y={gy(r)}
-                      width={gx(c + 1) - gx(c) - 1}
-                      height={gy(r + 1) - gy(r) - 1}
-                      fillOpacity={a}
-                    />
-                  )),
-            )}
           </g>
+          {LIT.map(([c, r, a]) => (
+            <rect
+              key={`l${c}.${r}`}
+              x={gx(c)}
+              y={gy(r)}
+              width={gx(c + 1) - gx(c) - 1}
+              height={gy(r + 1) - gy(r) - 1}
+              fill="url(#og-hatch)"
+              fillOpacity={a * fadeAt(gy(r) + CELL / 2)}
+            />
+          ))}
         </mask>
       </defs>
+      <rect width={W} height={H} fill="url(#og-wash)" mask="url(#og-wash-mask)" />
       <g mask="url(#og-paper)">
-        <rect width={W} height={H} fill={INK} fillOpacity="0.03" />
-        {lights.map((_, i) => (
-          <rect key={i} width={W} height={H} fill={`url(#og-l${i})`} />
-        ))}
+        <rect width={W} height={H} fill={INK} fillOpacity={REST} />
+        <rect width={W} height={H} fill="url(#og-light)" />
       </g>
     </svg>
   );
 }
 
-export async function ogImage({ section, title, lede, path = "/", cells = [], mesh = ["grey"], glyph }: OgOptions) {
+export async function ogImage({ section, title, lede, path = "/", cells = [], glyph }: OgOptions) {
   const [avatar, [regular, bold, fallback]] = await Promise.all([asset("public/img/rishit-avatar.jpg"), loadFonts()]);
   const src = `data:image/jpeg;base64,${avatar.toString("base64")}`;
   const size = title.length > 70 ? 48 : title.length > 44 ? 56 : title.length > 26 ? 64 : 72;
-  const [a = "grey", b = a, c = mesh.length > 1 ? a : b] = mesh;
   const tile = glyph?.hue ? PALETTE[glyph.hue] : { chip: INSET, ink: INK_2 };
-  const lights = [
-    { hue: a, x: 250, y: 30, r: 540 },
-    { hue: b, x: 730, y: -40, r: 560 },
-    { hue: c, x: 1050, y: 40, r: 400, k: 0.85 },
-  ];
 
   return new ImageResponse(
     (
@@ -287,10 +291,7 @@ export async function ogImage({ section, title, lede, path = "/", cells = [], me
           padding: "56px 64px 48px",
         }}
       >
-        {lights.map((l) => (
-          <Light key={l.x} {...l} />
-        ))}
-        <Paper lights={lights} />
+        <Paper />
 
         <div style={{ display: "flex", alignItems: "center" }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
