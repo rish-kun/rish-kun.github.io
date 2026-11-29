@@ -41,7 +41,7 @@ export function CopyButton({ text, label, selects }: Props) {
   };
 
   return (
-    <button type="button" className="copy" data-state={state} onClick={copy} aria-label={label}>
+    <button type="button" className="copy" data-state={state} onClick={copy} aria-label={label} title={label}>
       <span className="copy-ic" aria-hidden="true">
         <Icon name="copy" size={14} />
         <Icon name="check" size={14} />

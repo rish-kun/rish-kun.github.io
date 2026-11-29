@@ -15,7 +15,7 @@ interface RowProps {
   title: string;
   /** Mono text after the title: a command name, a year. */
   aside?: ReactNode;
-  /** Sits above the title: type chip, date, status. */
+  /** The row's last line: type chip, date, status. */
   meta?: ReactNode;
   /** The page's icon chip (a kit <PageIcon size="md">). It leads the row; everything else lines up beside it. */
   icon?: ReactNode;
@@ -31,7 +31,6 @@ export function Row({ href, title, aside, meta, icon, summary, go = "Read", chil
   return (
     <article className={icon ? "row row-icon" : "row"} role="listitem">
       {icon && <span className="row-ic">{icon}</span>}
-      {meta && <div className="meta-line">{meta}</div>}
       <div className="row-top">
         <h3>
           <SmartLink href={href}>{title}</SmartLink>
@@ -43,6 +42,8 @@ export function Row({ href, title, aside, meta, icon, summary, go = "Read", chil
       </div>
       {summary && <p>{summary}</p>}
       {children}
+      {/* After the words, like the chips at the foot of a card: the title leads and lines up with the icon. */}
+      {meta && <div className="meta-line">{meta}</div>}
     </article>
   );
 }
