@@ -4,12 +4,17 @@ import { getProject, projectHref } from "@/content/projects";
 import { formatEntryDate, getResearch, research, researchHref, statusLabel, typeLabel } from "@/content/research";
 import { bodies } from "@/content/research/bodies";
 import { pageMetadata } from "@/lib/metadata";
-import { Kind, Page, PageHeader, Pager, Properties, StatusBadge, Tags, TextLink, type TocItem } from "@/components/ui";
+import { hueClass, lookOfResearch } from "@/lib/kit/looks";
+import { Icon } from "@/components/kit/Icon";
+import { ResearchCover } from "@/components/kit/covers/ResearchCovers";
+import { Kind, Mention, Page, PageHeader, Pager, Properties, StatusBadge, Tags, TextLink, type TocItem } from "@/components/ui";
 import { statusTone } from "@/components/research";
 
 /*
  * The entry template. Everything around the text comes from the entry's
- * meta.ts; the text itself is content/research/<slug>/body.tsx.
+ * meta.ts; the text itself is content/research/<slug>/body.tsx. The entry's
+ * hue (lib/kit/looks.ts) is set once on the body wrapper, and every chart
+ * and diagram inside draws its series and accents from it.
  */
 
 /** A static export cannot have a dynamic route with no pages, so an empty index still emits one path that 404s. */
@@ -37,6 +42,7 @@ export default async function ResearchEntryPage({ params }: Props) {
   if (!body) throw new Error(`research/${entry.slug}: no body registered in content/research/bodies.tsx`);
   const { Body, properties } = body;
 
+  const look = lookOfResearch(entry.slug);
   const project = entry.project ? getProject(entry.project) : undefined;
   const at = research.findIndex((e) => e.slug === entry.slug);
   const newer = research[at - 1];
@@ -65,7 +71,7 @@ export default async function ResearchEntryPage({ params }: Props) {
             ? [{ label: "Updated", value: formatEntryDate({ year: entry.year, date: entry.updated }) }]
             : []),
           ...(project
-            ? [{ label: "Project", value: <TextLink href={projectHref(project.slug)}>{project.name}</TextLink> }]
+            ? [{ label: "Project", value: <Mention href={projectHref(project.slug)}>{project.name}</Mention> }]
             : []),
           ...(entry.links.length
             ? [
@@ -83,8 +89,12 @@ export default async function ResearchEntryPage({ params }: Props) {
         ],
       }}
     >
+      <ResearchCover slug={entry.slug} title={entry.title} className="page-cover rs-cover" />
+
       <div className="rs-head">
         <PageHeader
+          icon={look.icon}
+          hue={look.hue}
           eyebrow={
             <>
               <Kind>{typeLabel[entry.type]}</Kind>
@@ -101,7 +111,8 @@ export default async function ResearchEntryPage({ params }: Props) {
               <span>Go to</span>
               {jump.map((s) => (
                 <TextLink key={s.id} href={`#${s.id}`}>
-                  {s.title} <span aria-hidden="true">↓</span>
+                  {s.title}
+                  <Icon name="arrow" size={12} className="rs-down" />
                 </TextLink>
               ))}
               {entry.links.slice(0, 1).map((l) => (
@@ -119,7 +130,9 @@ export default async function ResearchEntryPage({ params }: Props) {
         </PageHeader>
       </div>
 
-      <Body />
+      <div className={hueClass(look.hue)}>
+        <Body />
+      </div>
 
       <div className="rs-foot">
         <Tags items={entry.tags} label="Topics" />
@@ -133,14 +146,16 @@ export default async function ResearchEntryPage({ params }: Props) {
         </div>
       </div>
 
-      <Pager
-        prev={
-          newer
-            ? { href: researchHref(newer.slug), title: newer.title, label: "Newer" }
-            : { href: "/research/", title: "Research index", label: "Back" }
-        }
-        next={older ? { href: researchHref(older.slug), title: older.title, label: "Older" } : undefined}
-      />
+      <div className="rs-pager">
+        <Pager
+          prev={
+            newer
+              ? { href: researchHref(newer.slug), title: newer.title, label: "Newer" }
+              : { href: "/research/", title: "Research index", label: "Back" }
+          }
+          next={older ? { href: researchHref(older.slug), title: older.title, label: "Older" } : undefined}
+        />
+      </div>
     </Page>
   );
 }

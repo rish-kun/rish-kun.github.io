@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
-import { StatusBadge, Table, TextLink } from "@/components/ui";
-import { Article, Box, Cite, Figure, Flow, NoteRef, Notes, Panel, Sources, sectionHeadings, type Source } from "@/components/research";
+import { Mention, StatusBadge, Table } from "@/components/ui";
+import { Article, Box, Cite, Diagram, Figure, Loop, NoteRef, Notes, Sources, sectionHeadings, type Source } from "@/components/research";
+import { Join } from "@/components/kit/diagrams/parts";
 import { projectHref } from "@/content/projects";
+import { lookOfResearch } from "@/lib/kit/looks";
 import type { EntryProperty } from "../bodies";
 import meta from "./meta";
 
@@ -12,7 +14,7 @@ import meta from "./meta";
  */
 
 export const properties: EntryProperty[] = [
-  { label: "Project", value: <TextLink href={projectHref("agent-harness")}>Agent harness</TextLink> },
+  { label: "Project", value: <Mention href={projectHref("agent-harness")}>Agent harness</Mention> },
   { label: "Stage", value: "Design notes" },
   { label: "Results", value: "None claimed" },
   { label: "Code", value: <StatusBadge tone="ring">Private</StatusBadge> },
@@ -32,6 +34,7 @@ const sources: Source[] = [
 ];
 
 const S = sectionHeadings(meta);
+const { hue } = lookOfResearch(meta.slug);
 
 export default function Body() {
   return (
@@ -50,26 +53,25 @@ export default function Body() {
       </p>
 
       <S id="loop" />
-      <Figure
+      <Diagram
         n={1}
+        hue={hue}
+        label="One iteration of the harness"
         caption="One iteration. The proposer changes one thing, so a measured difference belongs to that change."
       >
-        <Panel>
-          <Flow
-            label="One iteration of the harness"
-            steps={[
-              { title: "Read", text: "The proposer reads the results of past runs." },
-              { title: "Propose", text: "It proposes one change." },
-              { title: "Run", text: "The change runs on paired tasks: same task, same seed." },
-              { title: "Gate", text: "Does it beat the measured noise?" },
-            ]}
-            outcomes={[
-              { title: "Yes: keep it", text: "The change stays." },
-              { title: "No: drop it", text: "The agent stays as it was." },
-            ]}
-          />
-        </Panel>
-      </Figure>
+        <Loop
+          steps={[
+            { title: "Read", detail: "The proposer reads the results of past runs." },
+            { title: "Propose", detail: "It proposes one change." },
+            { title: "Run", detail: "The change runs on paired tasks: same task, same seed." },
+            { title: "Gate", detail: "Does it beat the measured noise?" },
+          ]}
+          outcomes={[
+            { title: "Yes: keep it", detail: "The change stays.", kept: true },
+            { title: "No: drop it", detail: "The agent stays as it was.", kept: false },
+          ]}
+        />
+      </Diagram>
       <p>The two parts of the agent change at very different rates:</p>
       <Figure kind="Table" n={1} caption="What the search is allowed to change, and when.">
         <Table stack label="What changes, and when">
@@ -163,44 +165,46 @@ export default function Body() {
         Trust is separated across three boundaries: a host CLI process, a core in its own sandbox, and one sandboxed
         worker per task.
       </p>
-      <Figure
+      <Diagram
         n={2}
+        hue={hue}
+        label="Three trust boundaries"
         caption="Three trust boundaries. Nothing inside a sandbox calls a model or a tool directly: the host brokers those calls over JSON lines, and network egress is allow-listed."
       >
-        <Panel>
-          <div
-            className="rs-bounds"
-            role="img"
-            aria-label="A host CLI process contains a broker for model and tool calls. Two kinds of sandbox talk to it over JSON lines: the core in its own sandbox, and one sandboxed worker per task. Network egress is allow-listed."
-          >
-            <Box title="Host CLI process" note="Brokers every model call and tool call.">
-              <div className="rs-bounds-in">
-                <Box sandbox title="Core" note="In its own sandbox. Names no domain." />
-                <Box sandbox title="Workers" note="One sandbox per task.">
-                  <div className="rs-workers" aria-hidden="true">
-                    <span>task</span>
-                    <span>task</span>
-                    <span>task</span>
-                  </div>
-                </Box>
-              </div>
-              <div className="rs-wire">JSON lines</div>
-              <div className="rs-broker">
-                <b>Broker.</b> Model and tool calls from the sandboxes arrive here.
-              </div>
-            </Box>
-            <div className="rs-egress">Network egress, allow-listed</div>
-            <ul className="rs-bounds-key" aria-hidden="true">
-              <li>
-                <i /> Process
-              </li>
-              <li>
-                <i className="dash" /> Sandbox
-              </li>
-            </ul>
-          </div>
-        </Panel>
-      </Figure>
+        <div
+          className="rs-bounds"
+          role="img"
+          aria-label="A host CLI process contains a broker for model and tool calls. Two kinds of sandbox talk to it over JSON lines: the core in its own sandbox, and one sandboxed worker per task. Network egress is allow-listed."
+        >
+          <Box title="Host CLI process" note="Brokers every model call and tool call.">
+            <div className="rs-bounds-in">
+              <Box sandbox title="Core" note="In its own sandbox. Names no domain." />
+              <Box sandbox title="Workers" note="One sandbox per task.">
+                <div className="rs-workers" aria-hidden="true">
+                  <span>task</span>
+                  <span>task</span>
+                  <span>task</span>
+                </div>
+              </Box>
+              <Join>JSON lines</Join>
+              <Join>JSON lines</Join>
+            </div>
+            <div className="rs-broker">
+              <b>Broker</b>
+              Model and tool calls from the sandboxes arrive here.
+            </div>
+          </Box>
+          <Join>Network egress, allow-listed</Join>
+          <ul className="rs-bounds-key" aria-hidden="true">
+            <li>
+              <i /> Process
+            </li>
+            <li>
+              <i className="dash" /> Sandbox
+            </li>
+          </ul>
+        </div>
+      </Diagram>
 
       <S id="backends" />
       <p>

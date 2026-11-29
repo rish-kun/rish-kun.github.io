@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { ResearchEntry } from "@/content/research/schema";
+import { Icon } from "@/components/kit/Icon";
 import { SmartLink } from "@/components/ui";
 import { CopyButton } from "./CopyButton";
 
@@ -75,7 +76,7 @@ export function Figure({ kind = "Figure", n, caption, children }: FigureProps) {
   );
 }
 
-/** The bordered frame a chart or diagram sits in. Tables don't need one. */
+/** The white sheet a chart sits on. Tables don't need one, and a diagram brings its own panel (<Diagram>). */
 export function Panel({ children }: { children: ReactNode }) {
   return <div className="rs-panel">{children}</div>;
 }
@@ -165,7 +166,7 @@ export function Notes({ items }: { items: ReactNode[] }) {
           <li key={i} id={`note-${i + 1}`}>
             {note}
             <a className="rs-back" href={`#note-ref-${i + 1}`} aria-label={`Back to where note ${i + 1} is cited`}>
-              ↩
+              <Icon name="arrow" size={12} className="rs-up" />
             </a>
           </li>
         ))}
@@ -195,7 +196,7 @@ export function Sources({ items }: { items: Source[] }) {
             {s.href ? (
               <SmartLink href={s.href}>
                 <b>{s.title}</b>
-                <span aria-hidden="true"> ↗</span>
+                <Icon name="ext" size={11} className="lnk-ext" />
               </SmartLink>
             ) : (
               <b>{s.title}</b>

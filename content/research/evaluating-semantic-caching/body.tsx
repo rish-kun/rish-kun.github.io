@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Fact, Note, Table, TextLink } from "@/components/ui";
+import { Fact, Mention, Note, Table, TextLink } from "@/components/ui";
 import {
   Article,
   Cite,
@@ -32,7 +32,7 @@ const README = "semantic-cache · README.md";
 const REPORT = "semantic-cache · reports/resume-evidence/model_evaluation_summary.json";
 
 export const properties: EntryProperty[] = [
-  { label: "Project", value: <TextLink href={projectHref("semantic-cache")}>semantic-cache</TextLink> },
+  { label: "Project", value: <Mention href={projectHref("semantic-cache")}>semantic-cache</Mention> },
   { label: "Dataset", value: "190 prompts, 25 clusters" },
   { label: "Models", value: "3 local embedding models" },
   { label: "Raw evidence", value: <TextLink href={EVIDENCE}>In the repo</TextLink> },
@@ -98,7 +98,7 @@ export default function Body() {
     <Article>
       <S id="question" />
       <p>
-        <TextLink href={projectHref("semantic-cache")}>semantic-cache</TextLink> sits in front of an LLM API. It tries
+        <Mention href={projectHref("semantic-cache")}>semantic-cache</Mention> sits in front of an LLM API. It tries
         an exact-match lookup first, then a nearest-neighbour search over prompt embeddings. On a miss it calls the LLM
         and indexes the result.
         <Cite n={1} /> The exact path is easy to trust. The semantic path rests on one number, the similarity
@@ -145,7 +145,7 @@ zero held-out false hits and at least{" "}
           </>
         }
       >
-        <Table label="One cluster from the dataset">
+        <Table stack label="One cluster from the dataset">
           <thead>
             <tr>
               <th scope="col">Role</th>

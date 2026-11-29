@@ -1,10 +1,12 @@
 import type { CSSProperties } from "react";
 
 /*
- * Small charts drawn in HTML, CSS and inline SVG. No client JavaScript, and
- * they take every colour from the tokens, so they follow the theme. Each
- * one carries its numbers as text (a legend or an aria-label), never as
- * colour alone.
+ * Small charts drawn in HTML, CSS and inline SVG. No client JavaScript.
+ * Ink (axes, labels, the bar to clear) comes from the site's text tokens;
+ * series are drawn in the entry's own hue, through the kit's short names
+ * (--k1 tint, --k2 mid, --k3 deep) that the entry page sets around the
+ * body. Each chart carries its numbers as text (a legend or an aria-label),
+ * and no series is told apart by colour alone.
  */
 
 const sw = (value: string) => ({ "--sw": value }) as CSSProperties;
@@ -12,7 +14,7 @@ const sw = (value: string) => ({ "--sw": value }) as CSSProperties;
 export interface StackPart {
   value: number;
   label: string;
-  /** A token, e.g. "var(--text-2)". Leave out for the hatched fill. */
+  /** A tone of the entry's hue, e.g. "var(--k2)", or "transparent" for an outlined part. Leave out for the hatched fill. */
   tone?: string;
 }
 
@@ -110,10 +112,6 @@ export interface SweepSeries {
   frozen: number;
 }
 
-const W = 200;
-const H = 132;
-const PAD = { l: 22, r: 8, t: 14, b: 20 };
-
 /** Small multiples: two lines per panel across a threshold sweep, with the frozen threshold marked. */
 export function SweepCharts({
   series,
@@ -128,6 +126,7 @@ export function SweepCharts({
   hitsLabel: string;
   falseLabel: string;
 }) {
+  const up = (v: number) => ({ bottom: `${(v / yMax) * 100}%` });
   return (
     <>
       <ul className="rs-key" aria-hidden="true">
@@ -152,47 +151,55 @@ export function SweepCharts({
       </ul>
       <div className="rs-sweeps">
         {series.map((s) => {
+          const last = s.points.length - 1;
           const lo = s.points[0].threshold;
-          const hi = s.points[s.points.length - 1].threshold;
-          const x = (t: number) => PAD.l + ((t - lo) / (hi - lo)) * (W - PAD.l - PAD.r);
-          const y = (v: number) => H - PAD.b - (v / yMax) * (H - PAD.t - PAD.b);
-          const path = (key: "hits" | "falseHits") =>
-            s.points.map((p, i) => `${i ? "L" : "M"}${x(p.threshold).toFixed(1)} ${y(p[key]).toFixed(1)}`).join("");
+          const hi = s.points[last].threshold;
+          const across = (t: number) => `${((t - lo) / (hi - lo)) * 100}%`;
+          // One unit per threshold step across, one per prompt up: the plot box stretches it to any size.
+          const line = (key: "hits" | "falseHits") =>
+            s.points.map((p, i) => `${i ? "L" : "M"}${i} ${yMax - p[key]}`).join("");
           const firstClean = s.points.find((p) => p.falseHits === 0);
-          const fx = x(s.frozen);
           const xTicks = [lo, 0.8, 0.9, hi];
           return (
             <div className="rs-sweep" key={s.name}>
               <h4>{s.name}</h4>
-              <svg
-                viewBox={`0 0 ${W} ${H}`}
+              <div
+                className="rs-plot"
                 role="img"
                 aria-label={`${s.name}: ${hitsLabel.toLowerCase()} falls from ${s.points[0].hits} at threshold ${lo.toFixed(
                   2,
-                )} to ${s.points[s.points.length - 1].hits} at ${hi.toFixed(2)}; false hits fall from ${
+                )} to ${s.points[last].hits} at ${hi.toFixed(2)}; false hits fall from ${
                   s.points[0].falseHits
                 } and first reach zero at ${firstClean ? firstClean.threshold.toFixed(2) : "no threshold"}. Frozen threshold ${s.frozen.toFixed(2)}.`}
               >
-                {yTicks.map((t) => (
-                  <g key={t}>
-                    <path className="grid" d={`M${PAD.l} ${y(t)}H${W - PAD.r}`} />
-                    <text x={PAD.l - 5} y={y(t) + 3} textAnchor="end">
+                <div className="rs-plot-y">
+                  {yTicks.map((t) => (
+                    <span key={t} style={up(t)}>
                       {t}
-                    </text>
-                  </g>
-                ))}
-                {xTicks.map((t) => (
-                  <text key={t} x={x(t)} y={H - 6} textAnchor={t === lo ? "start" : t === hi ? "end" : "middle"}>
-                    {t.toFixed(2)}
-                  </text>
-                ))}
-                <path className="false" d={path("falseHits")} />
-                <path className="hit" d={path("hits")} />
-                <path className="frozen" d={`M${fx} ${PAD.t - 2}V${H - PAD.b}`} />
-                <text className="frozen-l" x={fx - 4} y={PAD.t + 6} textAnchor="end">
-                  {s.frozen.toFixed(2)}
-                </text>
-              </svg>
+                    </span>
+                  ))}
+                </div>
+                <div className="rs-plot-a">
+                  {yTicks.map((t) => (
+                    <i key={t} style={up(t)} />
+                  ))}
+                  <svg viewBox={`0 0 ${last} ${yMax}`} preserveAspectRatio="none" focusable="false">
+                    <path className="area" d={`${line("hits")}L${last} ${yMax}L0 ${yMax}Z`} />
+                    <path className="false" d={line("falseHits")} />
+                    <path className="hit" d={line("hits")} />
+                  </svg>
+                  <span className="rs-plot-f" style={{ left: across(s.frozen) }}>
+                    <b>{s.frozen.toFixed(2)}</b>
+                  </span>
+                </div>
+                <div className="rs-plot-x">
+                  {xTicks.map((t) => (
+                    <span key={t} className={t === lo ? "lo" : t === hi ? "hi" : undefined} style={{ left: across(t) }}>
+                      {t.toFixed(2)}
+                    </span>
+                  ))}
+                </div>
+              </div>
             </div>
           );
         })}

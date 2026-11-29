@@ -1,60 +1,33 @@
 "use client";
 
-import { useMemo, useState } from "react";
-// Direct file imports: this is a client component, and the ui barrel would pull in more than it uses.
-import { Row, Rows } from "@/components/ui/Row";
-import { SmartLink } from "@/components/ui/SmartLink";
-import { Kind, StatusBadge, Tags } from "@/components/ui/Tag";
-import { statusLabel, typeLabel, type ResearchStatus, type ResearchType } from "@/content/research/schema";
-import { statusTone } from "./status";
+import { useMemo, useState, type ReactNode } from "react";
+import { typeLabel, type ResearchType } from "@/content/research/schema";
 
 export interface IndexEntry {
   slug: string;
-  href: string;
-  title: string;
-  abstract: string;
   type: ResearchType;
-  status: ResearchStatus;
   year: number;
-  /** "2026", or a full date when the entry has a real one. */
-  when: string;
-  tags: string[];
-  project?: { name: string; href: string };
+  /** The entry's card, rendered on the server (<EntryCard>), so its cover and data never ship as script. */
+  card: ReactNode;
 }
 
 /** The type filter appears once there are this many entries. Below that it would be noise. */
 const FILTER_FROM = 6;
 
-function Entry({ entry }: { entry: IndexEntry }) {
+function Cards({ entries, label }: { entries: IndexEntry[]; label: string }) {
   return (
-    <Row
-      href={entry.href}
-      title={entry.title}
-      summary={entry.abstract}
-      meta={
-        <>
-          <Kind>{typeLabel[entry.type]}</Kind>
-          <span className="when">{entry.when}</span>
-          <StatusBadge tone={statusTone[entry.status]}>{statusLabel[entry.status]}</StatusBadge>
-        </>
-      }
-    >
-      <div className="rs-row-foot">
-        <Tags items={entry.tags} label="Topics" />
-        {entry.project && (
-          <span className="rs-rel raise">
-            Project: <SmartLink href={entry.project.href}>{entry.project.name}</SmartLink>
-          </span>
-        )}
-      </div>
-    </Row>
+    <ul className="rs-cards" aria-label={label}>
+      {entries.map((e) => (
+        <li key={e.slug}>{e.card}</li>
+      ))}
+    </ul>
   );
 }
 
 /**
- * The list of entries. One or two render as plain rows. From six entries a
- * type filter appears, and as soon as entries span more than one year they
- * are grouped under year headings. Without JavaScript everything is listed.
+ * The list of entries, one card per row. From six entries a type filter
+ * appears, and as soon as entries span more than one year they are grouped
+ * under year headings. Without JavaScript everything is listed.
  */
 export function ResearchIndex({ entries }: { entries: IndexEntry[] }) {
   const [type, setType] = useState<ResearchType | "all">("all");
@@ -102,19 +75,11 @@ export function ResearchIndex({ entries }: { entries: IndexEntry[] }) {
                 {list.length} {list.length === 1 ? "entry" : "entries"}
               </span>
             </div>
-            <Rows label={`Research entries from ${year}`}>
-              {list.map((e) => (
-                <Entry key={e.slug} entry={e} />
-              ))}
-            </Rows>
+            <Cards entries={list} label={`Research entries from ${year}`} />
           </section>
         ))
       ) : (
-        <Rows label="Research entries">
-          {shown.map((e) => (
-            <Entry key={e.slug} entry={e} />
-          ))}
-        </Rows>
+        <Cards entries={shown} label="Research entries" />
       )}
     </>
   );

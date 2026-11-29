@@ -1,7 +1,7 @@
-import { getProject, projectHref } from "@/content/projects";
-import { formatEntryDate, research, researchHref, statusLabel, typeLabel } from "@/content/research";
+import { research, statusLabel, typeLabel } from "@/content/research";
 import { pageMetadata } from "@/lib/metadata";
 import { Page, PageHeader, SectionHeader } from "@/components/ui";
+import { EntryCard } from "@/components/research/EntryCard";
 import { ResearchIndex, type IndexEntry } from "@/components/research/ResearchIndex";
 
 export const metadata = pageMetadata({
@@ -12,21 +12,14 @@ export const metadata = pageMetadata({
 });
 
 export default function Research() {
-  const entries: IndexEntry[] = research.map((e) => {
-    const project = e.project ? getProject(e.project) : undefined;
-    return {
-      slug: e.slug,
-      href: researchHref(e.slug),
-      title: e.title,
-      abstract: e.abstract,
-      type: e.type,
-      status: e.status,
-      year: e.year,
-      when: formatEntryDate(e),
-      tags: e.tags,
-      project: project ? { name: project.name, href: projectHref(project.slug) } : undefined,
-    };
-  });
+  // Under year headings (more than one year) a card's title sits one level lower.
+  const grouped = new Set(research.map((e) => e.year)).size > 1;
+  const entries: IndexEntry[] = research.map((e) => ({
+    slug: e.slug,
+    type: e.type,
+    year: e.year,
+    card: <EntryCard entry={e} as={grouped ? "h4" : "h3"} />,
+  }));
 
   const types = [...new Set(research.map((e) => e.type))];
   const statuses = [...new Set(research.map((e) => e.status))];
@@ -55,6 +48,7 @@ export default function Research() {
       }
     >
       <PageHeader
+        icon="research"
         eyebrow="Research"
         title="Studies and working notes on the systems I’m building."
       />
