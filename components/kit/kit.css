@@ -939,43 +939,6 @@
   position: relative;
   z-index: 2;
 }
-/*
- * Keyboard path through a receipt. The site's Fact hides a closed receipt
- * with display:none, so when Tab leaves the number the browser finds the
- * source link already hidden and drops focus to <body>. Inside a card a
- * closed receipt is kept in the tree as a 1px clipped box instead: still
- * focusable, never visible, never widening the page. Opening it (hover,
- * focus, tap) hands back to the site's own styles.
- */
-.kit-card .fact:not([data-open]):not(:has(:focus-visible)) .fact-tip {
-  display: block;
-  left: 0;
-  bottom: 0;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-  opacity: 0;
-}
-@media (hover: hover) {
-  .kit-card .fact:not([data-open]):hover .fact-tip {
-    left: var(--tip-x, -8px);
-    bottom: calc(100% + 8px);
-    width: var(--tip-w, min(280px, 72vw));
-    height: auto;
-    padding: 7px 10px 8px;
-    overflow: visible;
-    clip-path: none;
-    white-space: normal;
-    opacity: 1;
-  }
-  .kit-card .fact[data-side="below"]:not([data-open]):hover .fact-tip {
-    top: calc(100% + 8px);
-    bottom: auto;
-  }
-}
 .kit-card-receipts .fact-v {
   color: var(--text);
   font-weight: 600;
