@@ -464,8 +464,13 @@
   }
   /* A cover sheet has no padding (blueprint.css); only a diagram sheet tightens. */
   .pj-lead-cover {
-    --kit-cover-h: 164px;
     --bp-sheet-pad: 0px;
+  }
+  /* On a phone the cover keeps the proportions it was drawn in (its card's), so nothing is cut off at the sides. */
+  @media (max-width: 560px) {
+    .pj-lead-cover {
+      --kit-cover-h: auto;
+    }
   }
   .pj-dec dl > div {
     grid-template-columns: minmax(0, 1fr);

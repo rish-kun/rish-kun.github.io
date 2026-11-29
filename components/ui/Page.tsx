@@ -25,8 +25,12 @@ interface PageProps {
  * `toc` to <PageHeader> as well when a page is long enough to want the
  * collapsible list on phones. `wide` drops the rail for one full column.
  */
+/** A page with one or two sections doesn't need a list of them. */
+const tocWorthShowing = (toc?: TocItem[]): toc is TocItem[] => !!toc && toc.length >= 3;
+
 export function Page({ children, toc, facts, rail, wide, grid = "page" }: PageProps) {
-  const hasRail = !wide && ((toc && toc.length > 0) || facts || rail);
+  const showToc = tocWorthShowing(toc);
+  const hasRail = !wide && (showToc || facts || rail);
   return (
     <div className={wide ? "page page-wide" : "page"}>
       {grid && <DraftGrid size={grid} />}
@@ -34,7 +38,7 @@ export function Page({ children, toc, facts, rail, wide, grid = "page" }: PagePr
       {hasRail && (
         <aside className="rail" aria-label="Page details">
           <div className="rail-inner">
-            {toc && toc.length > 0 && <OnThisPage items={toc} />}
+            {showToc && <OnThisPage items={toc} />}
             {facts && (
               <>
                 <h2>{facts.title}</h2>
@@ -82,7 +86,7 @@ export function PageHeader({ title, eyebrow, icon, hue, lede, toc, children }: P
       <h1 className="h1 h1-doc">{title}</h1>
       {lede && <p className="lede">{lede}</p>}
       {children}
-      {toc && toc.length > 0 && <TocMobile items={toc} />}
+      {tocWorthShowing(toc) && <TocMobile items={toc} />}
     </header>
   );
 }
