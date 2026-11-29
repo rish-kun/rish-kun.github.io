@@ -207,7 +207,7 @@ export default function About() {
         <Prose className="mt-s4">
           <p>I grew up in Tokyo and moved to Pilani in 2024 for my B.E. at BITS.</p>
         </Prose>
-        <Tags items={outside} label="Outside tech" />
+        <Tags items={outside} label="Outside tech" plain />
       </section>
 
       <section aria-labelledby="contact">

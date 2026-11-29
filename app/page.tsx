@@ -31,7 +31,7 @@ export default function Home() {
   return (
     // The atmosphere is mixed from the hues of the three things I'm building: claude-tracker, semantic-cache, the agent harness.
     <Page wide mesh={["clay", "teal", "violet"]}>
-      <header>
+      <header className="hero">
         <div className="hello">
           <img src="/img/rishit-avatar.jpg" alt="Rishit, smiling, outdoors in the sun" width={40} height={40} />
           <div>
@@ -114,8 +114,8 @@ export default function Home() {
 
       <section aria-labelledby="experience">
         <SectionHeader id="experience" title="Experience" more={{ label: "Full history", href: "/about/#experience" }} />
-        <Table stack hover label="Experience">
-          <thead>
+        <Table stack label="Experience">
+          <thead className="sr-only">
             <tr>
               <th scope="col">Role</th>
               <th scope="col">Where</th>
