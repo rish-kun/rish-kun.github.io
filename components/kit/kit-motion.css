@@ -116,7 +116,9 @@
   .kit-card:hover .kit-cover,
   .kit-card:has(.kit-card-link:focus-visible) .kit-cover,
   .kit-cover[data-play="hover"]:hover,
-  .kit-cover[data-play="load"] {
+  .kit-cover[data-play="load"],
+  /* r13-manual: the project index's preview plays its drawing when it becomes the one shown. */
+  .pix-slot[data-active] .kit-cover {
     --kp-dim: kit-dim;
     --kp-lit: kit-lit;
     --kp-pulse: kit-pulse;

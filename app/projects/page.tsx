@@ -1,7 +1,7 @@
 import { projects } from "@/content/projects";
 import { pageMetadata } from "@/lib/metadata";
-import { ProjectCard } from "@/components/kit";
-import { Page, PageHeader, SectionHeader } from "@/components/ui";
+import { ProjectIndex } from "@/components/projects/ProjectIndex";
+import { Page, PageHeader } from "@/components/ui";
 import "@/components/projects/projects.css";
 
 export const metadata = pageMetadata({
@@ -12,39 +12,36 @@ export const metadata = pageMetadata({
   image: "/projects/og.png",
 });
 
+/** Built for BITS Pilani and run on campus. Every other project that is not a flagship is listed under "Also built". */
+const CAMPUS = new Set(["bits-fest-backend", "university-admin-systems"]);
+
 export default function Projects() {
   const flagships = projects.filter((p) => p.flagship);
-  const rest = projects.filter((p) => !p.flagship);
+  const campus = projects.filter((p) => !p.flagship && CAMPUS.has(p.slug));
+  const also = projects.filter((p) => !p.flagship && !CAMPUS.has(p.slug));
 
   return (
-    // The atmosphere is the two flagships' hues: claude-tracker's clay and semantic-cache's teal.
+    // The atmosphere is the plain light: the colour on this page is the projects' own.
     <Page wide>
       <PageHeader icon="projects" eyebrow="Projects" title="What I’m building now, and what I’ve shipped." />
 
-      <section aria-labelledby="start-here">
-        <SectionHeader id="start-here" title="Flagships" bare />
-        <div className="pj-flag-wrap">
-          <ul className="pj-flag" aria-label="Flagship projects" data-spot-group>
-            {flagships.map((p) => (
-              <li key={p.slug}>
-                <ProjectCard project={p} receipts={3} summary="benefit" />
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <section aria-labelledby="more">
-        <SectionHeader id="more" title="More work" bare />
-        <div className="pj-more-wrap">
-          <ul className="pj-more" aria-label="More projects" data-spot-group>
-            {rest.map((p) => (
-              <li key={p.slug}>
-                <ProjectCard project={p} receipts={1} summary="auto" />
-              </li>
-            ))}
-          </ul>
-        </div>
+      {/* One index for all of them, in three kinds of work; the preview beside it follows the row in focus. */}
+      <section aria-label="All projects">
+        <ProjectIndex
+          label="Projects"
+          groups={[
+            {
+              id: "start-here",
+              title: "Flagships",
+              note: "The two I point people at first.",
+              projects: flagships,
+              receipts: 3,
+              covers: true,
+            },
+            { id: "campus", title: "Campus systems", note: "Built for BITS Pilani.", projects: campus },
+            { id: "more", title: "Also built", projects: also },
+          ]}
+        />
       </section>
     </Page>
   );

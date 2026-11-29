@@ -1,0 +1,353 @@
+/* ==========================================================================
+   Project index (r13-manual): compact rows, and a preview that follows the
+   focused row. Home's "Selected work" and the whole of /projects/.
+
+   Tokens only: the site's surfaces, hairlines and motion, and the kit's
+   palettes through a hue class on each row and pane (--k0…--k3, --kb, --kt).
+   One column by default; the preview appears beside the list once the
+   container is wide enough to give both a readable measure.
+   ========================================================================== */
+.pix-box {
+  container: pix / inline-size;
+}
+.pix {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.pix-stage {
+  display: none;
+}
+
+/* ---------- groups (/projects/) ---------- */
+.pix-group + .pix-group {
+  margin-top: 40px;
+}
+.pix-group-h {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.pix-group-h h2 {
+  margin: 0;
+  font: 600 16px/24px var(--sans);
+  letter-spacing: -0.012em;
+  color: var(--text);
+}
+.pix-group-h p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 20px;
+  color: var(--text-3);
+}
+
+/* ---------- the list ---------- */
+.pix-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--line);
+}
+.pix-list > li {
+  position: relative;
+  margin: 0;
+  border-top: 1px solid var(--line);
+}
+.pix-list > li:first-child {
+  border-top: 0;
+}
+.pix-row {
+  position: relative;
+  padding: 14px 0 15px;
+}
+/* The fill behind a row: there for the pointer, for keyboard focus, and (beside a preview) for the row the preview is showing. */
+.pix-row::before {
+  content: "";
+  position: absolute;
+  inset: 0 -12px;
+  z-index: -1;
+  border-radius: var(--r-l);
+  background: color-mix(in srgb, var(--text) 4%, transparent);
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+  pointer-events: none;
+}
+.pix-row:hover::before,
+.pix-row:has(.pix-link:active)::before {
+  opacity: 1;
+  transition-duration: 0ms;
+}
+.pix-row:has(.pix-link:focus-visible)::before {
+  opacity: 1;
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  transition-duration: 0ms;
+}
+.pix-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 9px;
+  min-width: 0;
+}
+.pix-name {
+  min-width: 0;
+  margin: 0;
+  font: 600 16px/22px var(--sans);
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+.pix-link {
+  color: inherit;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  -webkit-tap-highlight-color: transparent;
+}
+.pix-link:focus-visible {
+  outline: none;
+}
+/* The name's link is the whole row; the receipts sit above it and stay their own buttons. */
+.pix-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.pix-alias {
+  font: 400 12px/22px var(--mono);
+  letter-spacing: -0.01em;
+  color: var(--text-3);
+}
+.pix-state {
+  display: inline-flex;
+  gap: 6px;
+  margin-left: auto;
+}
+.pix-line {
+  max-width: 62ch;
+  margin: 6px 0 0;
+  font-size: 14px;
+  line-height: 21px;
+  color: var(--text-2);
+  text-wrap: pretty;
+}
+.pix-receipts {
+  display: grid;
+  gap: 3px;
+  margin: 7px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--text-3);
+}
+.pix-receipts li {
+  margin: 0;
+  text-wrap: pretty;
+}
+.pix-row .fact {
+  position: relative;
+  z-index: 2;
+}
+.pix-receipts .fact-v {
+  color: var(--text);
+  font-weight: 600;
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+}
+/* A row whose receipt is open sits above the rows after it, so the receipt and its source link stay reachable. */
+.pix-list > li:has(.fact[data-open]),
+.pix-list > li:has(.fact :focus-visible),
+.pix-list > li:has(.fact:hover) {
+  z-index: 4;
+}
+
+/* A row's own cover: only where there is no preview beside the list. A short band above the name. */
+.pix-row-cover {
+  --kit-cover-ratio: 5 / 1;
+  margin-bottom: 12px;
+  border-radius: var(--r-l);
+  box-shadow: 0 0 0 1px var(--line);
+}
+/* With its cover the lead row starts on the band, so it needs no hairline or padding above. */
+.pix-list > li:first-child > .pix-row:has(> .pix-row-cover) {
+  padding-top: 0;
+}
+
+/* ---------- the preview ---------- */
+.pix-stage-in {
+  display: grid;
+}
+.pix-slot {
+  grid-area: 1 / 1;
+  min-width: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 120ms var(--ease-in),
+    visibility 0s linear 120ms;
+}
+.pix-slot[data-active] {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 180ms var(--ease-out) 60ms,
+    visibility 0s;
+}
+.pix-pane {
+  overflow: hidden;
+  border-radius: var(--r-l);
+  background: var(--bg-raise);
+  box-shadow: 0 0 0 1px var(--line);
+}
+.pix-pane-cover {
+  --kit-cover-ratio: 2 / 1;
+}
+.pix-pane-cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--text) 7%, transparent);
+  pointer-events: none;
+}
+.pix-pane-body {
+  padding: 15px 18px 16px;
+}
+/* What I say about it, in the words of its page. */
+.pix-words {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 23px;
+  letter-spacing: -0.008em;
+  color: var(--text);
+  text-wrap: pretty;
+}
+/* The path through the system: steps in mono, an arrow between each. */
+.pix-flow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 0;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  font: 400 12px/20px var(--mono);
+  letter-spacing: -0.02em;
+  color: var(--kt, var(--text-2));
+}
+.pix-flow li {
+  margin: 0;
+  white-space: nowrap;
+}
+/* The arrow follows its step, so a wrapped line never starts with one. */
+.pix-flow li:not(:last-child)::after {
+  content: "\2192";
+  margin: 0 6px;
+  color: var(--text-3);
+}
+.pix-facts {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 3px 14px;
+  margin: 14px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  line-height: 19px;
+}
+.pix-facts > div {
+  display: contents;
+}
+.pix-facts dt {
+  color: var(--text-3);
+}
+.pix-facts dd {
+  margin: 0;
+  color: var(--text-2);
+}
+.pix-facts dd.num {
+  font-size: 12.5px;
+}
+
+/* ---------- beside the list ---------- */
+@container pix (min-width: 620px) {
+  .pix {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.72fr);
+    column-gap: 28px;
+    align-items: start;
+  }
+  .pix-stage {
+    display: block;
+    position: sticky;
+    top: calc(var(--bar) + 24px);
+  }
+  .pix-row-cover {
+    display: none;
+  }
+  .pix-list > li:first-child > .pix-row:has(> .pix-row-cover) {
+    padding-top: 14px;
+  }
+  /* The row the preview is showing keeps its fill, with a short mark in its hue on the edge. */
+  .pix-list > li[data-active] > .pix-row::before {
+    opacity: 1;
+  }
+  .pix-list > li > .pix-row::after {
+    content: "";
+    position: absolute;
+    left: -12px;
+    top: 16px;
+    width: 2px;
+    height: 18px;
+    border-radius: 1px;
+    background: var(--k2, var(--line-strong));
+    opacity: 0;
+    transform: scaleY(0.4);
+    transition:
+      opacity 120ms ease-out,
+      transform var(--t-move) var(--spring);
+  }
+  .pix-list > li[data-active] > .pix-row::after {
+    opacity: 1;
+    transform: none;
+  }
+}
+@container pix (min-width: 860px) {
+  .pix {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+    column-gap: 44px;
+  }
+}
+
+/* ---------- one column: phones ---------- */
+@container pix (max-width: 460px) {
+  .pix-alias {
+    display: none;
+  }
+  .pix-row {
+    padding: 12px 0 13px;
+  }
+  .pix-name {
+    font-size: 15.5px;
+  }
+  .pix-line {
+    margin-top: 5px;
+    font-size: 13.5px;
+    line-height: 20px;
+  }
+  .pix-row::before {
+    inset: 0 -8px;
+  }
+  .pix-group + .pix-group {
+    margin-top: 32px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pix-slot,
+  .pix-slot[data-active],
+  .pix-row::before,
+  .pix-list > li > .pix-row::after {
+    transition: none;
+  }
+}

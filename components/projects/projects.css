@@ -1,5 +1,6 @@
 /* ==========================================================================
-   Projects: the index and the eight project pages (r10-motion).
+   Projects: the eight project pages (r10-motion). The index is in
+   project-index.css.
    Everything here uses the tokens from app/globals.css and the kit's
    palettes (--k0…--k3, --kb, --kt on an element with a hue class). No new
    colours, and no motion beyond the tokens: hover fills arrive at once and
@@ -18,76 +19,6 @@
   border-radius: var(--r-l);
   background: var(--bg-raise);
   box-shadow: 0 0 0 1px var(--line);
-}
-
-/* ---------- index: flagships ---------- */
-.pj-flag-wrap,
-.pj-more-wrap {
-  container-type: inline-size;
-}
-.pj-flag,
-.pj-more {
-  display: grid;
-  gap: 16px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.pj-flag {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-.pj-more {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-.pj-flag > li,
-.pj-more > li {
-  display: flex;
-  min-width: 0;
-}
-/* The two I point people at first get a little more room than the six below. */
-.pj-flag .kit-card-body {
-  padding: 16px 18px 18px;
-}
-.pj-flag .kit-card-title {
-  font-size: 17px;
-  line-height: 22px;
-  letter-spacing: -0.014em;
-}
-.pj-flag .kit-card-summary {
-  font-size: 14.5px;
-  line-height: 22px;
-}
-.pj-flag .kit-card-receipts {
-  gap: 7px;
-  font-size: 13.5px;
-  line-height: 20px;
-}
-@container (max-width: 620px) {
-  .pj-flag {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-  }
-  .pj-flag .kit-card-cover {
-    --kit-cover-ratio: 3 / 1;
-  }
-  .pj-flag .kit-card-body {
-    padding: 14px 16px 16px;
-  }
-}
-/* Six cards: three across, then two, then one. Never an orphan. */
-@container (max-width: 800px) {
-  .pj-more {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@container (max-width: 540px) {
-  .pj-more {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-  }
-  .pj-more .kit-card-cover {
-    --kit-cover-ratio: 3 / 1;
-  }
 }
 
 /* ---------- project page: header ---------- */
@@ -597,10 +528,6 @@
 }
 
 @media (max-width: 880px) {
-  .pj-flag,
-  .pj-more {
-    gap: 12px;
-  }
   .pj-cover {
     --kit-cover-h: 120px;
     margin-top: 24px;
