@@ -1,6 +1,6 @@
 import { ViewTransition, type ReactNode } from "react";
 import { Icon, type KitIconName } from "@/components/kit/Icon";
-import { Mesh, type MeshHue } from "@/components/motion/Mesh";
+import { Mesh } from "@/components/motion/Mesh";
 import { OnThisPage, TocMobile, type TocItem } from "./OnThisPage";
 
 interface PageProps {
@@ -11,19 +11,13 @@ interface PageProps {
   facts?: { title: string; items: { label: string; value: ReactNode }[] };
   /** Anything else for the right rail. */
   rail?: ReactNode;
-  /**
-   * The hues of the atmosphere at the top of the page, one to three. A hue
-   * means something: a project's or an entry's own hue (lib/kit/looks.ts),
-   * "accent" for a page about me, "green" for what is live. Default: grey.
-   */
-  mesh?: MeshHue[];
   /** One 920px column and no rail (Home). */
   wide?: boolean;
 }
 
 /**
  * The page template: a 680px content column and a 184px right rail, under
- * the page's atmosphere. Every page uses it. The rail hides under 1181px;
+ * the site's atmosphere (one light, the same on every page). Every page uses it. The rail hides under 1181px;
  * pass `toc` to <PageHeader> as well when a page is long enough to want the
  * collapsible list on phones.
  *
@@ -33,12 +27,12 @@ interface PageProps {
  * while the atmosphere (one shared name) cross-fades in place. The CSS is in
  * app/globals.css under "View transitions".
  */
-export function Page({ children, toc, facts, rail, mesh = ["grey"], wide }: PageProps) {
+export function Page({ children, toc, facts, rail, wide }: PageProps) {
   const hasRail = !wide && ((toc && toc.length > 0) || facts || rail);
   return (
     <>
       <ViewTransition name="mesh" share="mesh-x" default="none">
-        <Mesh hues={mesh} />
+        <Mesh />
       </ViewTransition>
       <ViewTransition enter="page-in" exit="page-out" default="none">
         <div className={wide ? "page page-wide" : "page"}>
