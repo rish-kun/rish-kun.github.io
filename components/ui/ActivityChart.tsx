@@ -1,5 +1,7 @@
 import { formatCount, monthLabel, type TimelineMonth } from "@/lib/timeline";
 
+const MONTHS = ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12"];
+
 interface Props {
   /** Every month on record, oldest first. */
   months: TimelineMonth[];
@@ -9,8 +11,8 @@ interface Props {
 
 /**
  * Monthly commits on a linear scale. The last `window` months get labelled
- * bars; the full record sits in a <details> below, grouped by year. No
- * client JavaScript.
+ * bars; the full record sits in a <details> below: a drawing grouped by
+ * year, and a month-by-year table with every count. No client JavaScript.
  */
 export function ActivityChart({ months, window = 8 }: Props) {
   const recent = months.slice(-window);
@@ -26,6 +28,8 @@ export function ActivityChart({ months, window = 8 }: Props) {
     years.set(y, [...(years.get(y) ?? []), m]);
   }
   const firstYear = months[0]?.month.slice(0, 4);
+  const yearKeys = [...years.keys()];
+  const byMonth = new Map(months.map((m) => [m.month, m]));
 
   return (
     <figure className="chart" style={{ marginInline: 0 }}>
@@ -52,13 +56,8 @@ export function ActivityChart({ months, window = 8 }: Props) {
 
       <details className="history">
         <summary>Full history, from {firstYear}</summary>
-        <div
-          className="years"
-          role="img"
-          aria-label={`Commits per month since ${firstYear}. Yearly totals: ${[...years]
-            .map(([y, ms]) => `${y} ${ms.reduce((n, m) => n + m.total, 0)}`)
-            .join(", ")}.`}
-        >
+        {/* The drawing is for sighted readers; the table under it carries every count. */}
+        <div className="years" aria-hidden="true">
           {[...years].map(([year, ms]) => (
             <div className="year" key={year} style={{ flexGrow: ms.length }}>
               <div className="year-bars">
@@ -74,6 +73,36 @@ export function ActivityChart({ months, window = 8 }: Props) {
               <span>{year}</span>
             </div>
           ))}
+        </div>
+        <div className="hist-wrap">
+          <table className="hist-table">
+            <caption className="sr-only">Commits per month since {firstYear}</caption>
+            <thead>
+              <tr>
+                <td />
+                {yearKeys.map((y) => (
+                  <th key={y} scope="col">
+                    {y}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {MONTHS.map((mm) => (
+                <tr key={mm}>
+                  <th scope="row">{monthLabel(`2000-${mm}`)}</th>
+                  {yearKeys.map((y) => {
+                    const m = byMonth.get(`${y}-${mm}`);
+                    return (
+                      <td key={y} className={m && m.total === 0 ? "zero" : m?.month === lastMonth ? "cur" : undefined}>
+                        {m ? formatCount(m.total) : ""}
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </details>
     </figure>

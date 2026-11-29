@@ -16,6 +16,8 @@ export interface NowRow {
   /** Marks the newest row with the accent dot. One row only. */
   live?: boolean;
   link?: { label: string; href: string };
+  /** Names inside `lead` that link to their pages. `lead` itself stays plain text (lib/kit/status.ts reads it). */
+  mentions?: { label: string; href: string }[];
 }
 
 export const standing: NowRow[] = [
@@ -29,7 +31,12 @@ export const standing: NowRow[] = [
   {
     when: "Building",
     lead: "claude-tracker, semantic-cache, and a self-evolving agent harness.",
-    rest: " Developer tooling and evaluated AI agents; the first two are public.",
+    rest: "",
+    mentions: [
+      { label: "claude-tracker", href: "/projects/claude-tracker/" },
+      { label: "semantic-cache", href: "/projects/semantic-cache/" },
+      { label: "self-evolving agent harness", href: "/projects/agent-harness/" },
+    ],
   },
   {
     when: "May 2026 →",

@@ -487,13 +487,6 @@
   color: var(--accent-text);
   transform: translate(1px, -1px);
 }
-.pj-private {
-  margin: 16px 0 0;
-  font-size: 15px;
-  line-height: 24px;
-  color: var(--text-2);
-}
-
 /* ---------- inside <Prose>: its list styling must not reach the step list, the cells or the kit diagrams ---------- */
 .prose .pj-steps,
 .prose .pj-cells,

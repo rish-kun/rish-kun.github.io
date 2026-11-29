@@ -344,6 +344,9 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.kit-sweep-short {
+  display: none;
+}
 
 /* Research: one iteration as a row of pills, forking into the outcomes. */
 .kit-loop {
@@ -496,6 +499,13 @@
   .kit-sweep-plot span {
     margin-top: 4px;
     font-size: 10px;
+  }
+  .kit-sweep-plot .kit-sweep-full {
+    display: none;
+  }
+  .kit-sweep-plot .kit-sweep-short {
+    display: inline;
+    margin: 0;
   }
   .kit-loop {
     --pill: 24px;

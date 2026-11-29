@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { log, standing, type NowRow } from "@/content/now";
 import { pageMetadata } from "@/lib/metadata";
 import { formatCount, getTimeline, lastMonths, monthLabel, snapshotDate, visibleGroups } from "@/lib/timeline";
@@ -30,11 +31,31 @@ const toc: TocItem[] = [
 const list = (items: string[]) =>
   items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
 
+/** The lead, with each named project as a link to its page. */
+function lead(row: NowRow): ReactNode {
+  if (!row.mentions?.length) return row.lead;
+  const out: ReactNode[] = [];
+  let rest = row.lead;
+  for (const m of row.mentions) {
+    const at = rest.indexOf(m.label);
+    if (at < 0) continue;
+    out.push(
+      rest.slice(0, at),
+      <Mention key={m.href} href={m.href}>
+        {m.label}
+      </Mention>,
+    );
+    rest = rest.slice(at + m.label.length);
+  }
+  out.push(rest);
+  return out;
+}
+
 function Entry({ row }: { row: NowRow }) {
   return (
     <LogRow when={row.when} live={row.live}>
       <p>
-        <b>{row.lead}</b>
+        <b>{lead(row)}</b>
         {row.rest}
         {row.link && (
           <>

@@ -423,7 +423,8 @@ kbd,
 .act-bars i {
   flex: 1;
   border-radius: 2px 2px 0 0;
-  background: var(--line-strong);
+  /* --line-ui, not a hairline: a bar is data, so it holds 3:1 on the sidebar in both themes. */
+  background: var(--line-ui);
   transition: background var(--fast);
 }
 .act-bars i.cur {
@@ -2154,7 +2155,7 @@ h3:hover .anc,
   display: block;
   min-height: 2px;
   border-radius: 3px 3px 0 0;
-  background: var(--line-strong);
+  background: var(--line-ui);
 }
 .chart-col.cur i {
   background: var(--accent);
@@ -2221,11 +2222,11 @@ h3:hover .anc,
 .year-bars i {
   flex: 1;
   min-height: 1px;
-  background: var(--line-strong);
+  background: var(--line-ui);
   border-radius: 1px 1px 0 0;
 }
 .year-bars i.recent {
-  background: var(--text-3);
+  background: var(--text-2);
 }
 .year-bars i.cur {
   background: var(--accent);
@@ -2235,6 +2236,45 @@ h3:hover .anc,
   margin-top: 6px;
   font: 400 11px/14px var(--mono);
   color: var(--text-3);
+}
+/* Every month as text, for keyboard, touch and screen-reader readers: months down, years across. */
+.hist-wrap {
+  margin-top: 20px;
+  overflow-x: auto;
+}
+.hist-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font: 400 11.5px/20px var(--mono);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-2);
+}
+.hist-table th,
+.hist-table td {
+  padding: 0 0 0 4px;
+  text-align: right;
+  font-weight: 400;
+}
+.hist-table thead th {
+  padding-bottom: 4px;
+  color: var(--text-3);
+  border-bottom: 1px solid var(--line);
+}
+.hist-table tbody tr:first-child > * {
+  padding-top: 4px;
+}
+.hist-table tbody th {
+  padding-left: 0;
+  text-align: left;
+  color: var(--text-3);
+}
+.hist-table td.zero {
+  color: var(--text-3);
+}
+.hist-table td.cur {
+  color: var(--accent-text);
 }
 
 /* ==========================================================================
@@ -2419,6 +2459,39 @@ h3:hover .anc,
 }
 .kp-i[aria-selected="true"] .hint {
   color: var(--text-2);
+}
+/* On a phone the description gets its own line (two at most), so a number's context reads in full. */
+@media (max-width: 600px) {
+  .kp-i {
+    display: grid;
+    grid-template-columns: 18px minmax(0, 1fr) auto;
+    column-gap: 10px;
+    row-gap: 1px;
+    padding-block: 8px;
+  }
+  /* The mark is a plain glyph or a page tile, whichever comes first. */
+  .kp-i > :first-child {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .kp-i b {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .kp-i .hint {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .kp-i .sub {
+    grid-column: 2 / -1;
+    grid-row: 2;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    white-space: normal;
+    line-height: 18px;
+  }
 }
 .kp-empty {
   margin: 0;
@@ -2632,7 +2705,23 @@ h3:hover .anc,
     margin-left: 2px;
   }
   .hello {
-    margin-bottom: 16px;
+    margin-bottom: 14px;
+  }
+  /* The top bar already shows the portrait and name, so the opening leads with the BITS line.
+     The greeting stays in the reading order for screen readers. */
+  .hello-pic {
+    display: none;
+  }
+  .hello b {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .hello-pic + div {
+    margin-left: 0;
   }
   /* Home's opening is a little tighter on a phone, so the work starts on the first screen. */
   .page-lit {

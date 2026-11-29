@@ -9,7 +9,8 @@ import { split, sweep } from "@/content/research/evaluating-semantic-caching/dat
 import { lookOfResearch } from "./looks";
 
 export const cacheSweep = {
-  series: sweep,
+  // The cover's labels are 100px wide on a phone; the full model id stays in its accessible name and in the figure.
+  series: sweep.map((s) => (s.name === "qwen3-embedding:0.6b" ? { ...s, short: "Qwen3 0.6B" } : s)),
   /** Paraphrases on the calibration side: the most a series can recover. */
   yMax: split.calibration.paraphrases,
 };

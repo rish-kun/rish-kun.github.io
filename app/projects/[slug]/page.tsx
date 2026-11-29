@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getProject, projectHref, projects } from "@/content/projects";
 import { getResearch, researchHref, statusLabel, typeLabel, formatEntryDate } from "@/content/research";
-import { mailto } from "@/content/site";
 import { pageMetadata } from "@/lib/metadata";
 import { hueClass, lookOfProject, lookOfResearch } from "@/lib/kit/looks";
 import { Chip, PageIcon, ProjectCover } from "@/components/kit";
@@ -21,7 +20,6 @@ import {
   Row,
   Rows,
   SectionHeader,
-  SmartLink,
   StatusBadge,
   Tags,
   type BadgeTone,
@@ -74,13 +72,15 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   const showNumbers = numbers.length > 0 || !!extra?.noNumbers;
   // A private project can have nothing to list here: its `stack` then only says that it is solo and private.
   const showStack = !!extra?.stack || stack.length > 0;
+  // Private projects have no links; the Private chip and the Email button already say what there is to say.
+  const showLinks = p.links.length > 0;
 
   const toc: TocItem[] = [
     ...(showOverview ? [SECTION.overview] : []),
     ...(showHow ? [SECTION.how] : []),
     ...(showNumbers ? [SECTION.numbers] : []),
     ...(showStack ? [SECTION.stack] : []),
-    SECTION.links,
+    ...(showLinks ? [SECTION.links] : []),
     ...(related.length ? [SECTION.research] : []),
   ];
 
@@ -215,20 +215,12 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         </section>
       )}
 
-      <section aria-labelledby={SECTION.links.id}>
-        <SectionHeader {...SECTION.links} />
-        {p.links.length > 0 ? (
+      {showLinks && (
+        <section aria-labelledby={SECTION.links.id}>
+          <SectionHeader {...SECTION.links} />
           <LinkSheet links={p.links} label={`Links for ${p.name}`} />
-        ) : (
-          <p className="pj-private">
-            Private, so there’s nothing to link. I’m happy to walk through it:{" "}
-            <SmartLink className="lnk" href={mailto}>
-              email me
-            </SmartLink>
-            .
-          </p>
-        )}
-      </section>
+        </section>
+      )}
 
       {related.length > 0 && (
         <section aria-labelledby={SECTION.research.id}>

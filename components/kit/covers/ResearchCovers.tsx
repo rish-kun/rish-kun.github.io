@@ -13,6 +13,8 @@ import { Cover } from "./Cover";
 
 export interface SweepSeries {
   name: string;
+  /** A shorter label for narrow covers; the accessible name keeps `name`. */
+  short?: string;
   points: { threshold: number; hits: number; falseHits: number }[];
   /** The threshold that was frozen for this series. */
   frozen: number;
@@ -64,7 +66,14 @@ export function SweepCover({
                 <path className="false" d={line("falseHits")} />
                 {f >= 0 && <path className="frozen" d={`M${f} 0V${yMax}`} />}
               </svg>
-              <span>{s.name}</span>
+              {s.short ? (
+                <span>
+                  <span className="kit-sweep-full">{s.name}</span>
+                  <span className="kit-sweep-short">{s.short}</span>
+                </span>
+              ) : (
+                <span>{s.name}</span>
+              )}
             </div>
           );
         })}
