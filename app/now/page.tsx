@@ -58,7 +58,7 @@ export default async function Now() {
 
   return (
     // Green is the kit's "building now" hue, so it is this page's light.
-    <Page toc={toc} mesh={["green", "grey"]}>
+    <Page toc={toc} light="accent">
       <PageHeader
         icon="now"
         eyebrow="Now"

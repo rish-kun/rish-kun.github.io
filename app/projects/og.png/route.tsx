@@ -10,7 +10,7 @@ export function GET() {
     section: "Projects",
     title: "What I’m building now, and what I’ve shipped.",
     path: "/projects/",
-    mesh: ["clay", "teal"],
+    light: "accent",
     glyph: { icon: "projects" },
     cells: [
       { value: String(projects.length), label: "projects" },

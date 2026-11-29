@@ -93,7 +93,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   return (
     // The atmosphere is the project's own hue.
     <Page
-      mesh={[look.hue, "grey"]}
+      light={look.hue}
       toc={toc}
       facts={{
         title: "Project",

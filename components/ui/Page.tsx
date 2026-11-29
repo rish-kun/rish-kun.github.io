@@ -12,11 +12,11 @@ interface PageProps {
   /** Anything else for the right rail. */
   rail?: ReactNode;
   /**
-   * The hues of the atmosphere at the top of the page, one to three. A hue
-   * means something: a project's or an entry's own hue (lib/kit/looks.ts),
-   * "accent" for a page about me, "green" for what is live. Default: grey.
+   * The one hue of the light at the top of the page. A hue means something:
+   * a project's or an entry's own hue (lib/kit/looks.ts), "accent" for the
+   * site's own pages. Default: grey, the plain light.
    */
-  mesh?: MeshHue[];
+  light?: MeshHue;
   /** One 920px column and no rail (Home). */
   wide?: boolean;
 }
@@ -33,12 +33,12 @@ interface PageProps {
  * while the atmosphere (one shared name) cross-fades in place. The CSS is in
  * app/globals.css under "View transitions".
  */
-export function Page({ children, toc, facts, rail, mesh = ["grey"], wide }: PageProps) {
+export function Page({ children, toc, facts, rail, light = "grey", wide }: PageProps) {
   const hasRail = !wide && ((toc && toc.length > 0) || facts || rail);
   return (
     <>
       <ViewTransition name="mesh" share="mesh-x" default="none">
-        <Mesh hues={mesh} />
+        <Mesh hue={light} />
       </ViewTransition>
       <ViewTransition enter="page-in" exit="page-out" default="none">
         <div className={wide ? "page page-wide" : "page"}>

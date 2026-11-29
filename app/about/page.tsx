@@ -40,7 +40,7 @@ const toc: TocItem[] = [
 export default function About() {
   return (
     // A page about me, not about one project: the atmosphere takes the site's own accent.
-    <Page toc={toc} mesh={["accent", "grey"]}>
+    <Page toc={toc} light="accent">
       <div className="about-top">
         <PageHeader
           icon="about"

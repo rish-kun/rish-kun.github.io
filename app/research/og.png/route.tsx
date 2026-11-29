@@ -8,7 +8,7 @@ export function GET() {
     section: "Research",
     title: "Evaluation studies and design notes on the systems I build.",
     path: "/research/",
-    mesh: ["teal", "violet"],
+    light: "accent",
     glyph: { icon: "research" },
   });
 }

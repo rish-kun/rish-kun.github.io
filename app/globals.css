@@ -38,18 +38,26 @@
   --shadow-tip: 0 0 0 1px rgba(17, 18, 22, 0.08), 0 2px 4px rgba(17, 18, 22, 0.04), 0 10px 24px -8px rgba(17, 18, 22, 0.2);
   --shadow-btn: 0 1px 1.5px rgba(17, 18, 22, 0.06);
   --shadow-ink: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 1px 2px rgba(17, 18, 22, 0.24);
-  /* How strong the mesh and the pointer light may get. Capped so text over them stays AA. */
+  /* How strong the page's light and the pointer light may get. Capped so text over them stays AA. */
   --mesh-a: 14%;
   --spot-a: 8%;
   /*
-   * The graph paper under the mesh. One cell, cells per major line, and the origin: one pixel
+   * The plain light, for a page with no hue of its own (the 404, a grey project): graphite by
+   * day, so the paper reads as pencil on a drafting sheet; a cool moonlight by night. Its wash is
+   * a share of --mesh-a (--plain-wash): a grey wash at full strength is a smudge, not a light.
+   */
+  --light-plain: #4d515c;
+  --plain-wash: 0.3;
+  /*
+   * The graph paper under the light. One cell, cells per major line, and the origin: one pixel
    * left of the column and the bar's lowest pixel row, so a line hugs the text's edge without
-   * touching it. --grid-a is a lit line's strength at the heart of a light, --grid-rest an unlit
-   * line's (of the text colour), --grid-minor a minor line's share of both, --grid-grey a grey
-   * light's share of --grid-a: grey is the hue of "nothing to say", so it barely lifts a line.
+   * touching it. --grid-a is a lit line's strength at the heart of the light, --grid-rest an unlit
+   * line's (of the text colour), --grid-minor a minor line's share of both, --grid-plain the plain
+   * light's share of --grid-a.
    *
    * --grid-fade: the paper is at full strength only on the bar's lower edge and in the empty band
-   * under it, where no page puts words. Behind the bar's words and a page's eyebrow it is under half,
+   * under it, where no page puts words. Behind the bar's words, where the light's heart is, it is
+   * a third; behind a page's eyebrow it is under half,
    * so a lit line crossing a letter stays a hairline (--text-2 keeps 4.5:1 against the line itself
    * in every hue), and it is gone by the second line of a headline, before any body text.
    */
@@ -57,13 +65,13 @@
   --grid-major: 4;
   --grid-x: 55px;
   --grid-y: 51px;
-  --grid-a: 30%;
+  --grid-a: 34%;
   --grid-rest: 3%;
   --grid-minor: 0.5;
-  --grid-grey: 0.35;
+  --grid-plain: 0.7;
   --hair: 1px;
   --grid-fade: linear-gradient(
-    rgb(0 0 0 / 0.5) 38px,
+    rgb(0 0 0 / 0.34) 38px,
     #000 51px,
     #000 75px,
     rgb(0 0 0 / 0.42) 104px,
@@ -166,7 +174,9 @@
     --shadow-ink: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 1px 2px rgba(0, 0, 0, 0.5);
     --mesh-a: 12%;
     --spot-a: 10%;
-    --grid-a: 30%;
+    --light-plain: #b4c0d6;
+    --plain-wash: 0.5;
+    --grid-a: 32%;
     --grid-rest: 3.5%;
     color-scheme: dark;
   }
@@ -196,7 +206,9 @@
   --shadow-ink: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 1px 2px rgba(0, 0, 0, 0.5);
   --mesh-a: 12%;
   --spot-a: 10%;
-  --grid-a: 30%;
+  --light-plain: #b4c0d6;
+  --plain-wash: 0.5;
+  --grid-a: 32%;
   --grid-rest: 3.5%;
   color-scheme: dark;
 }
@@ -2860,12 +2872,14 @@ h3:hover .anc,
 }
 
 /* ==========================================================================
-   Atmosphere: a slow three-light mesh over graph paper, behind the top of
-   every page. Each light takes a hue that means something on that page (on
-   Home, the three things I'm building), and the paper's lines take the hue
-   of the light they are under. Transform-only, so it costs nothing on the
-   main thread; under prefers-reduced-motion the lights hold still and the
-   paper stays.
+   Atmosphere: one light over graph paper, behind the top of every page. The
+   light is in one place on every page, above the top right of the content,
+   and has one hue: the page's own (a project's, an entry's, the site's
+   vermilion, or plain). The paper's lines take that hue where the light
+   falls. Two colours are never on the paper at once; going from page to
+   page, the light stays where it is and changes colour. It breathes in
+   place, transform-only, so it costs nothing on the main thread; under
+   prefers-reduced-motion it holds still and the paper stays.
    ========================================================================== */
 .mesh {
   position: absolute;
@@ -2874,6 +2888,17 @@ h3:hover .anc,
   height: 480px;
   overflow: hidden;
   pointer-events: none;
+  /*
+   * Where the light is: its centre and its reach. The centre is tied to the shell, not the
+   * window: 196px in from the page's right edge until the shell is at full width, then fixed, so
+   * on a wide window the light stays over the content's top right instead of following the glass.
+   * There the page fades out over its last --edge, and the light steps in by part of that, so
+   * its heart is never under the fade.
+   */
+  --light-x: calc(min(100% - 196px, 820px) - var(--edge) * 0.6);
+  --light-y: 34px;
+  --light-w: max(118%, 900px);
+  --light-h: 720px;
   /*
    * Two fades, intersected. Downwards the light eases out (a straight ramp leaves a visible
    * line where it ends). Sideways it only matters on a window wider than the shell: the light
@@ -2894,73 +2919,56 @@ h3:hover .anc,
   -webkit-mask-composite: source-in;
   mask-composite: intersect;
 }
+/*
+ * The plain light barely washes the paper and lifts its lines a little less than a hue does. It
+ * fills no cells: a grey square reads as something still loading.
+ */
+.mesh[data-light="grey"] {
+  --mesh-a-k: var(--plain-wash);
+  --grid-a-k: var(--grid-plain);
+}
+.mesh[data-light="grey"] .mesh-grid {
+  --cells: none;
+}
+/*
+ * The light: one ellipse, brightest at its centre, gone at its edge. A tight heart inside a long
+ * tail, so the paper beside the lamp is plainly lit and the far side of the page is only touched.
+ */
 .mesh i {
+  --a: calc(var(--mesh-a) * var(--mesh-a-k, 1));
   position: absolute;
+  left: calc(var(--light-x) - var(--light-w) / 2);
+  top: calc(var(--light-y) - var(--light-h) / 2);
   display: block;
+  width: var(--light-w);
+  height: var(--light-h);
   border-radius: 50%;
   background: radial-gradient(
     closest-side,
-    color-mix(in srgb, var(--c) var(--mesh-a), transparent),
-    color-mix(in srgb, var(--c) calc(var(--mesh-a) * 0.56), transparent) 40%,
-    color-mix(in srgb, var(--c) calc(var(--mesh-a) * 0.16), transparent) 72%,
+    color-mix(in srgb, var(--light) var(--a), transparent),
+    color-mix(in srgb, var(--light) calc(var(--a) * 0.74), transparent) 18%,
+    color-mix(in srgb, var(--light) calc(var(--a) * 0.42), transparent) 40%,
+    color-mix(in srgb, var(--light) calc(var(--a) * 0.14), transparent) 68%,
+    color-mix(in srgb, var(--light) calc(var(--a) * 0.03), transparent) 88%,
     transparent
   );
   will-change: transform;
+  animation: light 53s var(--ease-io) infinite alternate;
 }
-.mesh i:nth-child(1) {
-  --c: var(--m1);
-  left: -12%;
-  top: -190px;
-  width: max(66%, 440px);
-  height: 540px;
-  animation: mesh-a 47s var(--ease-io) infinite alternate;
-}
-.mesh i:nth-child(2) {
-  --c: var(--m2);
-  left: 30%;
-  top: -250px;
-  width: max(58%, 400px);
-  height: 580px;
-  animation: mesh-b 61s var(--ease-io) infinite alternate;
-}
-.mesh i:nth-child(3) {
-  --c: var(--m3);
-  left: 62%;
-  top: -170px;
-  width: max(42%, 320px);
-  height: 420px;
-  opacity: 0.85;
-  animation: mesh-c 73s var(--ease-io) infinite alternate;
-}
-@keyframes mesh-a {
+/* It breathes where it stands: under a tenth larger and a few pixels of sway, never a journey. */
+@keyframes light {
   from {
-    transform: translate3d(-4%, 0, 0) scale(1);
+    transform: translate3d(-1.5%, -4px, 0) scale(0.97);
   }
   to {
-    transform: translate3d(10%, 24px, 0) scale(1.12);
-  }
-}
-@keyframes mesh-b {
-  from {
-    transform: translate3d(7%, 14px, 0) scale(1.08);
-  }
-  to {
-    transform: translate3d(-11%, -10px, 0) scale(0.94);
-  }
-}
-@keyframes mesh-c {
-  from {
-    transform: translate3d(2%, 0, 0) scale(0.92);
-  }
-  to {
-    transform: translate3d(-15%, 28px, 0) scale(1.14);
+    transform: translate3d(1.5%, 8px, 0) scale(1.06);
   }
 }
 /*
- * Graph paper under the light. A second copy of the three lights, stronger, seen only through a
- * mask of grid lines: a line inside a light takes that light's hue, a line outside one is a whisper
- * of the text colour (--grid-rest). The lights drift under a mask that never moves, so nothing
- * shimmers and nothing is repainted.
+ * Graph paper under the light. A second copy of the light, stronger, seen only through a mask of
+ * grid lines: a line inside the light takes its hue, a line outside it is a whisper of the text
+ * colour (--grid-rest). The light breathes under a mask that never moves, so nothing shimmers and
+ * nothing is repainted.
  *
  * The grid is the shell's own: one cell is 23px, a major line falls every 4 cells (92px), and the
  * origin is the column's left edge and the bar's lower edge (--grid-x, --grid-y). 920 = 10 majors
@@ -2970,7 +2978,6 @@ h3:hover .anc,
 .mesh-grid {
   position: absolute;
   inset: 0;
-  --mesh-a: var(--grid-a);
   --g: var(--grid);
   --gm: calc(var(--grid) * var(--grid-major));
   --gp: var(--grid-x) var(--grid-y);
@@ -2979,42 +2986,49 @@ h3:hover .anc,
     linear-gradient(90deg, #000 1px, transparent 0), linear-gradient(#000 1px, transparent 0),
     linear-gradient(90deg, var(--minor) var(--hair), transparent 0), linear-gradient(var(--minor) var(--hair), transparent 0);
   background-color: color-mix(in srgb, var(--text) var(--grid-rest), transparent);
-  -webkit-mask-image: var(--grid-fade), var(--cells-1), var(--cells-2), var(--cells-3), var(--lines);
-  mask-image: var(--grid-fade), var(--cells-1), var(--cells-2), var(--cells-3), var(--lines);
-  -webkit-mask-size: 100% 100%, auto, auto, auto, var(--gm) var(--gm), var(--gm) var(--gm), var(--g) var(--g), var(--g) var(--g);
-  mask-size: 100% 100%, auto, auto, auto, var(--gm) var(--gm), var(--gm) var(--gm), var(--g) var(--g), var(--g) var(--g);
-  -webkit-mask-position: 0 0, var(--gp), var(--gp), var(--gp), var(--gp), var(--gp), var(--gp), var(--gp);
-  mask-position: 0 0, var(--gp), var(--gp), var(--gp), var(--gp), var(--gp), var(--gp), var(--gp);
-  -webkit-mask-repeat: no-repeat, repeat, repeat, repeat, repeat, repeat, repeat, repeat;
-  mask-repeat: no-repeat, repeat, repeat, repeat, repeat, repeat, repeat, repeat;
-  -webkit-mask-composite: source-in, source-over, source-over, source-over, source-over, source-over, source-over, source-over;
-  mask-composite: intersect, add, add, add, add, add, add, add;
   /*
-   * A few cells hold the light: seven squares in the two empty rows between the bar and a page's
-   * first line, in three groups, one under each light's resting place, each a strong cell and a
-   * soft one. A cell too faint to read as a cell is left out.
+   * The mask, top to bottom: the fade, the four sets of lines, then the cells seen through a
+   * window around the light. The window keeps a cell that is far from the lamp from showing as
+   * a smudge of the resting colour.
    */
-  --cells-1: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1104' height='460'%3E%3Crect x='116' y='1' width='22' height='22' fill-opacity='0.36'/%3E%3Crect x='231' y='24' width='22' height='22' fill-opacity='0.2'/%3E%3C/svg%3E");
-  --cells-2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1104' height='460'%3E%3Crect x='507' y='1' width='22' height='22' fill-opacity='0.24'/%3E%3Crect x='576' y='24' width='22' height='22' fill-opacity='0.36'/%3E%3C/svg%3E");
-  --cells-3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1104' height='460'%3E%3Crect x='760' y='1' width='22' height='22' fill-opacity='0.3'/%3E%3Crect x='829' y='24' width='22' height='22' fill-opacity='0.2'/%3E%3Crect x='921' y='1' width='22' height='22' fill-opacity='0.22'/%3E%3C/svg%3E");
+  --window: radial-gradient(circle at var(--light-x) var(--light-y), #000 150px, transparent 300px);
+  -webkit-mask-image: var(--grid-fade), var(--lines), var(--window), var(--cells);
+  mask-image: var(--grid-fade), var(--lines), var(--window), var(--cells);
+  -webkit-mask-size: 100% 100%, var(--gm) var(--gm), var(--gm) var(--gm), var(--g) var(--g), var(--g) var(--g), 100% 100%, auto;
+  mask-size: 100% 100%, var(--gm) var(--gm), var(--gm) var(--gm), var(--g) var(--g), var(--g) var(--g), 100% 100%, auto;
+  -webkit-mask-position: 0 0, var(--gp), var(--gp), var(--gp), var(--gp), 0 0, var(--gp);
+  mask-position: 0 0, var(--gp), var(--gp), var(--gp), var(--gp), 0 0, var(--gp);
+  -webkit-mask-repeat: no-repeat, repeat, repeat, repeat, repeat, no-repeat, repeat;
+  mask-repeat: no-repeat, repeat, repeat, repeat, repeat, no-repeat, repeat;
+  -webkit-mask-composite: source-in, source-over, source-over, source-over, source-over, source-in, source-over;
+  mask-composite: intersect, add, add, add, add, intersect, add;
+  /*
+   * A few cells hold the light: squares in the two empty rows between the bar and a page's first
+   * line. They are laid along the whole band, but a cell is only as bright as the light over it,
+   * so the ones beside the lamp show, the next ones out are fainter, and the rest are not seen.
+   * On a narrower window the light sits further left and picks out a different few.
+   */
+  --cells: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1104' height='460'%3E%3Cg fill-opacity='0.3'%3E%3Crect x='116' y='1' width='22' height='22'/%3E%3Crect x='231' y='24' width='22' height='22'/%3E%3Crect x='392' y='24' width='22' height='22'/%3E%3Crect x='507' y='1' width='22' height='22'/%3E%3Crect x='576' y='24' width='22' height='22' fill-opacity='0.36'/%3E%3Crect x='691' y='1' width='22' height='22' fill-opacity='0.22'/%3E%3Crect x='760' y='24' width='22' height='22' fill-opacity='0.4'/%3E%3Crect x='829' y='1' width='22' height='22' fill-opacity='0.3'/%3E%3Crect x='921' y='1' width='22' height='22' fill-opacity='0.24'/%3E%3C/g%3E%3C/svg%3E");
 }
 /*
- * Grey is the hue of "nothing to say". A grey light lifts the lines under it only a little and
- * fills no cells, so the 404 is plain paper and a project page is lit at its sides, in its hue.
+ * A line catches the light further out than the paper shows a wash: the same heart, on a wider
+ * ellipse with a longer tail, so the whole sheet reads as paper under one lamp and the far side
+ * of it is still, faintly, in the page's hue.
  */
-.mesh[data-m1="grey"] .mesh-grid i:nth-child(1),
-.mesh[data-m2="grey"] .mesh-grid i:nth-child(2),
-.mesh[data-m3="grey"] .mesh-grid i:nth-child(3) {
-  --mesh-a: calc(var(--grid-a) * var(--grid-grey));
-}
-.mesh[data-m1="grey"] .mesh-grid {
-  --cells-1: none;
-}
-.mesh[data-m2="grey"] .mesh-grid {
-  --cells-2: none;
-}
-.mesh[data-m3="grey"] .mesh-grid {
-  --cells-3: none;
+.mesh-grid i {
+  --a: calc(var(--grid-a) * var(--grid-a-k, 1));
+  --light-w: max(210%, 1500px);
+  --light-h: 1000px;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--light) var(--a), transparent),
+    color-mix(in srgb, var(--light) calc(var(--a) * 0.76), transparent) 10%,
+    color-mix(in srgb, var(--light) calc(var(--a) * 0.46), transparent) 23%,
+    color-mix(in srgb, var(--light) calc(var(--a) * 0.24), transparent) 40%,
+    color-mix(in srgb, var(--light) calc(var(--a) * 0.12), transparent) 62%,
+    color-mix(in srgb, var(--light) calc(var(--a) * 0.05), transparent) 84%,
+    transparent
+  );
 }
 /* A little grain, so the fades never band on a dark screen. */
 .mesh::after {
@@ -3417,10 +3431,14 @@ h3:hover .anc,
   }
   .mesh {
     height: 400px;
+    /* The light stays in the top right corner, over the bar's buttons and the band under them. */
+    --light-x: calc(100% - 86px);
+    --light-w: max(150%, 640px);
+    --light-h: 620px;
     /* The column starts 16px in here, and the first line of the page is closer to the bar: the lit cells keep to the one row under it, and the paper is at half by that line. */
     --grid-x: 15px;
     --grid-fade: linear-gradient(
-      rgb(0 0 0 / 0.5) 38px,
+      rgb(0 0 0 / 0.34) 38px,
       #000 51px,
       #000 66px,
       rgb(0 0 0 / 0.42) 79px,
@@ -3430,9 +3448,7 @@ h3:hover .anc,
     );
   }
   .mesh-grid {
-    --cells-1: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1104' height='460'%3E%3Crect x='116' y='1' width='22' height='22' fill-opacity='0.36'/%3E%3C/svg%3E");
-    --cells-2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1104' height='460'%3E%3Crect x='254' y='1' width='22' height='22' fill-opacity='0.24'/%3E%3Crect x='438' y='1' width='22' height='22' fill-opacity='0.3'/%3E%3C/svg%3E");
-    --cells-3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1104' height='460'%3E%3Crect x='576' y='1' width='22' height='22' fill-opacity='0.2'/%3E%3Crect x='714' y='1' width='22' height='22' fill-opacity='0.26'/%3E%3C/svg%3E");
+    --cells: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1104' height='460'%3E%3Cg fill-opacity='0.3'%3E%3Crect x='116' y='1' width='22' height='22'/%3E%3Crect x='254' y='1' width='22' height='22' fill-opacity='0.36'/%3E%3Crect x='438' y='1' width='22' height='22'/%3E%3Crect x='576' y='1' width='22' height='22'/%3E%3Crect x='714' y='1' width='22' height='22' fill-opacity='0.36'/%3E%3C/g%3E%3C/svg%3E");
   }
   .btn,
   .copy {
@@ -3646,6 +3662,10 @@ figure:target {
   .drawer[open]::backdrop,
   .kp[open]::backdrop {
     transition: none !important;
+  }
+  /* The light holds still, so it gives up its own layer. */
+  .mesh i {
+    will-change: auto;
   }
   /* Pages swap without a transition, and the pointer's light is never drawn. */
   ::view-transition-group(*),

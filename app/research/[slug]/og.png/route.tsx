@@ -26,7 +26,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ slug: stri
     section: `${typeLabel[e.type]} · ${statusLabel[e.status]} · ${formatEntryDate(e)}`,
     title: e.title,
     path: researchHref(e.slug),
-    mesh: [look.hue, "grey"],
+    light: look.hue,
     glyph: look,
   });
 }

@@ -21,7 +21,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ slug: stri
     lede: p.short,
     path: projectHref(p.slug),
     cells: p.metrics,
-    mesh: [look.hue, "grey"],
+    light: look.hue,
     glyph: look,
   });
 }

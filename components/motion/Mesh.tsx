@@ -1,46 +1,37 @@
 import type { CSSProperties } from "react";
 import type { Hue } from "@/lib/kit/looks";
-// The mesh takes its colours from the kit's palettes (--kit-<hue>-glow).
+// The light takes its colour from the kit's palettes (--kit-<hue>-glow).
 import "@/components/kit/kit.css";
 
 /** A kit hue, or "accent" for the site's own vermilion. */
 export type MeshHue = Hue | "accent";
 
-const glow = (hue: MeshHue) => (hue === "accent" ? "var(--accent)" : `var(--kit-${hue}-glow)`);
+/** Grey is not a colour here: it is the plain light of app/globals.css (graphite by day, moonlight by night). */
+const glow = (hue: MeshHue) =>
+  hue === "accent" ? "var(--accent)" : hue === "grey" ? "var(--light-plain)" : `var(--kit-${hue}-glow)`;
 
 /**
- * The atmosphere behind the top of a page: three soft lights that drift
- * slowly (47 s, 61 s and 73 s, so the pattern never visibly repeats) over a
- * sheet of graph paper, and fade out before the content starts. Each light
- * takes a hue that means something on the page; one or two hues are spread
- * over the three lights.
+ * The atmosphere behind the top of a page: one light, in one hue, over a
+ * sheet of graph paper. The light sits in one place on every page, above the
+ * top right of the content, and only its colour changes from page to page: a
+ * project's or an entry's own hue, the site's vermilion on the site's own
+ * pages, plain where there is nothing to say. Two colours are never on the
+ * paper at once.
  *
- * The paper is `.mesh-grid`: the same three lights again, stronger, seen only
- * through a mask of grid lines and a few cells. So a line takes the hue of
- * whichever light is over it and is a whisper everywhere else, and the lights
- * move while the lines stay put. The data-m* attributes name each light's hue
- * so the stylesheet can leave the cells under a grey light empty.
+ * The light is drawn twice. The first <i> is the wash. The second sits inside
+ * `.mesh-grid` and is stronger, but is seen only through a mask of grid lines
+ * and a few cells, so a line takes the light's hue where the light falls and
+ * is a whisper everywhere else. data-light names the hue so the stylesheet
+ * can tune the plain light on its own.
  *
  * Pure CSS (app/globals.css, "Atmosphere"): no canvas, no script, absolutely
  * positioned inside `.main`, so it moves no layout. Always aria-hidden.
  */
-export function Mesh({ hues = ["grey"] }: { hues?: MeshHue[] }) {
-  const [a = "grey", b = a, c = hues.length > 1 ? a : b] = hues;
+export function Mesh({ hue = "grey" }: { hue?: MeshHue }) {
   return (
-    <div
-      className="mesh"
-      aria-hidden="true"
-      data-m1={a}
-      data-m2={b}
-      data-m3={c}
-      style={{ "--m1": glow(a), "--m2": glow(b), "--m3": glow(c) } as CSSProperties}
-    >
-      <i />
-      <i />
+    <div className="mesh" aria-hidden="true" data-light={hue} style={{ "--light": glow(hue) } as CSSProperties}>
       <i />
       <div className="mesh-grid">
-        <i />
-        <i />
         <i />
       </div>
     </div>

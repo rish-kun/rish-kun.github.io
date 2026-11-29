@@ -13,7 +13,7 @@ export const metadata = pageMetadata({
 export default function Research() {
   return (
     // The atmosphere takes the hues of the two entries: the caching study (teal) and the harness notes (violet).
-    <Page wide mesh={["teal", "violet"]}>
+    <Page wide light="accent">
       <PageHeader icon="research" eyebrow="Research" title="Evaluation studies and design notes on the systems I build." />
 
       {/* The cards carry their own titles, so the list needs no heading of its own. */}
