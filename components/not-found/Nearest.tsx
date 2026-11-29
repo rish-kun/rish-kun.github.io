@@ -125,6 +125,6 @@ export function Nearest() {
 const FALLBACK: Pick<SearchItem, "title" | "subtitle" | "href">[] = [
   { title: "Projects", subtitle: "What I’m building now, and the systems I’ve shipped.", href: "/projects/" },
   { title: "Research", subtitle: "Studies and working notes.", href: "/research/" },
-  { title: "About", subtitle: "What I work on, experience, skills and my resume.", href: "/about/" },
+  { title: "About", subtitle: "What I work on, experience, skills and education.", href: "/about/" },
   { title: "Now", subtitle: "What I’m doing at the moment, and my commit timeline.", href: "/now/" },
 ];

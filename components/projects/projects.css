@@ -170,29 +170,24 @@
   border-bottom: 1px solid var(--line);
   counter-increment: step;
 }
+/* One step number on every page: the tile the diagrams number their boxes with, neutral here. */
 .pj-steps > li::before {
   content: counter(step);
   display: grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
-  margin-top: 2px;
-  border-radius: 50%;
-  box-shadow: inset 0 0 0 1px var(--line-strong);
-  font: 500 11.5px/1 var(--mono);
-  color: var(--text-2);
-}
-/* Keyed to a diagram: the same tile the diagram numbers its boxes with. */
-.pj-steps[data-keyed] > li::before {
   width: 20px;
   height: 20px;
   margin: 3px 0 0 1px;
   border-radius: 6px;
-  background: var(--kb);
-  box-shadow: none;
-  color: var(--kt);
+  background: var(--bg-inset);
+  color: var(--text-2);
   font: 600 11.5px/1 var(--sans);
   font-variant-numeric: tabular-nums;
+}
+/* Keyed to a diagram: the tile takes the project's hue, so step 3 here is box 3 up there. */
+.pj-steps[data-keyed] > li::before {
+  background: var(--kb);
+  color: var(--kt);
 }
 .pj-steps b {
   display: block;
