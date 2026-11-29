@@ -111,7 +111,7 @@ export function Nearest() {
                   <Link href={m.href!}>{m.title}</Link>
                 </h3>
                 <span className="go" aria-hidden="true">
-                  <span className="go-l">Open </span>→
+                  →
                 </span>
               </div>
               <p>

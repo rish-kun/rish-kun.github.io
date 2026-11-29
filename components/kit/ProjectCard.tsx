@@ -10,7 +10,7 @@ import { ProjectCover } from "./covers/ProjectCover";
 import "./kit.css";
 import "./kit-motion.css";
 
-/** The chips a card shows: status ("Building now" or the year), areas, and Private. */
+/** The chips a card shows: status ("Building now" or the year), Private, then areas. */
 export function ProjectChips({ project: p, areas = true }: { project: Project; areas?: boolean }) {
   const status = statusOf(p);
   return (
@@ -25,6 +25,12 @@ export function ProjectChips({ project: p, areas = true }: { project: Project; a
         ) : (
           <Chip mark="ring">{status.label}</Chip>
         ),
+        p.visibility === "private" && (
+          <Chip outline icon="lock">
+            Private
+          </Chip>
+        ),
+        // Areas last: on a narrow card the ones that do not fit on the line are left off (kit.css).
         ...(areas
           ? p.areas.map((a) => (
               <Chip key={a} hue={areaHue[a]} className="kit-chip-area">
@@ -32,11 +38,6 @@ export function ProjectChips({ project: p, areas = true }: { project: Project; a
               </Chip>
             ))
           : []),
-        p.visibility === "private" && (
-          <Chip outline icon="lock">
-            Private
-          </Chip>
-        ),
       ]}
     />
   );

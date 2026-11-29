@@ -256,7 +256,7 @@ export function CommandPalette({ open, onClose, index, status, onRetry, initialQ
             placed.current = true;
           }}
           onKeyDown={onKeyDown}
-          placeholder="Search projects, research, numbers…"
+          placeholder="Search pages, numbers…"
           aria-label="Search projects, research and numbers"
           role="combobox"
           aria-expanded={count > 0}

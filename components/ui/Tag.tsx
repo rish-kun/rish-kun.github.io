@@ -18,22 +18,3 @@ export function Tags({ items, label = "Tags", plain }: { items: string[]; label?
     </ul>
   );
 }
-
-/** Type chip: Study, Paper, Notes, Experiment. */
-export function Kind({ children }: { children: ReactNode }) {
-  return <span className="kind">{children}</span>;
-}
-
-export type BadgeTone = "neutral" | "progress" | "ring" | "ok";
-
-/**
- * Status with a dot. progress = in progress (amber), ring = working notes
- * or private (hollow), ok = shipped or published (green).
- */
-export function StatusBadge({ tone = "neutral", children }: { tone?: BadgeTone; children: ReactNode }) {
-  return (
-    <span className="badge" data-tone={tone}>
-      {children}
-    </span>
-  );
-}

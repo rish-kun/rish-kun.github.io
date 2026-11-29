@@ -198,10 +198,10 @@
   font-size: 13px;
   color: var(--text-3);
 }
-/* The entry's cover, directly under the header. It plays once as the page arrives (data-play="load"). */
+/* The entry's cover, directly under the header, at a project cover's size. It plays once as the page arrives (data-play="load"). */
 .rs-cover {
-  --kit-cover-h: 168px;
-  margin-top: 28px;
+  --kit-cover-h: 176px;
+  margin-top: 32px;
   border-radius: var(--r-l);
   box-shadow: 0 0 0 1px var(--line);
 }
@@ -214,14 +214,9 @@
  * before a section.
  */
 .rs {
-  --rs-measure: 640px;
-  margin-top: 48px;
+  /* The first section sits 52px under the cover, as on a project page. */
+  margin-top: 52px;
   font-kerning: normal;
-}
-.rs > p,
-.rs > ul,
-.rs > ol {
-  max-width: var(--rs-measure);
 }
 .rs > h2 {
   margin-top: 64px;
@@ -1511,7 +1506,7 @@
     margin-top: 24px;
   }
   .rs {
-    margin-top: 40px;
+    margin-top: 36px;
   }
   .rs > h2 {
     margin-top: 52px;

@@ -20,14 +20,12 @@ interface RowProps {
   /** The page's icon chip (a kit <PageIcon size="md">). It leads the row; everything else lines up beside it. */
   icon?: ReactNode;
   summary?: ReactNode;
-  /** Label for the arrow on the right. Defaults to "Read". */
-  go?: string;
   /** Metric strip, tags, anything else. */
   children?: ReactNode;
 }
 
 /** The whole row is the link; only real controls inside it (Facts, links) sit above that link. */
-export function Row({ href, title, aside, meta, icon, summary, go = "Read", children }: RowProps) {
+export function Row({ href, title, aside, meta, icon, summary, children }: RowProps) {
   return (
     <article className={icon ? "row row-icon" : "row"} role="listitem">
       {icon && <span className="row-ic">{icon}</span>}
@@ -37,7 +35,7 @@ export function Row({ href, title, aside, meta, icon, summary, go = "Read", chil
         </h3>
         {aside && <span className="row-aside">{aside}</span>}
         <span className="go" aria-hidden="true">
-          <span className="go-l">{go} </span>→
+          →
         </span>
       </div>
       {summary && <p>{summary}</p>}

@@ -2,7 +2,7 @@
 export { SmartLink, isExternal } from "./SmartLink";
 export { ButtonLink } from "./Button";
 export { TextLink } from "./TextLink";
-export { Tag, Tags, Kind, StatusBadge, type BadgeTone } from "./Tag";
+export { Tag, Tags } from "./Tag";
 export { SectionHeader } from "./SectionHeader";
 export { Fact } from "./Fact";
 export { MetricStrip, type MetricItem } from "./MetricStrip";

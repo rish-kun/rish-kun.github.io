@@ -55,8 +55,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             <div className="main">
               <TopBar
                 titles={routeTitles()}
+                // The resume is one row away in the sidebar at every width that shows this bar's links, so it is not repeated here.
                 links={[
-                  { label: "Resume", href: site.resume, external: true },
                   { label: "GitHub", href: site.github.href, external: true },
                   { label: "LinkedIn", href: site.linkedin.href, external: true },
                   { label: "Email", href: mailto },

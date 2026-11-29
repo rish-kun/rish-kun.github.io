@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { formatEntryDate, getResearch, research, researchHref, statusLabel, typeLabel } from "@/content/research";
+import { formatEntryDate, getResearch, research, researchHref, typeLabel } from "@/content/research";
 import { bodies } from "@/content/research/bodies";
 import { pageMetadata } from "@/lib/metadata";
 import {
@@ -8,14 +8,13 @@ import {
   PageHeader,
   Pager,
   Properties,
-  StatusBadge,
   Tags,
   TextLink,
   TocMobile,
   type TocItem,
 } from "@/components/ui";
-import { ResearchCover, lookOfResearch } from "@/components/kit";
-import { statusTone } from "@/components/research";
+import { PageIcon, ResearchCover, Unbroken, lookOfResearch } from "@/components/kit";
+import { EntryChips } from "@/components/research/EntryChips";
 
 /*
  * The entry template. Everything around the text comes from the entry's
@@ -91,18 +90,19 @@ export default async function ResearchEntryPage({ params }: Props) {
     >
       <div className="rs-head">
         <PageHeader
-          icon={look.icon}
+          // The same line as a project page: the page's tile, what it is, when, and its state at the end.
           eyebrow={
             <>
-              {typeLabel[entry.type]}
-              <i aria-hidden="true" />
+              <PageIcon icon={look.icon} hue={look.hue} size="md" />
+              <b>{typeLabel[entry.type]}</b>
               <span className="when">{formatEntryDate(entry)}</span>
-              <i aria-hidden="true" />
-              <StatusBadge tone={statusTone[entry.status]}>{statusLabel[entry.status]}</StatusBadge>
+              <span className="eyebrow-end">
+                <EntryChips entry={entry} only="status" />
+              </span>
             </>
           }
           title={entry.title}
-          lede={entry.abstract}
+          lede={<Unbroken>{entry.abstract}</Unbroken>}
         >
           {jump.length > 0 && (
             <p className="rs-jump">

@@ -1,8 +1,9 @@
-import { Chip, Chips, PageIcon, ResearchCover } from "@/components/kit";
+import { PageIcon, ResearchCover } from "@/components/kit";
 import { IntentLink } from "@/components/ui/IntentLink";
 import { getProject, projectHref } from "@/content/projects";
-import { formatEntryDate, researchHref, statusLabel, typeLabel, type ResearchEntry } from "@/content/research";
-import { hueClass, lookOfProject, lookOfResearch, statusLook, typeHue } from "@/lib/kit/looks";
+import { formatEntryDate, researchHref, type ResearchEntry } from "@/content/research";
+import { hueClass, lookOfProject, lookOfResearch } from "@/lib/kit/looks";
+import { EntryChips } from "./EntryChips";
 
 /**
  * A research entry as a card, built on the kit's card shell so it behaves
@@ -13,7 +14,6 @@ import { hueClass, lookOfProject, lookOfResearch, statusLook, typeHue } from "@/
  */
 export function EntryCard({ entry: e, as: H = "h2" }: { entry: ResearchEntry; as?: "h2" | "h3" }) {
   const look = lookOfResearch(e.slug);
-  const status = statusLook[e.status];
   const project = e.project ? getProject(e.project) : undefined;
   return (
     <article className={`kit-card rs-entry ${hueClass(look.hue)}`} data-spot>
@@ -28,17 +28,7 @@ export function EntryCard({ entry: e, as: H = "h2" }: { entry: ResearchEntry; as
         <p className="kit-card-summary">{e.abstract}</p>
         <div className="rs-entry-foot">
           <div className="rs-entry-meta">
-            <Chips
-              label="Type and status"
-              items={[
-                <Chip key="type" hue={typeHue[e.type]}>
-                  {typeLabel[e.type]}
-                </Chip>,
-                <Chip key="status" hue={status.hue === "grey" ? undefined : status.hue} mark={status.mark}>
-                  {statusLabel[e.status]}
-                </Chip>,
-              ]}
-            />
+            <EntryChips entry={e} />
             <span className="rs-entry-when">{formatEntryDate(e)}</span>
           </div>
           {project && (

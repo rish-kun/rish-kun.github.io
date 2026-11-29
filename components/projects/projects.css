@@ -91,22 +91,10 @@
 }
 
 /* ---------- project page: header ---------- */
-.pj-head .eyebrow {
-  gap: 6px 9px;
-}
-.pj-head .eyebrow b {
-  font-size: 14px;
-  letter-spacing: -0.006em;
-}
 .pj-head .cmd {
   font: 400 12.5px/20px var(--mono);
   letter-spacing: -0.02em;
   color: var(--text-3);
-}
-.pj-state {
-  display: inline-flex;
-  gap: 6px;
-  margin-left: auto;
 }
 .pj-head .btn .kit-i:first-child {
   margin-left: -2px;
@@ -529,11 +517,6 @@
 }
 
 /* ---------- related research: the entry's chips, as on the research index ---------- */
-.pj-rel-chips {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
 
 /* ---------- links: each row is the link ---------- */
 .pj-links {
@@ -616,10 +599,6 @@
   .pj-flag,
   .pj-more {
     gap: 12px;
-  }
-  /* The status follows the name, and wraps under it when the name is long. */
-  .pj-state {
-    margin-left: 0;
   }
   .pj-cover {
     --kit-cover-h: 120px;

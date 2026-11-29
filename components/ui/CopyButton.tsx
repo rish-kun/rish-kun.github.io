@@ -13,8 +13,8 @@ interface Props {
 }
 
 /**
- * Copies a short string. The icon turns into a tick for a moment and the
- * word changes with it, so the confirmation is where the eye already is.
+ * Copies a short string. An icon button everywhere it appears; the icon
+ * turns into a tick for a moment, so the confirmation is where the eye already is.
  * If the browser refuses the clipboard, the visible text is selected so the
  * reader can copy it by hand; the button never claims a copy that didn't happen.
  */
@@ -46,11 +46,9 @@ export function CopyButton({ text, label, selects }: Props) {
         <Icon name="copy" size={14} />
         <Icon name="check" size={14} />
       </span>
-      {/* The two longer words are laid in the same cell, unseen, so the button is as wide as its longest state and never moves the row. */}
-      <span className="copy-w">
-        <span aria-live="polite">{state === "done" ? "Copied" : state === "selected" ? "Selected" : "Copy"}</span>
-        <span aria-hidden="true">Copied</span>
-        <span aria-hidden="true">Selected</span>
+      {/* Not shown: the icon is the control. A screen reader hears the state change here. */}
+      <span className="copy-w" aria-live="polite">
+        {state === "done" ? "Copied" : state === "selected" ? "Selected" : ""}
       </span>
     </button>
   );

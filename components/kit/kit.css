@@ -198,6 +198,12 @@
   display: flex;
   margin: 0;
 }
+/* The same row where a list cannot go (inside a paragraph or a heading's line). */
+.kit-chip-row {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
 .kit-chip {
   display: inline-flex;
   align-items: center;
@@ -997,9 +1003,19 @@
   font-size: 14px;
   font-variant-numeric: tabular-nums;
 }
+/*
+ * A card's chips hold one line. Status and Private lead; an area that does
+ * not fit is left off (the project's page lists them all), so a narrow card
+ * never ends with one chip alone on a second line and the cards of a row
+ * end level. The list still holds every chip for a screen reader.
+ */
 .kit-card-chips {
+  --kit-chips-top: 16px;
+  box-sizing: border-box;
+  max-height: calc(var(--kit-chips-top) + 22px);
   margin-top: auto;
-  padding-top: 16px;
+  padding-top: var(--kit-chips-top);
+  overflow: hidden;
 }
 .kit-card[data-variant="compact"] .kit-card-body {
   padding: 12px 14px 14px;

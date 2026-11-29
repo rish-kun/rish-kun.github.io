@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { StatusBadge, Table, TextLink } from "@/components/ui";
+import { Table, TextLink } from "@/components/ui";
 import { Article, Box, Cite, Figure, Flow, NoteRef, Notes, Panel, Sources, sectionHeadings, type Source } from "@/components/research";
 import { projectHref } from "@/content/projects";
 import type { EntryProperty } from "../bodies";
@@ -15,7 +15,7 @@ export const properties: EntryProperty[] = [
   { label: "Project", value: <TextLink href={projectHref("agent-harness")}>Agent harness</TextLink> },
   { label: "Stage", value: "Design notes" },
   { label: "Results", value: "None claimed" },
-  { label: "Code", value: <StatusBadge tone="ring">Private</StatusBadge> },
+  { label: "Code", value: "Private" },
 ];
 
 const notes: ReactNode[] = [

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getProject, projectHref, projects } from "@/content/projects";
-import { getResearch, researchHref, statusLabel, typeLabel, formatEntryDate } from "@/content/research";
+import { getResearch, researchHref, formatEntryDate } from "@/content/research";
 import { pageMetadata } from "@/lib/metadata";
 import { bodies } from "@/components/projects/bodies";
 import { SECTION, allNumbers, getExtra, stackOf } from "@/components/projects/extras";
@@ -16,9 +16,8 @@ import {
   isBuildingNow,
   lookOfProject,
   lookOfResearch,
-  statusLook,
-  typeHue,
 } from "@/components/kit";
+import { EntryChips } from "@/components/research/EntryChips";
 import {
   ButtonLink,
   Page,
@@ -130,7 +129,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
               <b>{p.name}</b>
               {p.command && <span className="cmd">{p.command}</span>}
               {(isBuildingNow(p) || isPrivate) && (
-                <span className="pj-state">
+                <span className="eyebrow-end">
                   {isBuildingNow(p) && (
                     <Chip hue="green" mark="dot">
                       Building now
@@ -241,7 +240,6 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           <Rows label="Related research">
             {related.map((e) => {
               const entry = lookOfResearch(e.slug);
-              const status = statusLook[e.status];
               return (
                 <Row
                   key={e.slug}
@@ -252,12 +250,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                   // The same chips, in the same order, as the entry's card on the research index.
                   meta={
                     <>
-                      <span className="pj-rel-chips">
-                        <Chip hue={typeHue[e.type]}>{typeLabel[e.type]}</Chip>
-                        <Chip hue={status.hue === "grey" ? undefined : status.hue} mark={status.mark}>
-                          {statusLabel[e.status]}
-                        </Chip>
-                      </span>
+                      <EntryChips entry={e} />
                       <span className="when">{formatEntryDate(e)}</span>
                     </>
                   }

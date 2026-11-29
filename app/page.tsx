@@ -1,28 +1,10 @@
 import { experience, formatRange } from "@/content/experience";
 import { featuredProjects, projects } from "@/content/projects";
-import { formatEntryDate, research, researchHref, statusLabel, typeLabel } from "@/content/research";
+import { formatEntryDate, research, researchHref } from "@/content/research";
 import { site, mailto } from "@/content/site";
 import { PageIcon, ProjectCard, lookOfResearch } from "@/components/kit";
-import {
-  ButtonLink,
-  ContactPanel,
-  Kind,
-  Page,
-  Row,
-  Rows,
-  SectionHeader,
-  StatusBadge,
-  Table,
-  TextLink,
-  type BadgeTone,
-} from "@/components/ui";
-
-const statusTone: Record<string, BadgeTone> = {
-  "in-progress": "progress",
-  "working-notes": "ring",
-  published: "ok",
-  archived: "neutral",
-};
+import { EntryChips } from "@/components/research/EntryChips";
+import { ButtonLink, ContactPanel, Page, Row, Rows, SectionHeader, Table, TextLink } from "@/components/ui";
 
 export default function Home() {
   const latest = research.slice(0, 3);
@@ -98,11 +80,11 @@ export default function Home() {
                   title={e.title}
                   summary={e.abstract}
                   icon={<PageIcon icon={look.icon} hue={look.hue} size="md" />}
+                  // The same chips, in the same order, as the entry's card on the research index.
                   meta={
                     <>
-                      <Kind>{typeLabel[e.type]}</Kind>
+                      <EntryChips entry={e} />
                       <span className="when">{formatEntryDate(e)}</span>
-                      <StatusBadge tone={statusTone[e.status]}>{statusLabel[e.status]}</StatusBadge>
                     </>
                   }
                 />
