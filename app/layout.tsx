@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import type { Viewport } from "next";
 import { Instrument_Sans, Geist_Mono } from "next/font/google";
 import { site, mailto } from "@/content/site";
@@ -16,6 +16,13 @@ import "./globals.css";
 const sans = Instrument_Sans({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
 // Mono only sets small labels and numbers, so it is not preloaded: it swaps in without competing with the text face.
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono", display: "swap", preload: false });
+/*
+ * The mono face's own name, without the stand-in next/font puts after it. That stand-in is Arial stretched to
+ * Geist Mono's average width, and a proportional face gives "⌘K", "PDF" and every date a different width, so
+ * what sat beside them moved when the real face arrived. globals.css follows this name with a local monospace
+ * face cut to the same advance ("Mono Fallback") instead. (`adjustFontFallback: false` is ignored by this build.)
+ */
+const monoFace = mono.style.fontFamily.split(",")[0].trim();
 
 export const metadata = rootMetadata;
 
@@ -37,7 +44,12 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const sidebar: SidebarData = { nav, activity, name: site.name, place: site.focus, resume: site.resume, mailto };
 
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`${sans.variable} ${mono.variable}`}
+      style={{ "--mono-face": monoFace } as CSSProperties}
+      suppressHydrationWarning
+    >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

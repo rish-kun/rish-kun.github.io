@@ -91,10 +91,11 @@
 }
 
 /* ---------- project page: header ---------- */
+/* --text-2, as the rest of the eyebrow: it sits on the atmosphere, and --text-3 fell to 4.2:1 where two lights overlap on a phone in dark. */
 .pj-head .cmd {
   font: 400 12.5px/20px var(--mono);
   letter-spacing: -0.02em;
-  color: var(--text-3);
+  color: var(--text-2);
 }
 .pj-head .btn .kit-i:first-child {
   margin-left: -2px;

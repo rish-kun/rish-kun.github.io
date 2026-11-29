@@ -7,6 +7,43 @@
    chosen a theme (data-theme on <html>, set before paint in app/layout.tsx).
    ========================================================================== */
 /*
+ * What stands in for Geist Mono while it loads (it is not preloaded). Geist Mono's advance is 0.6em
+ * and its line is 1.005 up, 0.295 down; each face below is a monospace face that ships with an
+ * operating system, scaled to that advance and given those line metrics, so a label set in mono is
+ * exactly as wide and as tall before the swap as after it and nothing beside it moves. Only the
+ * first face a machine has is used: Menlo (0.602em) on Apple systems, Consolas (0.550em) on Windows,
+ * a 0.600em face elsewhere. The range is Geist Mono's own Latin range, so a character it does not
+ * draw (⌘, ↗) still comes from the system face after these, as it always did.
+ */
+@font-face {
+  font-family: "Mono Fallback";
+  src: local("Menlo"), local("DejaVu Sans Mono");
+  size-adjust: 99.66%;
+  ascent-override: 100.84%;
+  descent-override: 29.6%;
+  line-gap-override: 0%;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
+}
+@font-face {
+  font-family: "Mono Fallback W";
+  src: local("Consolas");
+  size-adjust: 109.13%;
+  ascent-override: 92.09%;
+  descent-override: 27.03%;
+  line-gap-override: 0%;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
+}
+@font-face {
+  font-family: "Mono Fallback C";
+  src: local("Liberation Mono"), local("Droid Sans Mono"), local("Courier New");
+  size-adjust: 100%;
+  ascent-override: 100.5%;
+  descent-override: 29.5%;
+  line-gap-override: 0%;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
+}
+
+/*
  * r10-motion. Cool neutrals in both themes, one vermilion accent used for
  * state only, and colour that comes from the work (the mesh and the covers).
  * Every duration and curve the site moves with is a token at the end of this block.
@@ -47,6 +84,9 @@
    * 20px because every column on the site (640, 680, 920) is a multiple of it: offset by --dot-x, a
    * column of dots stands on the content's left edge and another on its right edge, for a 680px page
    * and a 920px one alike. --dot-y puts the rows above and below the bar's text, never through it.
+   * --dots-down is how far down the page the dots reach: they thin out through the headline and are
+   * gone before the first line of body text, which on a phone starts much higher up. It is set by
+   * the lit dot, not the resting one: a dot under a light is several times stronger.
    */
   --dot: 1px;
   --dot-pitch: 20px;
@@ -54,10 +94,14 @@
   --dot-y: 16px;
   --dot-rest: 11%;
   --dot-a: 84%;
-  --dot-spot: 44%;
+  --dot-spot: 66%;
+  --dots-down: linear-gradient(#000 26%, rgb(0 0 0 / 0.55) 36%, rgb(0 0 0 / 0.15) 46%, transparent 52%);
 
   --sans: var(--font-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --mono: var(--font-mono), ui-monospace, "SF Mono", Menlo, monospace;
+  /* --mono-face is Geist Mono's own name, set on <html> in app/layout.tsx; the stand-ins are defined above. */
+  --mono:
+    var(--mono-face, var(--font-mono)), "Mono Fallback", "Mono Fallback W", "Mono Fallback C", ui-monospace, "SF Mono", Menlo,
+    monospace;
 
   --r-s: 5px;
   --r-m: 7px;
@@ -132,7 +176,7 @@
     --spot-a: 10%;
     --dot-rest: 9%;
     --dot-a: 88%;
-    --dot-spot: 50%;
+    --dot-spot: 70%;
     color-scheme: dark;
   }
 }
@@ -163,7 +207,7 @@
   --spot-a: 10%;
   --dot-rest: 9%;
   --dot-a: 88%;
-  --dot-spot: 50%;
+  --dot-spot: 70%;
   color-scheme: dark;
 }
 
@@ -926,21 +970,10 @@ html:has(dialog.drawer[open], dialog.kp[open]) {
     overlay 140ms allow-discrete,
     display 140ms allow-discrete;
 }
-/*
- * The veil is the same sheet as the dot grid at the top of a page, held in front of it: the page
- * blurs, and the grid stays sharp on the veil at its resting strength. A disc of half a pixel on a
- * pixel's centre fills exactly that pixel at 1x, 2x and 3x.
- */
+/* The veil is plain: the page blurs behind it and nothing on it competes with the palette or the drawer. */
 .drawer[open]::backdrop,
 .kp[open]::backdrop {
-  background:
-    radial-gradient(
-        circle at 0.5px 0.5px,
-        color-mix(in srgb, var(--text) var(--dot-rest), transparent) 0.5px,
-        transparent 0
-      )
-      0 0 / var(--dot-pitch) var(--dot-pitch),
-    color-mix(in srgb, var(--bg) 60%, transparent);
+  background: color-mix(in srgb, var(--bg) 60%, transparent);
   -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
   transition-duration: 200ms;
@@ -1082,10 +1115,11 @@ html:has(dialog.drawer[open], dialog.kp[open]) {
   top: calc(var(--bar) + 32px);
   font-size: 13px;
 }
+/* --text-2: the label sits on the atmosphere, where --text-3 fell just under AA in dark (4.47:1 over two overlapping lights). */
 .rail h2 {
   margin: 0 0 8px;
   font: 500 12px/16px var(--sans);
-  color: var(--text-3);
+  color: var(--text-2);
 }
 .toc {
   position: relative;
@@ -2946,30 +2980,54 @@ h3:hover .anc,
   background: color-mix(in srgb, var(--text) var(--dot-rest), transparent);
   --hole-x: linear-gradient(90deg, #000 var(--dot), transparent 0);
   --hole-y: linear-gradient(#000 var(--dot), transparent 0);
-  /* The dots are gone a little before the light is, so the last thing above the content is plain colour. */
-  --dots-down: linear-gradient(#000 34%, rgb(0 0 0 / 0.7) 52%, rgb(0 0 0 / 0.3) 70%, transparent 88%);
-  -webkit-mask-image: var(--hole-x), var(--hole-y), var(--dots-down);
-  mask-image: var(--hole-x), var(--hole-y), var(--dots-down);
+  /*
+   * Where the dots may be: everywhere, unless the page has a rail (below). The last two masks are
+   * added to each other, then everything is intersected: holes, the fade downwards (--dots-down),
+   * and (the column or the bar).
+   */
+  --dots-col: linear-gradient(#000, #000);
+  --dots-bar: linear-gradient(#000, #000);
+  -webkit-mask-image: var(--hole-x), var(--hole-y), var(--dots-down), var(--dots-col), var(--dots-bar);
+  mask-image: var(--hole-x), var(--hole-y), var(--dots-down), var(--dots-col), var(--dots-bar);
   -webkit-mask-size:
     var(--dot-pitch) var(--dot-pitch),
     var(--dot-pitch) var(--dot-pitch),
+    100% 100%,
+    100% 100%,
     100% 100%;
   mask-size:
     var(--dot-pitch) var(--dot-pitch),
     var(--dot-pitch) var(--dot-pitch),
+    100% 100%,
+    100% 100%,
     100% 100%;
   -webkit-mask-position:
     var(--dot-x) var(--dot-y),
     var(--dot-x) var(--dot-y),
+    0 0,
+    0 0,
     0 0;
   mask-position:
     var(--dot-x) var(--dot-y),
     var(--dot-x) var(--dot-y),
+    0 0,
+    0 0,
     0 0;
-  -webkit-mask-repeat: repeat, repeat, no-repeat;
-  mask-repeat: repeat, repeat, no-repeat;
-  -webkit-mask-composite: source-in, source-in;
-  mask-composite: intersect, intersect;
+  -webkit-mask-repeat: repeat, repeat, no-repeat, no-repeat, no-repeat;
+  mask-repeat: repeat, repeat, no-repeat, no-repeat, no-repeat;
+  -webkit-mask-composite: source-in, source-in, source-in, source-over;
+  mask-composite: intersect, intersect, intersect, add;
+}
+/*
+ * A page with a rail: the rail's list is small text on a 26px line, which no 20px grid can clear,
+ * and a dot between two letters reads as punctuation. So the dots keep to the bar's strip (the
+ * first rows, full width) and to the content column, and thin out over the 44px before the rail.
+ */
+@media (min-width: 1181px) {
+  .mesh[data-rail] .mesh-dots {
+    --dots-col: linear-gradient(90deg, #000 calc(60px + var(--col)), transparent calc(104px + var(--col)));
+    --dots-bar: linear-gradient(#000 84px, transparent 112px);
+  }
 }
 /* Without intersecting masks the two sets of hairlines would add up to a ruled grid, so the sheet is left out. */
 @supports not ((mask-composite: intersect) or (-webkit-mask-composite: source-in)) {
@@ -2997,7 +3055,7 @@ h3:hover .anc,
   background: radial-gradient(
     closest-side,
     color-mix(in srgb, var(--text) var(--dot-spot), transparent),
-    color-mix(in srgb, var(--text) calc(var(--dot-spot) * 0.4), transparent) 50%,
+    color-mix(in srgb, var(--text) calc(var(--dot-spot) * 0.42), transparent) 46%,
     transparent
   );
   transform: translate3d(var(--mx, 0px), var(--my, 0px), 0);
@@ -3293,10 +3351,11 @@ h3:hover .anc,
 .nf-path {
   display: inline-block;
   max-width: 100%;
-  padding: 2px 6px;
+  /* 1px and 1.4, so the chip is never taller than the lede's line: the line it lands on keeps its height when the address is filled in. */
+  padding: 1px 6px;
   border-radius: var(--r-s);
   background: var(--bg-inset);
-  font: 400 0.86em/1.5 var(--mono);
+  font: 400 0.86em/1.4 var(--mono);
   letter-spacing: -0.02em;
   color: var(--text);
   overflow-wrap: anywhere;
@@ -3326,6 +3385,7 @@ h3:hover .anc,
   /* The bar's name sits a pixel higher here, and so do the rows of dots that pass above and below it. */
   :root {
     --dot-y: 15px;
+    --dots-down: linear-gradient(#000 20%, rgb(0 0 0 / 0.45) 32%, rgb(0 0 0 / 0.1) 41%, transparent 46%);
   }
   .shell {
     display: block;

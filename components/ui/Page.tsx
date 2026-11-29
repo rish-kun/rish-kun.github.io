@@ -38,7 +38,7 @@ export function Page({ children, toc, facts, rail, mesh = ["grey"], wide }: Page
   return (
     <>
       <ViewTransition name="mesh" share="mesh-x" default="none">
-        <Mesh hues={mesh} />
+        <Mesh hues={mesh} rail={Boolean(hasRail)} />
       </ViewTransition>
       <ViewTransition enter="page-in" exit="page-out" default="none">
         <div className={wide ? "page page-wide" : "page"}>
