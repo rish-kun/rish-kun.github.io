@@ -15,7 +15,9 @@ export function siteItems(): SearchItem[] {
     { id: "page-about", group: "Pages", title: "About", subtitle: "Background, experience, skills, and resume", href: "/about/", keywords: "about me bio story tokyo pilani", suggested: true },
     { id: "page-experience", group: "Pages", title: "Experience", subtitle: "Work history and roles", href: "/about/#experience", keywords: "work history jobs" },
     { id: "page-skills", group: "Pages", title: "Skills", subtitle: "Languages, backend, data, infrastructure", href: "/about/#skills", keywords: allSkills },
-    { id: "page-education", group: "Pages", title: "Education", subtitle: "BITS Pilani, B.E. Computer Science", href: "/about/#education", keywords: "school university degree" },
+    { id: "page-education", group: "Pages", title: "Education", subtitle: "BITS Pilani, B.E. Computer Science", href: "/about/#education", keywords: "school university degree journey" },
+    { id: "page-how-i-work", group: "Pages", title: "How I work", subtitle: "Verification, negative results, and rules for agents", href: "/about/#how-i-work", keywords: "principles manual method evals" },
+    { id: "page-colophon", group: "Pages", title: "Colophon", subtitle: "Type, graph paper, drawings, and sources", href: "/about/#colophon", keywords: "fonts design credits built with" },
     { id: "page-contact", group: "Pages", title: "Contact", subtitle: site.email, href: "/about/#contact" },
     { id: "page-activity", group: "Pages", title: "Commit timeline", subtitle: "Monthly commits, latest 8 months", href: "/now/#activity", keywords: "github activity chart" },
   ];

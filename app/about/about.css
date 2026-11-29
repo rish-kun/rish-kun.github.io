@@ -1,0 +1,128 @@
+/* ==========================================================================
+   About (r13-manual): how I work, the campus story, the journey, the
+   colophon. Site tokens only; the figure takes its project's hue through a
+   kit hue class.
+   ========================================================================== */
+
+/* ---------- how I work: three numbered rules ---------- */
+.ab-rules {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: rule;
+}
+.ab-rules > li {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 0 12px;
+  padding: 18px 0 19px;
+  border-bottom: 1px solid var(--line);
+  counter-increment: rule;
+}
+.ab-rules > li::before {
+  content: counter(rule, decimal-leading-zero);
+  grid-row: 1 / span 2;
+  font: 400 12.5px/27px var(--mono);
+  letter-spacing: -0.02em;
+  color: var(--text-3);
+}
+.ab-rules p {
+  grid-column: 2;
+  max-width: var(--measure);
+  margin: 0;
+  font-size: 16px;
+  line-height: 27px;
+  color: var(--text-2);
+  text-wrap: pretty;
+}
+.ab-rules p b {
+  font-weight: 600;
+  color: var(--text);
+}
+.ab-rules .ab-see {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+  margin-top: 6px;
+  font-size: 14px;
+  line-height: 22px;
+}
+
+/* ---------- on campus: the artifact beside the story ---------- */
+.ab-fig {
+  max-width: var(--measure);
+  margin: 22px 0 0;
+}
+.ab-fig-cover {
+  --kit-cover-ratio: 9 / 2;
+  border-radius: var(--r-l);
+  box-shadow: 0 0 0 1px var(--line);
+}
+.ab-fig figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-top: 10px;
+  font-size: 13.5px;
+  line-height: 20px;
+  color: var(--text-3);
+}
+.ab-fig figcaption .lnk {
+  margin-left: auto;
+  color: var(--text-2);
+}
+.ab-after-fig {
+  margin-top: 22px;
+}
+
+/* ---------- colophon ---------- */
+.ab-colophon {
+  margin: 0;
+}
+.ab-colophon > div {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  gap: 0 16px;
+  padding: 11px 0 12px;
+  border-bottom: 1px solid var(--line);
+}
+.ab-colophon dt {
+  font-size: 13.5px;
+  line-height: 22px;
+  color: var(--text-3);
+}
+.ab-colophon dd {
+  max-width: 600px;
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 22px;
+  color: var(--text-2);
+  text-wrap: pretty;
+}
+
+@media (max-width: 880px) {
+  .ab-rules > li {
+    grid-template-columns: 1fr;
+    padding: 14px 0 15px;
+  }
+  .ab-rules > li::before {
+    grid-row: auto;
+    line-height: 20px;
+    margin-bottom: 2px;
+  }
+  .ab-rules p {
+    grid-column: 1;
+    font-size: 15.5px;
+    line-height: 26px;
+  }
+  .ab-fig-cover {
+    --kit-cover-ratio: 7 / 2;
+  }
+  .ab-fig figcaption .lnk {
+    margin-left: 0;
+  }
+  .ab-colophon > div {
+    grid-template-columns: 1fr;
+  }
+}

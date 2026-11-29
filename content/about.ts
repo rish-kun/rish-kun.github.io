@@ -47,3 +47,34 @@ export const education: { school: string; detail: string; place: string; years: 
 
 /** Outside tech. Only things that are true; add detail when I have it. */
 export const outside: string[] = ["Running", "Gym", "Cooking", "Travel planning", "Music discovery", "Deal-hunting"];
+
+/**
+ * The colophon on /about/: what the site is made of. Each line states something that can be checked
+ * in this repository (the fonts in app/layout.tsx, the lights in components/ui/Page.tsx, the drawings
+ * in components/kit/, the source rule in CONTENT.md). Keep it that way.
+ */
+export const colophon: { label: string; text: string; link?: { label: string; href: string } }[] = [
+  { label: "Type", text: "Instrument Sans for text. Geist Mono for numbers, dates, and code." },
+  {
+    label: "Paper",
+    text: "Every page sits on graph paper under one light: graphite on Home, vermilion on this page, and a project’s own hue on its page.",
+  },
+  {
+    label: "Drawings",
+    text: "The project covers and diagrams are drawn in code as SVG. A cover plays once when you point at it, and rests if you ask for reduced motion.",
+  },
+  {
+    label: "Numbers",
+    text: "A number goes on the site only with a source: a repository README, the resume, or the commit timeline. Select one to see where it comes from.",
+  },
+  {
+    label: "Index",
+    text: "The project index, with a preview beside the row in focus, takes after the index on",
+    link: { label: "portfolios.here", href: "https://portfolios.here/" },
+  },
+  {
+    label: "Built with",
+    text: "Next.js, React, TypeScript, and Tailwind CSS, exported as static files and served by GitHub Pages.",
+    link: { label: "Source", href: "https://github.com/rish-kun/rish-kun.github.io" },
+  },
+];

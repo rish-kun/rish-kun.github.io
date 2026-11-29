@@ -1,4 +1,5 @@
 import { site, mailto } from "@/content/site";
+import { IntentLink } from "@/components/ui/IntentLink";
 
 /** Contact on every page. No phone number, by design. */
 export function Footer() {
@@ -14,6 +15,7 @@ export function Footer() {
           LinkedIn
         </a>
         <a href={site.resume}>Resume</a>
+        <IntentLink href="/about/#colophon">Colophon</IntentLink>
       </nav>
     </footer>
   );

@@ -32,13 +32,15 @@ Edit `content/projects.ts` and append an object to `projects`:
 
 Optional flags: `flagship` (one of the two I point people at first), `pinned` (listed in the sidebar), `featured` (shown in "Selected work" on Home), `research` (slugs of related research entries).
 
-A `featured` or `flagship` project should also have `benefit`: one plain sentence on what it does for the people using it. Home and the top of `/projects/` show that line with one number from `metrics` beside it (`proof` is the index of the number to use; the first by default).
+A `featured` or `flagship` project should also have `benefit`: one plain sentence on what it does for the people using it. Home and `/projects/` show that line on the project's row, with its first sourced number under it (the two flagships show three on `/projects/`).
+
+Both pages list projects with `ProjectIndex` (`components/projects/`): a compact row per project and, on a wide window, a preview beside the list that follows the row under the pointer or the keyboard. The preview shows the cover, the `headline` from `extras.ts`, the `flow` when there is one, and when, areas and context. On `/projects/` the rows are in three groups: Flagships (`flagship`), Campus systems (the slugs in `CAMPUS` at the top of `app/projects/page.tsx`), and Also built (everything else, so a new project lands there with no extra work).
 
 That one object is enough. The project gets a row on `/projects/`, its own page at `/projects/my-project/` (summary, `details` as "How it works", a sourced "Numbers" table, stack, links, related research, previous and next), a share image at `/projects/my-project/og.png`, a line in the sitemap, and entries in ⌘K for the project, its "How it works" section and each number.
 
 To make the page richer, there are two optional files in `components/projects/`:
 
-- **`extras.ts`**: add an entry under the slug for the page headline (first person, present tense if the work is current), a first-person lede, the third cell of the properties strip (`context`), a sourced month range (`when`), the one-line `flow` shown on the index, more sourced `numbers`, and a `stack` table that replaces the tags. Use `noNumbers` to say why a project has no numbers. A flagship can also have a `decision` record (constraint, choice, evidence, and links to where the evidence can be checked); it is shown under the title, and every line of it has to be backed by the page or by one of those links.
+- **`extras.ts`**: add an entry under the slug for the page headline (first person, present tense if the work is current), a first-person lede, the third cell of the properties strip (`context`), a sourced month range (`when`), the one-line `flow` shown in the index's preview, more sourced `numbers`, and a `stack` table that replaces the tags. Use `noNumbers` to say why a project has no numbers. A flagship can also have a `decision` record (constraint, choice, evidence, and links to where the evidence can be checked); it is shown under the title, and every line of it has to be backed by the page or by one of those links.
 - **`bodies/`**: export `Overview` and `How` components for the project and register them in `bodies/index.ts`. They replace the summary and `details` on the page. `parts.tsx` has the building blocks (`Steps`, `Parts`, `Figure`, `Node`, `Join`, `Code`); the two flagship files show how the diagrams are built from them.
 
 A private project needs nothing extra: with `visibility: "private"` and an empty `links`, the page shows a Private badge and no link anywhere.
@@ -127,7 +129,8 @@ Edit `content/now.ts`. `standing` is what I'm doing at the moment (Home and the 
 
 ## Skills, education, contact
 
-- `content/about.ts`: skills by area, education, and the "outside tech" list.
+- `content/about.ts`: skills by area, education (shown as the first rows of "Journey" on `/about/`), the "outside tech" list, and the `colophon` lines. A colophon line has to be something a reader can check in this repository.
+- `app/about/page.tsx` holds the three "How I work" rules, the "On campus" story and the later rows of "Journey". Every number in the story is a `Fact` with its source; add a row to Journey only with a sourced date.
 - `content/site.ts`: name, positioning line, email, GitHub, LinkedIn, resume path, and the "Built for" strip. It also holds `availability`, which is `null` on purpose: set it to a short line only once you want the site to say you are open to roles.
 
 ## Commit data
