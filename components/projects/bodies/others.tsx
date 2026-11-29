@@ -1,4 +1,4 @@
-import { Note, Table, TextLink } from "@/components/ui";
+import { Mention, Note, Table } from "@/components/ui";
 import { Parts, Step, Steps } from "../parts";
 
 /* ---------- BITS fest backend ---------- */
@@ -284,7 +284,7 @@ export function OpenlaneOverview() {
     <>
       <p>
         It is the largest single workstream on my 2026{" "}
-        <TextLink href="/now/#activity">commit timeline</TextLink>, with 579 commits in October 2026.
+        <Mention href="/now/#activity">commit timeline</Mention>, with 579 commits in October 2026.
       </p>
     </>
   );

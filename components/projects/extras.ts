@@ -43,6 +43,8 @@ export interface ProjectExtra {
   stack?: StackLayer[];
   /** Shown under "Numbers" when there are none to show. */
   noNumbers?: string;
+  /** Too little is public to say how it works: the page has no "How it works", and ⌘K doesn’t offer one. */
+  noHow?: boolean;
   /** The decision record under the title. Flagships only; every line needs a source on the page or behind a link. */
   decision?: DecisionRecord;
 }
@@ -203,10 +205,20 @@ export const extras: Record<string, ProjectExtra> = {
     headline: "Openlane is my eligibility-aware job and internship finder.",
     lede: "A solo project that matches candidates against live employer listings and filters on whether they are eligible for the role.",
     context: { label: "Role", value: "Solo project" },
+    noHow: true,
   },
 };
 
 export const getExtra = (slug: string): ProjectExtra | undefined => extras[slug];
+
+/** Entries in a project's `stack` that describe the project, not what it is built with. */
+const NOT_A_STACK = new Set(["Solo project", "Private repository"]);
+
+/** The technologies a project is built with. Empty when none are public: the page then has no Stack section. */
+export const stackOf = (p: Project): string[] => p.stack.filter((s) => !NOT_A_STACK.has(s));
+
+/** Whether the project page has a "How it works" section. The page and ⌘K both ask here. */
+export const hasHow = (p: Project): boolean => !extras[p.slug]?.noHow && p.details.length > 0;
 
 /** Every sourced number for a project: the three from content, then the extras. */
 export const allNumbers = (p: Project): Metric[] => [...p.metrics, ...(extras[p.slug]?.numbers ?? [])];

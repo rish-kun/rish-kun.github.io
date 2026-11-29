@@ -1,8 +1,11 @@
 import type { ReactNode } from "react";
-import { Table, TextLink } from "@/components/ui";
-import type { DecisionRecord } from "./extras";
+import type { Metric, ProjectLink } from "@/content/projects";
+import { sourceLink } from "@/lib/sources";
+import { Icon, type KitIconName } from "@/components/kit";
+import { SmartLink, Table, TextLink } from "@/components/ui";
+import { numberId, type DecisionRecord } from "./extras";
 
-/** Numbered steps on hairlines. Numbers line up with the ones in a diagram. */
+/** Numbered steps on hairlines. The numbers are drawn like the ones in the kit diagrams, in the project's hue. */
 export function Steps({ children, label }: { children: ReactNode; label: string }) {
   return (
     <ol className="pj-steps" aria-label={label}>
@@ -30,29 +33,6 @@ export function Figure({ children, caption, label }: { children: ReactNode; capt
       {caption && <figcaption>{caption}</figcaption>}
     </figure>
   );
-}
-
-/** A box in a diagram. `n` ties it to a numbered step below. */
-export function Node({ n, title, children }: { n?: number; title: ReactNode; children?: ReactNode }) {
-  return (
-    <div className="pj-node" data-plain={n ? undefined : ""}>
-      {n && (
-        <span className="pj-n">
-          <span className="sr-only">Step </span>
-          {n}
-        </span>
-      )}
-      <div>
-        <b>{title}</b>
-        {children && <span className="d">{children}</span>}
-      </div>
-    </div>
-  );
-}
-
-/** The connector between two stacked nodes, with a verb beside it. */
-export function Join({ children }: { children: ReactNode }) {
-  return <div className="pj-join">{children}</div>;
 }
 
 export function Code({ children }: { children: string }) {
@@ -87,6 +67,74 @@ export function Parts({ label, rows }: { label: string; rows: { part: string; do
   );
 }
 
+/**
+ * Every sourced number for a project: the value, what it measures, and where
+ * it comes from. A public source is a link; a private one is text. Row ids
+ * are the anchors ⌘K lands on.
+ */
+export function Numbers({ label, rows }: { label: string; rows: Metric[] }) {
+  return (
+    <div className="pj-nums">
+      <Table stack label={label}>
+        <thead className="sr-only">
+          <tr>
+            <th scope="col">Number</th>
+            <th scope="col">What it measures, and the source</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((m, n) => {
+            const link = sourceLink(m.source);
+            return (
+              <tr key={m.value + m.label} id={numberId(n)}>
+                <th scope="row">{m.value}</th>
+                <td>
+                  <span className="pj-num-l">{m.label}</span>
+                  <span className="pj-num-src">
+                    <span className="sr-only">Source: </span>
+                    {link ? (
+                      <SmartLink href={link.href}>
+                        {m.source}
+                        {/* A word joiner, so the glyph never wraps onto a line of its own. */}
+                        {"\u2060"}
+                        <Icon name={link.href.startsWith("/now") ? "arrow" : "ext"} size={11} />
+                      </SmartLink>
+                    ) : (
+                      m.source
+                    )}
+                  </span>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </Table>
+    </div>
+  );
+}
+
+const bare = (href: string) => href.replace(/^https?:\/\//, "").replace(/\/$/, "");
+/** The glyph for a project link: the GitHub mark for a repository, a link for anything else. */
+export const linkIcon = (href: string): KitIconName => (/^https?:\/\/github\.com\//.test(href) ? "github" : "link");
+
+/** A public project's links, as one sheet: each row is the link, with its address beside it. */
+export function LinkSheet({ links, label }: { links: ProjectLink[]; label: string }) {
+  return (
+    <ul className="pj-links" aria-label={label}>
+      {links.map((l) => (
+        <li key={l.href}>
+          <SmartLink href={l.href}>
+            <Icon name={linkIcon(l.href)} size={16} />
+            <b>{l.label}</b>
+            <span className="pj-links-u">{bare(l.href)}</span>
+            <Icon name="ext" size={12} className="pj-links-go" />
+          </SmartLink>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /** Constraint, choice, evidence: the one trade-off a flagship page leads with. */
 export function Decision({ record }: { record: DecisionRecord }) {
   const lines: [string, string][] = [
@@ -109,7 +157,7 @@ export function Decision({ record }: { record: DecisionRecord }) {
         {record.links.map((l) => (
           <TextLink key={l.href} href={l.href}>
             {l.label}
-            {l.href.startsWith("/") ? " →" : ""}
+            {!/^https?:/.test(l.href) && <Icon name="arrow" size={12} className="pj-dec-go" />}
           </TextLink>
         ))}
       </p>
