@@ -1,4 +1,4 @@
-import { Note, Table, TextLink } from "@/components/ui";
+import { Note, Table } from "@/components/ui";
 import { Parts, Step, Steps } from "../parts";
 
 /* ---------- BITS fest backend ---------- */
@@ -277,15 +277,3 @@ export function DealProofHow() {
   );
 }
 
-/* ---------- Openlane ---------- */
-
-export function OpenlaneOverview() {
-  return (
-    <>
-      <p>
-        It is the largest single workstream on my 2026{" "}
-        <TextLink href="/now/#activity">commit timeline</TextLink>, with 579 commits in October 2026.
-      </p>
-    </>
-  );
-}

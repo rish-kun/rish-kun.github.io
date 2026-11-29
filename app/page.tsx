@@ -4,7 +4,7 @@ import { research } from "@/content/research";
 import { site, mailto } from "@/content/site";
 import { ResearchCardGrid, WorkMap } from "@/components/blueprint";
 import { Icon, ProjectCardGrid } from "@/components/kit";
-import { ButtonLink, ContactPanel, Page, SectionHeader, Table, TextLink } from "@/components/ui";
+import { ButtonLink, Page, SectionHeader, Table, TextLink } from "@/components/ui";
 
 export default function Home() {
   const latest = research.slice(0, 2);
@@ -99,11 +99,6 @@ export default function Home() {
             ))}
           </tbody>
         </Table>
-      </section>
-
-      <section aria-labelledby="contact">
-        <SectionHeader id="contact" title="Contact" />
-        <ContactPanel />
       </section>
     </Page>
   );

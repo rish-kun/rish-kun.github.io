@@ -102,9 +102,6 @@
 .pj-lead-cover {
   --kit-cover-h: 200px;
 }
-.pj-lead-cover .kit-cover {
-  border-radius: 3px;
-}
 .pj-props .props {
   margin-top: 16px;
 }
@@ -465,9 +462,10 @@
   .pj-lead {
     --bp-sheet-pad: 14px;
   }
+  /* A cover sheet has no padding (blueprint.css); only a diagram sheet tightens. */
   .pj-lead-cover {
     --kit-cover-h: 164px;
-    --bp-sheet-pad: 18px;
+    --bp-sheet-pad: 0px;
   }
   .pj-dec dl > div {
     grid-template-columns: minmax(0, 1fr);

@@ -1,6 +1,6 @@
 import { education, outside, skills } from "@/content/about";
 import { experience, formatRange } from "@/content/experience";
-import { site, mailto } from "@/content/site";
+import { site } from "@/content/site";
 import { pageMetadata } from "@/lib/metadata";
 import { getTimeline } from "@/lib/timeline";
 import { RoleTimeline, Sheet } from "@/components/blueprint";
@@ -33,7 +33,6 @@ const toc: TocItem[] = [
   { id: "experience", title: "Experience" },
   { id: "skills", title: "Skills" },
   { id: "education", title: "Education" },
-  { id: "resume", title: "Resume" },
   { id: "background", title: "Background" },
   { id: "contact", title: "Contact" },
 ];
@@ -44,18 +43,7 @@ export default async function About() {
   const now = timeline.months[timeline.months.length - 1].month;
 
   return (
-    <Page
-      toc={toc}
-      facts={{
-        title: "In short",
-        items: [
-          { label: "Focus", value: "Backend, infrastructure, AI agents" },
-          { label: "Degree", value: "B.E. Computer Science, BITS Pilani, 2024–2028" },
-          { label: "Based in", value: "Pilani, India" },
-          { label: "Resume", value: <TextLink href={site.resume}>One page, PDF</TextLink> },
-        ],
-      }}
-    >
+    <Page toc={toc}>
       <div className="about-top">
         <PageHeader
           icon="about"
@@ -83,11 +71,6 @@ export default async function About() {
             <ButtonLink href="#experience">
               Experience <span aria-hidden="true">↓</span>
             </ButtonLink>
-            <span className="txt">
-              <TextLink href={mailto}>Email</TextLink>
-              <TextLink href={site.github.href}>GitHub</TextLink>
-              <TextLink href={site.linkedin.href}>LinkedIn</TextLink>
-            </span>
           </div>
         </PageHeader>
         <figure className="portrait">
@@ -204,19 +187,6 @@ export default async function About() {
             ))}
           </tbody>
         </Table>
-      </section>
-
-      <section aria-labelledby="resume">
-        <SectionHeader id="resume" title="Resume" />
-        <div className="download">
-          <p>
-            <b>Rishit Verma, resume</b>
-            One page, PDF.
-          </p>
-          <ButtonLink href={site.resume}>
-            Open PDF <span aria-hidden="true">↓</span>
-          </ButtonLink>
-        </div>
       </section>
 
       <section aria-labelledby="background">

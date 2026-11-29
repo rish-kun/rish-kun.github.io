@@ -12,7 +12,7 @@ export function siteItems(): SearchItem[] {
     { id: "page-now", group: "Pages", title: "Now", subtitle: "What I’m working on, and the commit record", href: "/now/", keywords: "changelog log activity commits timeline", suggested: true },
     { id: "page-projects", group: "Pages", title: "Projects", subtitle: "Systems work, developer tools and AI agents", href: "/projects/", keywords: "work", suggested: true },
     { id: "page-research", group: "Pages", title: "Research", subtitle: "Studies and working notes", href: "/research/", keywords: "writing papers notes", suggested: true },
-    { id: "page-about", group: "Pages", title: "About", subtitle: "What I work on, experience, skills and resume", href: "/about/", keywords: "about me bio story tokyo pilani", suggested: true },
+    { id: "page-about", group: "Pages", title: "About", subtitle: "What I work on, experience, skills and education", href: "/about/", keywords: "about me bio story tokyo pilani", suggested: true },
     { id: "page-experience", group: "Pages", title: "Experience", subtitle: "Roles, with dates", href: "/about/#experience", keywords: "work history jobs" },
     { id: "page-skills", group: "Pages", title: "Skills", subtitle: "Languages, backend, data, infrastructure", href: "/about/#skills", keywords: allSkills },
     { id: "page-education", group: "Pages", title: "Education", subtitle: "BITS Pilani, B.E. Computer Science", href: "/about/#education", keywords: "school university degree" },

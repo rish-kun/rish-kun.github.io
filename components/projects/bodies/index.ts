@@ -15,7 +15,6 @@ import {
   HarnessOverview,
   HushnoteHow,
   HushnoteOverview,
-  OpenlaneOverview,
 } from "./others";
 
 export interface ProjectBody {
@@ -32,5 +31,6 @@ export const bodies: Record<string, ProjectBody> = {
   "agent-harness": { Overview: HarnessOverview, How: HarnessHow },
   hushnote: { Overview: HushnoteOverview, How: HushnoteHow },
   dealproof: { Overview: DealProofOverview, How: DealProofHow },
-  openlane: { Overview: OpenlaneOverview },
+  // Nothing to add to the header: its one public fact (579 commits in October 2026) is its Numbers row.
+  openlane: {},
 };
