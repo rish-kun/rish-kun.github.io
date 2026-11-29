@@ -170,7 +170,7 @@
     --shadow-btn: 0 1px 1.5px rgba(0, 0, 0, 0.4);
     --shadow-ink: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 1px 2px rgba(0, 0, 0, 0.5);
     --sig: #ff6a3a;
-    --mesh-a: 10%;
+    --mesh-a: 7%;
     --spot-a: 10%;
     --grid-a: 48%;
     --grid-rest: 3.5%;
@@ -201,7 +201,7 @@
   --shadow-btn: 0 1px 1.5px rgba(0, 0, 0, 0.4);
   --shadow-ink: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 1px 2px rgba(0, 0, 0, 0.5);
   --sig: #ff6a3a;
-  --mesh-a: 10%;
+  --mesh-a: 7%;
   --spot-a: 10%;
   --grid-a: 48%;
   --grid-rest: 3.5%;
