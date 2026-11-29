@@ -2499,6 +2499,13 @@ html:root[data-theme="dark"] {
   .hero .cta .btn {
     flex: 1;
   }
+  /* A tablet has room: the two buttons keep their own width instead of stretching across it. */
+  @media (min-width: 561px) {
+    .hero .cta .btn {
+      flex: none;
+      padding-inline: 20px;
+    }
+  }
   .avail {
     margin-top: 12px;
   }
