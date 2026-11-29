@@ -151,6 +151,10 @@
   position: relative;
   z-index: 2;
 }
+/* An open receipt sits above the row's other numbers, which come later and would otherwise paint over it. */
+.pix-row .fact:is([data-open], :focus-within, :hover) {
+  z-index: 3;
+}
 .pix-receipts .fact-v {
   color: var(--text);
   font-weight: 600;
@@ -270,52 +274,57 @@
   font-size: 12.5px;
 }
 
-/* ---------- beside the list ---------- */
-@container pix (min-width: 620px) {
-  .pix {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 0.72fr);
-    column-gap: 28px;
-    align-items: start;
+/* ---------- beside the list ----------
+   Only where the main input can hover: the preview follows the pointer, so
+   on a touch screen, however wide, the list stays one column and the rows
+   keep their own covers (a tap on a row opens the project). */
+@media (hover: hover) and (pointer: fine) {
+  @container pix (min-width: 620px) {
+    .pix {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 0.72fr);
+      column-gap: 28px;
+      align-items: start;
+    }
+    .pix-stage {
+      display: block;
+      position: sticky;
+      top: calc(var(--bar) + 24px);
+    }
+    .pix-row-cover {
+      display: none;
+    }
+    .pix-list > li:first-child > .pix-row:has(> .pix-row-cover) {
+      padding-top: 14px;
+    }
+    /* The row the preview is showing keeps its fill, with a short mark on the edge in its hue's ink (3:1 or more on the fill in both themes). */
+    .pix-list > li[data-active] > .pix-row::before {
+      opacity: 1;
+    }
+    .pix-list > li > .pix-row::after {
+      content: "";
+      position: absolute;
+      left: -12px;
+      top: 16px;
+      width: 3px;
+      height: 18px;
+      border-radius: 1.5px;
+      background: var(--k3, var(--text-2));
+      opacity: 0;
+      transform: scaleY(0.4);
+      transition:
+        opacity 120ms ease-out,
+        transform var(--t-move) var(--spring);
+    }
+    .pix-list > li[data-active] > .pix-row::after {
+      opacity: 1;
+      transform: none;
+    }
   }
-  .pix-stage {
-    display: block;
-    position: sticky;
-    top: calc(var(--bar) + 24px);
-  }
-  .pix-row-cover {
-    display: none;
-  }
-  .pix-list > li:first-child > .pix-row:has(> .pix-row-cover) {
-    padding-top: 14px;
-  }
-  /* The row the preview is showing keeps its fill, with a short mark in its hue on the edge. */
-  .pix-list > li[data-active] > .pix-row::before {
-    opacity: 1;
-  }
-  .pix-list > li > .pix-row::after {
-    content: "";
-    position: absolute;
-    left: -12px;
-    top: 16px;
-    width: 2px;
-    height: 18px;
-    border-radius: 1px;
-    background: var(--k2, var(--line-strong));
-    opacity: 0;
-    transform: scaleY(0.4);
-    transition:
-      opacity 120ms ease-out,
-      transform var(--t-move) var(--spring);
-  }
-  .pix-list > li[data-active] > .pix-row::after {
-    opacity: 1;
-    transform: none;
-  }
-}
-@container pix (min-width: 860px) {
-  .pix {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
-    column-gap: 44px;
+  @container pix (min-width: 860px) {
+    .pix {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+      column-gap: 44px;
+    }
   }
 }
 

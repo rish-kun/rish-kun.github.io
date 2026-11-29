@@ -41,6 +41,8 @@ const toc: TocItem[] = [
 
 /** Where the numbers in the campus story come from. The same sources as the project pages and the experience below. */
 const SRC_FESTS = "Resume · Production Backend for BITS Festivals";
+/** The resume prints the fest revenue in dollars; the site gives it in rupees, so its receipt says so. */
+const SRC_FEST_REVENUE = "Resume · Production Backend for BITS Festivals (stated there as $240K+)";
 const SRC_HOSTEL = "Resume · Hostel Allocation Portal";
 const SRC_COSTAA = "Resume · Positions of Responsibility";
 
@@ -104,7 +106,9 @@ export default function About() {
               persistence, reproducible benchmarks, and hard-negative eval sets over unmeasured claims.
             </p>
             <p className="ab-see">
-              <TextLink href="/projects/semantic-cache/#how-it-works">All four are in semantic-cache →</TextLink>
+              <TextLink href="/projects/semantic-cache/#how-it-works">
+                semantic-cache: memory cap, checksummed snapshots, benchmarks, hard-negative eval →
+              </TextLink>
             </p>
           </li>
           <li>
@@ -138,7 +142,7 @@ export default function About() {
           <p>
             I moved to Pilani in 2024 for my B.E. From April 2025 to May 2026 I built and ran the production backend
             for BITS Pilani’s fests, Oasis and Apogee, through the Department of Visual Media: a Django registration
-            and payment system that handled <Fact source={SRC_FESTS}>₹2 Cr+</Fact> in fest revenue and{" "}
+            and payment system that handled <Fact source={SRC_FEST_REVENUE}>₹2 Cr+</Fact> in fest revenue and{" "}
             <Fact source={SRC_FESTS}>6,000+</Fact> participants, TOTP QR entry across{" "}
             <Fact source={SRC_FESTS}>100+</Fact> events, and a Firestore food-ordering backend that processed{" "}
             <Fact source={SRC_FESTS}>50,000+</Fact> orders.
@@ -167,12 +171,6 @@ export default function About() {
             students, and I’m building the Student Welfare Division portal redesign with a React frontend and Go API,
             alongside a student services ERP and a complaints workflow.
           </p>
-          <p>
-            Outside campus, I build developer tools and agents I can measure:{" "}
-            <TextLink href="/projects/claude-tracker/">claude-tracker</TextLink>, a usage tracker for teams sharing
-            Claude subscriptions; <TextLink href="/projects/semantic-cache/">semantic-cache</TextLink>, a C++20 cache
-            in front of an LLM API; and a <TextLink href="/projects/agent-harness/">self-evolving agent harness</TextLink>.
-          </p>
         </Prose>
       </section>
 
@@ -180,7 +178,7 @@ export default function About() {
       <section aria-labelledby="journey">
         <SectionHeader id="journey" title="Journey" />
         <Log label="Journey">
-          <LogRow when={classX.years}>
+          <LogRow when={classX.years} id="education">
             <p>
               <b>{classX.detail}</b> at {classX.school}, {classX.place.split(",")[0]}.
             </p>
@@ -190,7 +188,7 @@ export default function About() {
               <b>{classXII.detail}</b> at {classXII.school}, {classXII.place.split(",")[0]}.
             </p>
           </LogRow>
-          <LogRow when="2024" id="education">
+          <LogRow when="2024">
             <p>
               <b>{college.detail} at BITS Pilani</b> ({college.years}). I grew up in Tokyo and moved to Pilani for it.
             </p>
@@ -212,8 +210,11 @@ export default function About() {
           </LogRow>
           <LogRow when="Now" live>
             <p>
-              <b>Leading APOGEE&nbsp;’27</b> and building claude-tracker, semantic-cache, and a self-evolving agent
-              harness. <TextLink href="/now/#log">The dated log continues on Now →</TextLink>
+              <b>Leading APOGEE&nbsp;’27</b> and building{" "}
+              <TextLink href="/projects/claude-tracker/">claude-tracker</TextLink>,{" "}
+              <TextLink href="/projects/semantic-cache/">semantic-cache</TextLink>, and a{" "}
+              <TextLink href="/projects/agent-harness/">self-evolving agent harness</TextLink>.{" "}
+              <TextLink href="/now/#log">The dated log continues on Now →</TextLink>
             </p>
           </LogRow>
         </Log>

@@ -154,7 +154,11 @@ export const projects: Project[] = [
       "Operated as Dockerized services behind NGINX with Cloudflare DDoS protection, rate limiting, IP-restricted SSH-tunnelled admin access, and Prometheus, Loki, Grafana, and Sentry observability.",
     ],
     metrics: [
-      { value: "₹2 Cr+", label: "in fest revenue handled", source: "Resume · Production Backend for BITS Festivals" },
+      {
+        value: "₹2 Cr+",
+        label: "in fest revenue handled",
+        source: "Resume · Production Backend for BITS Festivals (stated there as $240K+)",
+      },
       { value: "6,000+", label: "participants registered", source: "Resume · Production Backend for BITS Festivals" },
       {
         value: "50,000+",

@@ -51,7 +51,8 @@ export const outside: string[] = ["Running", "Gym", "Cooking", "Travel planning"
 /**
  * The colophon on /about/: what the site is made of. Each line states something that can be checked
  * in this repository (the fonts in app/layout.tsx, the lights in components/ui/Page.tsx, the drawings
- * in components/kit/, the source rule in CONTENT.md). Keep it that way.
+ * in components/kit/ and when they play in kit-motion.css, the receipts in components/ui/Fact.tsx
+ * and lib/sources.ts). Keep it that way.
  */
 export const colophon: { label: string; text: string; link?: { label: string; href: string } }[] = [
   { label: "Type", text: "Instrument Sans for text. Geist Mono for numbers, dates, and code." },
@@ -61,11 +62,11 @@ export const colophon: { label: string; text: string; link?: { label: string; hr
   },
   {
     label: "Drawings",
-    text: "The project covers and diagrams are drawn in code as SVG. A cover plays once when you point at it, and rests if you ask for reduced motion.",
+    text: "The project covers and diagrams are drawn in code as SVG. A cover plays a short animation once when the preview beside the project index shows it or a project’s page opens, and stays still if you ask for reduced motion.",
   },
   {
     label: "Numbers",
-    text: "A number goes on the site only with a source: a repository README, the resume, or the commit timeline. Select one to see where it comes from.",
+    text: "An underlined figure opens a receipt saying where it comes from: the resume, the commit timeline, or a README, doc, or source file in a public repository.",
   },
   {
     label: "Index",

@@ -12,7 +12,7 @@ export const metadata = pageMetadata({
   image: "/projects/og.png",
 });
 
-/** Built for BITS Pilani and run on campus. Every other project that is not a flagship is listed under "Also built". */
+/** Built for BITS Pilani and run on campus. Every other project that is not a flagship is listed under "More work". */
 const CAMPUS = new Set(["bits-fest-backend", "university-admin-systems"]);
 
 export default function Projects() {
@@ -33,13 +33,12 @@ export default function Projects() {
             {
               id: "start-here",
               title: "Flagships",
-              note: "The two I point people at first.",
               projects: flagships,
               receipts: 3,
               covers: true,
             },
             { id: "campus", title: "Campus systems", note: "Built for BITS Pilani.", projects: campus },
-            { id: "more", title: "Also built", projects: also },
+            { id: "more", title: "More work", projects: also },
           ]}
         />
       </section>

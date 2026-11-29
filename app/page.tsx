@@ -25,9 +25,9 @@ export default function Home() {
 
         <h1 className="h1 h1-home">{site.positioning}</h1>
 
-        {/* How I decide a system can be trusted, with the time I held my own work to it; then what I am doing now. */}
+        {/* The kind of system I prefer, with the time I held my own work to it; then what I am doing now. */}
         <p className="lede">
-          <strong>I trust systems I can verify from code and tests.</strong> When no model in{" "}
+          <strong>I prefer systems I can verify from code and tests.</strong> When no model in{" "}
           <TextLink href="/research/evaluating-semantic-caching/#results">
             my <Unbroken>semantic-cache</Unbroken> eval
           </TextLink>{" "}

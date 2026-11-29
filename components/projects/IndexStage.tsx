@@ -23,8 +23,9 @@ export interface IndexGroup {
  * The state behind <ProjectIndex>: which row the preview follows. A row
  * takes it when the pointer enters it or keyboard focus lands in it, and
  * keeps it until another row does, so the preview never falls back while
- * the pointer crosses the gap to it. Touch does not move it: without a
- * pointer the list is one column and the preview is not shown.
+ * the pointer crosses the gap to it. Touch does not move it: where the
+ * main input cannot hover (phones, tablets, however wide) the list is one
+ * column, the rows keep their covers, and the preview is not shown.
  *
  * Every pane is in the document and stacked in one cell, so the stage is as
  * tall as the tallest and switching never moves the page.

@@ -3198,6 +3198,20 @@ h3:hover .anc,
   }
 }
 
+/*
+ * On a wide touch screen (a tablet) there is no preview beside the list, and the lead row's band
+ * would push the second flagship's line under the fold at 1024 by 768. Home's band is for phones;
+ * wider than that the rows are text, as they are beside the preview.
+ */
+@container pix (min-width: 620px) {
+  .work-idx .pix-row-cover {
+    display: none;
+  }
+  .work-idx .pix-list > li:first-child > .pix-row:has(> .pix-row-cover) {
+    padding-top: 14px;
+  }
+}
+
 /* A row can lead with its page icon: the icon takes a narrow first column and the row's lines sit beside it. */
 .row-icon {
   display: grid;
