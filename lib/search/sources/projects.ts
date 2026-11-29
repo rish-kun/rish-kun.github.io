@@ -1,5 +1,5 @@
 import { projects, projectHref } from "@/content/projects";
-import { SECTION, allNumbers, getExtra, numberId } from "@/components/projects/extras";
+import { SECTION, allNumbers, getExtra, lacks, numberId } from "@/components/projects/extras";
 import type { SearchItem } from "../types";
 
 /**
@@ -22,21 +22,31 @@ export function projectItems(): SearchItem[] {
       subtitle: p.short,
       hint,
       href,
-      keywords: [p.command, p.summary, extra?.headline, extra?.flow?.join(" "), p.stack.join(" "), p.areas.join(" ")]
+      keywords: [
+        p.command,
+        p.summary,
+        extra?.headline,
+        extra?.flow?.join(" "),
+        // Only a real stack is worth matching on.
+        lacks(p.slug, "stack") ? "" : p.stack.join(" "),
+        p.areas.join(" "),
+      ]
         .filter(Boolean)
         .join(" "),
       suggested: p.flagship,
     });
 
-    items.push({
-      id: `project-${p.slug}-how`,
-      group: "Projects",
-      title: `How ${p.name} works`,
-      subtitle: extra?.flow?.join(" → ") ?? p.areas.join(", "),
-      hint,
-      href: `${href}#${SECTION.how.id}`,
-      keywords: `${p.command ?? ""} architecture design diagram ${(extra?.stack ?? []).map((s) => `${s.layer} ${s.tools}`).join(" ")}`,
-    });
+    // A page without a "How it works" has no anchor to land on.
+    if (!lacks(p.slug, "how"))
+      items.push({
+        id: `project-${p.slug}-how`,
+        group: "Projects",
+        title: `How ${p.name} works`,
+        subtitle: extra?.flow?.join(" → ") ?? p.areas.join(", "),
+        hint,
+        href: `${href}#${SECTION.how.id}`,
+        keywords: `${p.command ?? ""} architecture design diagram ${(extra?.stack ?? []).map((s) => `${s.layer} ${s.tools}`).join(" ")}`,
+      });
 
     allNumbers(p).forEach((m, i) => {
       items.push({

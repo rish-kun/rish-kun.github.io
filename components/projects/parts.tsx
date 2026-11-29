@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Table, TextLink } from "@/components/ui";
 import type { DecisionRecord } from "./extras";
 
-/** Numbered steps on hairlines. Numbers line up with the ones in a diagram. */
+/** Numbered steps on hairlines. Numbers line up with the ones in a diagram, on the same tile in the page's hue. */
 export function Steps({ children, label }: { children: ReactNode; label: string }) {
   return (
     <ol className="pj-steps" aria-label={label}>
@@ -32,29 +32,6 @@ export function Figure({ children, caption, label }: { children: ReactNode; capt
   );
 }
 
-/** A box in a diagram. `n` ties it to a numbered step below. */
-export function Node({ n, title, children }: { n?: number; title: ReactNode; children?: ReactNode }) {
-  return (
-    <div className="pj-node" data-plain={n ? undefined : ""}>
-      {n && (
-        <span className="pj-n">
-          <span className="sr-only">Step </span>
-          {n}
-        </span>
-      )}
-      <div>
-        <b>{title}</b>
-        {children && <span className="d">{children}</span>}
-      </div>
-    </div>
-  );
-}
-
-/** The connector between two stacked nodes, with a verb beside it. */
-export function Join({ children }: { children: ReactNode }) {
-  return <div className="pj-join">{children}</div>;
-}
-
 export function Code({ children }: { children: string }) {
   return (
     <pre className="pj-code" tabIndex={0}>
@@ -63,10 +40,10 @@ export function Code({ children }: { children: string }) {
   );
 }
 
-/** A two-column table: the part, and what it does. Stacks on phones. */
+/** A two-column table in a panel: the part, and what it does. Stacks on phones. */
 export function Parts({ label, rows }: { label: string; rows: { part: string; does: ReactNode }[] }) {
   return (
-    <div className="pj-parts">
+    <div className="pj-panel pj-parts">
       <Table stack label={label}>
         <thead className="sr-only">
           <tr>
@@ -95,7 +72,7 @@ export function Decision({ record }: { record: DecisionRecord }) {
     ["Evidence", record.evidence],
   ];
   return (
-    <section className="pj-dec" aria-labelledby="decision">
+    <section className="pj-panel pj-dec" aria-labelledby="decision">
       <h2 id="decision">Decision record</h2>
       <dl>
         {lines.map(([label, text]) => (
