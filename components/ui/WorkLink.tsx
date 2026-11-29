@@ -19,10 +19,20 @@ interface Props {
  */
 export function WorkLink({ slug, research, children }: Props) {
   const look = research ? lookOfResearch(slug) : lookOfProject(slug);
+  // The glyph never ends a line on its own: it stays with the first word, and a long name wraps after that.
+  const [first, rest] = typeof children === "string" ? splitFirstWord(children) : [children, null];
   return (
     <SmartLink href={research ? researchHref(slug) : projectHref(slug)} className={`lnk wlink ${hueClass(look.hue)}`}>
-      <Icon name={look.icon} size={14} />
-      {children}
+      <span className="wlink-h">
+        <Icon name={look.icon} size={14} />
+        {first}
+      </span>
+      {rest}
     </SmartLink>
   );
+}
+
+function splitFirstWord(text: string): [string, string | null] {
+  const at = text.indexOf(" ");
+  return at < 0 ? [text, null] : [text.slice(0, at), text.slice(at)];
 }

@@ -4,7 +4,7 @@ import { formatEntryDate, research, researchHref, statusLabel, typeLabel } from 
 import { site, mailto } from "@/content/site";
 import { Icon, PageIcon, ProjectCardGrid, lookOfProject, lookOfResearch } from "@/components/kit";
 import { hueClass } from "@/lib/kit/looks";
-import { ButtonLink, ContactPanel, Page, SectionHeader, SmartLink, Table, TextLink, WorkLink } from "@/components/ui";
+import { ButtonLink, Page, SectionHeader, SmartLink, Table, TextLink, WorkLink } from "@/components/ui";
 
 export default function Home() {
   const latest = research.slice(0, 3);
@@ -54,7 +54,8 @@ export default function Home() {
           title="Selected work"
           more={{ label: `All ${projects.length} projects`, href: "/projects/" }}
         />
-        <div className="cards">
+        {/* On a phone the two flagships sit side by side, so both are on the first screen. */}
+        <div className="cards cards-pair">
           <ProjectCardGrid projects={featuredProjects} label="Selected work" />
         </div>
       </section>
@@ -116,11 +117,6 @@ export default function Home() {
             ))}
           </tbody>
         </Table>
-      </section>
-
-      <section aria-labelledby="contact">
-        <SectionHeader id="contact" title="Contact" />
-        <ContactPanel />
       </section>
     </Page>
   );

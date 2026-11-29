@@ -1033,7 +1033,7 @@ kbd,
   text-decoration-color: var(--accent);
 }
 /* A link to a project or an entry, with its own glyph in its own hue (WorkLink). */
-.wlink {
+.wlink-h {
   white-space: nowrap;
 }
 .wlink .kit-i {
@@ -1813,7 +1813,7 @@ h3:hover .anc,
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin: 0 0 0 auto;
+  margin: 0 0 0 8px;
   font-size: 13.5px;
   line-height: 20px;
   color: var(--text-2);
@@ -1839,6 +1839,51 @@ h3:hover .anc,
   }
   .cards .kit-cards > li:last-child:nth-child(odd) .kit-card {
     --kit-cover-ratio: 5 / 1;
+  }
+}
+
+/*
+ * Home on a phone: the first two cards (the flagships) sit side by side as
+ * small tiles, cover, name and one line each, so both are on the first
+ * screen. Their numbers are one tap away; the third card keeps the full row.
+ */
+@container (max-width: 543px) {
+  .cards-pair .kit-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .cards-pair .kit-cards > li:nth-child(n + 3) {
+    grid-column: 1 / -1;
+  }
+  .cards-pair .kit-cards > li:nth-child(-n + 2) .kit-card {
+    --kit-cover-ratio: 9 / 4;
+    --kit-cover-inset: 12px 12px;
+  }
+  .cards-pair .kit-cards > li:nth-child(-n + 2) .kit-card-body {
+    padding: 11px 12px 13px;
+  }
+  .cards-pair .kit-cards > li:nth-child(-n + 2) .kit-card-title {
+    gap: 8px;
+    font-size: 14.5px;
+    line-height: 20px;
+  }
+  .cards-pair .kit-cards > li:nth-child(-n + 2) .kit-card-summary {
+    margin-top: 6px;
+    font-size: 13px;
+    line-height: 19px;
+  }
+  .cards-pair .kit-cards > li:nth-child(-n + 2) :is(.kit-card-alias, .kit-card-receipts, .kit-card-chips) {
+    display: none;
+  }
+}
+/* 360px phones: a little less padding, so "semantic-cache" stays on one line. */
+@container (max-width: 340px) {
+  .cards-pair .kit-cards > li:nth-child(-n + 2) .kit-card-body {
+    padding: 10px 10px 12px;
+  }
+  .cards-pair .kit-cards > li:nth-child(-n + 2) .kit-card-title {
+    gap: 7px;
+    font-size: 14px;
   }
 }
 
@@ -2284,11 +2329,16 @@ h3:hover .anc,
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* The label on the right gives way before the result's own words do. */
 .kp-i .hint {
   flex: none;
+  max-width: 38%;
   margin-left: auto;
-  font: 400 11.5px/1 var(--mono);
+  overflow: hidden;
+  font: 400 11.5px/16px var(--mono);
   color: var(--text-3);
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .kp-ic {
   flex: none;
@@ -2443,15 +2493,41 @@ h3:hover .anc,
     line-height: 1.13;
     letter-spacing: -0.028em;
   }
+  /* Home's header is kept short on a phone, so the first two cards are on the first screen. */
+  .page:has(> .page-body > .hero) {
+    padding-top: 22px;
+  }
   .hello {
-    margin-bottom: 18px;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .hello img {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+  }
+  .hello b {
+    font-size: 15px;
+    line-height: 20px;
+  }
+  .hero .lede {
+    margin-top: 16px;
   }
   .cta {
-    margin-top: 20px;
+    margin-top: 18px;
+  }
+  /* The text links and the availability line share the row under the buttons. */
+  .hero .cta .txt {
+    margin-right: auto;
   }
   .avail {
-    flex-basis: 100%;
     margin-left: 0;
+  }
+  .page-body > .hero + section {
+    margin-top: 28px;
+  }
+  .hero + section .cards {
+    margin-top: 14px;
   }
   .entry {
     grid-template-columns: 32px minmax(0, 1fr);
