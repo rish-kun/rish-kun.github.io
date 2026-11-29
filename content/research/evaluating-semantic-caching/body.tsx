@@ -522,7 +522,7 @@ $ ./build-release/bench_vector_scan     # a full nearest-neighbour scan
 `}</Code>
       <p>
         Raw calibration, held-out, split and fixture metadata are under{" "}
-        <TextLink href={EVIDENCE}>reports/resume-evidence/</TextLink>, next to Google Benchmark’s unmodified output for
+        <TextLink href={EVIDENCE}>the repository’s evidence folder</TextLink>, next to Google Benchmark’s unmodified output for
         the scan.
       </p>
 
