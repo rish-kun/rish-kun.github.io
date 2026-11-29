@@ -24,6 +24,8 @@ import { useEffect } from "react";
  * moving across the grid never snaps a drawing back to rest halfway.
  */
 const ONE_SHOT_MS = 1200;
+/** How far below the paper the torch can still reach it (its radius, --torch-r, with a little margin). */
+const REACH = 320;
 export function Pointer() {
   useEffect(() => {
     const fine = window.matchMedia("(hover: hover) and (pointer: fine)");
@@ -32,15 +34,34 @@ export function Pointer() {
     let x = 0;
     let y = 0;
     let over: Element | null = null;
+    // The paper's bounds, kept current outside the pointer handler (scroll, resize, navigation),
+    // so a move far from the paper schedules nothing.
+    let paper: HTMLElement | null = null;
+    let sheet: DOMRect | null = null;
+    let lit = false;
+    let measuring = 0;
+    const measure = () => {
+      measuring = 0;
+      if (!paper?.isConnected) paper = document.querySelector<HTMLElement>(".mesh");
+      sheet = paper ? paper.getBoundingClientRect() : null;
+    };
+    const remeasure = () => {
+      if (!measuring) measuring = requestAnimationFrame(measure);
+    };
+    const reaches = () => !!sheet && sheet.bottom > 0 && y < sheet.bottom + REACH;
 
     const paint = () => {
       frame = 0;
-      const paper = document.querySelector<HTMLElement>(".mesh");
-      const sheet = paper?.getBoundingClientRect();
-      if (paper && sheet && sheet.bottom > 0) {
+      if (!paper?.isConnected) measure();
+      if (paper && sheet && reaches()) {
         paper.style.setProperty("--mx", `${Math.round(x - sheet.left)}px`);
         paper.style.setProperty("--my", `${Math.round(y - sheet.top)}px`);
         paper.dataset.lit = "";
+        lit = true;
+      } else if (lit && paper) {
+        // Out of reach: let the torch fade once, then stop writing.
+        delete paper.dataset.lit;
+        lit = false;
       }
       if (!over?.isConnected) return;
       const group = over.closest("[data-spot-group]");
@@ -59,7 +80,9 @@ export function Pointer() {
       over = !el ? null : el.matches("[data-spot]") ? el : el.querySelector("[data-spot]");
       x = e.clientX;
       y = e.clientY;
-      if (!frame) frame = requestAnimationFrame(paint);
+      if (!paper?.isConnected) measure();
+      // Only when a light can show: a hovered card or the sidebar, the paper within the torch's reach, or a torch to put out.
+      if (!frame && (over || reaches() || lit)) frame = requestAnimationFrame(paint);
     };
 
     const playing = new Set<number>();
@@ -79,6 +102,13 @@ export function Pointer() {
       document.removeEventListener("pointermove", onMove);
       document.removeEventListener("pointerover", play);
       document.removeEventListener("focusin", play);
+      window.removeEventListener("scroll", remeasure);
+      window.removeEventListener("resize", remeasure);
+      if (fine.matches && !calm.matches) {
+        window.addEventListener("scroll", remeasure, { passive: true });
+        window.addEventListener("resize", remeasure, { passive: true });
+        measure();
+      }
       if (fine.matches && !calm.matches) document.addEventListener("pointermove", onMove, { passive: true });
       if (!calm.matches) {
         document.addEventListener("pointerover", play, { passive: true });
@@ -93,9 +123,12 @@ export function Pointer() {
       document.removeEventListener("pointerover", play);
       document.removeEventListener("focusin", play);
       for (const t of playing) window.clearTimeout(t);
+      window.removeEventListener("scroll", remeasure);
+      window.removeEventListener("resize", remeasure);
       fine.removeEventListener("change", sync);
       calm.removeEventListener("change", sync);
       if (frame) cancelAnimationFrame(frame);
+      if (measuring) cancelAnimationFrame(measuring);
     };
   }, []);
 

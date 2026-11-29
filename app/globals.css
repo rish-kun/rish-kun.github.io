@@ -62,6 +62,8 @@
   --grid-y: 51px;
   --grid-a: 38%;
   --grid-rest: 7%;
+  /* Major lines only, in the empty band under the bar, so the paper reads before the pointer moves (review). */
+  --grid-lift: 8%;
   --grid-minor: 0.5;
   --torch: #3b352f;
   --torch-r: 300px;
@@ -172,6 +174,7 @@
     --spot-a: 10%;
     --grid-a: 30%;
     --grid-rest: 7.5%;
+    --grid-lift: 7%;
     --torch: #ffe6c4;
     --cell-a: 10%;
     color-scheme: dark;
@@ -203,6 +206,7 @@
   --spot-a: 10%;
   --grid-a: 30%;
   --grid-rest: 7.5%;
+  --grid-lift: 7%;
   --torch: #ffe6c4;
   --cell-a: 10%;
   color-scheme: dark;
@@ -2950,6 +2954,25 @@ h3:hover .anc,
   mask-repeat: no-repeat, repeat, repeat, repeat, repeat;
   -webkit-mask-composite: source-in, source-over, source-over, source-over, source-over;
   mask-composite: intersect, add, add, add, add;
+}
+/* At rest the major lines carry the sheet in the empty band under the bar: no wash, no cells, and gone before the first line of text. */
+.mesh::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: color-mix(in srgb, var(--text) var(--grid-lift), transparent);
+  --band: linear-gradient(transparent 44px, #000 51px, #000 74px, transparent 98px);
+  -webkit-mask-image: var(--band), linear-gradient(90deg, #000 1px, transparent 0), linear-gradient(#000 1px, transparent 0);
+  mask-image: var(--band), linear-gradient(90deg, #000 1px, transparent 0), linear-gradient(#000 1px, transparent 0);
+  -webkit-mask-size: 100% 100%, var(--gm) var(--gm), var(--gm) var(--gm);
+  mask-size: 100% 100%, var(--gm) var(--gm), var(--gm) var(--gm);
+  -webkit-mask-position: 0 0, var(--gp), var(--gp);
+  mask-position: 0 0, var(--gp), var(--gp);
+  -webkit-mask-repeat: no-repeat, repeat, repeat;
+  mask-repeat: no-repeat, repeat, repeat;
+  -webkit-mask-composite: source-in, source-over, source-over;
+  mask-composite: intersect, add, add;
+  pointer-events: none;
 }
 .mesh-grid {
   -webkit-mask-image: var(--grid-fade), var(--cells-1), var(--cells-2), var(--cells-3), var(--lines);
