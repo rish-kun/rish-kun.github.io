@@ -2808,6 +2808,15 @@ h3:hover .anc,
     display: none;
   }
 }
+/* A shorter window comes with this width (1024 by 768): the cards of a wide page start a little sooner, so Home shows both flagships' lines on the first screen. */
+@media (min-width: 881px) and (max-width: 1180px) {
+  .page-wide {
+    padding-top: 40px;
+  }
+  .page-wide .page-body > section:first-of-type {
+    margin-top: 40px;
+  }
+}
 @media (max-width: 880px) {
   .shell {
     display: block;
