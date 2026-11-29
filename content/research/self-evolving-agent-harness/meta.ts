@@ -19,7 +19,6 @@ const entry: ResearchEntry = {
     { id: "core", title: "A core that names no domain" },
     { id: "trust", title: "Three trust boundaries" },
     { id: "backends", title: "Backends and the offline demo" },
-    { id: "not-claimed", title: "What these notes don’t claim" },
   ],
 };
 

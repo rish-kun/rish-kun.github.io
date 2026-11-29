@@ -1,6 +1,6 @@
 import type { ResearchStatus, ResearchType } from "./schema";
 
-/** What each label means, shown under the index ("How to read an entry"). */
+/** What each label means. Not rendered since the round-10 copy pass; kept for the content API. */
 export const typeMeaning: Record<ResearchType, string> = {
   study: "A question, a method, and measured results.",
   experiment: "One run or comparison, written up with its setup.",

@@ -306,8 +306,8 @@ zero held-out false hits and at least{" "}
         </Panel>
       </Figure>
       <Note title="What I don’t claim">
-        Because of this result, my resume and this site don’t quote a semantic hit rate, tokens saved, or spend
-        reduction for semantic-cache.
+        Because of this result, I don’t quote a semantic hit rate, tokens saved, or spend reduction for
+        semantic-cache.
       </Note>
 
       <S id="sweep" />
@@ -494,10 +494,6 @@ zero held-out false hits and at least{" "}
           The benchmarks come from one machine and measure the NEON kernel. The AVX2 kernel is implemented but not
           measured here.
           <Cite n={3} />
-        </li>
-        <li>
-          The README calls these the current held-out results. The study is in progress, and the numbers here follow the
-          repository.
         </li>
       </ul>
 

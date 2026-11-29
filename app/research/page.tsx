@@ -1,23 +1,13 @@
 import { getProject, projectHref } from "@/content/projects";
-import {
-  formatEntryDate,
-  research,
-  researchHref,
-  statusLabel,
-  typeLabel,
-  type ResearchStatus,
-  type ResearchType,
-} from "@/content/research";
-import { statusMeaning, typeMeaning } from "@/content/research/labels";
+import { formatEntryDate, research, researchHref, statusLabel, typeLabel } from "@/content/research";
 import { pageMetadata } from "@/lib/metadata";
-import { Kind, Page, PageHeader, SectionHeader, StatusBadge } from "@/components/ui";
+import { Page, PageHeader, SectionHeader } from "@/components/ui";
 import { ResearchIndex, type IndexEntry } from "@/components/research/ResearchIndex";
-import { statusTone } from "@/components/research/status";
 
 export const metadata = pageMetadata({
   title: "Research",
   description:
-    "Studies and working notes on the systems I’m building: how I evaluate them, the numbers, and where each number comes from.",
+    "Studies and working notes on the systems I’m building: how I evaluate them, and the numbers.",
   path: "/research/",
 });
 
@@ -67,7 +57,6 @@ export default function Research() {
       <PageHeader
         eyebrow="Research"
         title="Studies and working notes on the systems I’m building."
-        lede="I write up how I evaluate what I build: the method, the numbers, where each number comes from, and how finished the work is."
       />
 
       <section aria-labelledby="entries">
@@ -79,37 +68,6 @@ export default function Research() {
         )}
       </section>
 
-      <details className="rs-key">
-        <summary>What the type and status labels mean</summary>
-        <p>
-          Every entry carries a type and a status. A result that says no is published like any other. Numbers with a
-          dotted underline open their source, and every entry ends with its notes and sources.
-        </p>
-        <div className="rs-legend">
-          <h3>Type</h3>
-          <dl>
-            {(Object.keys(typeLabel) as ResearchType[]).map((t) => (
-              <div key={t}>
-                <dt>
-                  <Kind>{typeLabel[t]}</Kind>
-                </dt>
-                <dd>{typeMeaning[t]}</dd>
-              </div>
-            ))}
-          </dl>
-          <h3>Status</h3>
-          <dl>
-            {(Object.keys(statusLabel) as ResearchStatus[]).map((s) => (
-              <div key={s}>
-                <dt>
-                  <StatusBadge tone={statusTone[s]}>{statusLabel[s]}</StatusBadge>
-                </dt>
-                <dd>{statusMeaning[s]}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </details>
     </Page>
   );
 }

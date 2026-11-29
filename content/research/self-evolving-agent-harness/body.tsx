@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Note, StatusBadge, Table, TextLink } from "@/components/ui";
+import { StatusBadge, Table, TextLink } from "@/components/ui";
 import { Article, Box, Cite, Figure, Flow, NoteRef, Notes, Panel, Sources, sectionHeadings, type Source } from "@/components/research";
 import { projectHref } from "@/content/projects";
 import type { EntryProperty } from "../bodies";
@@ -27,7 +27,7 @@ const N = ({ n }: { n: number }) => <NoteRef n={n}>{notes[n - 1]}</NoteRef>;
 const sources: Source[] = [
   {
     title: "The harness README (private repository)",
-    detail: "The only source for these notes. It is not public, so there is no link.",
+    detail: "The only source for these notes.",
   },
 ];
 
@@ -36,11 +36,6 @@ const S = sectionHeadings(meta);
 export default function Body() {
   return (
     <Article>
-      <Note title="Read this first">
-        These are design notes. The repository is private and I’m not publishing numbers yet, so nothing here says the
-        harness makes an agent better. It describes how the harness decides.
-      </Note>
-
       <S id="building" />
       <p>
         I’m building a harness in Python that changes an agent a little at a time and measures each change before
@@ -109,7 +104,7 @@ export default function Body() {
         differ from each other with no change at all.
       </p>
       <p>
-        The reason is simple. An agent’s score moves from run to run on its own. If the gate accepted any change that
+        An agent’s score moves from run to run on its own. If the gate accepted any change that
         scored higher once, the search would collect lucky runs. Pairing removes the difference between tasks and seeds
         from the comparison, and the noise measurement sets how large a difference has to be before it counts.
       </p>
@@ -211,18 +206,6 @@ export default function Body() {
       <p>
         The harness talks to any OpenAI-compatible server, which includes local models served by Ollama or vLLM, or to
         Claude. An offline demo runs the whole loop on mock models.
-      </p>
-
-      <S id="not-claimed" />
-      <ul>
-        <li>No results. I’m not saying the harness has made any agent better, on any task.</li>
-        <li>No numbers. Nothing about scores, costs, run times or how many changes the gate keeps.</li>
-        <li>No link. The repository is private.</li>
-      </ul>
-      <p>
-        When there are results I’m willing to stand behind, they belong in a study with its method and its data, the
-        way the{" "}
-        <TextLink href="/research/evaluating-semantic-caching/">semantic caching eval</TextLink> is written up.
       </p>
 
       <Notes items={notes} />
