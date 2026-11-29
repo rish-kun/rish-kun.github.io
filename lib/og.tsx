@@ -9,7 +9,8 @@ import type { Hue, Look } from "@/lib/kit/looks";
  * Open Graph images, drawn at build time in the site's own look: white
  * paper, the drafting grid, ink type, and the page's icon on its tile.
  * A project's or a research entry's hue appears only on that tile.
- * Used by app/og.png, app/projects/og.png and app/projects/[slug]/og.png.
+ * Used by app/og.png, app/projects/og.png, app/projects/[slug]/og.png and
+ * app/research/[slug]/og.png.
  *
  * The colours are the light theme's tokens from app/globals.css and the
  * light palettes from components/kit/kit.css, written out because an

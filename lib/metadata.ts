@@ -6,7 +6,8 @@ import { site } from "@/content/site";
  *
  * Share images are drawn at build time by lib/og.tsx. /og.png
  * (app/og.png/route.tsx) is the default for every page; a page can pass
- * its own with `image` (see app/projects/[slug]/og.png/route.tsx). They
+ * its own with `image` (projects and research entries do; see
+ * app/projects/[slug]/og.png/route.tsx). They
  * are real .png paths because a static host picks the content type from
  * the file extension. Icons are app/icon.jpg and app/apple-icon.jpg.
  */
