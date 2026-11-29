@@ -30,7 +30,7 @@ export interface Project {
   summary: string;
   /** One short line for tables, the sidebar and search. */
   short: string;
-  /** What it does for the people using it, in plain words. Shown on Home and at the top of the projects index. */
+  /** What it does for the people using it, in plain words. A listing shows it when the project has no tension line (components/projects/extras.ts). */
   benefit?: string;
   /** Index into `metrics` of the one number shown beside the benefit. Defaults to the first. */
   proof?: number;
@@ -42,6 +42,12 @@ export interface Project {
   pinned?: boolean;
   /** Shown in "Selected work" on Home. */
   featured?: boolean;
+  /**
+   * The one featured project Home tells as a story: its cover, its tension
+   * line and its decision record. Set it on one project that is `featured`
+   * and has a decision record (components/projects/extras.ts).
+   */
+  lead?: boolean;
   /** How it works, one paragraph per item. */
   details: string[];
   metrics: Metric[];
@@ -109,6 +115,7 @@ export const projects: Project[] = [
     flagship: true,
     pinned: true,
     featured: true,
+    lead: true,
     details: [
       "Checks normalized exact matches first, then runs a nearest-neighbour scan over prompt embeddings stored in FlatVectorStore, a single contiguous row-major std::vector<float> rather than per-entry heap allocations, using NEON and AVX2 dot-product kernels. On Apple Silicon (Release, NEON), scanning 100,000 768-d vectors takes ~10.9 ms (2.99× over scalar) at 26.1 GiB/s. In a separate layout comparison, the contiguous block holds 26.3–26.4 GiB/s from 1,000 to 100,000 vectors.",
       "Enforces a deterministic accounted memory budget with Greedy-Dual-Size (GDS) eviction weighted by generation latency and token count, transactionally removing evicted entries across the entry store, exact index, vector index, and priority heap.",
@@ -278,6 +285,9 @@ export const getProject = (slug: string) => projects.find((p) => p.slug === slug
 export const flagshipProjects = projects.filter((p) => p.flagship);
 export const pinnedProjects = projects.filter((p) => p.pinned);
 export const featuredProjects = projects.filter((p) => p.featured);
+/** Home's featured story, and the rest of "Selected work" in their listed order. */
+export const leadProject = featuredProjects.find((p) => p.lead);
+export const briefProjects = featuredProjects.filter((p) => p !== leadProject);
 export const projectHref = (slug: string) => `/projects/${slug}/`;
 /** The one number shown beside a project's benefit line. */
 export const proofOf = (p: Project): Metric | undefined => p.metrics[p.proof ?? 0];

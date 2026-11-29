@@ -20,31 +20,38 @@
   box-shadow: 0 0 0 1px var(--line);
 }
 
-/* ---------- index: flagships ---------- */
+/*
+ * ---------- index ----------
+ * Three tiers, and each looks like its weight: the two flagships as large
+ * cards that lead with their tension, the campus systems as plain cards,
+ * the rest as a list of cards with the cover at the side.
+ */
 .pj-flag-wrap,
 .pj-more-wrap {
   container-type: inline-size;
 }
 .pj-flag,
+.pj-campus,
 .pj-more {
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.pj-flag {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-.pj-more {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
 .pj-flag > li,
+.pj-campus > li,
 .pj-more > li {
   display: flex;
   min-width: 0;
 }
-/* The two I point people at first get a little more room than the six below. */
+/* One quiet line under a group's name: what the group is. */
+.sec-h-bare + .sec-note {
+  margin: -10px 0 16px;
+  color: var(--text-2);
+}
+/* The two I point people at first: more room, and the tension line reads as the card's headline. */
 .pj-flag .kit-card-body {
   padding: 16px 18px 18px;
 }
@@ -54,39 +61,54 @@
   letter-spacing: -0.014em;
 }
 .pj-flag .kit-card-summary {
-  font-size: 14.5px;
-  line-height: 22px;
+  margin-top: 10px;
+  font-size: 15.5px;
+  line-height: 23px;
+  letter-spacing: -0.006em;
+  color: var(--text);
 }
 .pj-flag .kit-card-receipts {
   gap: 7px;
   font-size: 13.5px;
   line-height: 20px;
 }
-@container (max-width: 620px) {
-  .pj-flag {
+.pj-campus .kit-card-cover {
+  --kit-cover-ratio: 7 / 2;
+}
+.pj-more .kit-card {
+  --kit-card-side: 136px;
+}
+.pj-more .kit-card-body {
+  padding: 13px 16px 14px;
+}
+.pj-more .kit-card-chips {
+  --kit-chips-top: 12px;
+}
+@container (max-width: 800px) {
+  .pj-more .kit-card {
+    --kit-card-side: 96px;
+  }
+}
+@container (max-width: 619px) {
+  /* The list of side cards becomes rows (.kit-as-rows, in kit.css). */
+  .pj-more {
+    display: block;
+  }
+  .pj-flag,
+  .pj-campus {
     grid-template-columns: minmax(0, 1fr);
     gap: 12px;
   }
-  .pj-flag .kit-card-cover {
+  .pj-flag .kit-card-cover,
+  .pj-campus .kit-card-cover {
     --kit-cover-ratio: 3 / 1;
   }
   .pj-flag .kit-card-body {
     padding: 14px 16px 16px;
   }
-}
-/* Six cards: three across, then two, then one. Never an orphan. */
-@container (max-width: 800px) {
-  .pj-more {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@container (max-width: 540px) {
-  .pj-more {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-  }
-  .pj-more .kit-card-cover {
-    --kit-cover-ratio: 3 / 1;
+  .pj-flag .kit-card-summary {
+    font-size: 15px;
+    line-height: 22px;
   }
 }
 
@@ -113,47 +135,33 @@
   box-shadow: 0 0 0 1px var(--line);
 }
 
-/* Decision record (flagships): constraint, choice, evidence. */
+/*
+ * Decision record: the choice as the panel's title under a small label,
+ * then constraint, choice and evidence (.rec, in globals.css) and where to
+ * check them. The same block on every project that has one.
+ */
 .pj-dec {
   margin: 16px 0 0;
 }
 .pj-dec h2 {
   margin: 0;
-  padding: 11px 16px 10px;
+  padding: 12px 16px 13px;
   border-bottom: 1px solid var(--line);
-  font: 500 12px/16px var(--sans);
-  color: var(--text-3);
-}
-.pj-dec dl {
-  margin: 0;
-}
-.pj-dec dl > div {
-  display: grid;
-  grid-template-columns: 88px minmax(0, 1fr);
-  gap: 12px;
-  padding: 11px 16px 12px;
-  border-bottom: 1px solid var(--line);
-}
-.pj-dec dt {
-  font: 500 12.5px/22px var(--sans);
-  color: var(--text-3);
-}
-.pj-dec dd {
-  margin: 0;
-  font-size: 14.5px;
-  line-height: 22px;
+  font: 600 16px/22px var(--sans);
+  letter-spacing: -0.012em;
   color: var(--text);
-  text-wrap: pretty;
+  text-wrap: balance;
+  scroll-margin-top: calc(var(--bar) + 24px);
 }
-.pj-dec-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 18px;
-  margin: 0;
-  padding: 10px 16px 11px;
-  font-size: 13.5px;
-  line-height: 20px;
-  color: var(--text-2);
+.pj-dec-k {
+  display: block;
+  margin-bottom: 2px;
+  font: 500 12px/16px var(--sans);
+  letter-spacing: 0;
+  color: var(--text-3);
+}
+.pj-dec .fact-v {
+  font-weight: 550;
 }
 
 /* Date, areas and source. The rail carries these on wide screens; without a rail they close the page. */
@@ -598,6 +606,7 @@
 
 @media (max-width: 880px) {
   .pj-flag,
+  .pj-campus,
   .pj-more {
     gap: 12px;
   }
@@ -605,16 +614,19 @@
     --kit-cover-h: 120px;
     margin-top: 24px;
   }
-  .pj-dec dl > div {
+  .pj-dec .rec {
+    --rec-pad: 14px;
+  }
+  .pj-dec .rec > div {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
-    padding: 10px 14px 11px;
+    padding-top: 10px;
+    padding-bottom: 11px;
   }
-  .pj-dec dt {
+  .pj-dec .rec dt {
     line-height: 18px;
   }
-  .pj-dec h2,
-  .pj-dec-links {
+  .pj-dec h2 {
     padding-left: 14px;
     padding-right: 14px;
   }

@@ -1,9 +1,14 @@
 /**
  * Page-level detail for each project, keyed by slug. `content/projects.ts`
- * stays the list of projects; this file adds what only the project pages
- * need: the headline, the properties strip, extra sourced numbers and a
- * stack table. A project with no entry here still gets a complete page
- * built from `content/projects.ts` alone.
+ * stays the list of projects; this file adds the headline, the properties
+ * strip, extra sourced numbers, a stack table, and the two things a listing
+ * leads with: the project's `tension` line and its `decision` record. A
+ * project with no entry here still gets a complete page built from
+ * `content/projects.ts` alone.
+ *
+ * In `tension` and in a decision record, a number in braces ("{~10.9 ms}")
+ * is a receipt: it must be the `value` of one of the project's sourced
+ * numbers, and the build fails if it is not (see <Sourced> in parts.tsx).
  *
  * No JSX in this file: the ⌘K index imports it (lib/search/sources/projects.ts).
  * Longer write-ups and diagrams live in components/projects/bodies/.
@@ -17,8 +22,15 @@ export interface StackLayer {
   path?: string;
 }
 
-/** Three short lines at the top of a flagship page: what forced the decision, what I chose, what the evidence showed. */
+/**
+ * One decision, written the same way on every project that has one: what
+ * forced it, what I chose, and what the evidence showed (a negative result
+ * or "none yet" counts). Every line has to be backed by the page or by one
+ * of the links.
+ */
 export interface DecisionRecord {
+  /** The choice in a few words. Names the record where several are listed. */
+  title: string;
   constraint: string;
   choice: string;
   evidence: string;
@@ -45,7 +57,14 @@ export interface ProjectExtra {
   noNumbers?: string;
   /** The page has no "How it works" section (too little is public), so nothing links to that anchor. */
   noHow?: boolean;
-  /** The decision record under the title. Flagships only; every line needs a source on the page or behind a link. */
+  /**
+   * The engineering tension and what came of it, in one sentence: what the
+   * project is, the constraint or choice, and the result. It leads the
+   * project wherever it is listed (Home, the projects index). Without one a
+   * listing falls back to `benefit` or `short`.
+   */
+  tension?: string;
+  /** The decision record under the title of the project's page. Only where every line has a source. */
   decision?: DecisionRecord;
 }
 
@@ -55,7 +74,10 @@ export const extras: Record<string, ProjectExtra> = {
   "claude-tracker": {
     headline: "I’m building claude-tracker to track Claude Code usage for teams sharing subscriptions.",
     lede: "I built a Rust CLI that parses local Claude Code session transcripts and uploads usage counts and session metadata to a Go API and React dashboard.",
+    tension:
+      "Per-person usage of a shared Claude Code subscription, counted on each machine so raw prompts never leave it.",
     decision: {
+      title: "Transcripts are parsed on the machine",
       constraint:
         "Teams need usage per person, but local transcripts also contain raw prompts and code.",
       choice:
@@ -97,12 +119,15 @@ export const extras: Record<string, ProjectExtra> = {
   "semantic-cache": {
     headline: "I’m building semantic-cache, an in-memory C++20 cache for LLM APIs.",
     lede: "I built an in-memory cache that checks normalized exact matches first, then runs a SIMD nearest-neighbour scan over prompt embeddings before calling the LLM.",
+    tension:
+      "A C++20 cache for LLM responses with no approximate index: an exact scan of 100,000 vectors takes {~10.9 ms}.",
     decision: {
+      title: "An exact scan instead of an approximate index",
       constraint:
         "Every semantic lookup embeds the prompt first, which takes 90–100 ms median on the two larger local models I tested.",
       choice: "Run an exact flat SIMD scan over one contiguous float array instead of an approximate index.",
       evidence:
-        "The NEON scan covers 100,000 768-d vectors in ~10.9 ms (2.99× scalar, 26.1 GiB/s), so search is not the bottleneck at this scale. The open problem is embedding quality: none of the three local models reached both zero held-out false hits and at least 20% paraphrase recall.",
+        "The NEON scan covers 100,000 768-d vectors in {~10.9 ms} ({2.99×} scalar, {26.1 GiB/s}), so search is not the bottleneck at this scale. The open problem is embedding quality: none of the three local models reached both zero held-out false hits and at least 20% paraphrase recall.",
       links: [
         { label: "Benchmark", href: "https://github.com/rish-kun/semantic-cache#simd-vs-scalar" },
         { label: "Held-out results", href: "/research/evaluating-semantic-caching/#results" },
@@ -144,6 +169,8 @@ export const extras: Record<string, ProjectExtra> = {
   "bits-fest-backend": {
     headline: "I built and ran the production backend for BITS Pilani’s fests, Oasis and Apogee.",
     lede: "A Django backend for registration, payments, QR entry, notifications, and food ordering, operated through the Department of Visual Media.",
+    tension:
+      "Powered registration, payments, QR entry, and food ordering for Oasis and Apogee, handling {₹2 Cr+} in fest revenue.",
     context: { label: "Built for", value: "Dept. of Visual Media, BITS Pilani" },
     when: "Apr 2025 – May 2026",
     numbers: [
@@ -155,17 +182,43 @@ export const extras: Record<string, ProjectExtra> = {
   "university-admin-systems": {
     headline: "I build BITS Pilani’s internal campus systems: hostel allocation, student welfare, ERP, and complaints.",
     lede: "Administrative and student-service platforms for campus operations. I modelled the hostel allocation and I’m building the Student Welfare Division portal redesign now.",
+    tension:
+      "BITS Pilani’s official hostel allocation for {5,000+} students, modelled as a capacity-constrained multiple-knapsack problem.",
+    decision: {
+      title: "Hostel allocation as a multiple-knapsack problem",
+      constraint:
+        "The official hostel allocation has to respect capacity, wing preferences, and batch-specific occupancy rules.",
+      choice:
+        "Model it as a capacity-constrained multiple-knapsack problem, with Express.js APIs over MongoDB enforcing the preferences and occupancy rules.",
+      evidence: "The model covered the official allocation for {5,000+} students.",
+      links: [{ label: "The systems", href: "#how-it-works" }],
+    },
     context: { label: "Built for", value: "BITS Pilani campus operations" },
   },
   "agent-harness": {
     headline: "I’m building an agent harness that keeps changes only when they beat measured noise.",
     lede: "A fixed kernel loop runs an ordered list of small plugins. A proposer model suggests one change at a time, and a gate keeps it only if it beats measured baseline noise on paired tasks.",
+    tension:
+      "An agent harness that keeps a change only if it beats measured run-to-run noise on paired tasks.",
+    decision: {
+      title: "A change has to beat measured noise",
+      constraint: "When an agent change scores higher, it may not have beaten run-to-run noise.",
+      choice:
+        "A proposer suggests one change at a time. It runs on paired tasks (same task, same seed) and stays only if it beats noise calibrated from repeated baseline runs.",
+      evidence: "None yet. I haven’t published any results for the harness, and the working notes claim none.",
+      links: [
+        { label: "Noise gate", href: "/research/self-evolving-agent-harness/#gate" },
+        { label: "One iteration", href: "#how-it-works" },
+      ],
+    },
     context: { label: "Runs as", value: "Python CLI with sandboxed workers" },
     noNumbers: "I haven’t published any results for the harness.",
   },
   hushnote: {
     headline: "I built Hushnote, a local-first meeting notebook for Apple Silicon Macs.",
     lede: "It records system audio, transcribes and labels speakers on-device, and rejects any summary claim that can’t cite the transcript.",
+    tension:
+      "A local-first meeting notebook for Apple Silicon Macs that rejects any summary claim it can’t cite to the transcript.",
     context: { label: "Runs on", value: "Apple Silicon, macOS 15 or newer" },
     numbers: [
       {
@@ -183,6 +236,20 @@ export const extras: Record<string, ProjectExtra> = {
   dealproof: {
     headline: "I built DealProof, an agent that screens acquisition targets and cites every claim it checks.",
     lede: "Built for ContextCon 05. It confirms which legal entity a company is, checks seller claims against external records, and lets fixed rules, not the model, decide the next step.",
+    tension:
+      "An acquisition-screening agent where fixed rules, not the model, decide the outcome, backed by {~770} pytest tests.",
+    decision: {
+      title: "Rules decide; the model only extracts and drafts",
+      constraint: "In first-pass screening of an acquisition target, a wrong answer is worse than “cannot verify”.",
+      choice:
+        "The model only extracts and drafts. Deterministic policy rules decide the disposition, and a named person approves the one email sent to the seller.",
+      evidence:
+        "{~770} pytest tests cover the pass-mark checks, including copied announcements, sources that disagree, a silent source, and a skipped check.",
+      links: [
+        { label: "Pass mark", href: "https://github.com/rish-kun/contextcon#4-pass-mark" },
+        { label: "Claim statuses", href: "#ledger" },
+      ],
+    },
     context: { label: "Built for", value: "ContextCon 05, Investing track" },
     numbers: [
       {
@@ -205,12 +272,20 @@ export const extras: Record<string, ProjectExtra> = {
   openlane: {
     headline: "I built Openlane, an eligibility-aware job and internship finder.",
     lede: "A solo project that matches candidates against live employer listings and filters on role eligibility.",
+    tension:
+      "An eligibility-aware job and internship finder, and my largest workstream in October 2026 at {579} commits.",
     context: { label: "Role", value: "Solo project" },
     noHow: true,
   },
 };
 
 export const getExtra = (slug: string): ProjectExtra | undefined => extras[slug];
+
+/** The one line a listing leads with: the tension where there is one, then the benefit, then the one-liner. */
+export const lineOf = (p: Project): string => extras[p.slug]?.tension ?? p.benefit ?? p.short;
+
+/** A line with its receipt braces taken out, for search, metadata and labels. */
+export const plain = (text: string): string => text.replace(/[{}]/g, "");
 
 /** Every sourced number for a project: the three from content, then the extras. */
 export const allNumbers = (p: Project): Metric[] => [...p.metrics, ...(extras[p.slug]?.numbers ?? [])];
@@ -226,6 +301,7 @@ export const numberId = (i: number) => `number-${i + 1}`;
 
 /** Section anchors on a project page. Shared by the page, its "On this page" list and ⌘K. */
 export const SECTION = {
+  decision: { id: "decision", title: "Decision record" },
   overview: { id: "overview", title: "Overview" },
   how: { id: "how-it-works", title: "How it works" },
   numbers: { id: "numbers", title: "Numbers" },
