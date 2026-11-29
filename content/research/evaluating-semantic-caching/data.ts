@@ -13,12 +13,17 @@
 export const REPO = "https://github.com/rish-kun/semantic-cache";
 export const EVIDENCE = `${REPO}/tree/main/reports/resume-evidence`;
 
-/** DATASET, counted by `role`. 25 + 25 + 75 + 50 + 15 = 190. */
+/**
+ * DATASET, counted by `role`. 25 + 25 + 75 + 50 + 15 = 190.
+ * Tones are a ramp on the entry's palette, lightest for the seed and
+ * deepest for the hard negatives; the unrelated prompts sit outside the
+ * clusters, so they get the hatched fill.
+ */
 export const composition = [
-  { value: 25, label: "seeds", tone: "var(--text-3)" },
-  { value: 25, label: "exact variants", tone: "var(--line-strong)" },
-  { value: 75, label: "paraphrases", tone: "var(--text-2)" },
-  { value: 50, label: "hard negatives", tone: "var(--text)" },
+  { value: 25, label: "seeds", tone: "color-mix(in srgb, var(--k1), var(--k2))" },
+  { value: 25, label: "exact variants", tone: "var(--k2)" },
+  { value: 75, label: "paraphrases", tone: "color-mix(in srgb, var(--k2), var(--k3))" },
+  { value: 50, label: "hard negatives", tone: "var(--k3)" },
   { value: 15, label: "unrelated" },
 ];
 

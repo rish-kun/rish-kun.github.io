@@ -1,19 +1,26 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getProject, projectHref } from "@/content/projects";
+import { getProject } from "@/content/projects";
 import { formatEntryDate, getResearch, research, researchHref, statusLabel, typeLabel } from "@/content/research";
 import { bodies } from "@/content/research/bodies";
 import { pageMetadata } from "@/lib/metadata";
-import { Kind, Page, PageHeader, Pager, Properties, StatusBadge, Tags, TextLink, type TocItem } from "@/components/ui";
-import { statusTone } from "@/components/research";
+import { hueClass, lookOfResearch, statusLook, typeHue } from "@/lib/kit/looks";
+import { Sheet } from "@/components/blueprint/Sheet";
+import { Chip } from "@/components/kit/Chip";
+import { ProjectCard } from "@/components/kit/ProjectCard";
+import { ResearchCover } from "@/components/kit/covers/ResearchCovers";
+import { Page, PageHeader, Pager, Properties, SectionHeader, Tags, TextLink, type TocItem } from "@/components/ui";
 
 /*
  * The entry template. Everything around the text comes from the entry's
- * meta.ts; the text itself is content/research/<slug>/body.tsx.
+ * meta.ts; the text itself is content/research/<slug>/body.tsx. The entry
+ * leads with its figure: the cover drawing on a sheet, as Fig. 1.
  */
 
 /** A static export cannot have a dynamic route with no pages, so an empty index still emits one path that 404s. */
 const PLACEHOLDER = "no-entries";
+
+const RELATED = { id: "project", title: "Related project" };
 
 export const dynamicParams = false;
 
@@ -35,8 +42,10 @@ export default async function ResearchEntryPage({ params }: Props) {
   if (!entry) notFound();
   const body = bodies[entry.slug];
   if (!body) throw new Error(`research/${entry.slug}: no body registered in content/research/bodies.tsx`);
-  const { Body, properties } = body;
+  const { Body, properties, lead } = body;
 
+  const look = lookOfResearch(entry.slug);
+  const status = statusLook[entry.status];
   const project = entry.project ? getProject(entry.project) : undefined;
   const at = research.findIndex((e) => e.slug === entry.slug);
   const newer = research[at - 1];
@@ -50,87 +59,81 @@ export default async function ResearchEntryPage({ params }: Props) {
     ...(entry.sections ?? []),
     { id: "notes", title: "Notes" },
     { id: "sources", title: "Sources" },
+    ...(project ? [RELATED] : []),
   ];
 
   return (
-    <Page
-      toc={toc}
-      facts={{
-        title: "Entry",
-        items: [
-          { label: "Type", value: typeLabel[entry.type] },
-          { label: "Status", value: statusLabel[entry.status] },
-          { label: entry.date ? "Published" : "Year", value: formatEntryDate(entry) },
-          ...(entry.updated
-            ? [{ label: "Updated", value: formatEntryDate({ year: entry.year, date: entry.updated }) }]
-            : []),
-          ...(project
-            ? [{ label: "Project", value: <TextLink href={projectHref(project.slug)}>{project.name}</TextLink> }]
-            : []),
-          ...(entry.links.length
-            ? [
-                {
-                  label: "Links",
-                  value: entry.links.map((l) => (
-                    <span key={l.href} style={{ display: "block" }}>
-                      <TextLink href={l.href}>{l.label}</TextLink>
-                    </span>
-                  )),
-                },
-              ]
-            : []),
-          { label: "Topics", value: entry.tags.join(", ") },
-        ],
-      }}
-    >
-      <div className="rs-head">
-        <PageHeader
-          eyebrow={
-            <>
-              <Kind>{typeLabel[entry.type]}</Kind>
-              <span className="when">{formatEntryDate(entry)}</span>
-              <StatusBadge tone={statusTone[entry.status]}>{statusLabel[entry.status]}</StatusBadge>
-            </>
-          }
-          title={entry.title}
-          lede={entry.abstract}
-          toc={toc}
-        >
-          {jump.length > 0 && (
-            <p className="rs-jump">
-              <span>Go to</span>
-              {jump.map((s) => (
-                <TextLink key={s.id} href={`#${s.id}`}>
-                  {s.title} <span aria-hidden="true">↓</span>
-                </TextLink>
-              ))}
-              {entry.links.slice(0, 1).map((l) => (
-                <TextLink key={l.href} href={l.href}>
-                  {l.label}
-                </TextLink>
-              ))}
-            </p>
-          )}
-          {properties && properties.length > 0 && (
-            <div className="rs-props">
-              <Properties items={properties.slice(0, 4)} />
-            </div>
-          )}
-        </PageHeader>
-      </div>
-
-      <Body />
-
-      <div className="rs-foot">
-        <Tags items={entry.tags} label="Topics" />
-        <div className="rs-foot-links">
-          {entry.links.map((l) => (
-            <TextLink key={l.href} href={l.href}>
-              {l.label}
-            </TextLink>
-          ))}
-          <TextLink href="/research/">All research</TextLink>
+    <Page toc={toc}>
+      {/* The hue class puts the entry's palette on --k1…--k3 for every chart and diagram below. */}
+      <div className={`rs-entry ${hueClass(look.hue)}`}>
+        <div className="rs-head">
+          <PageHeader
+            icon={look.icon}
+            hue={look.hue}
+            eyebrow={
+              <>
+                <Chip hue={typeHue[entry.type]}>{typeLabel[entry.type]}</Chip>
+                <Chip hue={status.hue} mark={status.mark}>
+                  {statusLabel[entry.status]}
+                </Chip>
+                <span className="when">{formatEntryDate(entry)}</span>
+              </>
+            }
+            title={entry.title}
+            lede={entry.abstract}
+            toc={toc}
+          >
+            {lead && (
+              <Sheet className="rs-lead" hue={look.hue} no="Fig. 1" caption={lead.caption} id="figure-1">
+                <ResearchCover slug={entry.slug} title={entry.title} />
+              </Sheet>
+            )}
+            {jump.length > 0 && (
+              <p className="rs-jump">
+                <span>Go to</span>
+                {jump.map((s) => (
+                  <TextLink key={s.id} href={`#${s.id}`}>
+                    {s.title} <span aria-hidden="true">↓</span>
+                  </TextLink>
+                ))}
+                {entry.links.slice(0, 1).map((l) => (
+                  <TextLink key={l.href} href={l.href}>
+                    {l.label}
+                  </TextLink>
+                ))}
+              </p>
+            )}
+            {properties && properties.length > 0 && (
+              <div className="rs-props">
+                <Properties items={properties.slice(0, 4)} />
+              </div>
+            )}
+          </PageHeader>
         </div>
+
+        <Body />
+
+        {(entry.tags.length > 0 || entry.links.length > 0) && (
+          <div className="rs-foot">
+            <Tags items={entry.tags} label="Topics" />
+            {entry.links.length > 0 && (
+              <div className="rs-foot-links">
+                {entry.links.map((l) => (
+                  <TextLink key={l.href} href={l.href}>
+                    {l.label}
+                  </TextLink>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {project && (
+          <section className="rs-related" aria-labelledby={RELATED.id}>
+            <SectionHeader {...RELATED} />
+            <ProjectCard project={project} variant="compact" tags areas={false} />
+          </section>
+        )}
       </div>
 
       <Pager

@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
-import { StatusBadge, Table, TextLink } from "@/components/ui";
-import { Article, Box, Cite, Figure, Flow, NoteRef, Notes, Panel, Sources, sectionHeadings, type Source } from "@/components/research";
+import { Table, TextLink } from "@/components/ui";
+import { Chip } from "@/components/kit/Chip";
+import { Article, Box, Cite, Figure, Flow, NoteRef, Notes, Sources, sectionHeadings, type Source } from "@/components/research";
 import { projectHref } from "@/content/projects";
-import type { EntryProperty } from "../bodies";
+import type { EntryLead, EntryProperty } from "../bodies";
 import meta from "./meta";
 
 /*
@@ -15,8 +16,18 @@ export const properties: EntryProperty[] = [
   { label: "Project", value: <TextLink href={projectHref("agent-harness")}>Agent harness</TextLink> },
   { label: "Stage", value: "Design notes" },
   { label: "Results", value: "None claimed" },
-  { label: "Code", value: <StatusBadge tone="ring">Private</StatusBadge> },
+  {
+    label: "Code",
+    value: (
+      <Chip outline icon="lock">
+        Private
+      </Chip>
+    ),
+  },
 ];
+
+/** Fig. 1, under the title: the entry's cover drawing (the loop in lib/kit/research.ts). */
+export const lead: EntryLead = { caption: "One iteration of the harness." };
 
 const notes: ReactNode[] = [
   <>Paired means the same task and the same seed on both sides of the comparison.</>,
@@ -50,26 +61,22 @@ export default function Body() {
       </p>
 
       <S id="loop" />
-      <Figure
-        n={1}
-        caption="One iteration. The proposer changes one thing, so a measured difference belongs to that change."
-      >
-        <Panel>
-          <Flow
-            label="One iteration of the harness"
-            steps={[
-              { title: "Read", text: "The proposer reads the results of past runs." },
-              { title: "Propose", text: "It proposes one change." },
-              { title: "Run", text: "The change runs on paired tasks: same task, same seed." },
-              { title: "Gate", text: "Does it beat the measured noise?" },
-            ]}
-            outcomes={[
-              { title: "Yes: keep it", text: "The change stays." },
-              { title: "No: drop it", text: "The agent stays as it was." },
-            ]}
-          />
-        </Panel>
+      <Figure n={2} caption="The same iteration, with what each step does.">
+        <Flow
+          label="One iteration of the harness"
+          steps={[
+            { title: "Read", text: "The proposer reads the results of past runs." },
+            { title: "Propose", text: "It proposes one change." },
+            { title: "Run", text: "The change runs on paired tasks: same task, same seed." },
+            { title: "Gate", text: "Does it beat the measured noise?" },
+          ]}
+          outcomes={[
+            { title: "Yes: keep it", text: "The change stays.", kept: true },
+            { title: "No: drop it", text: "The agent stays as it was.", kept: false },
+          ]}
+        />
       </Figure>
+      <p>The proposer changes one thing, so a measured difference belongs to that change.</p>
       <p>The two parts of the agent change at very different rates:</p>
       <Figure kind="Table" n={1} caption="What the search is allowed to change, and when.">
         <Table stack label="What changes, and when">
@@ -111,7 +118,7 @@ export default function Body() {
 
       <S id="splits" />
       <p>The tasks are split three ways, and the proposer sees only one of them.</p>
-      <Figure kind="Table" n={2} caption="The three splits. Every look at the test split is logged.">
+      <Figure kind="Table" n={2} caption="The three splits.">
         <Table stack label="The three splits">
           <thead>
             <tr>
@@ -163,44 +170,35 @@ export default function Body() {
         Trust is separated across three boundaries: a host CLI process, a core in its own sandbox, and one sandboxed
         worker per task.
       </p>
-      <Figure
-        n={2}
-        caption="Three trust boundaries. Nothing inside a sandbox calls a model or a tool directly: the host brokers those calls over JSON lines, and network egress is allow-listed."
-      >
-        <Panel>
-          <div
-            className="rs-bounds"
-            role="img"
-            aria-label="A host CLI process contains a broker for model and tool calls. Two kinds of sandbox talk to it over JSON lines: the core in its own sandbox, and one sandboxed worker per task. Network egress is allow-listed."
-          >
-            <Box title="Host CLI process" note="Brokers every model call and tool call.">
-              <div className="rs-bounds-in">
-                <Box sandbox title="Core" note="In its own sandbox. Names no domain." />
-                <Box sandbox title="Workers" note="One sandbox per task.">
-                  <div className="rs-workers" aria-hidden="true">
-                    <span>task</span>
-                    <span>task</span>
-                    <span>task</span>
-                  </div>
-                </Box>
-              </div>
-              <div className="rs-wire">JSON lines</div>
-              <div className="rs-broker">
-                <b>Broker.</b> Model and tool calls from the sandboxes arrive here.
-              </div>
-            </Box>
-            <div className="rs-egress">Network egress, allow-listed</div>
-            <ul className="rs-bounds-key" aria-hidden="true">
-              <li>
-                <i /> Process
-              </li>
-              <li>
-                <i className="dash" /> Sandbox
-              </li>
-            </ul>
-          </div>
-        </Panel>
+      <Figure n={3} caption="Three trust boundaries.">
+        <div
+          className="rs-bounds"
+          role="img"
+          aria-label="A host CLI process contains a broker for model and tool calls. Two kinds of sandbox talk to it over JSON lines: the core in its own sandbox, and one sandboxed worker per task. Network egress is allow-listed."
+        >
+          <Box title="Host CLI process" note="Brokers every model call and tool call.">
+            <div className="rs-bounds-in">
+              <Box sandbox title="Core" note="In its own sandbox. Names no domain." />
+              <Box sandbox title="Workers" note="One sandbox per task.">
+                <div className="rs-workers" aria-hidden="true">
+                  <span>task</span>
+                  <span>task</span>
+                  <span>task</span>
+                </div>
+              </Box>
+            </div>
+            <div className="rs-wire">JSON lines</div>
+            <div className="rs-broker">
+              <b>Broker</b> Model and tool calls from the sandboxes arrive here.
+            </div>
+          </Box>
+          <div className="rs-egress">Network egress, allow-listed</div>
+        </div>
       </Figure>
+      <p>
+        Nothing inside a sandbox calls a model or a tool directly: the host brokers those calls over JSON lines, and
+        network egress is allow-listed.
+      </p>
 
       <S id="backends" />
       <p>

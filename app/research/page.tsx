@@ -1,8 +1,10 @@
-import { getProject, projectHref } from "@/content/projects";
-import { formatEntryDate, research, researchHref, statusLabel, typeLabel } from "@/content/research";
+import { research, typeLabel, type ResearchEntry, type ResearchType } from "@/content/research";
 import { pageMetadata } from "@/lib/metadata";
-import { Page, PageHeader, SectionHeader } from "@/components/ui";
-import { ResearchIndex, type IndexEntry } from "@/components/research/ResearchIndex";
+import { ResearchCard, ResearchCardGrid } from "@/components/blueprint/ResearchCard";
+import { Sheet } from "@/components/blueprint/Sheet";
+import { ResearchShelfCover } from "@/components/kit/covers/ResearchCovers";
+import { Page, PageHeader } from "@/components/ui";
+import { ResearchFilter } from "@/components/research/ResearchFilter";
 
 export const metadata = pageMetadata({
   title: "Research",
@@ -11,63 +13,77 @@ export const metadata = pageMetadata({
   path: "/research/",
 });
 
-export default function Research() {
-  const entries: IndexEntry[] = research.map((e) => {
-    const project = e.project ? getProject(e.project) : undefined;
-    return {
-      slug: e.slug,
-      href: researchHref(e.slug),
-      title: e.title,
-      abstract: e.abstract,
-      type: e.type,
-      status: e.status,
-      year: e.year,
-      when: formatEntryDate(e),
-      tags: e.tags,
-      project: project ? { name: project.name, href: projectHref(project.slug) } : undefined,
-    };
-  });
+/** The type filter appears once there are this many entries. Below that it would be noise. */
+const FILTER_FROM = 6;
 
-  const types = [...new Set(research.map((e) => e.type))];
-  const statuses = [...new Set(research.map((e) => e.status))];
-  const tally = <T extends string>(keys: T[], pick: (k: T) => number, label: Record<T, string>) =>
-    keys.map((k) => `${label[k]} ${pick(k)}`).join(", ");
+/**
+ * The index: the shelf (one sheet per entry), then the entries as cards.
+ * Entries are grouped under year headings as soon as they span more than
+ * one year, and from six entries a one-row type filter appears. Until
+ * then the page ships no script of its own.
+ */
+export default function Research() {
+  const types = new Map<ResearchType, number>();
+  for (const e of research) types.set(e.type, (types.get(e.type) ?? 0) + 1);
+  const filter = research.length >= FILTER_FROM && types.size > 1;
+
+  const years = new Map<number, ResearchEntry[]>();
+  for (const e of research) years.set(e.year, [...(years.get(e.year) ?? []), e]);
+  const grouped = years.size > 1;
+
+  // With a filter each card carries its type, so the filter can hide the rest without re-rendering them.
+  const cards = (entries: ResearchEntry[], label: string, as: "h2" | "h3") =>
+    filter ? (
+      <ul className="kit-cards bp-rcards" aria-label={label}>
+        {entries.map((e) => (
+          <li key={e.slug} data-type={e.type}>
+            <ResearchCard entry={e} as={as} />
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <ResearchCardGrid entries={entries} label={label} as={as} />
+    );
+
+  const list = grouped
+    ? [...years].map(([year, entries]) => (
+        <section key={year} className="rs-year" aria-labelledby={`year-${year}`}>
+          <h2 id={`year-${year}`}>
+            {year}
+            <span className="rs-count">
+              {entries.length} {entries.length === 1 ? "entry" : "entries"}
+            </span>
+          </h2>
+          {cards(entries, `Research entries from ${year}`, "h3")}
+        </section>
+      ))
+    : cards(research, "Research entries", "h2");
 
   return (
-    <Page
-      facts={
-        research.length
-          ? {
-              title: "Index",
-              items: [
-                { label: "Entries", value: String(research.length) },
-                {
-                  label: "By type",
-                  value: tally(types, (t) => research.filter((e) => e.type === t).length, typeLabel),
-                },
-                {
-                  label: "By status",
-                  value: tally(statuses, (s) => research.filter((e) => e.status === s).length, statusLabel),
-                },
-              ],
-            }
-          : undefined
-      }
-    >
-      <PageHeader
-        eyebrow="Research"
-        title="Studies and working notes on the systems I’m building."
-      />
+    <Page wide>
+      <PageHeader icon="research" eyebrow="Research" title="Studies and working notes on the systems I’m building." />
 
-      <section aria-labelledby="entries">
-        <SectionHeader id="entries" title="Entries" />
-        {entries.length === 0 ? (
-          <p className="empty">Nothing published yet. Studies and working notes will be listed here.</p>
-        ) : (
-          <ResearchIndex entries={entries} />
-        )}
-      </section>
-
+      {research.length === 0 ? (
+        <p className="empty">Nothing published yet. Studies and working notes will be listed here.</p>
+      ) : (
+        <>
+          <Sheet plain className="rs-shelf">
+            <ResearchShelfCover />
+          </Sheet>
+          <section className="rs-entries" aria-label="Entries">
+            {filter ? (
+              <ResearchFilter
+                total={research.length}
+                types={[...types].map(([type, count]) => ({ type, label: typeLabel[type], count }))}
+              >
+                {list}
+              </ResearchFilter>
+            ) : (
+              list
+            )}
+          </section>
+        </>
+      )}
     </Page>
   );
 }

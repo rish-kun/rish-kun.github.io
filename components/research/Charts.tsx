@@ -1,10 +1,11 @@
 import type { CSSProperties } from "react";
 
 /*
- * Small charts drawn in HTML, CSS and inline SVG. No client JavaScript, and
- * they take every colour from the tokens, so they follow the theme. Each
- * one carries its numbers as text (a legend or an aria-label), never as
- * colour alone.
+ * Small charts drawn in HTML, CSS and inline SVG. No client JavaScript.
+ * Marks take their colour from the entry's kit palette (--k1…--k3, set on
+ * the entry by its hue class) and axes from --line-ui and --text-3, so they
+ * follow the theme. Each one carries its numbers as text (a legend or an
+ * aria-label), never as colour alone.
  */
 
 const sw = (value: string) => ({ "--sw": value }) as CSSProperties;
@@ -12,7 +13,7 @@ const sw = (value: string) => ({ "--sw": value }) as CSSProperties;
 export interface StackPart {
   value: number;
   label: string;
-  /** A token, e.g. "var(--text-2)". Leave out for the hatched fill. */
+  /** A CSS colour, e.g. "var(--k3)". Leave out for the hatched fill (a part outside the scale). */
   tone?: string;
 }
 
@@ -114,7 +115,11 @@ const W = 200;
 const H = 132;
 const PAD = { l: 22, r: 8, t: 14, b: 20 };
 
-/** Small multiples: two lines per panel across a threshold sweep, with the frozen threshold marked. */
+/**
+ * Small multiples across a threshold sweep: the filled area is what is
+ * recovered, the line is false hits, the dashed rule is the frozen
+ * threshold. The same marks as the entry's cover, here with axes.
+ */
 export function SweepCharts({
   series,
   yMax,
@@ -132,14 +137,15 @@ export function SweepCharts({
     <>
       <ul className="rs-key" aria-hidden="true">
         <li>
-          <svg width="22" height="8" viewBox="0 0 22 8">
-            <path className="hit" d="M1 4h20" />
+          <svg width="22" height="10" viewBox="0 0 22 10">
+            <path className="area" d="M1 1h20v9H1z" />
+            <path className="hit" d="M1 1h20" />
           </svg>
           {hitsLabel}
         </li>
         <li>
-          <svg width="22" height="8" viewBox="0 0 22 8">
-            <path className="false" d="M1 4h20" />
+          <svg width="22" height="10" viewBox="0 0 22 10">
+            <path className="false" d="M1 5h20" />
           </svg>
           {falseLabel}
         </li>
@@ -163,7 +169,10 @@ export function SweepCharts({
           const xTicks = [lo, 0.8, 0.9, hi];
           return (
             <div className="rs-sweep" key={s.name}>
-              <h4>{s.name}</h4>
+              {/* A label, not a heading: the chart below names its series for screen readers. */}
+              <p className="rs-sweep-t" aria-hidden="true">
+                {s.name}
+              </p>
               <svg
                 viewBox={`0 0 ${W} ${H}`}
                 role="img"
@@ -173,22 +182,26 @@ export function SweepCharts({
                   s.points[0].falseHits
                 } and first reach zero at ${firstClean ? firstClean.threshold.toFixed(2) : "no threshold"}. Frozen threshold ${s.frozen.toFixed(2)}.`}
               >
+                <path className="area" d={`${path("hits")}L${x(hi).toFixed(1)} ${y(0)}L${x(lo).toFixed(1)} ${y(0)}Z`} />
                 {yTicks.map((t) => (
                   <g key={t}>
-                    <path className="grid" d={`M${PAD.l} ${y(t)}H${W - PAD.r}`} />
+                    <path className={t === 0 ? "axis" : "grid"} d={`M${PAD.l} ${y(t)}H${W - PAD.r}`} />
                     <text x={PAD.l - 5} y={y(t) + 3} textAnchor="end">
                       {t}
                     </text>
                   </g>
                 ))}
                 {xTicks.map((t) => (
-                  <text key={t} x={x(t)} y={H - 6} textAnchor={t === lo ? "start" : t === hi ? "end" : "middle"}>
-                    {t.toFixed(2)}
-                  </text>
+                  <g key={t}>
+                    <path className="axis" d={`M${x(t)} ${y(0)}v3`} />
+                    <text x={x(t)} y={H - 5} textAnchor={t === lo ? "start" : t === hi ? "end" : "middle"}>
+                      {t.toFixed(2)}
+                    </text>
+                  </g>
                 ))}
-                <path className="false" d={path("falseHits")} />
                 <path className="hit" d={path("hits")} />
-                <path className="frozen" d={`M${fx} ${PAD.t - 2}V${H - PAD.b}`} />
+                <path className="false" d={path("falseHits")} />
+                <path className="frozen" d={`M${fx} ${PAD.t - 2}V${y(0)}`} />
                 <text className="frozen-l" x={fx - 4} y={PAD.t + 6} textAnchor="end">
                   {s.frozen.toFixed(2)}
                 </text>

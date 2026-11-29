@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { ResearchEntry } from "@/content/research/schema";
 import { SmartLink } from "@/components/ui";
+import { Sheet } from "@/components/blueprint/Sheet";
 import { CopyButton } from "./CopyButton";
 
 /*
@@ -56,28 +57,32 @@ interface FigureProps {
   /** "Figure" for a drawing or chart, "Table" for a table. Numbered separately. */
   kind?: "Figure" | "Table";
   n: number;
+  /** One line: what the figure shows. */
   caption: ReactNode;
+  /** Printed on the sheet under the drawing: conditions, or how a mark is used. */
+  note?: ReactNode;
   children: ReactNode;
 }
 
-/** A numbered figure or table with its caption. Linkable as #figure-1 / #table-1. */
-export function Figure({ kind = "Figure", n, caption, children }: FigureProps) {
+/**
+ * A numbered figure or table on a sheet, with its caption. Linkable as
+ * #figure-2 / #table-1. Drawings sit on grid paper and take their colours
+ * from the entry's hue; tables sit on a plain sheet.
+ */
+export function Figure({ kind = "Figure", n, caption, note, children }: FigureProps) {
+  const table = kind === "Table";
   return (
-    <figure className="rs-fig" id={`${kind.toLowerCase()}-${n}`}>
+    <Sheet
+      id={`${kind.toLowerCase()}-${n}`}
+      no={table ? `Table ${n}` : `Fig. ${n}`}
+      caption={caption}
+      plain={table}
+      className={table ? "rs-fig rs-fig-t" : "rs-fig"}
+    >
       {children}
-      <figcaption>
-        <b>
-          {kind} {n}.
-        </b>{" "}
-        {caption}
-      </figcaption>
-    </figure>
+      {note && <p className="rs-fig-note">{note}</p>}
+    </Sheet>
   );
-}
-
-/** The bordered frame a chart or diagram sits in. Tables don't need one. */
-export function Panel({ children }: { children: ReactNode }) {
-  return <div className="rs-panel">{children}</div>;
 }
 
 /** "Show the numbers" under a chart: the data as a table, closed by default. */

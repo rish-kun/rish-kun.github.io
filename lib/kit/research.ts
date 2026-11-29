@@ -1,8 +1,8 @@
 /**
  * Data the research covers draw from. The sweep comes straight from the
- * study's own data file. The harness loop is copied verbatim from Figure 1
+ * study's own data file. The harness loop is copied verbatim from Fig. 2
  * in content/research/self-evolving-agent-harness/body.tsx (a design, with
- * no numbers); keep the two in step.
+ * no numbers); keep the two in step. Each cover is also its entry's Fig. 1.
  */
 import { research, type ResearchEntry } from "@/content/research";
 import { split, sweep } from "@/content/research/evaluating-semantic-caching/data";

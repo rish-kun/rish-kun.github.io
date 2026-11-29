@@ -25,7 +25,7 @@ export const researchNumbers: Record<string, ResearchNumber[]> = {
       value: "50 hard negatives",
       label: "in the 190-prompt eval dataset",
       section: "dataset",
-      target: "figure-1",
+      target: "figure-2",
       source: "semantic-cache · README.md, “The eval harness”",
     },
     {

@@ -1,22 +1,65 @@
 /* ==========================================================================
-   Research: the index and the long-form entry template.
-   Loaded by app/research/layout.tsx. Every colour, radius and font comes
-   from the tokens in app/globals.css; nothing is defined here. Classes are
-   prefixed `rs-` so they cannot collide with the shared sheet.
+   Research: the index and the long-form entry template, in the blueprint
+   design. Loaded by app/research/layout.tsx. Every colour, radius and font
+   comes from the tokens in app/globals.css and the kit's palettes; nothing
+   is defined here. Charts and diagrams paint with --k0…--k3, which the
+   entry's hue class sets on .rs-entry. Classes are prefixed `rs-` so they
+   cannot collide with the shared sheet.
    ========================================================================== */
 
-/* ---------- index ---------- */
+/* ---------- index: the shelf, then the entries as cards ---------- */
+.page-body .rs-shelf {
+  --bp-sheet-pad: 0px;
+  margin-top: 28px;
+}
+.rs-shelf .bp-sheet-body {
+  overflow: hidden;
+}
+/* The cover runs to the sheet's edge, so the registration marks sit on it. */
+.rs-shelf .bp-sheet-body::before {
+  z-index: 1;
+}
+/* The band is the sheet's own paper, so the entries' sheets stand on a drafting grid. */
+.rs-shelf .kit-cover {
+  --kit-cover-h: 156px;
+  background:
+    linear-gradient(var(--grid-minor) 1px, transparent 1px) 0 -1px / var(--grid) var(--grid),
+    linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px) -1px 0 / var(--grid) var(--grid),
+    var(--bg);
+}
+.page-body > section.rs-entries:first-of-type {
+  margin-top: 16px;
+}
+/* Two across wherever two fit; one on phones. */
+.rs-entries .bp-rcards {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.rs-year + .rs-year {
+  margin-top: 40px;
+}
+.rs-year h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 0 16px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+  font: 500 14px/20px var(--mono);
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
 .rs-count {
   font: 400 12.5px/1 var(--mono);
   letter-spacing: -0.02em;
   color: var(--text-3);
 }
+/* The type filter: one quiet row, from six entries on. */
 .rs-filter {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  margin: 16px 0 4px;
+  margin: 0 0 16px;
 }
 .rs-filter button {
   display: inline-flex;
@@ -24,7 +67,7 @@
   gap: 6px;
   height: 28px;
   padding: 0 10px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-ui);
   border-radius: var(--r-m);
   background: var(--bg);
   font: 400 13px/1 var(--sans);
@@ -33,7 +76,7 @@
   transition: color var(--fast), border-color var(--fast), background var(--fast);
 }
 .rs-filter button:hover {
-  border-color: var(--line-strong);
+  border-color: var(--text-2);
   color: var(--text);
 }
 .rs-filter button[aria-pressed="true"] {
@@ -45,120 +88,41 @@
   font: 400 11.5px/1 var(--mono);
   opacity: 0.7;
 }
-.rs-year {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  margin: 40px 0 0;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--line);
-}
-.rs-year:first-of-type {
-  margin-top: 24px;
-}
-.rs-year h3 {
-  margin: 0;
-  font: 500 14px/20px var(--mono);
-  letter-spacing: -0.02em;
-  color: var(--text);
-}
-.rs-row-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 14px;
-  margin-top: 14px;
-}
-.rs-row-foot .tags {
-  margin: 0;
-}
-.rs-row-foot .rs-rel {
-  font-size: 13px;
-  line-height: 20px;
-  color: var(--text-3);
-}
-.rs-row-foot .rs-rel a {
-  color: var(--text-2);
-  text-decoration: underline;
-  text-decoration-color: var(--line-strong);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
-  transition: text-decoration-color var(--fast), color var(--fast);
-}
-.rs-row-foot .rs-rel a:hover {
-  color: var(--text);
-  text-decoration-color: var(--accent);
-}
-
-/* Legend: what the type and status labels mean. */
-.rs-legend {
-  margin: 0;
-}
-.rs-legend h3 {
-  margin: 24px 0 0;
-  font: 500 12px/16px var(--sans);
-  color: var(--text-3);
-}
-.rs-legend dl {
-  margin: 8px 0 0;
-  border-top: 1px solid var(--line);
-}
-.rs-legend dl > div {
-  display: grid;
-  grid-template-columns: 148px minmax(0, 1fr);
-  gap: 16px;
-  align-items: baseline;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--line);
-}
-.rs-legend dt {
-  display: flex;
-}
-.rs-legend dd {
-  margin: 0;
-  font-size: 14px;
-  line-height: 22px;
-  color: var(--text-2);
-}
-
-/* The legend is reference material, so it waits behind a disclosure under the entries. */
-.rs-key {
-  margin-top: 24px;
-  font-size: 14px;
-}
-.rs-key summary {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 32px;
-  color: var(--text-2);
-  cursor: pointer;
-  list-style: none;
-  border-radius: var(--r-s);
-  transition: color var(--fast);
-}
-.rs-key summary::-webkit-details-marker {
+.rs-list[data-show="study"] li[data-type]:not([data-type="study"]),
+.rs-list[data-show="paper"] li[data-type]:not([data-type="paper"]),
+.rs-list[data-show="notes"] li[data-type]:not([data-type="notes"]),
+.rs-list[data-show="experiment"] li[data-type]:not([data-type="experiment"]),
+.rs-list[data-show="study"] .rs-year:not(:has(li[data-type="study"])),
+.rs-list[data-show="paper"] .rs-year:not(:has(li[data-type="paper"])),
+.rs-list[data-show="notes"] .rs-year:not(:has(li[data-type="notes"])),
+.rs-list[data-show="experiment"] .rs-year:not(:has(li[data-type="experiment"])) {
   display: none;
 }
-.rs-key summary::before {
-  content: "+";
-  font-family: var(--mono);
+
+/* ---------- entry header: chips, title, abstract, then the figure ---------- */
+.rs-head .eyebrow {
+  gap: 6px 8px;
+}
+.rs-head .eyebrow .when {
+  margin-left: 2px;
+  font: 400 12px/22px var(--mono);
+  letter-spacing: -0.02em;
   color: var(--text-3);
 }
-.rs-key[open] summary::before {
-  content: "−";
+/* Fig. 1: the entry's cover drawing, on the sheet's own paper. */
+.page-head .rs-lead {
+  margin-top: 28px;
+  scroll-margin-top: calc(var(--bar) + 20px);
 }
-.rs-key summary:hover {
-  color: var(--accent-text);
+.rs-lead .kit-cover {
+  --kit-cover-h: 172px;
+  --kit-cover-inset: 6px 12px 2px;
+  background: none;
 }
-.rs-key > p {
-  max-width: 62ch;
-  margin: 8px 0 0;
-  color: var(--text-2);
-  text-wrap: pretty;
+.rs-lead:has(.kit-loop) .kit-cover {
+  --kit-cover-h: 104px;
+  --kit-cover-inset: 0px;
 }
-
-/* ---------- entry header ---------- */
 .rs-jump {
   display: flex;
   flex-wrap: wrap;
@@ -172,13 +136,8 @@
   font-size: 13px;
   color: var(--text-3);
 }
-.rs-head .eyebrow {
-  gap: 8px 12px;
-}
-.rs-head .eyebrow .when {
-  font: 400 12px/1 var(--mono);
-  letter-spacing: -0.02em;
-  color: var(--text-3);
+.rs-props .props {
+  margin-top: 20px;
 }
 .rs-props dd a {
   text-decoration: underline;
@@ -218,36 +177,70 @@
 .rs ul.rs-swatches,
 .rs ul.rs-key,
 .rs ol.rs-flow,
-.rs ul.rs-bounds-key {
+.rs ul.rs-outcomes {
   padding-left: 0;
   list-style: none;
+}
+.rs ol.rs-flow {
+  margin: 0;
 }
 .rs p code,
 .rs li code {
   white-space: nowrap;
 }
 
-/* Figures and tables share one frame and one caption style. */
-.rs-fig {
+/* ---------- figures and tables: each on a sheet, numbered, one line under it ---------- */
+.rs .rs-fig {
   margin: 24px 0 0;
   scroll-margin-top: calc(var(--bar) + 20px);
 }
-.rs-fig figcaption {
-  margin-top: 10px;
-  font-size: 13px;
-  line-height: 20px;
+/* A sheet answers to its own width, so a figure folds the same way in the column and on a phone. */
+.rs-fig .bp-sheet-body {
+  container: rs-sheet / inline-size;
+}
+.rs-fig .bp-sheet-cap,
+.rs-lead .bp-sheet-cap {
+  flex-wrap: nowrap;
+}
+.rs-fig .bp-sheet-cap code {
+  font-size: 0.9em;
+}
+/* Where ⌘K or a pasted link lands on a figure, its sheet is outlined in the accent for a moment. */
+.rs-fig:is(:target, .landed) .bp-sheet-body,
+.rs-lead:is(:target, .landed) .bp-sheet-body {
+  animation: rs-landed 2400ms ease-out 1;
+}
+@keyframes rs-landed {
+  0%,
+  35% {
+    border-color: var(--accent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rs-fig.landed .bp-sheet-body,
+  .rs-lead.landed .bp-sheet-body {
+    border-color: var(--accent);
+  }
+}
+/* Printed on the sheet, under the drawing: conditions, or how a mark is used. */
+.rs-fig-note {
+  margin: 14px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: 12.5px;
+  line-height: 19px;
   color: var(--text-3);
   text-wrap: pretty;
 }
-.rs-fig figcaption b {
-  font-weight: 550;
-  color: var(--text-2);
+/* Tables sit on a plain sheet, rules edge to edge of its padding. */
+/* Side padding clears the sheet's registration marks. */
+.rs-fig-t {
+  --bp-sheet-pad: 4px 18px 6px;
 }
-.rs-panel {
-  padding: 18px 18px 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-l);
-  background: var(--bg);
+.rs-fig-t .rs-fig-note {
+  margin-top: 0;
+  padding-bottom: 6px;
+  border-top: 0;
 }
 /* Positioned, so screen-reader-only text inside a scrolling table scrolls with it. */
 .rs-fig .tbl {
@@ -266,6 +259,10 @@
 }
 .rs-fig .tbl th[scope="row"].wrap {
   white-space: normal;
+}
+/* The sheet's own edge closes the table. */
+.rs-fig-t .tbl:last-child tbody tr:last-child > * {
+  border-bottom: 0;
 }
 /* A right-aligned cell that holds words, not numbers. */
 .rs-fig .tbl td.t {
@@ -287,9 +284,11 @@
   font-weight: 500;
 }
 
-/* Details under a figure: the numbers behind a chart. */
+/* Details under a chart: the numbers behind it. */
 .rs-data {
-  margin-top: 12px;
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
   font-size: 13px;
 }
 .rs-data summary {
@@ -299,6 +298,7 @@
   color: var(--text-2);
   cursor: pointer;
   list-style: none;
+  border-radius: var(--r-s);
   transition: color var(--fast);
 }
 .rs-data summary::-webkit-details-marker {
@@ -317,6 +317,9 @@
 }
 .rs-data .tbl {
   margin-top: 6px;
+}
+.rs-data .tbl tbody tr:last-child > * {
+  border-bottom: 0;
 }
 
 /* ---------- code ---------- */
@@ -558,12 +561,21 @@
   color: var(--text-2);
 }
 
+/* ---------- the project an entry belongs to, as its card ---------- */
+.rs-related {
+  margin-top: 56px;
+}
+.rs-related .kit-card {
+  max-width: 332px;
+  margin-top: 20px;
+}
+
 /* ---------- figure: stacked composition bar ---------- */
 .rs-stack {
   display: flex;
   gap: 2px;
   height: 28px;
-  border-radius: 5px;
+  border-radius: 4px;
   overflow: hidden;
 }
 .rs-stack i {
@@ -576,12 +588,13 @@
   grid-template-columns: repeat(5, auto);
   justify-content: space-between;
   gap: 12px;
-  margin: 14px 0 0;
-  padding: 0;
-  list-style: none;
+  margin-top: 14px;
   font-size: 12.5px;
   line-height: 17px;
-  color: var(--text-3);
+  color: var(--text-2);
+}
+.rs ul.rs-swatches {
+  margin: 14px 0 0;
 }
 .rs .rs-swatches li {
   margin: 0;
@@ -602,8 +615,9 @@
   border-radius: 2px;
   background: var(--sw);
 }
+/* A part outside the scale: hatched, in the axis grey. */
 .rs-hatch {
-  --sw: repeating-linear-gradient(135deg, var(--text-3) 0 1.5px, transparent 1.5px 4px);
+  --sw: repeating-linear-gradient(135deg, var(--line-ui) 0 1.5px, transparent 1.5px 4px);
 }
 
 /* ---------- figure: bars against a bar to clear ---------- */
@@ -614,7 +628,7 @@
 .rs-gate-row,
 .rs-gate-ax {
   display: grid;
-  grid-template-columns: 158px minmax(0, 1fr) 64px;
+  grid-template-columns: 158px minmax(0, 1fr) 52px;
   align-items: center;
   gap: 12px;
 }
@@ -625,20 +639,23 @@
 }
 .rs-gate-row > span:last-child {
   text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 .rs-track {
   position: relative;
-  height: 10px;
-  border-radius: 5px;
-  background: var(--bg-inset);
+  height: 12px;
+  border-radius: 3px;
+  background: var(--k0);
+  box-shadow: inset 1px 0 0 var(--line-ui);
 }
 .rs-track i {
   position: absolute;
   inset: 0 auto 0 0;
   min-width: 2px;
-  border-radius: 5px;
-  background: var(--text-2);
+  border-radius: 3px;
+  background: var(--k3);
 }
+/* The bar to clear, drawn through every row. */
 .rs-track::after {
   content: "";
   position: absolute;
@@ -646,6 +663,7 @@
   top: -5px;
   bottom: -5px;
   width: 1.5px;
+  margin-left: -0.75px;
   background: var(--text);
 }
 .rs-gate-ax {
@@ -672,12 +690,12 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px 18px;
-  margin: 0 0 14px;
-  padding: 0;
-  list-style: none;
   font-size: 12.5px;
   line-height: 18px;
   color: var(--text-2);
+}
+.rs ul.rs-key {
+  margin: 0 0 16px;
 }
 .rs .rs-key li {
   display: inline-flex;
@@ -694,7 +712,7 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 20px;
 }
-.rs-sweep h4 {
+.rs-sweep-t {
   margin: 0 0 6px;
   font: 500 12px/16px var(--mono);
   letter-spacing: -0.02em;
@@ -710,126 +728,216 @@
   font: 400 9.5px var(--mono);
   fill: var(--text-3);
 }
-.rs-sweep .grid {
+.rs-sweep path,
+.rs-key path {
   fill: none;
-  stroke: var(--line);
-  stroke-width: 1;
-}
-.rs-sweep .hit {
-  fill: none;
-  stroke: var(--text);
-  stroke-width: 1.75;
   stroke-linejoin: round;
   stroke-linecap: round;
 }
-.rs-sweep .false {
-  fill: none;
-  stroke: var(--text-3);
-  stroke-width: 1.5;
-  stroke-dasharray: 3 3;
-  stroke-linejoin: round;
-}
-.rs-sweep .frozen {
-  stroke: var(--text);
+.rs-sweep .grid {
+  stroke: var(--line);
   stroke-width: 1;
 }
-.rs-sweep text.frozen-l {
-  fill: var(--text);
-  font-weight: 500;
+.rs-sweep .axis {
+  stroke: var(--line-ui);
+  stroke-width: 1;
 }
-.rs-key .hit,
-.rs-key .false,
-.rs-key .frozen {
-  fill: none;
+.rs-sweep .area,
+.rs-key .area {
+  fill: var(--k1);
 }
+.rs-sweep .hit,
 .rs-key .hit {
-  stroke: var(--text);
+  stroke: color-mix(in srgb, var(--k2), var(--k3));
+  stroke-width: 1.5;
+}
+.rs-sweep .false,
+.rs-key .false {
+  stroke: var(--k3);
   stroke-width: 1.75;
 }
-.rs-key .false {
-  stroke: var(--text-3);
-  stroke-width: 1.5;
-  stroke-dasharray: 3 3;
-}
+.rs-sweep .frozen,
 .rs-key .frozen {
-  stroke: var(--text);
+  stroke: var(--k3);
   stroke-width: 1;
+  stroke-dasharray: 2 3;
+}
+.rs-sweep text.frozen-l {
+  fill: var(--k3);
+  font-weight: 500;
 }
 
-/* ---------- figure: a loop of steps ---------- */
+/* ---------- figure: steps in a row, forking into what the last one decides ---------- */
+.rs-flow-fig {
+  --rs-gap: 24px;
+  --rs-wire: var(--kit-dg-line, var(--line-ui));
+}
 .rs-flow {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 22px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  counter-reset: step;
+  gap: var(--rs-gap);
 }
-.rs .rs-flow li {
+.rs .rs-flow li,
+.rs .rs-outcomes li {
   position: relative;
   margin: 0;
-  padding: 10px 12px 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-m);
-  background: var(--bg-subtle);
-  font-size: 13px;
-  line-height: 19px;
+  border-radius: 7px;
+  font-size: 12.5px;
+  line-height: 18px;
   color: var(--text-2);
-  counter-increment: step;
+  text-wrap: pretty;
 }
-.rs-flow li::before {
-  content: counter(step);
-  display: block;
-  margin-bottom: 4px;
-  font: 500 11px/14px var(--mono);
-  color: var(--text-3);
+.rs .rs-flow li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: start;
+  align-items: center;
+  gap: 6px 8px;
+  padding: 10px 12px 12px;
+  background: var(--kit-dg-node, var(--bg));
+  box-shadow:
+    0 0 0 1px var(--kit-dg-edge, var(--line)),
+    0 1px 2px rgba(20, 26, 44, 0.05);
 }
-.rs-flow li b {
+.rs-step-n {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: var(--kb);
+  color: var(--kt);
+  font: 600 11.5px/1 var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+.rs-flow li b,
+.rs-outcomes li b {
   display: block;
+  font-size: 14px;
+  line-height: 20px;
   font-weight: 600;
   color: var(--text);
 }
-.rs-flow li:not(:last-child)::after {
-  content: "→";
-  position: absolute;
-  left: calc(100% + 5px);
-  top: 50%;
-  transform: translateY(-50%);
-  font-size: 13px;
-  color: var(--text-3);
+.rs-flow li .d {
+  grid-column: 1 / -1;
 }
+/* The wire into each box from the one before it. */
+.rs-flow li + li::before,
+.rs-flow li + li::after {
+  content: "";
+  position: absolute;
+  top: 20px;
+}
+.rs-flow li + li::before {
+  left: calc(1px - var(--rs-gap));
+  width: calc(var(--rs-gap) - 2px);
+  height: 1px;
+  background: var(--rs-wire);
+}
+.rs-flow li + li::after {
+  left: -9px;
+  width: 7px;
+  height: 7px;
+  margin-top: -3px;
+  border: solid var(--rs-wire);
+  border-width: 1px 1px 0 0;
+  transform: rotate(45deg);
+}
+/* The decision is the one emphasised box, as on the cover. */
+.rs .rs-flow li.gate {
+  background: var(--k0);
+  box-shadow:
+    0 0 0 1px var(--k2),
+    0 1px 2px rgba(20, 26, 44, 0.05);
+}
+.rs-flow li.gate .rs-step-n {
+  background: var(--k3);
+  color: var(--k0);
+}
+/* The outcomes sit under the last two columns; the fork drops from the decision. */
 .rs-outcomes {
+  --rs-drop: 14px;
+  position: relative;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 22px;
-  margin-top: 14px;
-  padding-top: 14px;
-  border-top: 1px dashed var(--line-strong);
-  font-size: 13px;
-  line-height: 19px;
-  color: var(--text-2);
+  gap: var(--rs-gap);
 }
-.rs-outcomes b {
-  display: block;
-  font-weight: 600;
-  color: var(--text);
+.rs ul.rs-outcomes {
+  margin: calc(var(--rs-drop) * 2) 0 0 calc(50% + var(--rs-gap) / 2);
+}
+.rs-outcomes::before,
+.rs-outcomes::after,
+.rs-outcomes li::before,
+.rs-outcomes li::after {
+  content: "";
+  position: absolute;
+}
+.rs-outcomes::before {
+  left: calc((100% - var(--rs-gap)) / 4);
+  right: calc((100% - var(--rs-gap)) / 4);
+  top: calc(var(--rs-drop) * -1);
+  height: 1px;
+  background: var(--rs-wire);
+}
+.rs-outcomes::after {
+  right: calc((100% - var(--rs-gap)) / 4);
+  top: calc(var(--rs-drop) * -2 + 1px);
+  width: 1px;
+  height: var(--rs-drop);
+  background: var(--rs-wire);
+}
+.rs-outcomes li::before {
+  left: 50%;
+  top: calc(var(--rs-drop) * -1);
+  width: 1px;
+  height: calc(var(--rs-drop) - 2px);
+  margin-left: -0.5px;
+  background: var(--rs-wire);
+}
+.rs-outcomes li::after {
+  left: 50%;
+  top: -10px;
+  width: 7px;
+  height: 7px;
+  margin-left: -3.5px;
+  border: solid var(--rs-wire);
+  border-width: 0 1px 1px 0;
+  transform: rotate(45deg);
+}
+.rs .rs-outcomes li {
+  padding: 8px 12px 10px;
+}
+.rs .rs-outcomes li.kept {
+  background: var(--k0);
+  box-shadow: inset 0 0 0 1px var(--k2);
+}
+.rs-outcomes li.kept b {
+  color: var(--k3);
+}
+.rs .rs-outcomes li.dropped {
+  background: var(--kit-dg-node, var(--bg));
+  outline: 1px dashed var(--rs-wire);
+  outline-offset: -1px;
 }
 
 /* ---------- figure: nested trust boundaries ---------- */
 .rs-bounds {
-  font-size: 13px;
-  line-height: 19px;
+  --rs-wire: var(--kit-dg-line, var(--line-ui));
+  font-size: 12.5px;
+  line-height: 18px;
   color: var(--text-2);
 }
+/* A process is a lane; a sandbox is a dashed box inside it, in the entry's hue. */
 .rs-box {
-  padding: 12px 14px 14px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--r-m);
-  background: var(--bg-subtle);
+  padding: 10px 12px 12px;
+  border-radius: 10px;
+  background: var(--kit-dg-bg, var(--bg-subtle));
+  box-shadow: inset 0 0 0 1px var(--line);
 }
 .rs-box > b {
   display: block;
+  font-size: 14px;
+  line-height: 20px;
   font-weight: 600;
   color: var(--text);
 }
@@ -837,11 +945,14 @@
   display: block;
   font-size: 12.5px;
   line-height: 18px;
-  color: var(--text-3);
+  color: var(--text-2);
 }
 .rs-box.sandbox {
-  border-style: dashed;
-  background: var(--bg);
+  border-radius: 7px;
+  background: var(--kit-dg-node, var(--bg));
+  box-shadow: none;
+  outline: 1px dashed var(--k2);
+  outline-offset: -1px;
 }
 .rs-bounds-in {
   display: grid;
@@ -856,14 +967,16 @@
   margin-top: 10px;
 }
 .rs-workers span {
-  padding: 6px 8px;
-  border: 1px dashed var(--line-strong);
-  border-radius: var(--r-s);
+  padding: 5px 8px;
+  border-radius: 5px;
+  outline: 1px dashed var(--k2);
+  outline-offset: -1px;
   font: 400 11.5px/16px var(--mono);
   letter-spacing: -0.02em;
-  color: var(--text-2);
+  color: var(--kt);
   text-align: center;
 }
+/* The only way out of a sandbox: a labelled wire down to the broker. */
 .rs-wire {
   display: flex;
   align-items: center;
@@ -871,89 +984,70 @@
   margin: 10px 0;
   font: 400 11.5px/16px var(--mono);
   letter-spacing: -0.02em;
-  color: var(--text-3);
+  color: var(--text-2);
 }
 .rs-wire::before,
 .rs-wire::after {
   content: "";
   flex: 1;
   height: 1px;
-  background: var(--line-strong);
+  background: var(--rs-wire);
 }
 .rs-broker {
   padding: 9px 12px 10px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-s);
-  background: var(--bg);
+  border-radius: 7px;
+  background: var(--kit-dg-node, var(--bg));
+  box-shadow:
+    0 0 0 1px var(--kit-dg-edge, var(--line)),
+    0 1px 2px rgba(20, 26, 44, 0.05);
 }
 .rs-broker b {
+  display: block;
+  font-size: 14px;
+  line-height: 20px;
   font-weight: 600;
   color: var(--text);
 }
 .rs-egress {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 12px;
+  position: relative;
+  margin-left: 22px;
+  padding: 12px 0 0 16px;
   color: var(--text-2);
 }
+.rs-egress::before,
+.rs-egress::after {
+  content: "";
+  position: absolute;
+}
 .rs-egress::before {
-  content: "↓";
-  color: var(--text-3);
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 24px;
+  background: var(--rs-wire);
 }
-.rs-bounds-key {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 18px;
-  margin: 14px 0 0;
-  padding: 0;
-  list-style: none;
-  font-size: 12.5px;
-  line-height: 18px;
-  color: var(--text-3);
-}
-.rs .rs-bounds-key li {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  margin: 0;
-  padding: 0;
-}
-.rs-bounds-key i {
-  width: 18px;
-  height: 10px;
-  border: 1px solid var(--line-strong);
-  border-radius: 2px;
-}
-.rs-bounds-key i.dash {
-  border-style: dashed;
+.rs-egress::after {
+  left: -3px;
+  top: 17px;
+  width: 7px;
+  height: 7px;
+  border: solid var(--rs-wire);
+  border-width: 0 1px 1px 0;
+  transform: rotate(45deg);
 }
 
 /* ==========================================================================
-   Responsive
+   Responsive. Figures fold on the width of their own sheet; the rest
+   follows the page.
    ========================================================================== */
-@media (max-width: 880px) {
-  .rs {
-    margin-top: 40px;
-  }
-  .rs-legend dl > div {
-    grid-template-columns: 128px minmax(0, 1fr);
-    gap: 12px;
-  }
-  .rs-panel {
-    padding: 14px 14px 13px;
-  }
-  .rs-code pre {
-    font-size: 12.5px;
-    line-height: 20px;
-  }
+@container rs-sheet (max-width: 560px) {
   .rs-swatches {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     justify-content: stretch;
   }
   .rs-gate-row,
   .rs-gate-ax {
-    grid-template-columns: minmax(0, 1fr) 56px;
+    grid-template-columns: minmax(0, 1fr) 52px;
     gap: 4px 12px;
   }
   .rs-gate-row > span:first-child {
@@ -969,25 +1063,72 @@
   .rs-sweep svg {
     max-width: 320px;
   }
+  .rs-flow-fig {
+    --rs-gap: 20px;
+  }
   .rs-flow {
     grid-template-columns: minmax(0, 1fr);
-    gap: 22px;
   }
-  .rs-flow li:not(:last-child)::after {
-    content: "↓";
+  .rs-flow li + li::before {
+    left: 21px;
+    top: calc(1px - var(--rs-gap));
+    width: 1px;
+    height: calc(var(--rs-gap) - 2px);
+  }
+  .rs-flow li + li::after {
+    left: 18px;
+    top: -6px;
+    border-width: 0 1px 1px 0;
+  }
+  .rs ul.rs-outcomes {
+    --rs-gap: 12px;
+    margin-left: 0;
+  }
+  .rs-outcomes::after {
+    right: auto;
     left: 50%;
-    top: calc(100% + 2px);
-    transform: translateX(-50%);
-  }
-  .rs-outcomes {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
   }
   .rs-bounds-in {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+@media (max-width: 880px) {
+  .rs {
+    margin-top: 40px;
+  }
+  .rs-fig,
+  .rs-lead {
+    --bp-sheet-pad: 14px;
+  }
+  .rs-fig-t {
+    --bp-sheet-pad: 2px 17px 4px;
+  }
+  .rs-code pre {
+    font-size: 12.5px;
+    line-height: 20px;
+  }
   .rs-foot {
     flex-direction: column;
     align-items: flex-start;
+  }
+  .rs-related .kit-card {
+    max-width: none;
+  }
+}
+@media (max-width: 680px) {
+  .rs-entries .bp-rcards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 560px) {
+  .rs-shelf .kit-cover {
+    --kit-cover-h: 124px;
+  }
+  .rs-lead .kit-cover {
+    --kit-cover-h: 132px;
+    --kit-cover-inset: 2px 4px 0;
+  }
+  .rs-lead:has(.kit-loop) .kit-cover {
+    --kit-cover-h: 84px;
   }
 }

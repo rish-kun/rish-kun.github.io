@@ -9,7 +9,6 @@ import {
   GateBars,
   NoteRef,
   Notes,
-  Panel,
   Sources,
   StackBar,
   SweepCharts,
@@ -17,7 +16,7 @@ import {
   type Source,
 } from "@/components/research";
 import { projectHref } from "@/content/projects";
-import type { EntryProperty } from "../bodies";
+import type { EntryLead, EntryProperty } from "../bodies";
 import meta from "./meta";
 import { EVIDENCE, REPO, composition, exampleCluster, heldOut, layout, scan, split, sweep, sweepSample } from "./data";
 
@@ -37,6 +36,12 @@ export const properties: EntryProperty[] = [
   { label: "Models", value: "3 local embedding models" },
   { label: "Raw evidence", value: <TextLink href={EVIDENCE}>In the repo</TextLink> },
 ];
+
+/** Fig. 1, under the title: the entry's cover drawing (the sweep in lib/kit/research.ts), which has no axes of its own. */
+export const lead: EntryLead = {
+  caption:
+    "The calibration sweep for each model, from threshold 0.70 to 0.99: paraphrases recovered (filled), false hits (line), frozen threshold (dashed).",
+};
 
 const notes: ReactNode[] = [
   <>
@@ -121,15 +126,11 @@ zero held-out false hits and at least{" "}
         <code>tests/data/dataset.jsonl</code> holds{" "}
         <Fact source={`${README}, “The eval harness”`}>190</Fact> labelled prompts across 25 clusters. Each cluster has
         a seed, a whitespace and case variant that must produce an exact hit, three paraphrases that should produce
-        semantic hits, and two hard negatives. Fifteen unrelated prompts sit outside the clusters.
+        semantic hits, and two hard negatives. Fifteen unrelated prompts sit outside the clusters. A little over a
+        quarter of the set is there only to catch a threshold that is too loose.
       </p>
-      <Figure
-        n={1}
-        caption="Composition of the 190 prompts. A little over a quarter of the set is there only to catch a threshold that is too loose."
-      >
-        <Panel>
-          <StackBar parts={composition} unit="prompts" />
-        </Panel>
+      <Figure n={2} caption="Composition of the 190 prompts.">
+        <StackBar parts={composition} unit="prompts" />
       </Figure>
       <p>
         A hard negative shares the seed’s vocabulary but needs a different answer. Here is one whole cluster, as it is
@@ -140,10 +141,10 @@ zero held-out false hits and at least{" "}
         n={1}
         caption={
           <>
-            The <code>py-sort-list</code> cluster. The seed is a miss because the cache is empty when it arrives; the
-            two hard negatives must stay misses after it.
+            The <code>py-sort-list</code> cluster.
           </>
         }
+        note="The seed is a miss because the cache is empty when it arrives; the two hard negatives must stay misses after it."
       >
         <Table label="One cluster from the dataset">
           <thead>
@@ -210,7 +211,8 @@ zero held-out false hits and at least{" "}
       <Figure
         kind="Table"
         n={2}
-        caption="Held-out results on 10 clusters, with thresholds frozen from calibration. A marked value is the one that fails the bar in that row."
+        caption="Held-out results on 10 clusters, with thresholds frozen from calibration."
+        note="A marked value is the one that fails the bar in that row."
       >
         <Table label="Held-out results by embedding model">
           <thead>
@@ -276,17 +278,8 @@ zero held-out false hits and at least{" "}
         variant right and none hit on an unrelated prompt.
         <Cite n={2} />
       </p>
-      <Figure
-        n={2}
-        caption={
-          <>
-            Held-out paraphrase recall against the 20% bar. The model that comes closest is also the one that served a
-            wrong answer.
-          </>
-        }
-      >
-        <Panel>
-          <GateBars
+      <Figure n={3} caption="Held-out paraphrase recall against the 20% bar.">
+        <GateBars
             label="Held-out paraphrase recall"
             rows={heldOut.map((m) => ({
               label: m.model,
@@ -303,8 +296,8 @@ zero held-out false hits and at least{" "}
               { at: 30, label: "30%" },
             ]}
           />
-        </Panel>
       </Figure>
+      <p>The model that comes closest is also the one that served a wrong answer.</p>
       <Note title="What I don’t claim">
         Because of this result, I don’t quote a semantic hit rate, tokens saved, or spend reduction for
         semantic-cache.
@@ -316,24 +309,14 @@ zero held-out false hits and at least{" "}
         counts two things: how many of the {split.calibration.paraphrases} paraphrases are recovered, and how many false
         hits are served.
       </p>
-      <Figure
-        n={3}
-        caption={
-          <>
-            Calibration sweep for each model. The solid line has to stay high while the dashed line reaches zero. In all
-            three panels the dashed line reaches zero only after the solid one has almost reached it too.
-          </>
-        }
-      >
-        <Panel>
-          <SweepCharts
-            series={sweep}
-            yMax={45}
-            yTicks={[0, 15, 30, 45]}
-            hitsLabel="Paraphrases recovered, of 45"
-            falseLabel="False hits"
-          />
-        </Panel>
+      <Figure n={4} caption="Calibration sweep for each model.">
+        <SweepCharts
+          series={sweep}
+          yMax={45}
+          yTicks={[0, 15, 30, 45]}
+          hitsLabel="Paraphrases recovered, of 45"
+          falseLabel="False hits"
+        />
         <DataDetails>
           <Table label="Calibration sweep at selected thresholds: paraphrases recovered of 45, then false hits">
             <thead>
@@ -367,6 +350,10 @@ zero held-out false hits and at least{" "}
         </DataDetails>
       </Figure>
       <p>
+        The filled area has to stay high while the line reaches zero. In all three panels the line reaches zero only
+        after the area has almost reached it too.
+      </p>
+      <p>
         At a threshold of 0.85, the three models recover{" "}
         <Fact source={`${REPORT}, “calibration.sweep”`}>20, 23 and 33</Fact> of the 45 paraphrases, which looks like a
         working cache. They also serve 18, 8 and 28 false hits. Raising the threshold removes both. The first threshold
@@ -390,7 +377,8 @@ zero held-out false hits and at least{" "}
       <Figure
         kind="Table"
         n={3}
-        caption="SIMD against scalar on the identical store and query. Median CPU time over 10 repetitions per cell, 0.5-second minimum run time. Apple Silicon MacBook Air, Apple Clang 21, Release build, NEON kernel."
+        caption="SIMD against scalar on the identical store and query."
+        note="Median CPU time over 10 repetitions per cell, 0.5-second minimum run time. Apple Silicon MacBook Air, Apple Clang 21, Release build, NEON kernel."
       >
         <Table label="Vector scan: SIMD against scalar">
           <thead>
@@ -439,7 +427,8 @@ zero held-out false hits and at least{" "}
       <Figure
         kind="Table"
         n={4}
-        caption="SIMD throughput before and after the layout change. The scalar path did not move (−1.1% on average, inside noise), which is the expected control: that kernel is compute-bound."
+        caption="SIMD throughput before and after the layout change."
+        note="The scalar path did not move (−1.1% on average, inside noise), which is the expected control: that kernel is compute-bound."
       >
         <Table label="Throughput by memory layout">
           <thead>

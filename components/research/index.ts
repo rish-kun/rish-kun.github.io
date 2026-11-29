@@ -4,7 +4,6 @@ export {
   sectionHeadings,
   H3,
   Figure,
-  Panel,
   DataDetails,
   Code,
   Cite,
@@ -14,5 +13,4 @@ export {
 } from "./Longform";
 export { NoteRef } from "./NoteRef";
 export { StackBar, GateBars, SweepCharts, type StackPart, type GateRow, type SweepSeries } from "./Charts";
-export { Flow, Box, type FlowStep } from "./Diagrams";
-export { statusTone } from "./status";
+export { Flow, Box, type FlowStep, type FlowOutcome } from "./Diagrams";
