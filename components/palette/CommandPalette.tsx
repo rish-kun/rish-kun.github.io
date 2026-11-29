@@ -231,7 +231,7 @@ export function CommandPalette({ open, onClose, index, status, onRetry, initialQ
     <dialog
       ref={dialog}
       className="kp"
-      aria-label="Search everything"
+      aria-label="Search"
       onClose={onClose}
       onClick={(e) => {
         if (e.target === dialog.current) onClose();
@@ -275,12 +275,12 @@ export function CommandPalette({ open, onClose, index, status, onRetry, initialQ
       <div className="kp-body">
         {status !== "ready" && status !== "error" && (
           <p className="kp-empty" role="status">
-            Loading the search index…
+            Loading search…
           </p>
         )}
         {status === "error" && (
           <div className="kp-empty" role="alert">
-            <p>The search index didn’t load.</p>
+            <p>Search failed to load.</p>
             <p className="kp-recover">
               <button type="button" className="btn" onClick={onRetry}>
                 Try again

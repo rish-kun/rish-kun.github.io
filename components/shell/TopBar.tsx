@@ -103,7 +103,7 @@ export function TopBar({ titles, links, sidebar }: Props) {
         <button
           type="button"
           className="icon-btn"
-          aria-label="Search everything"
+          aria-label="Search"
           onClick={() => palette.open()}
           onPointerDown={palette.warm}
           onFocus={palette.warm}

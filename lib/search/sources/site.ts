@@ -10,14 +10,14 @@ export function siteItems(): SearchItem[] {
   const pages: SearchItem[] = [
     { id: "page-home", group: "Pages", title: "Home", href: "/", suggested: true },
     { id: "page-now", group: "Pages", title: "Now", subtitle: "Current work and commit timeline", href: "/now/", keywords: "changelog log activity commits timeline", suggested: true },
-    { id: "page-projects", group: "Pages", title: "Projects", subtitle: "Systems work, developer tools and AI agents", href: "/projects/", keywords: "work", suggested: true },
-    { id: "page-research", group: "Pages", title: "Research", subtitle: "Studies and working notes", href: "/research/", keywords: "writing papers notes", suggested: true },
-    { id: "page-about", group: "Pages", title: "About", subtitle: "What I work on, experience, skills and resume", href: "/about/", keywords: "about me bio story tokyo pilani", suggested: true },
-    { id: "page-experience", group: "Pages", title: "Experience", subtitle: "Roles, with dates", href: "/about/#experience", keywords: "work history jobs" },
+    { id: "page-projects", group: "Pages", title: "Projects", subtitle: "Developer tools, backends, and AI agents", href: "/projects/", keywords: "work", suggested: true },
+    { id: "page-research", group: "Pages", title: "Research", subtitle: "Evaluation studies and design notes", href: "/research/", keywords: "writing papers notes", suggested: true },
+    { id: "page-about", group: "Pages", title: "About", subtitle: "Background, experience, skills, and resume", href: "/about/", keywords: "about me bio story tokyo pilani", suggested: true },
+    { id: "page-experience", group: "Pages", title: "Experience", subtitle: "Work history and roles", href: "/about/#experience", keywords: "work history jobs" },
     { id: "page-skills", group: "Pages", title: "Skills", subtitle: "Languages, backend, data, infrastructure", href: "/about/#skills", keywords: allSkills },
     { id: "page-education", group: "Pages", title: "Education", subtitle: "BITS Pilani, B.E. Computer Science", href: "/about/#education", keywords: "school university degree" },
     { id: "page-contact", group: "Pages", title: "Contact", subtitle: site.email, href: "/about/#contact" },
-    { id: "page-activity", group: "Pages", title: "Commit timeline", subtitle: "Monthly commits, latest 8 months in the snapshot", href: "/now/#activity", keywords: "github activity chart" },
+    { id: "page-activity", group: "Pages", title: "Commit timeline", subtitle: "Monthly commits, latest 8 months", href: "/now/#activity", keywords: "github activity chart" },
   ];
 
   const roles: SearchItem[] = experience.map((r) => ({

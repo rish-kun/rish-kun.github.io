@@ -22,7 +22,7 @@ export const standing: NowRow[] = [
   {
     when: "Now",
     lead: "Exploring agentic engineering and MLOps.",
-    rest: " The design of the self-evolving agent harness I’m building is written up in",
+    rest: " I’m writing up the self-evolving agent harness design in",
     link: { label: "my working notes", href: "/research/self-evolving-agent-harness/" },
     live: true,
   },
@@ -34,12 +34,12 @@ export const standing: NowRow[] = [
   {
     when: "May 2026 →",
     lead: "Leading APOGEE ’27 as a CoSTAAn.",
-    rest: " I was elected 1 of 9 from 1,100+ batchmates, and I coordinate 70+ student bodies and a 50-member product and design team.",
+    rest: " I was elected 1 of 9 from 1,100+ batchmates, coordinating 70+ student bodies and a 50-member product and design team.",
   },
   {
     when: "Ongoing",
     lead: "Shipping internal campus portals at BITS Pilani,",
-    rest: " including the Student Welfare Division portal redesign with a React frontend and a Go API.",
+    rest: " including the Student Welfare Division portal redesign with a React frontend and Go API.",
   },
   {
     when: "2024 – 2028",
@@ -51,37 +51,37 @@ export const standing: NowRow[] = [
 export const log: NowRow[] = [
   {
     when: "Nov 2026",
-    lead: "Worked on DealProof, my ContextCon 05 project,",
-    rest: " an acquisition-target screening agent that checks seller claims against outside records. 263 commits.",
+    lead: "Built DealProof for ContextCon 05,",
+    rest: " an acquisition-target screening agent that verifies seller claims against external records (263 commits).",
     link: { label: "DealProof", href: "/projects/dealproof/" },
   },
   {
     when: "Oct 2026",
     lead: "Built Openlane,",
-    rest: " an eligibility-aware job and internship finder. It is a solo project and my largest workstream that month, at 579 commits.",
+    rest: " an eligibility-aware job and internship finder. A solo project and my largest workstream in October 2026 (579 commits).",
     link: { label: "Openlane", href: "/projects/openlane/" },
   },
   {
     when: "Oct 2026",
     lead: "Worked on claude-tracker,",
-    rest: " which shows a team sharing Claude subscriptions its Claude Code usage without raw prompts leaving anyone’s machine. 95 commits.",
+    rest: " tracking Claude Code usage for teams sharing subscriptions while keeping raw prompts local (95 commits).",
     link: { label: "claude-tracker", href: "/projects/claude-tracker/" },
   },
   {
     when: "Aug 2026",
-    lead: "Worked on Hushnote,",
-    rest: " a local-first meeting notebook for Apple Silicon Macs. 86 commits.",
+    lead: "Built Hushnote,",
+    rest: " a local-first meeting notebook for Apple Silicon Macs (86 commits).",
     link: { label: "Hushnote", href: "/projects/hushnote/" },
   },
   {
     when: "Jun – Jul 2026",
-    lead: "Wrote semantic-cache,",
-    rest: " a C++20 cache in front of an LLM API, and the offline eval that told me not to quote a hit rate.",
+    lead: "Built semantic-cache,",
+    rest: " a C++20 cache in front of an LLM API, and the offline eval behind why I don’t quote a hit rate.",
     link: { label: "semantic-cache", href: "/projects/semantic-cache/" },
   },
   {
     when: "May – Jul 2026",
     lead: "Interned at Vitalize Healthcare,",
-    rest: " building the backend of a hospital management platform and connecting it to India’s ABDM network.",
+    rest: " building a FHIR-compliant NestJS backend integrated with India’s ABDM health network.",
   },
 ];
