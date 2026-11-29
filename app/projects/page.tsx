@@ -27,7 +27,7 @@ export const metadata = pageMetadata({
 const AREAS: ProjectArea[] = ["Backend", "Infrastructure", "AI agents", "Developer tools", "Apps"];
 
 const toc: TocItem[] = [
-  { id: "start-here", title: "Start here" },
+  { id: "start-here", title: "Flagships" },
   { id: "more", title: "More work" },
   { id: "by-area", title: "By area" },
 ];
@@ -64,7 +64,7 @@ export default function Projects() {
       />
 
       <section aria-labelledby="start-here">
-        <SectionHeader id="start-here" title="Start here" />
+        <SectionHeader id="start-here" title="Flagships" />
         <div className="pj-rows">
         <Rows label="Flagship projects">
           {flagships.map((p) => {
