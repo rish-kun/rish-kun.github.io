@@ -1,12 +1,11 @@
 import type { ReactNode } from "react";
 import { Code, ExBody, Exhibit, Fields, Ln, SmartLink, Tabs } from "@/components/ui";
-import { CountBars, GateTrack, Listing, Miss, Quote, SweepChart, lit, litAlso } from "@/components/research";
+import { CountBars, GateTrack, Miss, Quote, SweepChart, lit, litAlso } from "@/components/research";
 import { replSession } from "@/content/exhibits";
 import {
   EVIDENCE,
   at,
   composition,
-  evidenceFiles,
   gateCode,
   heldOut,
   layout,
@@ -509,30 +508,6 @@ export function HostExhibit() {
           ]}
         />
         <Quote lit="lm-avx">“{scanHost.note}”</Quote>
-      </ExBody>
-    </Exhibit>
-  );
-}
-
-/** The evidence directory, as the repository lists it. Lit: `rp-summary`, `rp-raw`. */
-export function EvidenceExhibit() {
-  return (
-    <Exhibit
-      title="reports/resume-evidence/"
-      href={EVIDENCE}
-      note={`${evidenceFiles.length} entries`}
-      source={
-        <>
-          <A href={EVIDENCE}>semantic-cache · reports/resume-evidence/</A>. Notes are from{" "}
-          <A href={at.evidenceReadme}>its README.md</A>.
-        </>
-      }
-    >
-      <ExBody>
-        <Listing
-          label="Files in reports/resume-evidence/"
-          files={evidenceFiles.map((f) => ({ name: f.name, note: f.note, lit: f.id ? `rp-${f.id}` : undefined }))}
-        />
       </ExBody>
     </Exhibit>
   );

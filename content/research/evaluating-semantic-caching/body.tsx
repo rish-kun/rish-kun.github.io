@@ -8,7 +8,6 @@ import { EVIDENCE, REPO, at, exampleCluster, heldOut, split } from "./data";
 import {
   BarExhibit,
   DatasetExhibit,
-  EvidenceExhibit,
   HostExhibit,
   ModelsExhibit,
   ReplExhibit,
@@ -335,7 +334,7 @@ export default function Body() {
         </ul>
       </Row>
 
-      <Row id="reproduce" paneLabel="the evidence in the repository" pane={<EvidenceExhibit />}>
+      <Row id="reproduce">
         <p>
           The fixtures are in the repository, so the reports reproduce offline. Recording again needs the three models
           pulled in Ollama.
@@ -361,7 +360,7 @@ $ ./build-release/bench_vector_scan     # a full nearest-neighbour scan
         <p>
           Raw calibration, held-out, split and fixture metadata are under{" "}
           <TextLink href={EVIDENCE}>reports/resume-evidence/</TextLink>, next to{" "}
-          <Mark to="rp-raw">Google Benchmark’s unmodified output</Mark> for the scan.
+          Google Benchmark’s unmodified output for the scan.
         </p>
       </Row>
     </>

@@ -17,7 +17,7 @@ export const site = {
    * line (e.g. "Open to summer 2027 internships") and it will show next to
    * the contact buttons on Home. Leave it null until you confirm.
    */
-  availability: null as string | null,
+  availability: "Open to internships." as string | null,
   /** Places I have built for, shown as a plain text strip on Home. */
   builtFor: ["BITS Pilani", "Dept. of Visual Media", "Vitalize Healthcare", "The Wall Street Club", "APOGEE ’27"],
   email: "mail.rishit.verma@gmail.com",

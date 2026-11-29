@@ -186,24 +186,3 @@ export const scanHost = {
   compiler: "Apple clang version 21.0.0 (clang-2100.0.123.102)",
   note: "The SIMD column exercises the compile-time-selected NEON kernel on this Apple Silicon host. AVX2 is implemented but is not measured here.",
 };
-
-/**
- * EVIDENCE, the directory as GitHub lists it. A note is given only where
- * the directory's README.md or the main README says what the file holds.
- */
-export const evidenceFiles = [
-  { name: "README.md", note: "how to reproduce the reports" },
-  { name: "calibration_dataset.jsonl", note: "the 114 calibration prompts" },
-  { name: "cluster_split.json", note: "the salted cluster split" },
-  { name: "embeddinggemma/", note: "calibration.json, heldout.json" },
-  { name: "embeddinggemma_full.json" },
-  { name: "heldout_dataset.jsonl", note: "the 76 held-out prompts" },
-  { name: "model_evaluation_summary.json", note: "sweep, frozen threshold and held-out result per model", id: "summary" },
-  { name: "model_evaluation_summary.md" },
-  { name: "nomic-embed-text/", note: "calibration.json, heldout.json" },
-  { name: "qwen3-embedding_0.6b/", note: "calibration.json, heldout.json" },
-  { name: "resume_bullets.md" },
-  { name: "vector_scan_raw.json", note: "Google Benchmark’s unmodified output", id: "raw" },
-  { name: "vector_scan_summary.json", note: "medians, variation, compiler, host, command" },
-  { name: "vector_scan_summary.md" },
-];
