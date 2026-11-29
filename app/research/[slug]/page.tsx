@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getProject, projectHref } from "@/content/projects";
 import { formatEntryDate, getResearch, research, researchHref, statusLabel, typeLabel } from "@/content/research";
 import { bodies } from "@/content/research/bodies";
 import { pageMetadata } from "@/lib/metadata";
@@ -54,7 +53,6 @@ export default async function ResearchEntryPage({ params }: Props) {
   const { Body, properties } = body;
   const look = lookOfResearch(entry.slug);
 
-  const project = entry.project ? getProject(entry.project) : undefined;
   const at = research.findIndex((e) => e.slug === entry.slug);
   const newer = research[at - 1];
   const older = research[at + 1];
@@ -62,6 +60,8 @@ export default async function ResearchEntryPage({ params }: Props) {
   const jump = (entry.jump ?? [])
     .map((id) => entry.sections?.find((s) => s.id === id))
     .filter((s) => !!s);
+
+  const facts = (properties ?? []).slice(0, 4);
 
   const toc: TocItem[] = [
     ...(entry.sections ?? []),
@@ -74,33 +74,20 @@ export default async function ResearchEntryPage({ params }: Props) {
     <Page
       mesh={[look.hue, "grey"]}
       toc={toc}
-      facts={{
-        title: "Entry",
-        items: [
-          { label: "Type", value: typeLabel[entry.type] },
-          { label: "Status", value: statusLabel[entry.status] },
-          { label: entry.date ? "Published" : "Year", value: formatEntryDate(entry) },
-          ...(entry.updated
-            ? [{ label: "Updated", value: formatEntryDate({ year: entry.year, date: entry.updated }) }]
-            : []),
-          ...(project
-            ? [{ label: "Project", value: <TextLink href={projectHref(project.slug)}>{project.name}</TextLink> }]
-            : []),
-          ...(entry.links.length
-            ? [
-                {
-                  label: "Links",
-                  value: entry.links.map((l) => (
-                    <span key={l.href} style={{ display: "block" }}>
-                      <TextLink href={l.href}>{l.label}</TextLink>
-                    </span>
-                  )),
-                },
-              ]
-            : []),
-          { label: "Topics", value: entry.tags.join(", ") },
-        ],
-      }}
+      // The rail carries the entry's own facts. Type, year and status are in the eyebrow, and the topics close the page.
+      facts={
+        facts.length
+          ? {
+              title: "Entry",
+              items: [
+                ...facts,
+                ...(entry.updated
+                  ? [{ label: "Updated", value: formatEntryDate({ year: entry.year, date: entry.updated }) }]
+                  : []),
+              ],
+            }
+          : undefined
+      }
     >
       <div className="rs-head">
         <PageHeader
@@ -134,29 +121,36 @@ export default async function ResearchEntryPage({ params }: Props) {
           )}
         </PageHeader>
 
-        {/* The entry's drawing, once, as the page arrives. The same order as a project page: title, cover, facts. */}
+        {/* The entry's drawing, once, as the page arrives. The same order as a project page: title, cover, then the text. */}
         <ResearchCover slug={entry.slug} title={entry.title} play="load" className="rs-cover" />
-
-        {properties && properties.length > 0 && (
-          <div className="rs-props">
-            <Properties items={properties.slice(0, 4)} />
-          </div>
-        )}
         <TocMobile items={toc} />
       </div>
 
       <Body />
 
+      {/*
+        The rail shows the entry's facts on wide screens. Where there is no rail they close the page,
+        so a phone reaches the first section without a strip of metadata in the way.
+      */}
+      {facts.length > 0 && (
+        <div className="rs-props">
+          <Properties items={facts} />
+        </div>
+      )}
+
       <div className="rs-foot">
         <Tags items={entry.tags} label="Topics" />
-        <div className="rs-foot-links">
-          {entry.links.map((l) => (
-            <TextLink key={l.href} href={l.href}>
-              {l.label}
-            </TextLink>
-          ))}
-          <TextLink href="/research/">All research</TextLink>
-        </div>
+        {(entry.links.length > 0 || newer) && (
+          <div className="rs-foot-links">
+            {entry.links.map((l) => (
+              <TextLink key={l.href} href={l.href}>
+                {l.label}
+              </TextLink>
+            ))}
+            {/* Only where the pager below does not already lead back to the index. */}
+            {newer && <TextLink href="/research/">All research</TextLink>}
+          </div>
+        )}
       </div>
 
       <Pager

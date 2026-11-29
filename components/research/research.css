@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Research: the index and the long-form entry template (r10-motion).
+   Research: the index and the long-form entry template.
    Loaded by app/research/layout.tsx. Neutrals, radii, type and motion come
    from the tokens in app/globals.css; the only colour is the entry's own hue,
    read from the kit's palette (--k0…--k3, --kb, --kt), which <EntryCard> and
@@ -42,10 +42,12 @@
   font-size: 17px;
   line-height: 22px;
   letter-spacing: -0.014em;
+  text-wrap: balance;
 }
 .rs-entry .kit-card-summary {
   font-size: 14.5px;
   line-height: 22px;
+  text-wrap: pretty;
 }
 @container (max-width: 620px) {
   .rs-entries {
@@ -196,20 +198,6 @@
   font-size: 13px;
   color: var(--text-3);
 }
-/* Under the cover, the way a project page's decision record is. */
-.rs-props .props {
-  margin-top: 16px;
-}
-.rs-props dd a {
-  text-decoration: underline;
-  text-decoration-color: var(--line-strong);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
-  transition: text-decoration-color var(--fast);
-}
-.rs-props dd a:hover {
-  text-decoration-color: var(--accent);
-}
 /* The entry's cover, directly under the header. It plays once as the page arrives (data-play="load"). */
 .rs-cover {
   --kit-cover-h: 168px;
@@ -219,23 +207,83 @@
 }
 
 /* ---------- long-form body ---------- */
+/*
+ * Running text is set to a measure of about 78 characters; figures, tables,
+ * code and asides take the whole 680px column. One rhythm throughout: 16px
+ * between paragraphs, 32px around anything that is not a paragraph, 64px
+ * before a section.
+ */
 .rs {
+  --rs-measure: 640px;
   margin-top: 48px;
+  font-kerning: normal;
+}
+.rs > p,
+.rs > ul,
+.rs > ol {
+  max-width: var(--rs-measure);
 }
 .rs > h2 {
+  margin-top: 64px;
   scroll-margin-top: calc(var(--bar) + 20px);
+  text-wrap: balance;
+}
+.rs > h2:first-child {
+  margin-top: 0;
+}
+.rs > h3 {
+  scroll-margin-top: calc(var(--bar) + 20px);
+}
+.rs > h2 + p,
+.rs > h2 + ul,
+.rs > h2 + ol {
+  margin-top: 12px;
 }
 .rs > ul,
 .rs > ol {
   margin-top: 12px;
+  padding-left: 22px;
+}
+.rs > ul > li,
+.rs > ol > li {
+  margin-top: 8px;
+  text-wrap: pretty;
+}
+.rs > ul > li:first-child,
+.rs > ol > li:first-child {
+  margin-top: 0;
+}
+.rs > ol > li::marker {
+  font-family: var(--mono);
+  font-size: 13px;
+  letter-spacing: -0.02em;
+}
+.rs > .note,
+.rs > .rs-code {
+  margin-top: 28px;
 }
 .rs > .note + p,
 .rs > figure + p,
 .rs > .rs-code + p {
-  margin-top: 24px;
+  margin-top: 28px;
+}
+/* A section that opens with a figure: the figure sits closer to its heading. */
+.rs > h2 + .rs-fig {
+  margin-top: 20px;
 }
 .rs .mono {
   color: var(--text);
+}
+/* An aside reads as part of the text, a step down from it. */
+.rs > .note {
+  padding: 14px 18px 15px;
+}
+.rs > .note .note-title {
+  margin-bottom: 3px;
+}
+.rs > .note p {
+  max-width: 66ch;
+  text-wrap: pretty;
 }
 /* Lists that are part of a figure are not prose lists. */
 .rs ul.rs-swatches,
@@ -250,16 +298,26 @@
 .rs ul.rs-outcomes {
   margin: 0;
 }
+/* Inline code: a quieter chip than the shared one, so a sentence with three of them still reads as a sentence. */
 .rs p code,
 .rs li code {
+  padding: 1px 4px 2px;
+  font-size: 0.83em;
   white-space: nowrap;
 }
 /* Figures and tables share one caption style. Charts and diagrams sit in a raised panel. */
 .rs-fig {
-  margin: 28px 0 0;
+  display: flex;
+  flex-direction: column;
+  margin: 32px 0 0;
   scroll-margin-top: calc(var(--bar) + 20px);
 }
+.rs-fig > * {
+  min-width: 0;
+}
+/* The caption sits directly under what it describes; "Show the numbers" follows it. */
 .rs-fig figcaption {
+  order: 1;
   max-width: 68ch;
   margin-top: 12px;
   font-size: 13px;
@@ -271,7 +329,13 @@
   font-weight: 550;
   color: var(--text-2);
 }
+.rs-fig figcaption code {
+  padding: 1px 4px;
+  font-size: 0.88em;
+}
+/* A container, so a chart lays itself out by the room it has, not by the window. */
 .rs-panel {
+  container-type: inline-size;
   padding: 20px 20px 18px;
   border: 1px solid var(--line);
   border-radius: var(--r-l);
@@ -301,42 +365,145 @@
   white-space: nowrap;
   color: var(--text);
 }
-/* A value that fails the bar: colour plus a mark, never colour alone. */
+/*
+ * A value that fails the bar: colour plus a mark, never colour alone. The
+ * mark hangs in the gutter after the number, so the digits in the column
+ * still line up with the rows that pass.
+ */
 .rs-miss {
+  position: relative;
   color: var(--bad);
   font-weight: 500;
 }
 .rs-miss::after {
-  content: " ✕";
-  font-size: 0.82em;
+  content: "✕";
+  position: absolute;
+  left: 100%;
+  margin-left: 3px;
+  font-size: 0.78em;
 }
 .rs-best {
   color: var(--text);
   font-weight: 500;
 }
+/*
+ * A table that scrolls sideways keeps its first column in place, so a number
+ * three columns along still has its row's name beside it. A soft edge shows
+ * on that column once the rest has moved under it.
+ */
+/* The pinned column makes its own left edge, so only the right-hand cue of the shared table is kept. */
+.rs-fig .tbl[tabindex] {
+  background:
+    linear-gradient(to left, var(--bg) 40%, transparent) right center / 28px 100% no-repeat local,
+    linear-gradient(to left, var(--cue), transparent) right center / 10px 100% no-repeat scroll;
+}
+.rs-fig .tbl[tabindex] tr > :first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--bg);
+}
+.rs-fig .tbl[tabindex] tr > :first-child::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: -1px;
+  left: 100%;
+  width: 12px;
+  background: linear-gradient(to right, color-mix(in srgb, var(--text) 12%, transparent), transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+/* Without a scroll timeline, or with reduced motion, the edge is a still hairline at the widths where a table scrolls. */
+@media (max-width: 880px) {
+  .rs-fig .tbl[tabindex] tr > :first-child::after {
+    width: 1px;
+    background: var(--line);
+    opacity: 1;
+  }
+}
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .rs-fig .tbl[tabindex] tr > :first-child::after {
+      width: 12px;
+      background: linear-gradient(to right, color-mix(in srgb, var(--text) 12%, transparent), transparent);
+      opacity: 0;
+      animation: rs-edge linear both;
+      animation-timeline: scroll(nearest inline);
+      animation-range: 0 20px;
+    }
+  }
+}
+@keyframes rs-edge {
+  to {
+    opacity: 1;
+  }
+}
+/*
+ * Where a search result lands on a table, the figure is tinted and the tint
+ * fades (.landed and figure:target in the shared sheet). The pinned cells have
+ * their own background, so they take the same tint for the same time.
+ */
+.rs-fig:is(:target, .landed) .tbl[tabindex] tr > :first-child {
+  animation: rs-landed-cell var(--t-landed) linear 1;
+}
+@keyframes rs-landed-cell {
+  0%,
+  87% {
+    background-color: var(--accent-soft);
+    animation-timing-function: ease-out;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rs-fig:is(:target, .landed) .tbl[tabindex] tr > :first-child {
+    background-color: var(--accent-soft);
+  }
+}
 
 /* Details under a figure: the numbers behind a chart. */
 .rs-data {
-  margin-top: 12px;
+  order: 2;
+  margin-top: 6px;
   font-size: 13px;
 }
 .rs-data summary {
+  position: relative;
+  z-index: 0;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  min-height: 24px;
+  gap: 7px;
+  min-height: 28px;
   border-radius: var(--r-s);
   color: var(--text-2);
   cursor: pointer;
   list-style: none;
+  -webkit-user-select: none;
+  user-select: none;
   transition: color var(--t-hover) ease-out;
+}
+/* A soft fill that arrives at once and fades, like the rows and the bar links. */
+.rs-data summary::after {
+  content: "";
+  position: absolute;
+  inset: 0 -8px;
+  z-index: -1;
+  border-radius: var(--r-m);
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  opacity: 0;
+  transition: opacity 180ms ease-out;
+}
+.rs-data summary:hover::after {
+  opacity: 1;
+  transition-duration: 0ms;
 }
 .rs-data summary::-webkit-details-marker {
   display: none;
 }
 .rs-data summary::before {
   content: "+";
+  width: 8px;
   font-family: var(--mono);
+  text-align: center;
   color: var(--text-3);
 }
 .rs-data[open] summary::before {
@@ -346,7 +513,7 @@
   color: var(--text);
 }
 .rs-data .tbl {
-  margin-top: 6px;
+  margin-top: 4px;
 }
 
 /* ---------- code ---------- */
@@ -381,10 +548,21 @@
   position: absolute;
   inset: -5px -4px;
 }
+/*
+ * A block that scrolls sideways shows a soft edge on whichever side has more,
+ * the way a scrolling table does: the two "local" layers move with the text
+ * and cover the edge once that end is reached.
+ */
 .rs-code pre {
+  --cue: color-mix(in srgb, var(--text) 14%, transparent);
   margin: 0;
   padding: 14px 16px 15px;
   overflow-x: auto;
+  background:
+    linear-gradient(to right, var(--bg-subtle) 40%, transparent) left center / 28px 100% no-repeat local,
+    linear-gradient(to left, var(--bg-subtle) 40%, transparent) right center / 28px 100% no-repeat local,
+    linear-gradient(to right, var(--cue), transparent) left center / 10px 100% no-repeat scroll,
+    linear-gradient(to left, var(--cue), transparent) right center / 10px 100% no-repeat scroll;
   font: 400 13px/21px var(--mono);
   letter-spacing: -0.02em;
   color: var(--text);
@@ -534,54 +712,72 @@
 }
 
 /* Inline pointer to a numbered source. */
-.rs .rs-cite {
+/* `a.` so it out-ranks the underline every link in .prose gets. */
+.rs a.rs-cite {
+  position: relative;
   margin-left: 2px;
   border-radius: 3px;
-  font: 400 12px/1 var(--mono);
+  font: 400 11.5px/1 var(--mono);
   letter-spacing: -0.02em;
   color: var(--text-3);
   text-decoration: none;
   white-space: nowrap;
   transition: color var(--t-hover) ease-out;
 }
-.rs .rs-cite:hover {
+/* A larger target than the brackets themselves. */
+.rs a.rs-cite::after {
+  content: "";
+  position: absolute;
+  inset: -8px -5px;
+}
+.rs a.rs-cite:hover {
   color: var(--text);
 }
 
 /* ---------- end matter: notes, sources ---------- */
 .rs-end {
-  margin-top: 56px;
-  padding-top: 20px;
+  margin-top: 64px;
+  padding-top: 24px;
   border-top: 1px solid var(--line);
   font-size: 14px;
-  line-height: 23px;
+  line-height: 22px;
   color: var(--text-2);
 }
 .rs-end + .rs-end {
-  margin-top: 28px;
+  margin-top: 32px;
 }
 .rs .rs-end h2 {
-  margin: 0 0 8px;
+  margin: 0 0 12px;
   font: 600 14px/20px var(--sans);
-  letter-spacing: 0;
+  letter-spacing: -0.006em;
   color: var(--text);
   scroll-margin-top: calc(var(--bar) + 20px);
 }
+/* The numbers hang in their own 28px column, so every note starts on one line. */
 .rs .rs-end ol {
   margin: 0;
-  padding-left: 22px;
+  padding-left: 28px;
   list-style: decimal;
 }
 .rs-end li {
-  margin-top: 8px;
-  padding-left: 4px;
+  max-width: 68ch;
+  margin-top: 10px;
+  padding-left: 0;
   scroll-margin-top: calc(var(--bar) + 20px);
   text-wrap: pretty;
+}
+.rs-end li:first-child {
+  margin-top: 0;
 }
 .rs-end li::marker {
   font-family: var(--mono);
   font-size: 12px;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
   color: var(--text-3);
+}
+.rs-end li code {
+  font-size: 0.86em;
 }
 /* The note or source a marker has just jumped to: the accent, because it is state. */
 .rs-end li:target {
@@ -590,17 +786,25 @@
 .rs-end li:target::marker {
   color: var(--accent-text);
 }
-.rs .rs-end .rs-back {
+.rs .rs-end a.rs-back {
+  position: relative;
   display: inline-block;
-  margin-left: 4px;
+  margin-left: 6px;
   padding: 0 3px;
   border-radius: 3px;
   font-family: var(--mono);
+  font-size: 12px;
   color: var(--text-3);
   text-decoration: none;
   transition: color var(--t-hover) ease-out;
 }
-.rs .rs-end .rs-back:hover {
+/* A larger target than the arrow itself. */
+.rs .rs-end a.rs-back::after {
+  content: "";
+  position: absolute;
+  inset: -6px -8px;
+}
+.rs .rs-end a.rs-back:hover {
   color: var(--text);
 }
 .rs-src b {
@@ -609,7 +813,32 @@
 }
 .rs-src li > span {
   display: block;
+  margin-top: 1px;
   color: var(--text-2);
+}
+
+/* ---------- the foot of an entry: its facts (where there is no rail), topics, links ---------- */
+/* The rail carries the entry's facts on wide screens; without a rail they close the page, as on a project page. */
+.rs-props {
+  margin-top: 40px;
+}
+.rs-props .props {
+  margin-top: 0;
+}
+.rs-props dd a {
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: text-decoration-color var(--fast);
+}
+.rs-props dd a:hover {
+  text-decoration-color: var(--accent);
+}
+@media (min-width: 1181px) {
+  .rs-props {
+    display: none;
+  }
 }
 .rs-foot {
   display: flex;
@@ -617,9 +846,21 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px 24px;
-  margin-top: 32px;
+  margin-top: 40px;
   padding-top: 20px;
   border-top: 1px solid var(--line);
+}
+.rs-props + .rs-foot {
+  margin-top: 20px;
+  padding-top: 0;
+  border-top: 0;
+}
+@media (min-width: 1181px) {
+  .rs-props + .rs-foot {
+    margin-top: 40px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+  }
 }
 .rs-foot .tags {
   margin: 0;
@@ -630,6 +871,10 @@
   gap: 6px 16px;
   font-size: 13.5px;
   color: var(--text-2);
+}
+/* The pager closes the entry; a little closer to the foot than the shared 48px, because the two belong together. */
+.rs-foot + .pager {
+  margin-top: 32px;
 }
 
 /* ---------- figure: stacked composition bar ---------- */
@@ -771,36 +1016,81 @@
 .rs-sweeps {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
+  gap: 24px;
 }
 .rs-sweep h4 {
-  margin: 0 0 6px;
+  margin: 0 0 10px;
   font: 500 12px/16px var(--mono);
   letter-spacing: -0.02em;
   color: var(--text);
 }
-.rs-sweep svg {
+/*
+ * One panel: the y labels, the plot, the x labels. The plot is an SVG
+ * stretched to its box with strokes that do not scale, and the labels are
+ * HTML, so the type holds one size at every width.
+ */
+.rs-plot {
+  --plot-h: 108px;
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  grid-template-rows: var(--plot-h) 20px;
+  font: 400 10.5px/12px var(--mono);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-3);
+}
+.rs-plot-y,
+.rs-plot-area,
+.rs-plot-x {
+  position: relative;
+}
+.rs-plot-x {
+  grid-column: 2;
+}
+.rs-plot-y span {
+  position: absolute;
+  right: 7px;
+  transform: translateY(50%);
+}
+.rs-plot-x span {
+  position: absolute;
+  top: 7px;
+  transform: translateX(-50%);
+}
+.rs-plot-x span.lo {
+  transform: none;
+}
+.rs-plot-x span.hi {
+  transform: translateX(-100%);
+}
+.rs-plot-area svg {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
   overflow: visible;
 }
-.rs-sweep text {
-  font: 400 9.5px var(--mono);
-  fill: var(--text-3);
+.rs-plot-area path {
+  vector-effect: non-scaling-stroke;
 }
-.rs-sweep .grid {
+.rs-plot-area .grid,
+.rs-plot-area .base {
   fill: none;
   stroke: var(--line);
   stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+.rs-plot-area .base {
+  stroke: var(--line-strong);
 }
 /* The entry's hue is what was recovered (as on its cover); the wrong answers are in ink, dashed. */
-.rs-sweep .area,
+.rs-plot-area .area,
 .rs-key .area {
   fill: var(--k1);
   stroke: none;
 }
-.rs-sweep .hit,
+.rs-plot-area .hit,
 .rs-key .hit {
   fill: none;
   stroke: var(--k3);
@@ -808,23 +1098,44 @@
   stroke-linejoin: round;
   stroke-linecap: round;
 }
-.rs-sweep .false,
+.rs-plot-area .false,
 .rs-key .false {
   fill: none;
   stroke: var(--text-2);
   stroke-width: 1.5;
-  stroke-dasharray: 3 3;
+  stroke-dasharray: 4 3;
   stroke-linejoin: round;
 }
-.rs-sweep .frozen,
 .rs-key .frozen {
   fill: none;
   stroke: var(--text);
   stroke-width: 1;
 }
-.rs-sweep text.frozen-l {
-  fill: var(--text);
+/* The frozen threshold: a rule the height of the plot, its value beside the top of it. */
+.rs-plot-frozen {
+  position: absolute;
+  top: -4px;
+  bottom: 0;
+  width: 1px;
+  margin-left: -0.5px;
+  background: var(--text);
+}
+.rs-plot-frozen b {
+  position: absolute;
+  top: 0;
+  right: 5px;
+  font-style: normal;
   font-weight: 500;
+  color: var(--text);
+}
+.rs-plot-dot {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  margin: 0 0 -3.5px -3.5px;
+  border-radius: 50%;
+  background: var(--k3);
+  box-shadow: 0 0 0 2px var(--bg-raise);
 }
 
 /* ---------- figure: a loop of steps that ends in a decision ---------- */
@@ -1165,23 +1476,8 @@
 /* ==========================================================================
    Responsive
    ========================================================================== */
-@media (max-width: 880px) {
-  .rs-cover {
-    --kit-cover-h: 120px;
-    --kit-cover-inset: 16px 16px;
-    margin-top: 24px;
-  }
-  .rs {
-    margin-top: 40px;
-  }
-  .rs-panel {
-    padding: 16px 14px 14px;
-  }
-  .rs-code pre {
-    padding: 12px 14px 13px;
-    font-size: 12.5px;
-    line-height: 20px;
-  }
+/* Charts and diagrams in a narrow panel (a phone, or a narrow column). */
+@container (max-width: 520px) {
   .rs-swatches {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     justify-content: stretch;
@@ -1199,13 +1495,40 @@
   }
   .rs-sweeps {
     grid-template-columns: minmax(0, 1fr);
-    gap: 22px;
+    gap: 20px;
   }
-  .rs-sweep svg {
-    max-width: 320px;
+  .rs-plot {
+    --plot-h: 116px;
   }
   .rs-bounds-in {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 880px) {
+  .rs-cover {
+    --kit-cover-h: 120px;
+    --kit-cover-inset: 16px 16px;
+    margin-top: 24px;
+  }
+  .rs {
+    margin-top: 40px;
+  }
+  .rs > h2 {
+    margin-top: 52px;
+  }
+  .rs-fig {
+    margin-top: 28px;
+  }
+  .rs-end {
+    margin-top: 52px;
+  }
+  .rs-panel {
+    padding: 16px 14px 14px;
+  }
+  .rs-code pre {
+    padding: 12px 14px 13px;
+    font-size: 12.5px;
+    line-height: 20px;
   }
   .rs-foot {
     flex-direction: column;

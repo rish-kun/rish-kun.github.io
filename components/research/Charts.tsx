@@ -75,7 +75,8 @@ export function GateBars({
           <div className="rs-gate-row" key={r.label}>
             <span>{r.label}</span>
             <div className="rs-track" style={{ "--bar-at": pct(bar) } as CSSProperties}>
-              <i style={{ width: pct(r.value) }} />
+              {/* A value of zero draws no bar: a sliver would read as "a little". */}
+              {r.value > 0 && <i style={{ width: pct(r.value) }} />}
             </div>
             <span>{r.display}</span>
           </div>
@@ -111,14 +112,17 @@ export interface SweepSeries {
   frozen: number;
 }
 
-const W = 200;
-const H = 132;
-const PAD = { l: 22, r: 8, t: 14, b: 20 };
+/** A position along an axis, as a percentage with no trailing noise. */
+const at = (v: number) => `${Number((v * 100).toFixed(2))}%`;
 
 /**
  * Small multiples: two lines per panel across a threshold sweep, with the
  * frozen threshold marked. The same encoding as the entry's cover: the
  * filled area is what is recovered.
+ *
+ * The plot is one SVG stretched to its box (strokes do not scale), and every
+ * label is HTML around it. So the type is the same size at 360px as at
+ * 1280px, and a panel can be any shape.
  */
 export function SweepCharts({
   series,
@@ -144,8 +148,8 @@ export function SweepCharts({
           {hitsLabel}
         </li>
         <li>
-          <svg width="22" height="8" viewBox="0 0 22 8">
-            <path className="false" d="M1 4h20" />
+          <svg width="22" height="10" viewBox="0 0 22 10">
+            <path className="false" d="M1 5h20" />
           </svg>
           {falseLabel}
         </li>
@@ -160,18 +164,19 @@ export function SweepCharts({
         {series.map((s) => {
           const lo = s.points[0].threshold;
           const hi = s.points[s.points.length - 1].threshold;
-          const x = (t: number) => PAD.l + ((t - lo) / (hi - lo)) * (W - PAD.l - PAD.r);
-          const y = (v: number) => H - PAD.b - (v / yMax) * (H - PAD.t - PAD.b);
+          // The plot's own units: 0–100 across, 0–100 down.
+          const x = (t: number) => ((t - lo) / (hi - lo)) * 100;
+          const y = (v: number) => 100 - (v / yMax) * 100;
           const path = (key: "hits" | "falseHits") =>
-            s.points.map((p, i) => `${i ? "L" : "M"}${x(p.threshold).toFixed(1)} ${y(p[key]).toFixed(1)}`).join("");
+            s.points.map((p, i) => `${i ? "L" : "M"}${x(p.threshold).toFixed(2)} ${y(p[key]).toFixed(2)}`).join("");
           const firstClean = s.points.find((p) => p.falseHits === 0);
-          const fx = x(s.frozen);
+          const frozen = s.points.find((p) => p.threshold === s.frozen);
           const xTicks = [lo, 0.8, 0.9, hi];
           return (
             <div className="rs-sweep" key={s.name}>
               <h4>{s.name}</h4>
-              <svg
-                viewBox={`0 0 ${W} ${H}`}
+              <div
+                className="rs-plot"
                 role="img"
                 aria-label={`${s.name}: ${hitsLabel.toLowerCase()} falls from ${s.points[0].hits} at threshold ${lo.toFixed(
                   2,
@@ -179,27 +184,36 @@ export function SweepCharts({
                   s.points[0].falseHits
                 } and first reach zero at ${firstClean ? firstClean.threshold.toFixed(2) : "no threshold"}. Frozen threshold ${s.frozen.toFixed(2)}.`}
               >
-                <path className="area" d={`${path("hits")}L${x(hi).toFixed(1)} ${y(0)}L${x(lo).toFixed(1)} ${y(0)}Z`} />
-                {yTicks.map((t) => (
-                  <g key={t}>
-                    <path className="grid" d={`M${PAD.l} ${y(t)}H${W - PAD.r}`} />
-                    <text x={PAD.l - 5} y={y(t) + 3} textAnchor="end">
+                <div className="rs-plot-y" aria-hidden="true">
+                  {yTicks.map((t) => (
+                    <span key={t} style={{ bottom: at(t / yMax) }}>
                       {t}
-                    </text>
-                  </g>
-                ))}
-                {xTicks.map((t) => (
-                  <text key={t} x={x(t)} y={H - 6} textAnchor={t === lo ? "start" : t === hi ? "end" : "middle"}>
-                    {t.toFixed(2)}
-                  </text>
-                ))}
-                <path className="false" d={path("falseHits")} />
-                <path className="hit" d={path("hits")} />
-                <path className="frozen" d={`M${fx} ${PAD.t - 2}V${H - PAD.b}`} />
-                <text className="frozen-l" x={fx - 4} y={PAD.t + 6} textAnchor="end">
-                  {s.frozen.toFixed(2)}
-                </text>
-              </svg>
+                    </span>
+                  ))}
+                </div>
+                <div className="rs-plot-area" aria-hidden="true">
+                  <svg viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false">
+                    <path className="area" d={`${path("hits")}L100 100L0 100Z`} />
+                    {yTicks.map((t) => (
+                      <path key={t} className={t === 0 ? "base" : "grid"} d={`M0 ${y(t)}H100`} />
+                    ))}
+                    <path className="false" d={path("falseHits")} />
+                    <path className="hit" d={path("hits")} />
+                  </svg>
+                  <i className="rs-plot-frozen" style={{ left: at(x(s.frozen) / 100) }}>
+                    <b>{s.frozen.toFixed(2)}</b>
+                  </i>
+                  {/* What is still recovered at the frozen threshold: the point the caption is about. */}
+                  {frozen && <i className="rs-plot-dot" style={{ left: at(x(s.frozen) / 100), bottom: at(frozen.hits / yMax) }} />}
+                </div>
+                <div className="rs-plot-x" aria-hidden="true">
+                  {xTicks.map((t) => (
+                    <span key={t} className={t === lo ? "lo" : t === hi ? "hi" : undefined} style={{ left: at(x(t) / 100) }}>
+                      {t.toFixed(2)}
+                    </span>
+                  ))}
+                </div>
+              </div>
             </div>
           );
         })}
