@@ -40,21 +40,21 @@ export const properties: EntryProperty[] = [
 
 const notes: ReactNode[] = [
   <>
-    A false hit is a semantic hit on a prompt that needed a different answer. The reports count them as{" "}
+    A false hit is a semantic hit on a prompt that needs a different answer. The reports log them as{" "}
     <code>false_semantic_hits</code>.
   </>,
   <>
-    The model comparison records with <code>--stub-llm</code>, which fakes the LLM. Hit and miss classification depends
-    only on embeddings, so accuracy and the sweep stay valid; token savings and LLM latency report zero.
+    The model comparison runs with <code>--stub-llm</code>, which fakes the LLM. Hit/miss classification depends
+    only on embeddings, so accuracy and the sweep remain valid while token savings and LLM latency report zero.
   </>,
   <>
-    <code>select_threshold</code> in <code>tests/evaluate_models.py</code> keeps the thresholds with zero calibration
-    false hits, picks the one that recovers the most paraphrases, and breaks ties toward the higher threshold. If no
-    threshold is clean it returns 1.0.
+    <code>select_threshold</code> in <code>tests/evaluate_models.py</code> keeps thresholds with zero calibration
+    false hits, picks the highest paraphrase recall, and breaks ties toward the stricter threshold. If no
+    threshold is clean, it returns 1.0.
   </>,
   <>
-    The README reports the mean gain as +10.2% and adds that the mean undersells it: the old layout fell from 25.7 GiB/s
-    at 1,000 vectors to 22.1 at 100,000, while the contiguous block stays between 26.3 and 26.4.
+    The README reports a +10.2% mean gain and notes that the mean undersells it: per-vector allocations dropped from 25.7 GiB/s
+    at 1,000 vectors to 22.1 GiB/s at 100,000, while the contiguous block held 26.3–26.4 GiB/s.
   </>,
 ];
 const N = ({ n }: { n: number }) => <NoteRef n={n}>{notes[n - 1]}</NoteRef>;
@@ -101,47 +101,45 @@ export default function Body() {
         <TextLink href={projectHref("semantic-cache")}>semantic-cache</TextLink> sits in front of an LLM API. It tries
         an exact-match lookup first, then a nearest-neighbour search over prompt embeddings. On a miss it calls the LLM
         and indexes the result.
-        <Cite n={1} /> The exact path is easy to trust. The semantic path rests on one number, the similarity
-        threshold, and a threshold that is slightly too generous answers a different question from the one that was
-        asked.
+        <Cite n={1} /> Exact matches are safe. The semantic path rests on a single similarity threshold, and a threshold
+        that is slightly too loose serves an answer to the wrong question.
       </p>
       <p>
-        So the question I’m testing is narrow. Is there a threshold at which a local embedding model serves{" "}
-        <strong>no wrong answers</strong> and still recognises a useful share of real paraphrases?
+        The question I’m testing is narrow: is there a threshold where a local embedding model serves{" "}
+        <strong>no wrong answers</strong> while still recognising a useful share of real paraphrases?
         <N n={1} />
       </p>
       <p>
-        The bar is{" "}
-zero held-out false hits and at least{" "}
-        <Fact source={`${README}, “Embedding-model evidence”`}>20%</Fact> paraphrase recall. A model that clears it would let me quote a semantic hit rate. A model that doesn’t means I quote none.
+        My bar is zero held-out false hits and at least{" "}
+        <Fact source={`${README}, “Embedding-model evidence”`}>20%</Fact> paraphrase recall. A model that clears it
+        justifies quoting a semantic hit rate; one that misses means I quote none.
       </p>
 
       <S id="dataset" />
       <p>
         <code>tests/data/dataset.jsonl</code> holds{" "}
-        <Fact source={`${README}, “The eval harness”`}>190</Fact> labelled prompts across 25 clusters. Each cluster has
-        a seed, a whitespace and case variant that must produce an exact hit, three paraphrases that should produce
-        semantic hits, and two hard negatives. Fifteen unrelated prompts sit outside the clusters.
+        <Fact source={`${README}, “The eval harness”`}>190</Fact> labelled prompts across 25 clusters. Each cluster
+        contains a seed, a whitespace and case variant that must exact-hit, three paraphrases that should semantic-hit,
+        and two hard negatives. Fifteen unrelated prompts sit outside the clusters.
       </p>
       <Figure
         n={1}
-        caption="Composition of the 190 prompts. A little over a quarter of the set is there only to catch a threshold that is too loose."
+        caption="Composition of the 190 prompts. Just over a quarter exist solely to catch a loose threshold."
       >
         <Panel>
           <StackBar parts={composition} unit="prompts" />
         </Panel>
       </Figure>
       <p>
-        A hard negative shares the seed’s vocabulary but needs a different answer. Here is one whole cluster, as it is
-        in the file:
+        A hard negative shares the seed’s vocabulary but needs a different answer. Here is one cluster from the dataset:
       </p>
       <Figure
         kind="Table"
         n={1}
         caption={
           <>
-            The <code>py-sort-list</code> cluster. The seed is a miss because the cache is empty when it arrives; the
-            two hard negatives must stay misses after it.
+            The <code>py-sort-list</code> cluster. The seed misses because the cache starts empty; both hard negatives
+            must remain misses afterward.
           </>
         }
       >
@@ -166,41 +164,42 @@ zero held-out false hits and at least{" "}
           </tbody>
         </Table>
       </Figure>
-      <Note title="Why the hard negatives matter">
-        Without them, a threshold sweep happily recommends a threshold that serves wrong answers. Paraphrases alone can
-        only tell you a threshold is too strict.
+      <Note title="Why hard negatives matter">
+        Without hard negatives, a threshold sweep recommends a cutoff that serves wrong answers. Paraphrases alone only
+        show when a threshold is too strict.
       </Note>
 
       <S id="method" />
       <p>
         The harness records once and replays offline. Recording captures every prompt’s embedding and LLM response up
-        front, so the fixtures are valid at any threshold. Replay is deterministic and takes seconds. The REPL and the
-        eval harness drive the same <code>SemanticCache</code> class, so the measured path is the shipped path.
+        front so fixtures work at any threshold. Replay is deterministic and finishes in seconds. Both the REPL and eval
+        harness drive the same <code>SemanticCache</code> class, so the measured path is the shipped path.
         <Cite n={1} />
       </p>
       <p>
-        I’m comparing three local models served by Ollama: <code>embeddinggemma</code>,{" "}
-        <code>qwen3-embedding:0.6b</code> and <code>nomic-embed-text</code>. Each one gets its task-specific
-        semantic-similarity or clustering prefix, and the prefix is stored in the fixture so a report traces back to the
-        exact input format that produced it.
+        I test three local models served by Ollama: <code>embeddinggemma</code>,{" "}
+        <code>qwen3-embedding:0.6b</code>, and <code>nomic-embed-text</code>. Each receives its documented
+        semantic-similarity or clustering prefix, stored in the fixture so every report traces back to its exact input
+        format.
         <N n={2} />
       </p>
-      <p>The split is what keeps the threshold honest:</p>
+      <p>The cluster split keeps threshold selection honest:</p>
       <ol>
         <li>
-          The 25 clusters are assigned deterministically: 15 to calibration and 10 to held-out evaluation. That is{" "}
-          <Fact source={`${REPORT}, “split”`}>{split.calibration.prompts}</Fact> prompts on one side and{" "}
-          {split.heldOut.prompts} on the other, with the unrelated prompts divided {split.calibration.unrelated} and {split.heldOut.unrelated}.
+          The 25 clusters are assigned deterministically: 15 to calibration and 10 to held-out evaluation (
+          <Fact source={`${REPORT}, “split”`}>{split.calibration.prompts}</Fact> calibration prompts and{" "}
+          {split.heldOut.prompts} held-out prompts, with unrelated prompts split {split.calibration.unrelated} and{" "}
+          {split.heldOut.unrelated}).
         </li>
         <li>
-          For each model, the threshold is the one that maximizes calibration paraphrase recall subject to zero
-          calibration false hits.
+          For each model, the selected threshold maximizes calibration paraphrase recall subject to zero calibration
+          false hits.
         </li>
-        <li>That threshold is frozen, and only then is the held-out split replayed.</li>
+        <li>That threshold is frozen before replaying the held-out split.</li>
       </ol>
       <p>
-        Whole clusters go to one side or the other, so a held-out paraphrase never has its own seed or its hard
-        negatives in calibration.
+        Whole clusters stay together on one side of the split, so no held-out paraphrase shares a seed or hard negative
+        with calibration.
       </p>
 
       <S id="results" />
@@ -210,7 +209,7 @@ zero held-out false hits and at least{" "}
       <Figure
         kind="Table"
         n={2}
-        caption="Held-out results on 10 clusters, with thresholds frozen from calibration. A marked value is the one that fails the bar in that row."
+        caption="Held-out results on 10 clusters with thresholds frozen from calibration. Highlighted values fail the bar."
       >
         <Table label="Held-out results by embedding model">
           <thead>
@@ -268,20 +267,19 @@ zero held-out false hits and at least{" "}
         </Table>
       </Figure>
       <p>
-        In counts, the held-out split has{" "}
+        In counts, the held-out split contains{" "}
         <Fact source={`${REPORT}, “heldout.accuracy_by_role”`}>{split.heldOut.paraphrases}</Fact> paraphrases and{" "}
-        {split.heldOut.hardNegatives} hard negatives. <code>embeddinggemma</code> recovered {heldOut[0].paraphrases} of the paraphrases and served one hard
-        negative. <code>nomic-embed-text</code> recovered {heldOut[2].paraphrases} and{" "}
-        <code>qwen3-embedding:0.6b</code> recovered none; both rejected every hard negative. All three got every exact
-        variant right and none hit on an unrelated prompt.
+        {split.heldOut.hardNegatives} hard negatives. <code>embeddinggemma</code> recovered {heldOut[0].paraphrases}{" "}
+        paraphrases and served one hard negative. <code>nomic-embed-text</code> recovered {heldOut[2].paraphrases} and{" "}
+        <code>qwen3-embedding:0.6b</code> recovered none; both rejected every hard negative. All three passed every
+        exact variant and had zero hits on unrelated prompts.
         <Cite n={2} />
       </p>
       <Figure
         n={2}
         caption={
           <>
-            Held-out paraphrase recall against the 20% bar. The model that comes closest is also the one that served a
-            wrong answer.
+            Held-out paraphrase recall against the 20% bar. The highest-recall model also served a false hit.
           </>
         }
       >
@@ -295,7 +293,7 @@ zero held-out false hits and at least{" "}
             }))}
             bar={20}
             max={30}
-            barLabel="The bar is 20%"
+            barLabel="20% bar"
             ticks={[
               { at: 0, label: "0" },
               { at: 10, label: "10%" },
@@ -306,22 +304,20 @@ zero held-out false hits and at least{" "}
         </Panel>
       </Figure>
       <Note title="What I don’t claim">
-        Because of this result, I don’t quote a semantic hit rate, tokens saved, or spend reduction for
-        semantic-cache.
+        Because of this result, I don’t quote a semantic hit rate, tokens saved, or spend reduction for semantic-cache.
       </Note>
 
       <S id="sweep" />
       <p>
-        The calibration sweep shows why. It replays the calibration split at every threshold from 0.70 to 0.99 and
-        counts two things: how many of the {split.calibration.paraphrases} paraphrases are recovered, and how many false
-        hits are served.
+        The calibration sweep shows why. Replaying the calibration split from 0.70 to 0.99 tracks how many of the{" "}
+        {split.calibration.paraphrases} paraphrases are recovered alongside false hits served.
       </p>
       <Figure
         n={3}
         caption={
           <>
-            Calibration sweep for each model. The solid line has to stay high while the dashed line reaches zero. In all
-            three panels the dashed line reaches zero only after the solid one has almost reached it too.
+            Calibration sweep per model. The solid line must stay high while the dashed line drops to zero. In all
+            three panels, false hits reach zero only after recovered paraphrases have nearly vanished.
           </>
         }
       >
@@ -367,32 +363,32 @@ zero held-out false hits and at least{" "}
         </DataDetails>
       </Figure>
       <p>
-        At a threshold of 0.85, the three models recover{" "}
-        <Fact source={`${REPORT}, “calibration.sweep”`}>20, 23 and 33</Fact> of the 45 paraphrases, which looks like a
-        working cache. They also serve 18, 8 and 28 false hits. Raising the threshold removes both. The first threshold
-        with no false hits is 0.94 for <code>embeddinggemma</code>, with 2 paraphrases left; 0.95 for{" "}
-        <code>qwen3-embedding:0.6b</code>, with none left; and 0.97 for <code>nomic-embed-text</code>, with none left.
+        At threshold 0.85, the three models recover{" "}
+        <Fact source={`${REPORT}, “calibration.sweep”`}>20, 23, and 33</Fact> of 45 paraphrases, which looks like a
+        working cache, while also serving 18, 8, and 28 false hits. Raising the threshold cuts both. The first clean
+        threshold is 0.94 for <code>embeddinggemma</code> (2 paraphrases left), 0.95 for{" "}
+        <code>qwen3-embedding:0.6b</code> (0 left), and 0.97 for <code>nomic-embed-text</code> (0 left).
       </p>
       <p>
-        That is how two of the frozen thresholds end up at 0.99: once nothing is recovered at any clean threshold, the
-        rule breaks the tie toward the strictest one.
-        <N n={3} /> For these models and these prompts, the similarity score does not separate a paraphrase from a hard
-        negative. By the time the last wrong answer drops out, nearly every right one has gone with it.
+        That is why two frozen thresholds land at 0.99: when no clean threshold recovers any paraphrase, the selector
+        breaks ties toward the strictest cutoff.
+        <N n={3} /> For these models and prompts, the similarity score does not cleanly separate paraphrases from hard
+        negatives. By the time the last wrong answer drops out, nearly every right one is gone.
       </p>
 
       <S id="scan" />
       <p>
-        The eval measures the pipeline. Separately, I benchmark the nearest-neighbour scan with no provider involved.{" "}
-        <code>FlatVectorStore</code> holds every embedding in a single contiguous row-major block, and a scan walks that
-        block in a straight line with a SIMD dot-product kernel.
+        Separately from the pipeline eval, I benchmark the nearest-neighbour scan with no provider involved.{" "}
+        <code>FlatVectorStore</code> packs every embedding into one contiguous row-major block so a scan walks memory
+        sequentially with a SIMD dot-product kernel.
         <Cite n={1} />
       </p>
       <Figure
         kind="Table"
         n={3}
-        caption="SIMD against scalar on the identical store and query. Median CPU time over 10 repetitions per cell, 0.5-second minimum run time. Apple Silicon MacBook Air, Apple Clang 21, Release build, NEON kernel."
+        caption="SIMD vs scalar on the identical store and query. Median CPU time over 10 repetitions per cell, 0.5-second minimum run time. Apple Silicon MacBook Air, Apple Clang 21, Release build, NEON kernel."
       >
-        <Table label="Vector scan: SIMD against scalar">
+        <Table label="Vector scan: SIMD vs scalar">
           <thead>
             <tr>
               <th scope="col">Store × dimension</th>
@@ -427,19 +423,18 @@ zero held-out false hits and at least{" "}
       </Figure>
       <p>
         Scanning 100,000 768-d vectors takes{" "}
-        <Fact source={`${README}, “SIMD vs scalar”`}>about 11 ms</Fact> (10,943 µs): 2.99× faster than the scalar
-        kernel, at 26.1 GiB/s. Against the 90–100 ms median embedding latency of the two larger models in Table 2, search is not the
-        bottleneck at this scale. That is my argument for keeping the flat store instead of reaching for an approximate
-        index.
+        <Fact source={`${README}, “SIMD vs scalar”`}>about 11 ms</Fact> (10,943 µs): 2.99× faster than scalar, at
+        26.1 GiB/s. Against the 90–100 ms median embedding latency of the two larger models in Table 2, search is not
+        the bottleneck at this scale. That is why I keep the flat store instead of an approximate index.
       </p>
       <p>
-        The layout is part of that number. The store originally held one heap allocation per vector. Moving to one
-        shared block, with the same kernel and the same data:
+        Memory layout drives part of that result. The store originally used one heap allocation per vector. Moving to a
+        single contiguous block, with the same kernel and data:
       </p>
       <Figure
         kind="Table"
         n={4}
-        caption="SIMD throughput before and after the layout change. The scalar path did not move (−1.1% on average, inside noise), which is the expected control: that kernel is compute-bound."
+        caption="SIMD throughput before and after the layout change. Scalar stayed flat (−1.1% mean, within noise), confirming the expected control: scalar execution is compute-bound."
       >
         <Table label="Throughput by memory layout">
           <thead>
@@ -471,36 +466,36 @@ zero held-out false hits and at least{" "}
         </Table>
       </Figure>
       <p>
-        The gain is uneven, and the consistency is the actual result: the old layout lost throughput as the store grew,
-        and the contiguous block does not.
+        The key result is consistency: per-vector allocations lost throughput as the store grew, while the contiguous
+        block held steady.
         <N n={4} />
       </p>
 
       <S id="limits" />
       <ul>
         <li>
-          Three local models, each run with one prefix. I have not tested hosted embedding models, so this result says
-          nothing about them.
+          Three local models, each tested with one prefix. I have not tested hosted embedding models, so this result
+          says nothing about them.
         </li>
         <li>
-          One dataset of 190 prompts. The held-out split has {split.heldOut.paraphrases} paraphrases, so recall moves in
-          steps of one prompt, about 3.3 points.
+          One dataset of 190 prompts. With {split.heldOut.paraphrases} held-out paraphrases, recall moves in ~3.3-point
+          steps per prompt.
         </li>
         <li>
-          One global threshold per model. The eval answers whether a single cutoff is safe, and nothing else about how
-          a hit could be decided.
+          One global threshold per model. This eval tests whether a single cutoff is safe, not alternative hit-decision
+          methods.
         </li>
         <li>
-          The benchmarks come from one machine and measure the NEON kernel. The AVX2 kernel is implemented but not
-          measured here.
+          Benchmarks come from one machine measuring the NEON kernel. The AVX2 kernel is implemented but not measured
+          here.
           <Cite n={3} />
         </li>
       </ul>
 
       <S id="reproduce" />
       <p>
-        The fixtures are in the repository, so the reports reproduce offline. Recording again needs the three models
-        pulled in Ollama.
+        Fixtures are committed to the repo, so reports reproduce offline. Re-recording requires the three models pulled
+        in Ollama.
       </p>
       <Code label="shell" shell>{`
 # Build the eval harness.
@@ -513,7 +508,7 @@ $ python3 tests/evaluate_models.py
 # Or record each local Ollama model again first, with its documented task prefix.
 $ python3 tests/evaluate_models.py --force-record
 `}</Code>
-      <p>The scan benchmarks need a Release build:</p>
+      <p>Scan benchmarks require a Release build:</p>
       <Code label="shell" shell>{`
 $ cmake -S . -B build-release -DCMAKE_BUILD_TYPE=Release
 $ cmake --build build-release
@@ -521,8 +516,9 @@ $ ./build-release/bench_dot_product     # the kernel in isolation
 $ ./build-release/bench_vector_scan     # a full nearest-neighbour scan
 `}</Code>
       <p>
-        The calibration sweep, the cluster split and held-out counts are in the{" "}
-        <TextLink href={EVIDENCE}>model evaluation report</TextLink>, and the scan’s host, compiler and command are in the{" "}
+        The calibration sweep, cluster split, and held-out counts live in the{" "}
+        <TextLink href={EVIDENCE}>model evaluation report</TextLink>; host, compiler, and benchmark command details live
+        in the{" "}
         <TextLink href={`${REPO}/blob/main/reports/resume-evidence/vector_scan_summary.md`}>scan summary</TextLink>.
       </p>
 

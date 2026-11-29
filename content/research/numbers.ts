@@ -16,7 +16,7 @@ export const researchNumbers: Record<string, ResearchNumber[]> = {
   "evaluating-semantic-caching": [
     {
       value: "0 of 3",
-      label: "local embedding models had both zero held-out false hits and at least 20% paraphrase recall",
+      label: "local embedding models achieved zero held-out false hits and at least 20% paraphrase recall",
       section: "results",
       target: "table-2",
       source: "semantic-cache · README.md, “Embedding-model evidence”",
@@ -50,7 +50,7 @@ export const researchNumbers: Record<string, ResearchNumber[]> = {
     },
     {
       value: "+18.9%",
-      label: "throughput from the contiguous layout at 100,000 vectors",
+      label: "throughput gain from contiguous layout at 100,000 vectors",
       section: "scan",
       target: "table-4",
       source: "semantic-cache · README.md, “Why the layout is contiguous”",
