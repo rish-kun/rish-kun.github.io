@@ -2192,6 +2192,9 @@ h3:hover .anc,
   font: 400 16px/1 var(--sans);
   color: var(--text);
 }
+.kp-in input {
+  text-overflow: ellipsis;
+}
 .kp-in input::placeholder {
   color: var(--text-3);
 }
