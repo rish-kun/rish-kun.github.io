@@ -259,6 +259,8 @@ function Paper() {
               fillOpacity={a * fadeAt(gy(r) + CELL / 2)}
             />
           ))}
+          {/* Behind the identity block the lines step down, so its small text keeps AA (≥ 4.5:1) where a line crosses it. */}
+          <rect x={gx(0)} y={gy(0)} width={gx(14) - gx(0) - 1} height={gy(2) - gy(0) - 1} fill="#000" fillOpacity={0.85} />
         </mask>
       </defs>
       <rect width={W} height={H} fill="url(#og-wash)" mask="url(#og-wash-mask)" />
