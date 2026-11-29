@@ -1,0 +1,127 @@
+import Link from "next/link";
+import { projectHref, type Project } from "@/content/projects";
+import { areaHue, lookOfProject } from "@/lib/kit/looks";
+import { statusOf } from "@/lib/kit/status";
+import { Fact } from "@/components/ui/Fact";
+import { Chip, Chips } from "./Chip";
+import { PageIcon } from "./PageIcon";
+import { ProjectCover } from "./covers/ProjectCover";
+import "./kit.css";
+
+/** The chips a card shows: status ("Building now" or the year), areas, and Private. */
+export function ProjectChips({ project: p, areas = true }: { project: Project; areas?: boolean }) {
+  const status = statusOf(p);
+  return (
+    <Chips
+      className="kit-card-chips"
+      label="Status and areas"
+      items={[
+        status.kind === "building" ? (
+          <Chip hue="green" mark="dot">
+            {status.label}
+          </Chip>
+        ) : (
+          <Chip mark="ring">{status.label}</Chip>
+        ),
+        ...(areas
+          ? p.areas.map((a) => (
+              <Chip key={a} hue={areaHue[a]}>
+                {a}
+              </Chip>
+            ))
+          : []),
+        p.visibility === "private" && (
+          <Chip outline icon="lock">
+            Private
+          </Chip>
+        ),
+      ]}
+    />
+  );
+}
+
+export interface ProjectCardProps {
+  project: Project;
+  /** How many receipts (sourced numbers) to show, 0 to hide them. Default 3. */
+  receipts?: number;
+  /** Status, area and Private chips. Default true. */
+  tags?: boolean;
+  /** Area chips inside the tags. Default true. */
+  areas?: boolean;
+  /** The cover band on top. Default true. */
+  cover?: boolean;
+  /** Which line to use as the summary: the one-liner (default), the benefit line, or none. */
+  summary?: "short" | "benefit" | false;
+  /** Heading level of the name. Default h3. */
+  as?: "h2" | "h3" | "h4";
+  /** compact: smaller cover band, no receipts, no tags (each still overridable). */
+  variant?: "full" | "compact";
+  className?: string;
+}
+
+/**
+ * A project as a card, in the style of the wiki's gallery (round10/refs/
+ * cards.png): its cover drawing, icon chip + name + mono alias, one line,
+ * a hairline, up to three receipts, and chips.
+ *
+ * The whole card is the link (the name's link is stretched over it), and
+ * each receipt stays its own focusable button above that layer, so a
+ * keyboard user tabs to the card, then to its receipts.
+ */
+export function ProjectCard({
+  project: p,
+  variant = "full",
+  receipts = variant === "compact" ? 0 : 3,
+  tags = variant !== "compact",
+  areas = true,
+  cover = true,
+  summary = "short",
+  as: H = "h3",
+  className = "",
+}: ProjectCardProps) {
+  const look = lookOfProject(p.slug);
+  const shown = p.metrics.slice(0, Math.max(0, receipts));
+  const line = summary === "benefit" ? (p.benefit ?? p.short) : summary === "short" ? p.short : null;
+  return (
+    <article className={`kit-card ${className}`.trim()} data-variant={variant}>
+      {cover && <ProjectCover slug={p.slug} className="kit-card-cover" />}
+      <div className="kit-card-body">
+        <H className="kit-card-title">
+          <PageIcon icon={look.icon} hue={look.hue} size="md" />
+          <Link href={projectHref(p.slug)} className="kit-card-link">
+            {p.name}
+          </Link>
+          {p.command && <code className="kit-card-alias">{p.command}</code>}
+        </H>
+        {line && <p className="kit-card-summary">{line}</p>}
+        {shown.length > 0 && (
+          <ul className="kit-card-receipts" aria-label={`${p.name} in numbers`}>
+            {shown.map((m) => (
+              <li key={m.value + m.label}>
+                <Fact source={m.source}>{m.value}</Fact> {m.label}
+              </li>
+            ))}
+          </ul>
+        )}
+        {tags && <ProjectChips project={p} areas={areas} />}
+      </div>
+    </article>
+  );
+}
+
+/** A responsive grid of cards: 3 columns where they fit, down to 1 (--kit-card-min sets the breakpoint). */
+export function ProjectCardGrid({
+  projects,
+  label = "Projects",
+  ...card
+}: { projects: Project[]; label?: string } & Omit<ProjectCardProps, "project">) {
+  return (
+    <ul className="kit-cards" aria-label={label}>
+      {projects.map((p) => (
+        <li key={p.slug}>
+          <ProjectCard project={p} {...card} />
+        </li>
+      ))}
+    </ul>
+  );
+}
