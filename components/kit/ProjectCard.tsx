@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { projectHref, type Project } from "@/content/projects";
-import { areaHue, lookOfProject } from "@/lib/kit/looks";
+import { lookOfProject } from "@/lib/kit/looks";
 import { statusOf } from "@/lib/kit/status";
 import { Fact } from "@/components/ui/Fact";
 import { Chip, Chips } from "./Chip";
@@ -8,7 +8,11 @@ import { PageIcon } from "./PageIcon";
 import { ProjectCover } from "./covers/ProjectCover";
 import "./kit.css";
 
-/** The chips a card shows: status ("Building now" or the year), areas, and Private. */
+/**
+ * The chips a card shows: status ("Building now" or the year), areas, and
+ * Private. In r10-cards only the status carries colour: area chips are
+ * neutral, so the one hue on a card is the project's own.
+ */
 export function ProjectChips({ project: p, areas = true }: { project: Project; areas?: boolean }) {
   const status = statusOf(p);
   return (
@@ -25,9 +29,7 @@ export function ProjectChips({ project: p, areas = true }: { project: Project; a
         ),
         ...(areas
           ? p.areas.map((a) => (
-              <Chip key={a} hue={areaHue[a]}>
-                {a}
-              </Chip>
+              <Chip key={a}>{a}</Chip>
             ))
           : []),
         p.visibility === "private" && (

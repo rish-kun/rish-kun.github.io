@@ -3,13 +3,15 @@
 import { IntentLink as Link } from "@/components/ui/IntentLink";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { CloseIcon, MenuIcon, SearchIcon } from "@/components/ui/Icons";
+import { Icon, type KitIconName } from "@/components/kit/Icon";
 import { usePalette } from "@/components/palette/PaletteProvider";
 import { Ident, Sidebar, type SidebarData } from "./Sidebar";
 
 interface Props {
   titles: Record<string, string>;
-  links: { label: string; href: string; external?: boolean }[];
+  /** Path → glyph for the top-level pages; the breadcrumb shows the one for the section the reader is in. */
+  icons: Record<string, KitIconName>;
+  links: { label: string; href: string; icon: KitIconName; external?: boolean }[];
   /** What the mobile drawer shows. It is rendered the first time the menu opens, not in the page HTML. */
   sidebar: SidebarData;
 }
@@ -30,7 +32,7 @@ function crumbsFor(pathname: string, titles: Record<string, string>) {
 }
 
 /** Sticky bar: breadcrumb and profile links on desktop; name, search and menu on phones. */
-export function TopBar({ titles, links, sidebar }: Props) {
+export function TopBar({ titles, icons, links, sidebar }: Props) {
   const raw = usePathname() || "/";
   const pathname = raw.endsWith("/") ? raw : `${raw}/`;
   const palette = usePalette();
@@ -39,6 +41,7 @@ export function TopBar({ titles, links, sidebar }: Props) {
   const [open, setOpen] = useState(false);
   const [used, setUsed] = useState(false);
   const crumbs = crumbsFor(pathname, titles);
+  const glyph: KitIconName = titles[pathname] ? (icons[crumbs[0].href] ?? "file") : "compass";
 
   // The native dialog traps focus and returns it to the Menu button when it closes.
   useEffect(() => {
@@ -59,6 +62,7 @@ export function TopBar({ titles, links, sidebar }: Props) {
     <header className="bar">
       <Ident name={sidebar.name} place={sidebar.place} />
       <nav className="crumbs" aria-label="Breadcrumb">
+        <Icon name={glyph} size={15} />
         {crumbs.map((c, i) =>
           i === crumbs.length - 1 ? (
             <span key={c.href} className="here" aria-current="page">
@@ -75,8 +79,8 @@ export function TopBar({ titles, links, sidebar }: Props) {
       <nav className="bar-links" aria-label="Profiles">
         {links.map((l) => (
           <a key={l.href} href={l.href} {...(l.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+            <Icon name={l.icon} size={15} />
             {l.label}
-            {l.external && <span aria-hidden="true">↗</span>}
           </a>
         ))}
       </nav>
@@ -89,7 +93,7 @@ export function TopBar({ titles, links, sidebar }: Props) {
           onPointerDown={palette.warm}
           onFocus={palette.warm}
         >
-          <SearchIcon size={17} />
+          <Icon name="search" size={18} />
         </button>
         <button
           type="button"
@@ -102,7 +106,7 @@ export function TopBar({ titles, links, sidebar }: Props) {
             setOpen(true);
           }}
         >
-          <MenuIcon />
+          <Icon name="menu" size={18} />
         </button>
       </div>
 
@@ -122,7 +126,7 @@ export function TopBar({ titles, links, sidebar }: Props) {
           <div className="drawer-head">
             <Ident name={sidebar.name} place={sidebar.place} />
             <button ref={closeBtn} type="button" className="icon-btn" aria-label="Close menu" onClick={() => setOpen(false)}>
-              <CloseIcon />
+              <Icon name="close" size={18} />
             </button>
           </div>
           {used && <Sidebar {...sidebar} drawer />}

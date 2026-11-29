@@ -7,38 +7,45 @@
    chosen a theme (data-theme on <html>, set before paint in app/layout.tsx).
    ========================================================================== */
 :root {
-  --bg: #ffffff;
-  --bg-subtle: #f7f7f5;
-  --bg-inset: #f0f0ed;
+  /* Warm paper. The page is paper, anything you can open is a white sheet on it (--bg-raise),
+     and information at rest sits in a slightly deeper panel (--bg-subtle). */
+  --bg: #faf9f6;
+  --bg-subtle: #f4f2ed;
+  --bg-inset: #edeae3;
   --bg-raise: #ffffff;
-  --line: #e6e6e2;
-  --line-strong: #cdcdc7;
+  --line: #e7e4dc;
+  --line-strong: #d2cec4;
   /* Hairlines above are decoration. A control's own edge uses --line-ui (3:1 or better on every surface). */
-  --line-ui: #84878e;
+  --line-ui: #88847a;
   /* The marker on the selected row of a list (the palette). */
-  --sel: #16171a;
-  --text: #16171a;
-  --text-2: #54575e;
-  --text-3: #686b72;
+  --sel: #1b1a17;
+  --text: #1b1a17;
+  --text-2: #55524b;
+  --text-3: #6b6860;
   --accent: #d2401f;
-  --accent-soft: #fcede8;
-  --accent-text: #b93618;
+  --accent-soft: #fbe9e1;
+  --accent-text: #b5361a;
   --ok: #1b7a4b;
-  --warn: #8f6200;
+  --warn: #8a5f00;
   --bad: #c0321f;
-  --shadow: 0 24px 64px -16px rgba(22, 23, 26, 0.28), 0 0 0 1px rgba(22, 23, 26, 0.08);
-  --shadow-tip: 0 6px 20px -6px rgba(22, 23, 26, 0.22), 0 0 0 1px rgba(22, 23, 26, 0.08);
+  --shadow: 0 28px 70px -20px rgba(40, 32, 20, 0.3), 0 8px 20px -12px rgba(40, 32, 20, 0.16), 0 0 0 1px rgba(40, 32, 20, 0.08);
+  --shadow-tip: 0 8px 24px -8px rgba(40, 32, 20, 0.22), 0 0 0 1px rgba(40, 32, 20, 0.09);
+  /* A sheet resting on the paper: one hairline and the faintest contact shadow. */
+  --shadow-sheet: 0 0 0 1px var(--line), 0 1px 2px rgba(40, 32, 20, 0.04);
+  /* What dims the page behind the palette and the drawer. */
+  --scrim: rgba(60, 50, 36, 0.26);
 
   --sans: var(--font-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: var(--font-mono), ui-monospace, "SF Mono", Menlo, monospace;
 
   --r-s: 4px;
-  --r-m: 6px;
+  --r-m: 7px;
   --r-l: 10px;
+  --r-xl: 12px;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --fast: 120ms ease-out;
 
-  --side: 256px;
+  --side: 260px;
   --bar: 52px;
   --col: 680px;
   --rail: 192px;
@@ -47,50 +54,55 @@
   color-scheme: light;
 }
 
+/* Dark is a warm charcoal, not a blue-black: the same paper with the lights off. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0e0f11;
-    --bg-subtle: #131417;
-    --bg-inset: #1a1c20;
-    --bg-raise: #17181c;
-    --line: #25272c;
-    --line-strong: #383b42;
-    --line-ui: #6a6e78;
-    --sel: #ecedee;
-    --text: #ecedee;
-    --text-2: #a6a9b0;
-    --text-3: #878b93;
+    --bg: #121110;
+    --bg-subtle: #171614;
+    --bg-inset: #211f1c;
+    --bg-raise: #1b1a17;
+    --line: #292723;
+    --line-strong: #3e3b35;
+    --line-ui: #736f66;
+    --sel: #eeece7;
+    --text: #eeece7;
+    --text-2: #aba79e;
+    --text-3: #8d897f;
     --accent: #ff6c47;
-    --accent-soft: #2a1812;
-    --accent-text: #ff8a6b;
+    --accent-soft: #2c1911;
+    --accent-text: #ff8d6e;
     --ok: #4cc38a;
     --warn: #e2ac40;
     --bad: #ff7b72;
-    --shadow: 0 24px 64px -16px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.07);
-    --shadow-tip: 0 6px 20px -6px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.09);
+    --shadow: 0 28px 70px -20px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 244, 230, 0.08);
+    --shadow-tip: 0 8px 24px -8px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 244, 230, 0.1);
+    --shadow-sheet: 0 0 0 1px var(--line);
+    --scrim: rgba(0, 0, 0, 0.6);
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0e0f11;
-  --bg-subtle: #131417;
-  --bg-inset: #1a1c20;
-  --bg-raise: #17181c;
-  --line: #25272c;
-  --line-strong: #383b42;
-  --line-ui: #6a6e78;
-  --sel: #ecedee;
-  --text: #ecedee;
-  --text-2: #a6a9b0;
-  --text-3: #878b93;
+  --bg: #121110;
+  --bg-subtle: #171614;
+  --bg-inset: #211f1c;
+  --bg-raise: #1b1a17;
+  --line: #292723;
+  --line-strong: #3e3b35;
+  --line-ui: #736f66;
+  --sel: #eeece7;
+  --text: #eeece7;
+  --text-2: #aba79e;
+  --text-3: #8d897f;
   --accent: #ff6c47;
-  --accent-soft: #2a1812;
-  --accent-text: #ff8a6b;
+  --accent-soft: #2c1911;
+  --accent-text: #ff8d6e;
   --ok: #4cc38a;
   --warn: #e2ac40;
   --bad: #ff7b72;
-  --shadow: 0 24px 64px -16px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.07);
-  --shadow-tip: 0 6px 20px -6px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.09);
+  --shadow: 0 28px 70px -20px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 244, 230, 0.08);
+  --shadow-tip: 0 8px 24px -8px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 244, 230, 0.1);
+  --shadow-sheet: 0 0 0 1px var(--line);
+  --scrim: rgba(0, 0, 0, 0.6);
   color-scheme: dark;
 }
 
@@ -108,6 +120,7 @@ body {
   color: var(--text);
   font: 400 15px/1.6 var(--sans);
   font-feature-settings: "kern", "liga", "calt";
+  font-optical-sizing: auto;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -161,11 +174,11 @@ kbd,
   display: inline-block;
   font: 500 11px/1 var(--mono);
   color: var(--text-3);
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-strong);
   border-bottom-width: 2px;
   border-radius: var(--r-s);
   padding: 3px 5px 2px;
-  background: var(--bg);
+  background: var(--bg-raise);
 }
 
 /* ==========================================================================
@@ -204,20 +217,20 @@ kbd,
   border-radius: var(--r-m);
 }
 .ident img {
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
   flex: none;
   object-fit: cover;
   background: var(--bg-inset);
-  box-shadow: 0 0 0 1px var(--line);
+  box-shadow: 0 0 0 1px var(--line), 0 1px 2px rgba(40, 32, 20, 0.08);
 }
 .ident b {
   display: block;
   font-weight: 600;
   font-size: 14px;
   line-height: 18px;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.012em;
 }
 .ident span span {
   display: block;
@@ -232,18 +245,20 @@ kbd,
   gap: 8px;
   width: 100%;
   height: 34px;
-  padding: 0 8px 0 10px;
+  padding: 0 7px 0 10px;
   border: 1px solid var(--line-ui);
   border-radius: var(--r-m);
-  background: var(--bg);
+  background: var(--bg-raise);
   color: var(--text-2);
   font-size: 13.5px;
   text-align: left;
-  transition: border-color var(--fast), color var(--fast);
+  box-shadow: 0 1px 2px rgba(40, 32, 20, 0.04);
+  transition: border-color var(--fast), color var(--fast), box-shadow var(--fast);
 }
 .search:hover {
-  border-color: var(--text-3);
+  border-color: var(--text-2);
   color: var(--text);
+  box-shadow: 0 1px 2px rgba(40, 32, 20, 0.04), 0 0 0 3px color-mix(in srgb, var(--text) 5%, transparent);
 }
 /* ⌘K on Apple devices, Ctrl K elsewhere (data-os is set before paint); no key hints where there is no keyboard. */
 .k-other,
@@ -262,6 +277,7 @@ kbd,
 }
 .search svg {
   flex: none;
+  color: var(--text-3);
 }
 .search > span {
   flex: 1;
@@ -270,36 +286,49 @@ kbd,
 .nav {
   flex: 1;
   min-height: 0;
-  margin: 16px -12px 0;
-  padding: 0 12px 16px;
+  margin: 14px -12px 0;
+  padding: 2px 12px 16px;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
 .nav > ul + ul {
-  margin-top: 14px;
+  margin-top: 12px;
+}
+.nav li + li,
+.nav .sub li:first-child {
+  margin-top: 1px;
 }
 .nav a {
   position: relative;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  gap: 9px;
   height: 30px;
   padding: 0 8px;
   border-radius: var(--r-m);
   color: var(--text-2);
   font-size: 13.5px;
-  transition: background var(--fast), color var(--fast);
+  transition: background var(--fast), color var(--fast), box-shadow var(--fast);
+}
+/* The row's glyph: quiet until the row is hovered or current. */
+.nav a > .kit-i {
+  color: var(--text-3);
+  transition: color var(--fast);
 }
 .nav a:hover {
   background: var(--bg-inset);
   color: var(--text);
 }
+.nav a:hover > .kit-i,
+.nav a[aria-current="page"] > .kit-i,
+.nav a[data-section] > .kit-i {
+  color: var(--text);
+}
 .nav a[aria-current="page"] {
-  background: var(--bg);
+  background: var(--bg-raise);
   color: var(--text);
   font-weight: 550;
-  box-shadow: 0 0 0 1px var(--line);
+  box-shadow: var(--shadow-sheet);
 }
 .nav a[aria-current="page"]::before {
   content: "";
@@ -326,19 +355,22 @@ kbd,
   border-radius: 0 2px 2px 0;
   background: var(--text-3);
 }
+/* Pages under a section: indented one step, each with its own small tile. */
 .nav .sub {
-  margin: 2px 0 2px 14px;
-  padding-left: 6px;
-  border-left: 1px solid var(--line);
+  margin: 0 0 2px;
 }
 .nav .sub a {
   height: 28px;
+  padding-left: 22px;
+  gap: 8px;
   font-size: 13px;
 }
-.nav .sub a[aria-current="page"]::before {
-  left: -33px;
+.nav .sub a > .kit-i {
+  margin: 0 2px;
 }
-.nav a > span:first-child {
+.nav a > .nav-l {
+  flex: 1;
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -349,10 +381,15 @@ kbd,
   font: 400 11.5px/1 var(--mono);
   color: var(--text-3);
 }
+.nav .ext {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
 
 .side-foot {
   border-top: 1px solid var(--line);
-  padding: 12px 8px 4px;
+  padding: 12px 8px 2px;
 }
 .act {
   display: block;
@@ -361,11 +398,13 @@ kbd,
 .act-h {
   display: flex;
   justify-content: space-between;
-  margin-bottom: 8px;
+  align-items: center;
+  margin-bottom: 9px;
   font: 500 12px/16px var(--sans);
   color: var(--text-2);
 }
 .act-h .arr {
+  display: inline-flex;
   color: var(--text-3);
   transition: transform 180ms var(--ease), color var(--fast);
 }
@@ -383,7 +422,7 @@ kbd,
 }
 .act-bars i {
   flex: 1;
-  border-radius: 1.5px 1.5px 0 0;
+  border-radius: 2px 2px 0 0;
   background: var(--line-strong);
   transition: background var(--fast);
 }
@@ -416,21 +455,33 @@ kbd,
   letter-spacing: -0.02em;
 }
 
+/* Theme: three icon buttons in one control, labelled for screen readers and on hover. */
+.theme-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font: 500 12px/16px var(--sans);
+  color: var(--text-2);
+}
 .theme {
   display: flex;
-  margin-top: 12px;
+  gap: 2px;
   padding: 2px;
-  border: 1px solid var(--line-ui);
-  border-radius: var(--r-m);
-  background: var(--bg);
+  border-radius: 8px;
+  background: var(--bg-inset);
 }
 .theme button {
-  flex: 1;
+  display: grid;
+  place-items: center;
+  width: 30px;
   height: 24px;
-  border-radius: 4px;
-  font-size: 12px;
+  border-radius: 6px;
   color: var(--text-3);
-  transition: background var(--fast), color var(--fast);
+  transition: background var(--fast), color var(--fast), box-shadow var(--fast);
 }
 .theme button:hover {
   color: var(--text);
@@ -439,9 +490,9 @@ kbd,
 :root:not([data-theme]) .theme button[data-value="system"],
 :root[data-theme="light"] .theme button[data-value="light"],
 :root[data-theme="dark"] .theme button[data-value="dark"] {
-  background: var(--bg-inset);
+  background: var(--bg-raise);
   color: var(--text);
-  font-weight: 500;
+  box-shadow: 0 0 0 1px var(--line-strong), 0 1px 2px rgba(40, 32, 20, 0.08);
 }
 
 /* ---------- top bar ---------- */
@@ -455,9 +506,9 @@ kbd,
   gap: 16px;
   height: var(--bar);
   padding: 0 48px 0 56px;
-  background: color-mix(in srgb, var(--bg) 86%, transparent);
-  -webkit-backdrop-filter: saturate(1.4) blur(12px);
-  backdrop-filter: saturate(1.4) blur(12px);
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  -webkit-backdrop-filter: saturate(1.5) blur(14px);
+  backdrop-filter: saturate(1.5) blur(14px);
   border-bottom: 1px solid var(--line);
 }
 .bar .ident {
@@ -469,6 +520,10 @@ kbd,
   gap: 8px;
   min-width: 0;
   font-size: 13px;
+  color: var(--text-3);
+}
+.crumbs > .kit-i {
+  margin-right: 1px;
   color: var(--text-3);
 }
 .crumbs a {
@@ -491,20 +546,30 @@ kbd,
 .bar-links {
   display: flex;
   flex: none;
-  gap: 20px;
+  gap: 2px;
+  margin-right: -10px;
   font-size: 13px;
   color: var(--text-2);
 }
 .bar-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: var(--r-m);
+  transition: color var(--fast), background var(--fast);
+}
+.bar-links a .kit-i {
+  color: var(--text-3);
   transition: color var(--fast);
 }
 .bar-links a:hover {
+  background: var(--bg-inset);
   color: var(--text);
 }
-.bar-links a span {
-  margin-left: 2px;
-  font-size: 11px;
-  color: var(--text-3);
+.bar-links a:hover .kit-i {
+  color: var(--text);
 }
 .mob {
   display: none;
@@ -542,10 +607,10 @@ kbd,
   animation: drawer-in 240ms var(--ease);
 }
 .drawer::backdrop {
-  background: color-mix(in srgb, var(--bg) 62%, transparent);
-  -webkit-backdrop-filter: blur(3px);
-  backdrop-filter: blur(3px);
-  animation: fade 140ms ease-out;
+  background: var(--scrim);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  animation: fade 160ms ease-out;
 }
 .drawer .side-inner {
   width: 100%;
@@ -621,9 +686,12 @@ kbd,
 .nav .sub[hidden] {
   display: none;
 }
+.nav-drawer .sub a {
+  padding-left: 22px;
+}
 .drawer .theme button {
+  width: 44px;
   height: 36px;
-  font-size: 13px;
 }
 @keyframes drawer-in {
   from {
@@ -646,6 +714,11 @@ kbd,
   gap: 56px;
   padding: 56px 48px 0 56px;
 }
+/* A page with a backdrop (Home): the layer sits behind everything on the page and never takes space. */
+.page-lit {
+  position: relative;
+  isolation: isolate;
+}
 .page-body {
   min-width: 0;
 }
@@ -665,7 +738,7 @@ kbd,
 .rail h2 {
   margin: 0 0 8px;
   font: 500 12px/16px var(--sans);
-  color: var(--text-3);
+  color: var(--text-2);
 }
 .toc {
   margin: 0 0 28px;
@@ -776,7 +849,7 @@ kbd,
 .h1 {
   margin: 0;
   font: 600 36px/1.14 var(--sans);
-  letter-spacing: -0.026em;
+  letter-spacing: -0.028em;
   text-wrap: balance;
 }
 .h1 .soft {
@@ -804,6 +877,48 @@ kbd,
 .page-head .eyebrow {
   margin-bottom: 16px;
 }
+/*
+ * A page-top cover: the project's or entry's own drawing as a band above its
+ * title. Put the class on the kit cover itself (<ProjectCover className="page-cover">)
+ * or on a wrapper around one.
+ */
+.page-cover {
+  position: relative;
+  margin: 0 0 28px;
+  border-radius: var(--r-xl);
+  overflow: hidden;
+}
+.page-cover.kit-cover,
+.page-cover .kit-cover {
+  --kit-cover-ratio: 4 / 1;
+}
+.page-cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--k3, var(--text)) 10%, transparent);
+  pointer-events: none;
+}
+/* A page's own glyph on its tile, beside the eyebrow: the same mark as its sidebar row. */
+.page-kicker {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.page-kicker .eyebrow {
+  margin: 0;
+}
+.page-kicker .kit-ic {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--kt, var(--text)) 14%, transparent);
+}
+.page-kicker .kit-ic-neutral {
+  background: var(--bg-raise);
+  color: var(--text);
+  box-shadow: var(--shadow-sheet);
+}
 
 .cta {
   display: flex;
@@ -815,9 +930,28 @@ kbd,
 .cta .txt {
   display: flex;
   gap: 16px;
-  margin-left: 0;
+  margin-left: 2px;
   font-size: 14px;
   color: var(--text-2);
+}
+/* Availability: a status, so it is a dot and a sentence, not a button. */
+.avail {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 0 auto;
+  font-size: 13.5px;
+  line-height: 20px;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.avail::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ok);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 18%, transparent);
 }
 .btn {
   display: inline-flex;
@@ -828,31 +962,43 @@ kbd,
   padding: 0 14px;
   border: 1px solid var(--line-ui);
   border-radius: var(--r-m);
-  background: var(--bg);
+  background: var(--bg-raise);
   font-size: 14px;
   font-weight: 550;
   white-space: nowrap;
-  transition: background var(--fast), border-color var(--fast), transform var(--fast);
+  box-shadow: 0 1px 2px rgba(40, 32, 20, 0.05);
+  transition: background var(--fast), border-color var(--fast), box-shadow var(--fast), transform var(--fast);
+}
+.btn .kit-i {
+  margin-left: -2px;
+  color: var(--text-2);
 }
 .btn:hover {
-  background: var(--bg-subtle);
   border-color: var(--text-2);
+  box-shadow: 0 1px 2px rgba(40, 32, 20, 0.05), 0 0 0 3px color-mix(in srgb, var(--text) 6%, transparent);
 }
 .btn:active {
   transform: translateY(1px);
+  box-shadow: none;
 }
 .btn-primary {
   background: var(--text);
   border-color: var(--text);
-  color: var(--bg);
+  color: var(--bg-raise);
+  box-shadow: 0 1px 2px rgba(40, 32, 20, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+.btn-primary .kit-i {
+  color: inherit;
+  opacity: 0.78;
 }
 .btn-primary:hover {
-  background: color-mix(in srgb, var(--text) 86%, var(--bg));
+  background: color-mix(in srgb, var(--text) 88%, var(--bg));
   border-color: transparent;
+  box-shadow: 0 1px 2px rgba(40, 32, 20, 0.18), 0 0 0 3px color-mix(in srgb, var(--text) 10%, transparent);
 }
 .btn .arr,
 .more .arr {
-  display: inline-block;
+  display: inline-flex;
   transition: transform 180ms var(--ease);
 }
 .btn:hover .arr,
@@ -873,6 +1019,21 @@ kbd,
 .lnk:hover {
   color: var(--text);
   text-decoration-color: var(--accent);
+}
+.lnk-ext {
+  display: inline-block;
+  margin-left: 2px;
+  vertical-align: -0.02em;
+  color: var(--text-3);
+}
+/* A project or entry named in a sentence carries its own tile. The tile never breaks away from the first word. */
+.mention-h {
+  white-space: nowrap;
+}
+.mention .kit-ic {
+  display: inline-grid;
+  margin-right: 0.36em;
+  vertical-align: -0.2em;
 }
 
 /* ---------- section header ---------- */
@@ -904,6 +1065,9 @@ h3:hover .anc,
   opacity: 1;
 }
 .more {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   font-size: 13px;
   color: var(--text-2);
   white-space: nowrap;
@@ -1060,13 +1224,21 @@ h3:hover .anc,
   color: var(--text-3);
 }
 .row .go {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  align-self: center;
   margin-left: auto;
   font-size: 13px;
   color: var(--text-3);
   transition: color var(--fast), transform 180ms var(--ease);
 }
-.go-l {
-  white-space: pre;
+.row h3 > .kit-ic {
+  margin-right: 9px;
+  vertical-align: -4px;
+}
+.meta-line > .kit-ic {
+  margin-right: -2px;
 }
 .row:hover .go {
   color: var(--accent-text);
@@ -1159,7 +1331,7 @@ h3:hover .anc,
   padding: 4px 6px;
   border: 1px solid var(--line);
   border-radius: var(--r-s);
-  background: var(--bg);
+  background: var(--bg-raise);
   font: 400 11.5px/1 var(--mono);
   letter-spacing: -0.01em;
   color: var(--text-2);
@@ -1438,28 +1610,44 @@ h3:hover .anc,
 
 /* ---------- contact + footer ---------- */
 .contact {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 24px;
+  justify-content: space-between;
+  gap: 14px 24px;
   margin-top: 20px;
-  padding: 24px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-l);
-  background: var(--bg-subtle);
-}
-.contact p {
-  margin: 0;
-  color: var(--text-2);
-  text-wrap: pretty;
+  padding: 16px 20px 16px 16px;
+  border-radius: var(--r-xl);
+  background: var(--bg-raise);
+  box-shadow: var(--shadow-sheet);
 }
 .contact-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 16px;
-  margin-top: 8px;
+  gap: 2px;
+  margin: 0 -8px 0 0;
   font-size: 14px;
   color: var(--text-2);
+}
+.contact-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: var(--r-m);
+  transition: background var(--fast), color var(--fast);
+}
+.contact-links a .kit-i {
+  color: var(--text-3);
+  transition: color var(--fast);
+}
+.contact-links a:hover {
+  background: var(--bg-subtle);
+  color: var(--text);
+}
+.contact-links a:hover .kit-i {
+  color: var(--text);
 }
 .foot {
   display: flex;
@@ -1478,6 +1666,9 @@ h3:hover .anc,
   gap: 6px 18px;
 }
 .foot a {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
   transition: color var(--fast);
 }
 .foot a:hover {
@@ -1613,16 +1804,129 @@ h3:hover .anc,
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-bottom: 20px;
+  margin-bottom: 22px;
+}
+/* The photo sits in a white frame whose outer edge lines up with the column. */
+.hello-pic {
+  flex: none;
+  padding: 4px;
+  border-radius: 16px;
+  background: var(--bg-raise);
+  box-shadow: 0 0 0 1px var(--line), 0 6px 16px -6px rgba(40, 32, 20, 0.25);
 }
 .hello img {
-  width: 48px;
-  height: 48px;
-  flex: none;
+  display: block;
+  width: 46px;
+  height: 46px;
   border-radius: 12px;
   object-fit: cover;
   background: var(--bg-inset);
-  box-shadow: 0 0 0 1px var(--line);
+}
+.hello-pic + div {
+  margin-left: 2px;
+}
+.home-head .lede {
+  max-width: 640px;
+}
+.home-head .cta {
+  margin-top: 26px;
+}
+
+/*
+ * Home's atmosphere. The wrapper spans the whole page area (behind the rail
+ * too) and starts under the top bar. The kit layer draws the light and the
+ * ink dots; .home-atmo-lit redraws the same dot grid in vermilion and shows
+ * it only close to the light.
+ */
+.home-atmo {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: 440px;
+  overflow: hidden;
+  pointer-events: none;
+  animation: atmo-in 900ms ease-out both;
+}
+.home-atmo .kit-atmo {
+  --kit-atmo-cell: 28px;
+  --kit-atmo-origin-2: 88% 0%;
+  --kit-atmo-dot: color-mix(in srgb, var(--text) 13%, transparent);
+}
+/* The ink dots thin out before they reach the headline, so no line of text sits on a busy field. */
+.home-atmo .kit-atmo::after {
+  -webkit-mask-image: radial-gradient(74% 62% at 22% 0%, #000 8%, transparent 70%);
+  mask-image: radial-gradient(74% 62% at 22% 0%, #000 8%, transparent 70%);
+}
+.home-atmo-lit {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--accent) 46%, transparent) 1px, transparent 1.5px) 0 0 / 14px
+    14px;
+  -webkit-mask-image: radial-gradient(36% 40% at 22% 0%, #000, transparent 72%);
+  mask-image: radial-gradient(36% 40% at 22% 0%, #000, transparent 72%);
+}
+@keyframes atmo-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/*
+ * Selected work. Two cards side by side, and a last odd card laid out wide
+ * (cover on the left) across the column. It reads its own width, so it is
+ * one column of ordinary cards wherever two would be cramped.
+ */
+.work {
+  margin-top: 20px;
+  container-type: inline-size;
+}
+.work-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.work-grid > li {
+  display: flex;
+  min-width: 0;
+}
+@container (min-width: 600px) {
+  .work-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .work-wide {
+    grid-column: 1 / -1;
+  }
+  /* The wide card: a shallower band, then name, line and chips on the left with the receipts beside them. */
+  .kit-card-wide > .kit-card-cover {
+    --kit-cover-ratio: 4 / 1;
+  }
+  .kit-card-wide > .kit-card-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    column-gap: 24px;
+    padding: 16px 20px 18px;
+  }
+  .kit-card-wide .kit-card-title,
+  .kit-card-wide .kit-card-summary,
+  .kit-card-wide .kit-card-chips {
+    grid-column: 1;
+  }
+  .kit-card-wide .kit-card-chips {
+    align-self: end;
+  }
+  .kit-card-wide .kit-card-receipts {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    align-content: center;
+    margin: 0;
+    padding: 2px 0 2px 24px;
+    border-top: 0;
+    border-left: 1px solid var(--line);
+  }
 }
 .hello b {
   display: block;
@@ -1639,15 +1943,19 @@ h3:hover .anc,
 }
 .portrait {
   margin: 4px 0 0;
+  padding: 5px;
+  border-radius: 16px;
+  background: var(--bg-raise);
+  box-shadow: 0 0 0 1px var(--line), 0 14px 30px -14px rgba(40, 32, 20, 0.3);
 }
 .portrait img {
+  display: block;
   width: 100%;
   height: auto;
   aspect-ratio: 22 / 25;
   object-fit: cover;
-  border-radius: var(--r-l);
+  border-radius: 11px;
   background: var(--bg-inset);
-  box-shadow: 0 0 0 1px var(--line);
 }
 .portrait figcaption {
   margin-top: 8px;
@@ -1658,27 +1966,62 @@ h3:hover .anc,
 .download {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 16px 0;
-  border-bottom: 1px solid var(--line);
+  gap: 14px;
+  margin-top: 20px;
+  padding: 14px 16px;
+  border-radius: var(--r-xl);
+  background: var(--bg-raise);
+  box-shadow: var(--shadow-sheet);
+}
+.download > .kit-ic {
+  box-shadow: inset 0 0 0 1px var(--line);
 }
 .download p {
+  flex: 1;
+  min-width: 0;
   margin: 0;
-  color: var(--text-2);
+  font-size: 13.5px;
+  line-height: 20px;
+  color: var(--text-3);
 }
 .download p b {
   display: block;
+  font-size: 15px;
+  line-height: 22px;
   font-weight: 550;
   color: var(--text);
+}
+
+/* ---------- 404 ---------- */
+.nf-url {
+  display: block;
+  font: 400 12.5px/20px var(--mono);
+  letter-spacing: -0.02em;
+  color: var(--text-3);
+  overflow-wrap: anywhere;
+}
+.nf-path {
+  display: inline-block;
+  max-width: 100%;
+  padding: 2px 6px;
+  border-radius: var(--r-s);
+  background: var(--bg-inset);
+  font: 400 0.86em/1.5 var(--mono);
+  letter-spacing: -0.02em;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.nf-near {
+  margin-top: 40px;
 }
 
 /* ---------- activity chart (/now/) ---------- */
 .chart {
   margin: 20px 0 0;
   padding: 20px 20px 14px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-l);
+  border-radius: var(--r-xl);
+  background: var(--bg-raise);
+  box-shadow: var(--shadow-sheet);
 }
 .chart-bars {
   display: grid;
@@ -1795,13 +2138,13 @@ h3:hover .anc,
    ========================================================================== */
 .kp {
   width: calc(100% - 32px);
-  max-width: 580px;
+  max-width: 600px;
   /* Fits what is left of the screen when a phone keyboard is open. */
   max-height: min(520px, calc(100dvh - 14vh - 16px));
   margin: 14vh auto 0;
   padding: 0;
   border: 0;
-  border-radius: 12px;
+  border-radius: 14px;
   background: var(--bg-raise);
   color: var(--text);
   box-shadow: var(--shadow);
@@ -1813,24 +2156,24 @@ h3:hover .anc,
   animation: pop 180ms var(--ease);
 }
 .kp::backdrop {
-  background: color-mix(in srgb, var(--bg) 62%, transparent);
-  -webkit-backdrop-filter: blur(3px);
-  backdrop-filter: blur(3px);
-  animation: fade 140ms ease-out;
+  background: var(--scrim);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  animation: fade 160ms ease-out;
 }
 @keyframes pop {
   from {
     opacity: 0;
-    transform: translateY(6px) scale(0.985);
+    transform: translateY(8px) scale(0.98);
   }
 }
 .kp-in {
   display: flex;
   flex: none;
   align-items: center;
-  gap: 10px;
-  height: 50px;
-  padding: 0 8px 0 14px;
+  gap: 11px;
+  height: 52px;
+  padding: 0 8px 0 16px;
   border-bottom: 1px solid var(--line);
   color: var(--text-3);
   transition: box-shadow var(--fast);
@@ -1899,20 +2242,32 @@ h3:hover .anc,
   display: none;
 }
 .kp-g {
-  padding: 10px 8px 4px;
+  padding: 10px 10px 4px;
   font: 500 12px/16px var(--sans);
   color: var(--text-3);
 }
 .kp-i {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 10px;
-  padding: 8px;
+  padding: 7px 10px;
   border-radius: var(--r-m);
   font-size: 14px;
   line-height: 20px;
   cursor: pointer;
   scroll-margin: 6px;
+}
+/* The mark before a result: a plain glyph in the same 18px box a project's tile takes. */
+.kp-ic {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--text-3);
+}
+.kp-i[aria-selected="true"] .kp-ic {
+  color: var(--text);
 }
 .kp-i b {
   font-weight: 550;
@@ -1948,8 +2303,8 @@ h3:hover .anc,
 }
 /* The fill alone is about 1.04:1 on the dark surface, so the selected row also carries an ink marker. */
 .kp-i[aria-selected="true"] {
-  background: var(--bg-inset);
-  box-shadow: inset 2px 0 0 var(--sel);
+  background: color-mix(in srgb, var(--text) 5%, var(--bg-raise));
+  box-shadow: inset 2px 0 0 var(--sel), inset 0 0 0 1px var(--line);
 }
 .kp-i[aria-selected="true"] .hint {
   color: var(--text-2);
@@ -1978,9 +2333,10 @@ h3:hover .anc,
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 16px;
-  min-height: 37px;
-  padding: 8px 14px;
+  min-height: 38px;
+  padding: 8px 16px;
   border-top: 1px solid var(--line);
+  background: var(--bg-subtle);
   font-size: 12px;
   color: var(--text-3);
 }
@@ -2143,8 +2499,61 @@ h3:hover .anc,
     line-height: 20px;
   }
   .contact {
-    grid-template-columns: 1fr;
-    padding: 20px;
+    padding: 14px;
+  }
+  .contact .btn {
+    width: 100%;
+    height: 44px;
+  }
+  .contact-links {
+    margin: 0 -6px;
+  }
+  .contact-links a {
+    height: 40px;
+  }
+  .cta .btn {
+    height: 40px;
+  }
+  .home-head .cta .btn {
+    flex: 1;
+  }
+  .home-head .cta .txt {
+    margin-left: 2px;
+  }
+  .hello {
+    margin-bottom: 18px;
+  }
+  .page-kicker {
+    margin-bottom: 14px;
+  }
+  /* An eyebrow too long for one line on a phone stacks beside the tile instead of wrapping mid-line. */
+  .page-kicker .eyebrow-stack {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    line-height: 18px;
+  }
+  .page-kicker .eyebrow-stack i {
+    display: none;
+  }
+  .hello img {
+    width: 42px;
+    height: 42px;
+  }
+  .home-atmo,
+  .home-atmo .kit-atmo {
+    height: 380px;
+  }
+  .home-atmo .kit-atmo {
+    --kit-atmo-origin: 30% 0%;
+  }
+  .home-atmo .kit-atmo::after {
+    -webkit-mask-image: radial-gradient(110% 56% at 30% 0%, #000 8%, transparent 70%);
+    mask-image: radial-gradient(110% 56% at 30% 0%, #000 8%, transparent 70%);
+  }
+  .home-atmo-lit {
+    -webkit-mask-image: radial-gradient(70% 34% at 30% 0%, #000, transparent 72%);
+    mask-image: radial-gradient(70% 34% at 30% 0%, #000, transparent 72%);
   }
   .foot {
     margin: 72px 16px 0;

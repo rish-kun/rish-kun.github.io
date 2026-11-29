@@ -5,7 +5,8 @@ import { usePathname } from "next/navigation";
 import { useId, useState } from "react";
 import type { NavGroup, NavItem } from "@/lib/nav";
 import { SmartLink } from "@/components/ui/SmartLink";
-import { SearchIcon } from "@/components/ui/Icons";
+import { Icon } from "@/components/kit/Icon";
+import { PageIcon } from "@/components/kit/PageIcon";
 import { usePalette } from "@/components/palette/PaletteProvider";
 import { ThemeSwitch } from "./ThemeSwitch";
 
@@ -42,7 +43,7 @@ function stateOf(item: NavItem, pathname: string): "page" | "section" | undefine
   return undefined;
 }
 
-function NavLink({ item, pathname }: { item: NavItem; pathname: string }) {
+function NavLink({ item, pathname, sub }: { item: NavItem; pathname: string; sub?: boolean }) {
   const state = stateOf(item, pathname);
   return (
     <SmartLink
@@ -50,7 +51,8 @@ function NavLink({ item, pathname }: { item: NavItem; pathname: string }) {
       aria-current={state === "page" ? "page" : undefined}
       data-section={state === "section" ? "" : undefined}
     >
-      <span>{item.label}</span>
+      {item.icon && (item.hue ? <PageIcon icon={item.icon} hue={item.hue} size="sm" /> : <Icon name={item.icon} size={sub ? 14 : 16} />)}
+      <span className="nav-l">{item.label}</span>
       {item.count !== undefined && (
         <span className="count" aria-label={`${item.count} in total`}>
           {item.count}
@@ -59,6 +61,7 @@ function NavLink({ item, pathname }: { item: NavItem; pathname: string }) {
       {item.ext && (
         <span className="ext" aria-hidden="true">
           {item.ext}
+          <Icon name="ext" size={11} />
         </span>
       )}
     </SmartLink>
@@ -89,7 +92,7 @@ function Collapsible({ item, pathname }: { item: NavItem; pathname: string }) {
       <ul className="sub" id={id} hidden={!open}>
         {item.children!.map((child) => (
           <li key={child.href}>
-            <NavLink item={child} pathname={pathname} />
+            <NavLink item={child} pathname={pathname} sub />
           </li>
         ))}
       </ul>
@@ -100,7 +103,7 @@ function Collapsible({ item, pathname }: { item: NavItem; pathname: string }) {
 export function Ident({ name, place }: { name: string; place: string }) {
   return (
     <Link href="/" className="ident" aria-label={`${name}, home`}>
-      <img src="/img/rishit-avatar.jpg" alt="" width={30} height={30} />
+      <img src="/img/rishit-avatar.jpg" alt="" width={32} height={32} />
       <span>
         <b>{name}</b>
         <span>{place}</span>
@@ -132,9 +135,11 @@ export function Sidebar({ nav, activity, name, place, resume, mailto, drawer }: 
       {drawer && (
         <div className="drawer-pri">
           <SmartLink className="btn btn-primary" href={resume}>
+            <Icon name="download" size={15} />
             Resume (PDF)
           </SmartLink>
           <SmartLink className="btn" href={mailto}>
+            <Icon name="mail" size={15} />
             Email me
           </SmartLink>
         </div>
@@ -147,7 +152,7 @@ export function Sidebar({ nav, activity, name, place, resume, mailto, drawer }: 
         onFocus={palette.warm}
         aria-keyshortcuts="Meta+K Control+K"
       >
-        <SearchIcon />
+        <Icon name="search" size={15} />
         <span>Search everything</span>
         <ModK />
       </button>
@@ -168,7 +173,7 @@ export function Sidebar({ nav, activity, name, place, resume, mailto, drawer }: 
                       <ul className="sub">
                         {item.children.map((child) => (
                           <li key={child.href}>
-                            <NavLink item={child} pathname={pathname} />
+                            <NavLink item={child} pathname={pathname} sub />
                           </li>
                         ))}
                       </ul>
@@ -188,7 +193,9 @@ export function Sidebar({ nav, activity, name, place, resume, mailto, drawer }: 
         >
           <span className="act-h" aria-hidden="true">
             <span>Commit timeline</span>
-            <span className="arr">→</span>
+            <span className="arr">
+              <Icon name="arrow" size={13} />
+            </span>
           </span>
           <span className="act-bars" aria-hidden="true">
             {activity.bars.map((b, i) => (

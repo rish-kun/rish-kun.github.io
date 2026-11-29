@@ -2,10 +2,12 @@ import { education, outside, skills } from "@/content/about";
 import { experience, formatRange } from "@/content/experience";
 import { site, mailto } from "@/content/site";
 import { pageMetadata } from "@/lib/metadata";
+import { PageIcon } from "@/components/kit/PageIcon";
 import {
   ButtonLink,
   ContactPanel,
   Log,
+  Mention,
   LogRow,
   Page,
   PageHeader,
@@ -52,11 +54,13 @@ export default function About() {
     >
       <div className="about-top">
         <PageHeader
+          icon="about"
+          stackEyebrow
           eyebrow={
             <>
-              About me
+              <span>About me</span>
               <i aria-hidden="true" />
-              {site.school}
+              <span>{site.school}</span>
             </>
           }
           title="I work on backend services, the infrastructure around them, and AI agents held to rules and evals."
@@ -70,11 +74,11 @@ export default function About() {
           }
         >
           <div className="cta">
-            <ButtonLink href={site.resume} variant="primary">
+            <ButtonLink href={site.resume} variant="primary" icon="download">
               Resume (PDF)
             </ButtonLink>
-            <ButtonLink href="#experience">
-              Experience <span aria-hidden="true">↓</span>
+            <ButtonLink href="#experience" icon="briefcase">
+              Experience
             </ButtonLink>
             <span className="txt">
               <TextLink href={mailto}>Email</TextLink>
@@ -103,9 +107,9 @@ export default function About() {
           </p>
           <p>
             On my own time I build developer tools and agents I can measure:{" "}
-            <TextLink href="/projects/claude-tracker/">claude-tracker</TextLink>, a usage tracker for teams sharing
-            Claude subscriptions; <TextLink href="/projects/semantic-cache/">semantic-cache</TextLink>, a C++20 cache
-            in front of an LLM API; and a <TextLink href="/projects/agent-harness/">self-evolving agent harness</TextLink>.
+            <Mention href="/projects/claude-tracker/">claude-tracker</Mention>, a usage tracker for teams sharing
+            Claude subscriptions; <Mention href="/projects/semantic-cache/">semantic-cache</Mention>, a C++20 cache
+            in front of an LLM API; and a <Mention href="/projects/agent-harness/">self-evolving agent harness</Mention>.
           </p>
         </Prose>
       </section>
@@ -199,12 +203,13 @@ export default function About() {
       <section aria-labelledby="resume">
         <SectionHeader id="resume" title="Resume" />
         <div className="download">
+          <PageIcon icon="resume" size="lg" />
           <p>
             <b>Rishit Verma, resume</b>
             One page, PDF.
           </p>
-          <ButtonLink href={site.resume}>
-            Open PDF <span aria-hidden="true">↓</span>
+          <ButtonLink href={site.resume} icon="download">
+            Open PDF
           </ButtonLink>
         </div>
       </section>

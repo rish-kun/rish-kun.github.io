@@ -1,4 +1,7 @@
 import type { ReactNode } from "react";
+import type { KitIconName } from "@/components/kit/Icon";
+import { PageIcon } from "@/components/kit/PageIcon";
+import type { Hue } from "@/lib/kit/looks";
 import { OnThisPage, TocMobile, type TocItem } from "./OnThisPage";
 
 interface PageProps {
@@ -9,6 +12,11 @@ interface PageProps {
   facts?: { title: string; items: { label: string; value: ReactNode }[] };
   /** Anything else for the right rail. */
   rail?: ReactNode;
+  /**
+   * A layer behind the top of the page (Home's light field). It is absolutely
+   * positioned across the whole page area, so it never moves layout.
+   */
+  backdrop?: ReactNode;
 }
 
 /**
@@ -16,10 +24,11 @@ interface PageProps {
  * page uses it. The rail hides under 1181px; pass `toc` to <PageHeader> as
  * well when a page is long enough to want the collapsible list on phones.
  */
-export function Page({ children, toc, facts, rail }: PageProps) {
+export function Page({ children, toc, facts, rail, backdrop }: PageProps) {
   const hasRail = (toc && toc.length > 0) || facts || rail;
   return (
-    <div className="page">
+    <div className={backdrop ? "page page-lit" : "page"}>
+      {backdrop}
       <div className="page-body">{children}</div>
       {hasRail && (
         <aside className="rail" aria-label="Page details">
@@ -50,6 +59,15 @@ interface PageHeaderProps {
   title: ReactNode;
   /** Small line above the title. */
   eyebrow?: ReactNode;
+  /**
+   * The page's glyph, on a tile beside the eyebrow. A plain page passes only
+   * `icon` (neutral tile). A project or research page also passes its `hue`
+   * from lib/kit/looks.ts, so the tile matches its card and its sidebar row.
+   */
+  icon?: KitIconName;
+  hue?: Hue;
+  /** For an eyebrow that doesn't fit one line at 360px: on phones its parts stack beside the tile. */
+  stackEyebrow?: boolean;
   lede?: ReactNode;
   /** Renders the collapsible "On this page" under the header on narrow screens. */
   toc?: TocItem[];
@@ -57,10 +75,17 @@ interface PageHeaderProps {
 }
 
 /** Title block for every page except Home. */
-export function PageHeader({ title, eyebrow, lede, toc, children }: PageHeaderProps) {
+export function PageHeader({ title, eyebrow, icon, hue, stackEyebrow, lede, toc, children }: PageHeaderProps) {
   return (
     <header className="page-head">
-      {eyebrow && <p className="eyebrow">{eyebrow}</p>}
+      {icon ? (
+        <div className="page-kicker">
+          <PageIcon icon={icon} hue={hue} size="lg" />
+          {eyebrow && <p className={stackEyebrow ? "eyebrow eyebrow-stack" : "eyebrow"}>{eyebrow}</p>}
+        </div>
+      ) : (
+        eyebrow && <p className="eyebrow">{eyebrow}</p>
+      )}
       <h1 className="h1 h1-doc">{title}</h1>
       {lede && <p className="lede">{lede}</p>}
       {children}

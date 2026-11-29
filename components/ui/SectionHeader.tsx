@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Icon } from "@/components/kit/Icon";
 import { SmartLink } from "./SmartLink";
 
 interface Props {
@@ -23,9 +24,9 @@ export function SectionHeader({ id, title, more, note }: Props) {
         </h2>
         {more && (
           <SmartLink className="more" href={more.href}>
-            {more.label}{" "}
+            {more.label}
             <span className="arr" aria-hidden="true">
-              →
+              <Icon name="arrow" size={14} />
             </span>
           </SmartLink>
         )}

@@ -6,7 +6,9 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react"
 import { highlight, searchIndex } from "@/lib/search/match";
 import type { SearchItem } from "@/lib/search/types";
 import { setTheme } from "@/lib/theme";
-import { SearchIcon } from "@/components/ui/Icons";
+import { Icon, type KitIconName } from "@/components/kit/Icon";
+import { PageIcon } from "@/components/kit/PageIcon";
+import { lookOfHref } from "@/components/ui/Mention";
 import type { IndexStatus } from "./PaletteProvider";
 
 interface Props {
@@ -43,6 +45,48 @@ function markTarget(href: string) {
     }
   };
   window.setTimeout(look, 60);
+}
+
+const PAGE_GLYPH: [RegExp, KitIconName][] = [
+  [/^\/$/, "home"],
+  [/^\/now\//, "now"],
+  [/^\/projects\//, "projects"],
+  [/^\/research\//, "research"],
+  [/#experience$|#exp-/, "briefcase"],
+  [/#skills$/, "stack"],
+  [/#education$/, "cap"],
+  [/#contact$/, "mail"],
+  [/^\/about\//, "about"],
+];
+const ACTION_GLYPH: Record<string, KitIconName> = {
+  "act-copy-email": "link",
+  "act-email": "mail",
+  "act-resume": "resume",
+  "act-github": "github",
+  "act-linkedin": "linkedin",
+  "act-theme-light": "sun",
+  "act-theme-dark": "moon",
+  "act-theme-system": "sys",
+};
+
+/**
+ * The mark before a result. A project or a research entry (and any number
+ * that lands on one) shows that page's own tile; everything else a plain
+ * glyph for what it is.
+ */
+function ItemIcon({ item }: { item: SearchItem }) {
+  const look = item.href ? lookOfHref(item.href.split("#")[0]) : undefined;
+  if (look) return <PageIcon icon={look.icon} hue={look.hue} size="sm" />;
+  const glyph: KitIconName =
+    ACTION_GLYPH[item.id] ??
+    (item.group === "Numbers" ? "hash" : undefined) ??
+    PAGE_GLYPH.find(([re]) => item.href && re.test(item.href))?.[1] ??
+    "file";
+  return (
+    <span className="kp-ic" aria-hidden="true">
+      <Icon name={glyph} size={15} />
+    </span>
+  );
 }
 
 function Marked({ text, query }: { text: string; query: string }) {
@@ -154,7 +198,7 @@ export function CommandPalette({ open, onClose, index, status, onRetry, initialQ
       }}
     >
       <div className="kp-in">
-        <SearchIcon size={17} />
+        <Icon name="search" size={17} />
         <input
           ref={input}
           type="search"
@@ -235,6 +279,7 @@ export function CommandPalette({ open, onClose, index, status, onRetry, initialQ
                   }}
                   onClick={() => run(item)}
                 >
+                  <ItemIcon item={item} />
                   <b>
                     <Marked text={item.title} query={query} />
                   </b>

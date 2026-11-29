@@ -520,26 +520,6 @@
   gap: 2px 12px;
 }
 
-/* ---------- 404 ---------- */
-.nf-url {
-  display: block;
-  font: 400 12.5px/20px var(--mono);
-  letter-spacing: -0.02em;
-  color: var(--text-3);
-  overflow-wrap: anywhere;
-}
-.nf-path {
-  display: inline-block;
-  max-width: 100%;
-  padding: 2px 6px;
-  border-radius: var(--r-s);
-  background: var(--bg-inset);
-  font: 400 0.86em/1.5 var(--mono);
-  letter-spacing: -0.02em;
-  color: var(--text);
-  overflow-wrap: anywhere;
-}
-
 /* ---------- inside <Prose>: undo its list styling for the diagram and step lists ---------- */
 .prose .pj-steps,
 .prose .pj-pipe,
@@ -658,10 +638,6 @@
   .pj-parts th[scope="row"] {
     width: auto;
   }
-}
-
-.nf-near {
-  margin-top: 40px;
 }
 
 /* ---------- decision record (flagship pages) ---------- */

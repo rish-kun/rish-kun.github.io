@@ -5,7 +5,7 @@ export const THEME_EVENT = "themechange";
 const KEY = "theme";
 
 /** The page background in each theme; the browser chrome (`theme-color`) is kept in step with it. */
-export const CANVAS = { light: "#ffffff", dark: "#0e0f11" } as const;
+export const CANVAS = { light: "#faf9f6", dark: "#121110" } as const;
 
 export function getTheme(): Theme {
   const t = document.documentElement.dataset.theme;

@@ -2,6 +2,7 @@
 export { SmartLink, isExternal } from "./SmartLink";
 export { ButtonLink } from "./Button";
 export { TextLink } from "./TextLink";
+export { Mention, lookOfHref } from "./Mention";
 export { Tag, Tags, Kind, StatusBadge, type BadgeTone } from "./Tag";
 export { SectionHeader } from "./SectionHeader";
 export { Fact } from "./Fact";

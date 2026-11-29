@@ -19,13 +19,14 @@
   --kit-card-bg: var(--bg-raise);
   --kit-card-line: var(--line);
   --kit-card-line-hover: var(--line-strong);
-  --kit-card-shadow-hover: 0 10px 28px -12px rgba(22, 23, 26, 0.18), 0 2px 6px -2px rgba(22, 23, 26, 0.06);
-  --kit-card-radius: var(--r-l, 10px);
+  --kit-card-shadow: 0 1px 2px rgba(40, 32, 20, 0.04);
+  --kit-card-shadow-hover: 0 14px 32px -14px rgba(40, 32, 20, 0.22), 0 3px 8px -3px rgba(40, 32, 20, 0.07);
+  --kit-card-radius: var(--r-xl, 12px);
   --kit-card-min: 264px;
   --kit-card-gap: 16px;
   --kit-card-lift: -2px;
   --kit-dg-bg: var(--bg-subtle);
-  --kit-dg-node: var(--bg);
+  --kit-dg-node: var(--bg-raise);
   --kit-dg-edge: var(--line);
   --kit-dg-line: var(--line-ui);
   --kit-dg-radius: 12px;
@@ -44,8 +45,8 @@
    * fresh contrast check.
    */
   --kit-atmo-peak: 9%;
-  --kit-atmo-line: rgba(22, 23, 26, 0.05);
-  --kit-atmo-dot: rgba(22, 23, 26, 0.13);
+  --kit-atmo-line: rgba(40, 32, 20, 0.05);
+  --kit-atmo-dot: rgba(40, 32, 20, 0.14);
   --kit-atmo-cell: 32px;
   --kit-atmo-h: 360px;
   --kit-atmo-origin: 28% 0%;
@@ -56,17 +57,19 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --kit-card-shadow-hover: 0 12px 32px -12px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.02);
+    --kit-card-shadow: 0 0 0 0 transparent;
+    --kit-card-shadow-hover: 0 14px 34px -14px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 244, 230, 0.02);
     --kit-atmo-peak: 10%;
-    --kit-atmo-line: rgba(255, 255, 255, 0.04);
-    --kit-atmo-dot: rgba(255, 255, 255, 0.11);
+    --kit-atmo-line: rgba(255, 244, 230, 0.04);
+    --kit-atmo-dot: rgba(255, 244, 230, 0.12);
   }
 }
 :root[data-theme="dark"] {
-  --kit-card-shadow-hover: 0 12px 32px -12px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.02);
+  --kit-card-shadow: 0 0 0 0 transparent;
+  --kit-card-shadow-hover: 0 14px 34px -14px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 244, 230, 0.02);
   --kit-atmo-peak: 10%;
-  --kit-atmo-line: rgba(255, 255, 255, 0.04);
-  --kit-atmo-dot: rgba(255, 255, 255, 0.11);
+  --kit-atmo-line: rgba(255, 244, 230, 0.04);
+  --kit-atmo-dot: rgba(255, 244, 230, 0.12);
 }
 
 /* ---- palettes: light (default) ---- */
@@ -145,7 +148,7 @@
 .kit-ic-neutral {
   background: var(--bg-inset);
   color: var(--text-2);
-  box-shadow: inset 0 0 0 1px var(--line);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
 }
 .kit-ic-sm {
   width: 18px;
@@ -848,10 +851,12 @@
   min-width: 0;
   border-radius: var(--kit-card-radius);
   background: var(--kit-card-bg);
-  box-shadow: 0 0 0 1px var(--kit-card-line);
+  box-shadow:
+    0 0 0 1px var(--kit-card-line),
+    var(--kit-card-shadow);
   transition:
-    box-shadow 180ms var(--kit-ease),
-    transform 180ms var(--kit-ease);
+    box-shadow 220ms var(--kit-ease),
+    transform 220ms var(--kit-ease);
 }
 .kit-card:hover {
   box-shadow:
@@ -866,6 +871,21 @@
 .kit-card-cover {
   flex: none;
   border-radius: var(--kit-card-radius) var(--kit-card-radius) 0 0;
+}
+/* A hairline in the cover's own hue where the drawing meets the sheet. */
+.kit-card-cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--k3) 9%, transparent);
+  pointer-events: none;
+}
+.kit-card-cover .kit-cv {
+  transition: transform 500ms var(--kit-ease);
+}
+.kit-card:hover .kit-card-cover .kit-cv {
+  transform: scale(1.025);
 }
 .kit-card[data-variant="compact"] .kit-card-cover {
   --kit-cover-ratio: 4 / 1;
@@ -942,8 +962,9 @@
 .kit-card-receipts .fact-v {
   color: var(--text);
   font-weight: 600;
-  font-size: 14px;
+  font-size: 13.5px;
   font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
 }
 .kit-card-chips {
   margin-top: auto;
@@ -1028,10 +1049,12 @@
     animation: none;
     will-change: auto;
   }
-  .kit-card {
+  .kit-card,
+  .kit-card-cover .kit-cv {
     transition: none;
   }
-  .kit-card:hover {
+  .kit-card:hover,
+  .kit-card:hover .kit-card-cover .kit-cv {
     transform: none;
   }
 }

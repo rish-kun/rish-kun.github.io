@@ -3,7 +3,7 @@ import type { Viewport } from "next";
 import { Instrument_Sans, Geist_Mono } from "next/font/google";
 import { site, mailto } from "@/content/site";
 import { rootMetadata } from "@/lib/metadata";
-import { buildNav, routeTitles } from "@/lib/nav";
+import { buildNav, routeIcons, routeTitles } from "@/lib/nav";
 import { CANVAS, themeScript } from "@/lib/theme";
 import { getTimeline, lastMonths, monthLabel } from "@/lib/timeline";
 import { PaletteProvider } from "@/components/palette/PaletteProvider";
@@ -54,10 +54,11 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             <div className="main">
               <TopBar
                 titles={routeTitles()}
+                icons={routeIcons}
                 links={[
-                  { label: "GitHub", href: site.github.href, external: true },
-                  { label: "LinkedIn", href: site.linkedin.href, external: true },
-                  { label: "Email", href: mailto },
+                  { label: "GitHub", href: site.github.href, icon: "github", external: true },
+                  { label: "LinkedIn", href: site.linkedin.href, icon: "linkedin", external: true },
+                  { label: "Email", href: mailto, icon: "mail" },
                 ]}
                 sidebar={sidebar}
               />

@@ -1,12 +1,16 @@
 import { experience, formatRange } from "@/content/experience";
-import { featuredProjects, projectHref, projects, proofOf } from "@/content/projects";
+import { featuredProjects, projects } from "@/content/projects";
 import { formatEntryDate, research, researchHref, statusLabel, typeLabel } from "@/content/research";
 import { site, mailto } from "@/content/site";
+import { lookOfResearch } from "@/lib/kit/looks";
+import { HomeAtmosphere } from "@/components/home/HomeAtmosphere";
+import { WorkCards } from "@/components/home/WorkCards";
+import { PageIcon } from "@/components/kit/PageIcon";
 import {
   ButtonLink,
   ContactPanel,
-  Fact,
   Kind,
+  Mention,
   Page,
   Row,
   Rows,
@@ -39,6 +43,7 @@ export default function Home() {
   return (
     <Page
       toc={toc}
+      backdrop={<HomeAtmosphere />}
       facts={{
         title: "At a glance",
         items: [
@@ -53,9 +58,11 @@ export default function Home() {
         ],
       }}
     >
-      <header>
+      <header className="home-head">
         <div className="hello">
-          <img src="/img/rishit-avatar.jpg" alt="Rishit, smiling, outdoors in the sun" width={56} height={56} />
+          <span className="hello-pic">
+            <img src="/img/rishit-avatar.jpg" alt="Rishit, smiling, outdoors in the sun" width={46} height={46} />
+          </span>
           <div>
             <b>Hi, I’m {site.name}.</b>
             <p className="eyebrow">{site.school}</p>
@@ -66,22 +73,24 @@ export default function Home() {
 
         <p className="lede">
           <strong>Right now I’m building</strong>{" "}
-          <TextLink href="/projects/claude-tracker/">claude-tracker</TextLink>,{" "}
-          <TextLink href="/projects/semantic-cache/">semantic-cache</TextLink> and a{" "}
-          <TextLink href="/projects/agent-harness/">self-evolving agent harness</TextLink>, exploring agentic
+          <Mention href="/projects/claude-tracker/">claude-tracker</Mention>,{" "}
+          <Mention href="/projects/semantic-cache/">semantic-cache</Mention> and a{" "}
+          <Mention href="/projects/agent-harness/">self-evolving agent harness</Mention>, exploring agentic
           engineering and MLOps, and leading APOGEE ’27 as a CoSTAAn.
         </p>
         <div className="cta">
-          <ButtonLink href={site.resume} variant="primary">
+          <ButtonLink href={site.resume} variant="primary" icon="download">
             Resume (PDF)
           </ButtonLink>
-          <ButtonLink href={mailto}>Email me</ButtonLink>
+          <ButtonLink href={mailto} icon="mail">
+            Email me
+          </ButtonLink>
           <span className="txt">
             <TextLink href={site.github.href}>GitHub</TextLink>
             <TextLink href={site.linkedin.href}>LinkedIn</TextLink>
           </span>
+          {site.availability && <p className="avail">{site.availability}</p>}
         </div>
-        {site.availability && <p className="sec-note">{site.availability}</p>}
       </header>
 
       <section aria-labelledby="work">
@@ -90,33 +99,7 @@ export default function Home() {
           title="Selected work"
           more={{ label: `All ${projects.length} projects`, href: "/projects/" }}
         />
-        <Rows label="Selected work">
-          {featuredProjects.map((p) => {
-            const proof = proofOf(p);
-            return (
-              <Row
-                key={p.slug}
-                href={projectHref(p.slug)}
-                title={p.name}
-                go="Case study"
-                summary={p.benefit ?? p.summary}
-                aside={
-                  <>
-                    {p.command && <span className="cmd">{p.command}</span>}
-                    <span className="cmd">{p.year}</span>
-                    {p.visibility === "private" && <StatusBadge tone="ring">Private</StatusBadge>}
-                  </>
-                }
-              >
-                {proof && (
-                  <p className="row-proof">
-                    <Fact source={proof.source}>{proof.value}</Fact> {proof.label}
-                  </p>
-                )}
-              </Row>
-            );
-          })}
-        </Rows>
+        <WorkCards projects={featuredProjects} label="Selected work" />
       </section>
 
       {latest.length > 0 && (
@@ -127,6 +110,7 @@ export default function Home() {
               <Row
                 key={e.slug}
                 href={researchHref(e.slug)}
+                icon={<PageIcon {...lookOfResearch(e.slug)} size="md" />}
                 title={e.title}
                 summary={e.abstract}
                 meta={

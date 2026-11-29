@@ -5,11 +5,11 @@ import {
   ActivityChart,
   Log,
   LogRow,
+  Mention,
   Page,
   PageHeader,
   SectionHeader,
   Table,
-  TextLink,
   type TocItem,
 } from "@/components/ui";
 
@@ -39,7 +39,7 @@ function Entry({ row }: { row: NowRow }) {
         {row.link && (
           <>
             {" "}
-            <TextLink href={row.link.href}>{row.live ? row.link.label : `${row.link.label} →`}</TextLink>
+            <Mention href={row.link.href}>{row.link.label}</Mention>
             {row.live ? "." : ""}
           </>
         )}
@@ -59,6 +59,7 @@ export default async function Now() {
   return (
     <Page toc={toc}>
       <PageHeader
+        icon="now"
         eyebrow="Now"
         title="Right now I’m building developer tooling and AI agents held to evals."
       />

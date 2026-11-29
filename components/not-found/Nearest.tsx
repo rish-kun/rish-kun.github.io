@@ -3,8 +3,19 @@
 import { IntentLink as Link } from "@/components/ui/IntentLink";
 import { useEffect, useMemo, useState } from "react";
 import { usePalette } from "@/components/palette/PaletteProvider";
+import { Icon, type KitIconName } from "@/components/kit/Icon";
+import type { Hue } from "@/lib/kit/looks";
+import { PageIcon } from "@/components/kit/PageIcon";
+import { lookOfHref } from "@/components/ui/Mention";
 import { searchIndex } from "@/lib/search/match";
 import type { SearchItem } from "@/lib/search/types";
+
+const SECTION_GLYPH: Record<string, KitIconName> = { projects: "projects", research: "research", about: "about", now: "now" };
+
+/** A project or entry shows its own tile; a section page its glyph on a neutral tile. */
+function tileOf(href: string): { icon: KitIconName; hue?: Hue } {
+  return lookOfHref(href) ?? { icon: SECTION_GLYPH[href.split("/")[1]] ?? "file" };
+}
 
 /** "/projects/semantic-cach/" → "semantic cach". The last segment is what was meant. */
 function wordsFrom(pathname: string): string {
@@ -74,9 +85,11 @@ export function Nearest() {
 
       <div className="cta">
         <button type="button" className="btn btn-primary" onClick={() => open(words)}>
+          <Icon name="search" size={15} />
           {words ? `Search for “${words}”` : "Search the site"}
         </button>
         <Link className="btn" href="/">
+          <Icon name="home" size={15} />
           Go home
         </Link>
       </div>
@@ -92,10 +105,12 @@ export function Nearest() {
             <article className="row" role="listitem" key={m.href}>
               <div className="row-top">
                 <h3>
+                  <PageIcon {...tileOf(m.href!)} size="md" />
                   <Link href={m.href!}>{m.title}</Link>
                 </h3>
                 <span className="go" aria-hidden="true">
-                  <span className="go-l">Open </span>→
+                  <span className="go-l">Open</span>
+                  <Icon name="arrow" size={14} />
                 </span>
               </div>
               <p>
