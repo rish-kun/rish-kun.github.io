@@ -97,7 +97,7 @@ What the kit gives you:
 |---|---|
 | `sectionHeadings(meta)` → `<S id>` | H2 with an anchor. The title comes from `meta.sections`. |
 | `H3` | Sub-heading with an anchor. |
-| `Figure` + `Panel` | A numbered figure (`kind="Figure"`) or table (`kind="Table"`) with a caption. Wrap charts and diagrams in `Panel`; put a `Table` from `@/components/ui` straight inside. |
+| `Figure` | A numbered figure (`kind="Figure"`) or table (`kind="Table"`) on a sheet, with a one-line `caption` under it and an optional `note` printed on the sheet (conditions, or how a mark is used). Put the chart, diagram or `Table` from `@/components/ui` straight inside. Body figures count from 2 when the entry has a `lead`. |
 | `Code` | Code block with a label and Copy. With `shell`, `$ ` lines are commands and `#` lines are comments; Copy takes the commands. |
 | `NoteRef` + `Notes` | A numbered note that opens beside the text (hover, focus or tap) and is listed again at the end. Keep the notes in one array and use it for both. |
 | `Cite` + `Sources` | `[1]` in the text, pointing at the numbered source list. A source without `href` is listed as private. |
@@ -106,9 +106,10 @@ What the kit gives you:
 | `Flow`, `Box` | A row of numbered steps; nested process and sandbox boxes. |
 | `DataDetails` | "Show the numbers" under a chart. |
 
-Three more optional files sit next to an entry:
+More optional parts sit next to an entry:
 
 - `export const properties` from `body.tsx`: up to four label/value cells shown under the title.
+- `export const lead` from `body.tsx`: `{ caption }` for the figure the entry leads with (Fig. 1), which is its cover drawing from `components/kit/covers/ResearchCovers.tsx`. Register it in `bodies.tsx`. Without it the entry has no lead figure.
 - `data.ts`: the numbers behind the entry's tables and charts, each with a comment saying which file in the source repository it was copied from.
 - `content/research/numbers.ts`: results worth finding by value in ⌘K. Add a list under the entry's slug; each needs the id of the section it appears in, and a source. Add `target` (for example `"table-2"`) and search lands on that table or figure instead of the section heading.
 - `jump` in `meta.ts`: up to two section ids that are linked beside the abstract (for example `["results", "reproduce"]`).
