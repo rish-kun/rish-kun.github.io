@@ -252,7 +252,25 @@ kbd,
   opacity: 0;
   transition: opacity var(--t-spot) ease-out;
 }
-.side[data-lit]:hover::before {
+/* The same light on the sidebar's edge: the hairline beside the pointer picks it up, so the edge reads as a surface, not a rule. */
+.side::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: -1px;
+  bottom: 0;
+  width: 1px;
+  pointer-events: none;
+  background: radial-gradient(
+    180px circle at 50% var(--my, 0px),
+    color-mix(in srgb, var(--text) 26%, transparent),
+    transparent 100%
+  );
+  opacity: 0;
+  transition: opacity var(--t-spot) ease-out;
+}
+.side[data-lit]:hover::before,
+.side[data-lit]:hover::after {
   opacity: 1;
 }
 .side-inner {
@@ -264,7 +282,8 @@ kbd,
   margin-left: auto;
   display: flex;
   flex-direction: column;
-  padding: 18px 12px 12px;
+  /* The name row is 40px in a 52px band: its centre line is the top bar's. */
+  padding: 6px 12px 12px;
 }
 /* A column as tall as the window, so the footer of a short page (the indexes, 404) rests at the bottom instead of mid-screen. */
 .main {
@@ -286,8 +305,18 @@ kbd,
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 4px 8px 14px;
+  margin-bottom: 8px;
+  padding: 6px 8px;
   border-radius: var(--r-m);
+  transition: background 160ms ease-out;
+}
+/* The name is the way home, so it answers like any other row of the sidebar. */
+.side .ident:hover {
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+  transition-duration: 0ms;
+}
+.side .ident:active {
+  background: color-mix(in srgb, var(--text) 9%, transparent);
 }
 .ident img {
   width: 28px;
@@ -362,14 +391,39 @@ kbd,
   flex: 1;
 }
 
+/*
+ * The list scrolls when the window is short. Its last 20px always fade into
+ * the footer below (that is padding unless something has scrolled there), and
+ * the first 20px fade once the list has been scrolled, so a row never ends
+ * on a hard cut. The 4px of top padding is room for the first row's focus ring.
+ */
+@property --nav-fade {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
 .nav {
   flex: 1;
   min-height: 0;
-  margin: 14px -12px 0;
-  padding: 0 12px 16px;
+  margin: 10px -12px 0;
+  padding: 4px 12px 20px;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
+  -webkit-mask-image: linear-gradient(transparent, #000 var(--nav-fade), #000 calc(100% - 20px), transparent);
+  mask-image: linear-gradient(transparent, #000 var(--nav-fade), #000 calc(100% - 20px), transparent);
+}
+@supports (animation-timeline: scroll()) {
+  .nav {
+    animation: nav-fade linear both;
+    animation-timeline: scroll(self);
+    animation-range: 0 20px;
+  }
+}
+@keyframes nav-fade {
+  to {
+    --nav-fade: 20px;
+  }
 }
 .nav > ul + ul {
   margin-top: 12px;
@@ -492,25 +546,43 @@ kbd,
   color: var(--text);
   transform: translateX(3px);
 }
-/* Heights are linear. The baseline is drawn separately, so a small month reads as "almost nothing", not as a bar. */
+/*
+ * Heights are linear. The baseline is drawn separately, so a small month reads as "almost nothing", not as a bar.
+ * Each month is a full-height column, so even an empty one can be pointed at: the column under the pointer
+ * turns to ink and the line below the chart reads that month's count (Sidebar.tsx).
+ */
 .act-bars {
   display: flex;
-  align-items: flex-end;
-  gap: 3px;
+  align-items: stretch;
   height: 30px;
+  margin: 0 -1.5px;
   border-bottom: 1px solid var(--line-strong);
 }
-.act-bars i {
+.act-col {
   flex: 1;
+  display: flex;
+  align-items: flex-end;
+  padding: 0 1.5px;
+  border-radius: 3px 3px 0 0;
+  transition: background var(--fast);
+}
+.act-col i {
+  width: 100%;
   border-radius: 2px 2px 0 0;
   background: var(--line-strong);
   transition: background var(--fast);
 }
-.act-bars i.cur {
+.act-col[data-cur] i {
   background: var(--accent);
 }
-.act:hover .act-bars i:not(.cur) {
+.act:hover .act-col:not([data-cur]) i {
   background: var(--text-3);
+}
+.act-col[data-hot] {
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+.act .act-col[data-hot]:not([data-cur]) i {
+  background: var(--text);
 }
 .act-ax {
   display: flex;
@@ -522,17 +594,36 @@ kbd,
   text-align: center;
   font: 400 9.5px/1 var(--mono);
   color: var(--text-3);
+  transition: color var(--fast);
+}
+.act-ax span[data-hot] {
+  color: var(--text);
 }
 .act p {
   margin: 8px 0 0;
   font-size: 12px;
   line-height: 16px;
   color: var(--text-3);
+  white-space: nowrap;
 }
 .act p b {
   color: var(--text);
   font: 500 11.5px/16px var(--mono);
   letter-spacing: -0.02em;
+}
+
+/*
+ * A short window (a 13-inch laptop with the browser's bars showing): the list of pages comes first,
+ * so the commit chart steps aside before the list has to scroll. It is still on Now, one row up.
+ * 720px is where the list (446px today) stops fitting; the mobile drawer keeps the chart.
+ */
+@media (max-height: 720px) {
+  .side .act {
+    display: none;
+  }
+  .side .theme {
+    margin-top: 0;
+  }
 }
 
 /* Theme: three segments and a thumb that slides to the chosen one. */
@@ -580,6 +671,10 @@ kbd,
 }
 .theme button:hover {
   color: var(--text);
+}
+/* The ring sits in the track's own 2px padding, inside the control's edge instead of across it. */
+.theme button:focus-visible {
+  outline-offset: 0;
 }
 .theme button:active .kit-i {
   transform: scale(0.86);
@@ -729,20 +824,24 @@ kbd,
   background: var(--bg-subtle);
   color: var(--text);
   box-shadow: var(--shadow);
-  /* Leaving: quicker than arriving, and without the settle. Browsers without discrete transitions just close it. */
+  overscroll-behavior: contain;
+  /*
+   * It slides in from the edge it is attached to (240ms) and leaves faster (160ms), the whole
+   * panel moving as one piece. Browsers without discrete transitions just open and close it.
+   */
   opacity: 0;
-  transform: translateX(-24px);
+  transform: translateX(-100%);
   transition:
-    opacity 120ms var(--ease-in),
-    transform 120ms var(--ease-in),
-    overlay 120ms allow-discrete,
-    display 120ms allow-discrete;
+    opacity 60ms linear 100ms,
+    transform 160ms var(--ease-in),
+    overlay 160ms allow-discrete,
+    display 160ms allow-discrete;
 }
 .drawer[open] {
   opacity: 1;
   transform: none;
   transition:
-    opacity 140ms ease-out,
+    opacity 60ms linear,
     transform var(--t-move) var(--ease-out),
     overlay var(--t-move) allow-discrete,
     display var(--t-move) allow-discrete;
@@ -750,8 +849,12 @@ kbd,
 @starting-style {
   .drawer[open] {
     opacity: 0;
-    transform: translateX(-24px);
+    transform: translateX(-100%);
   }
+}
+/* While the menu or search is open the page behind does not scroll. The gutter is reserved (see html), so nothing shifts. */
+html:has(dialog.drawer[open], dialog.kp[open]) {
+  overflow: hidden;
 }
 .drawer::backdrop,
 .kp::backdrop {
@@ -784,15 +887,19 @@ kbd,
   position: static;
   width: 100%;
   height: 100%;
-  padding-top: 12px;
+  padding-top: 4px;
 }
+/* The same 52px band as the bar it opens from, so the photo and the name do not move when the menu opens. */
 .drawer-head {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
+  height: 44px;
+  margin: 0 -8px 8px 0;
 }
 .drawer-head .ident {
-  padding-top: 8px;
+  margin: 0;
+  padding: 0 4px;
 }
 .drawer-head .icon-btn {
   width: 44px;
@@ -2227,11 +2334,14 @@ h3:hover .anc,
   padding: 0 8px 0 16px;
   border-bottom: 1px solid var(--line);
   color: var(--text-3);
-  transition: box-shadow var(--fast);
+  transition: border-color var(--fast);
 }
-/* The field keeps focus while the list is used, so its focus cue is a rule under the row, not a ring. */
+/*
+ * The field keeps focus while the list is used, so its focus cue is not a ring: the hairline
+ * under the row takes the accent, as the caret does. One pixel, so it reads as state, not as a stripe.
+ */
 .kp-in:has(input:focus) {
-  box-shadow: inset 0 -2px 0 var(--accent);
+  border-bottom-color: var(--accent);
 }
 .kp-in input {
   flex: 1;
@@ -2247,6 +2357,11 @@ h3:hover .anc,
 }
 .kp-in input::placeholder {
   color: var(--text-3);
+}
+/* A focused field cannot show an ellipsis, so on a narrow phone the hint fades out instead of being cut mid-letter. */
+.kp-in input:placeholder-shown {
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
 }
 .kp-in input::-webkit-search-cancel-button {
   display: none;
@@ -2302,7 +2417,8 @@ h3:hover .anc,
  * One highlight for the whole list. It slides to the selected row (110ms)
  * instead of each row switching its own fill, so the eye can follow the
  * arrow keys. The fill alone is about 1.1:1 on the dark surface, so it also
- * carries an ink marker.
+ * carries an ink marker, set on the dialog's own edge: a straight mark on a
+ * straight edge, clear of the fill's rounded corner.
  */
 .kp-hl {
   position: absolute;
@@ -2322,9 +2438,9 @@ h3:hover .anc,
 .kp-hl::before {
   content: "";
   position: absolute;
-  left: 0;
-  top: 9px;
-  bottom: 9px;
+  left: -8px;
+  top: 8px;
+  bottom: 8px;
   width: 2px;
   border-radius: 0 2px 2px 0;
   background: var(--sel);
@@ -2349,6 +2465,10 @@ h3:hover .anc,
   line-height: 20px;
   cursor: pointer;
   scroll-margin: 6px;
+}
+/* The first row of a group brings its heading into view with it. */
+.kp-g + .kp-i {
+  scroll-margin-top: 38px;
 }
 .kp-i > .kit-ic,
 .kp-i > .kit-i {
@@ -2478,8 +2598,27 @@ h3:hover .anc,
   height: 480px;
   overflow: hidden;
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(#000 18%, transparent);
-  mask-image: linear-gradient(#000 18%, transparent);
+  /*
+   * Two fades, intersected. Downwards the light eases out (a straight ramp leaves a visible
+   * line where it ends). Sideways it only matters on a window wider than the shell, where the
+   * page stops before the window does: the light then fades over its last 160px instead of
+   * being cut along the column's edge. At the shell's width or less that fade is 0px wide.
+   */
+  --mesh-edge: clamp(0px, (100vw - var(--shell)) * 2, 160px);
+  --mesh-down: linear-gradient(
+    #000 12%,
+    rgb(0 0 0 / 0.86) 28%,
+    rgb(0 0 0 / 0.62) 44%,
+    rgb(0 0 0 / 0.36) 60%,
+    rgb(0 0 0 / 0.16) 76%,
+    rgb(0 0 0 / 0.04) 90%,
+    transparent
+  );
+  --mesh-side: linear-gradient(90deg, #000 calc(100% - var(--mesh-edge)), transparent);
+  -webkit-mask-image: var(--mesh-down), var(--mesh-side);
+  mask-image: var(--mesh-down), var(--mesh-side);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
 }
 .mesh i {
   position: absolute;
@@ -2842,12 +2981,17 @@ h3:hover .anc,
     max-width: none;
   }
   .bar {
-    padding: 0 8px 0 16px;
+    padding: 0 4px 0 16px;
   }
   .bar .ident {
     display: flex;
+    margin: 0;
     padding: 0;
     gap: 9px;
+  }
+  .mob .icon-btn {
+    width: 44px;
+    height: 44px;
   }
   .bar .ident img {
     width: 28px;
@@ -2863,7 +3007,6 @@ h3:hover .anc,
   .mob {
     display: flex;
     align-items: center;
-    gap: 4px;
   }
   .page {
     display: block;
@@ -3144,6 +3287,7 @@ figure:target {
     animation: none !important;
   }
   .side::before,
+  .side::after,
   .kit-card::before,
   .kit-card::after {
     display: none !important;

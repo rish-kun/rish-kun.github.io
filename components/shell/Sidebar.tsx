@@ -104,7 +104,7 @@ function Collapsible({ item, pathname }: { item: NavItem; pathname: string }) {
 export function Ident({ name, place }: { name: string; place: string }) {
   return (
     <Link href="/" className="ident" aria-label={`${name}, home`}>
-      <img src="/img/rishit-avatar.jpg" alt="" width={30} height={30} />
+      <img src="/img/rishit-avatar.jpg" alt="" width={28} height={28} />
       <span>
         <b>{name}</b>
         <span>{place}</span>
@@ -129,6 +129,9 @@ export function Sidebar({ nav, activity, name, place, resume, mailto, drawer }: 
   const palette = usePalette();
   const max = Math.max(1, ...activity.bars.map((b) => b.total));
   const total = activity.total.toLocaleString("en-US");
+  // The month under the pointer, if any: the line under the chart then reads that month instead of the total.
+  const [hot, setHot] = useState<number | null>(null);
+  const hotBar = hot === null ? undefined : activity.bars[hot];
 
   return (
     <>
@@ -194,24 +197,39 @@ export function Sidebar({ nav, activity, name, place, resume, mailto, drawer }: 
             <span>Commit timeline</span>
             <span className="arr">→</span>
           </span>
-          <span className="act-bars" aria-hidden="true">
+          <span className="act-bars" aria-hidden="true" onPointerLeave={() => setHot(null)}>
             {activity.bars.map((b, i) => (
-              <i
+              <span
                 key={b.label}
-                className={i === activity.bars.length - 1 ? "cur" : undefined}
-                // Linear, with no floor: a month too small to draw shows the baseline tick only.
-                style={{ height: `${(b.total / max) * 100}%` }}
-                title={`${b.label}: ${b.total.toLocaleString("en-US")}`}
-              />
+                className="act-col"
+                data-cur={i === activity.bars.length - 1 ? "" : undefined}
+                data-hot={i === hot ? "" : undefined}
+                onPointerEnter={(e) => {
+                  if (e.pointerType === "mouse" || e.pointerType === "pen") setHot(i);
+                }}
+              >
+                {/* Linear, with no floor: a month too small to draw shows the baseline only. */}
+                <i style={{ height: `${(b.total / max) * 100}%` }} />
+              </span>
             ))}
           </span>
           <span className="act-ax" aria-hidden="true">
-            {activity.bars.map((b) => (
-              <span key={b.label}>{b.initial}</span>
+            {activity.bars.map((b, i) => (
+              <span key={b.label} data-hot={i === hot ? "" : undefined}>
+                {b.initial}
+              </span>
             ))}
           </span>
           <p aria-hidden="true">
-            <b>{total}</b> commits · latest {activity.bars.length} months
+            {hotBar ? (
+              <>
+                <b>{hotBar.total.toLocaleString("en-US")}</b> {hotBar.total === 1 ? "commit" : "commits"} · {hotBar.label}
+              </>
+            ) : (
+              <>
+                <b>{total}</b> commits · latest {activity.bars.length} months
+              </>
+            )}
           </p>
         </Link>
         <ThemeSwitch />
