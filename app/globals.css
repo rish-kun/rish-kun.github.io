@@ -679,7 +679,6 @@ kbd,
 /* One full column, no rail: Home, and any page that leads with a wide drawing. */
 .page-wide {
   grid-template-columns: minmax(0, 1fr);
-  padding: 32px 40px 0;
 }
 .page-wide > .page-body {
   container: page / inline-size;
@@ -1706,23 +1705,6 @@ h3:hover .anc,
   line-height: 18px;
   color: var(--text-3);
 }
-.download {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 16px 0;
-  border-bottom: 1px solid var(--line);
-}
-.download p {
-  margin: 0;
-  color: var(--text-2);
-}
-.download p b {
-  display: block;
-  font-weight: 550;
-  color: var(--text);
-}
 
 /* ---------- activity chart (/now/) ---------- */
 .chart {
@@ -2352,9 +2334,13 @@ html:root[data-theme="dark"] {
 }
 
 /* ---------- Home: the headline beside the work map ---------- */
+/* Home starts higher than a document page: its header is the hero, not a title block. */
+.page-wide:has(> .page-body > .hero) {
+  padding-top: 32px;
+}
 .hero {
   display: grid;
-  gap: 28px 32px;
+  gap: 28px;
   align-items: start;
 }
 .hero-text {
@@ -2363,15 +2349,19 @@ html:root[data-theme="dark"] {
   max-width: 680px;
 }
 .hero .h1 {
-  font-size: clamp(28px, 8.7cqi, 36px);
+  font-size: clamp(26px, 8.7cqi, 36px);
 }
+.hero .hello span {
+  text-wrap: balance;
+}
+/* Lede and buttons scale with the column a little, so the narrowest two-column hero keeps its line count and one row of buttons. */
 .hero .lede {
   margin-top: 14px;
-  font-size: 16px;
-  line-height: 25px;
+  font-size: clamp(15px, 4.45cqi, 16px);
+  line-height: 1.5625;
 }
 .hero .cta {
-  gap: 8px;
+  gap: 8px clamp(5px, 2cqi, 8px);
   margin-top: 18px;
 }
 .cta .icon-btn {
@@ -2417,6 +2407,22 @@ html:root[data-theme="dark"] {
     padding-top: 2px;
   }
 }
+/*
+ * Just above the drawer breakpoint the column is narrow: the headline steps
+ * down so it holds three lines, and the flagships still go side by side
+ * (the kit's card minimum would stack them).
+ */
+@container page (max-width: 600px) {
+  .hero .h1 {
+    font-size: 30px;
+  }
+  .work .kit-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .work .kit-card-alias {
+    display: none;
+  }
+}
 /* Cards follow their section's rule at one distance everywhere. */
 .sec-h + .kit-cards {
   margin-top: 20px;
@@ -2458,8 +2464,8 @@ html:root[data-theme="dark"] {
 }
 
 @media (max-width: 880px) {
-  .page-wide {
-    padding: 24px 16px 0;
+  .page-wide:has(> .page-body > .hero) {
+    padding-top: 24px;
   }
   .hero {
     gap: 22px;

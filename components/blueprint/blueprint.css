@@ -37,8 +37,21 @@
     linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px) -1px 0 / var(--grid) var(--grid),
     var(--bg);
 }
+/*
+ * A plain sheet is a drawing that fills it (a cover) or a table: no grid
+ * paper and no padding of its own, on every page. A cover runs to the
+ * sheet's edge, takes its corners, and carries the registration marks.
+ */
 .bp-sheet[data-plain] .bp-sheet-body {
+  padding: var(--bp-sheet-pad, 0px);
   background: var(--bg);
+}
+.bp-sheet[data-plain] .bp-sheet-body > .kit-cover {
+  border-radius: calc(var(--r-l) - 1px);
+}
+.bp-sheet[data-plain] .bp-sheet-body::before,
+.bp-sheet[data-plain] .bp-sheet-body::after {
+  z-index: 1;
 }
 /* Registration marks: a small cross just inside two opposite corners. */
 .bp-sheet-body::before,
@@ -219,12 +232,21 @@
   border-radius: 50%;
   background: var(--ok);
 }
+/* Shown once a finger has selected the box: the next tap opens it. */
+.bp-node-go {
+  display: none;
+  flex: none;
+  color: var(--accent-text);
+}
+.bp-node[data-on] .bp-node-go {
+  display: block;
+}
 .bp-node:focus-visible {
   outline-offset: 2px;
   border-radius: 7px;
 }
 /* While one box is traced, the rest step back. Still AA: --text-3 on the box. */
-.bp-full:has(.bp-node:is(:hover, :focus-visible)) .bp-node {
+.bp-full:has(.bp-node:is(:hover, :focus-visible, [data-on])) .bp-node {
   --bp-tile: 0.45;
   color: var(--text-3);
 }
@@ -244,6 +266,27 @@
   transition:
     opacity 140ms ease-out,
     visibility 0s linear 160ms;
+}
+/* At rest the corner holds the key to the two marks a box can carry; a readout takes its place. */
+.bp-key {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 22px;
+  margin: 8px 0 0;
+  padding: 0 4px;
+  color: var(--text-3);
+  font-size: 11.5px;
+  line-height: 16px;
+  transition: opacity 140ms ease-out;
+}
+.bp-key span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.bp-full:has(.bp-node:is(:hover, :focus-visible, [data-on])) .bp-key {
+  opacity: 0;
 }
 .bp-read-i b {
   color: var(--text);
@@ -405,13 +448,43 @@
   color: var(--accent-text);
 }
 
-/* The full drawing wherever it fits; the folded one everywhere else. */
-@container bp-map (min-width: 547px) {
+/*
+ * The full drawing where it sits beside the headline. Under the headline it
+ * is 400px of first screen, so it is shown there only on a screen tall
+ * enough to still have the flagship cards below it (a tablet held upright);
+ * everywhere else the map stays folded.
+ */
+@container page (min-width: 888px) {
   .bp-full {
     display: block;
   }
   .bp-mini {
     display: none;
+  }
+}
+@media (min-height: 1100px) {
+  @container bp-map (min-width: 547px) {
+    .bp-full {
+      display: block;
+    }
+    .bp-mini {
+      display: none;
+    }
+  }
+}
+/* Folded with room to spare (a small laptop, a tablet on its side): the lanes keep their own width and read as a row of boxes. */
+@container bp-map (min-width: 547px) {
+  .bp-mini-lane {
+    flex: 0 0 auto;
+    min-width: 150px;
+    height: 40px;
+    padding: 0 16px;
+  }
+  .bp-mini-join {
+    flex-basis: 28px;
+  }
+  .bp-mini-panel {
+    max-width: 560px;
   }
 }
 

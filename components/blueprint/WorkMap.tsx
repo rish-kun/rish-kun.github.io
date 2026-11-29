@@ -2,6 +2,7 @@ import { IntentLink } from "@/components/ui/IntentLink";
 import { Icon } from "@/components/kit/Icon";
 import { PageIcon } from "@/components/kit/PageIcon";
 import { buildWorkMap, type MapEdge, type MapLane, type MapNode } from "@/lib/blueprint/map";
+import { MapTouch } from "./MapTouch";
 import { MiniMap } from "./MiniMap";
 import "./blueprint.css";
 
@@ -14,7 +15,8 @@ import "./blueprint.css";
  *                                                    Roles lane
  *
  * The space above the Research lane is the readout: the node under the
- * pointer or the keyboard focus, in words.
+ * pointer or the keyboard focus (or the one a finger tapped), in words. At
+ * rest it holds the key to the two marks a box can carry.
  */
 const NODE = 28;
 const PITCH = 34;
@@ -100,9 +102,12 @@ function wires(edges: MapEdge[], centre: ReturnType<typeof layout>["centre"]) {
   });
 }
 
-/** One rule per state, with a selector per node, so the trace needs no script. */
+/**
+ * One rule per state, with a selector per node, so the trace needs no script.
+ * `data-on` is the same state reached by a finger: see <MapTouch>.
+ */
 function traceCss(nodes: MapNode[]) {
-  const on = (id: string) => `.bp-full:has(.bp-node[data-n="${id}"]:is(:hover,:focus-visible))`;
+  const on = (id: string) => `.bp-full:has(.bp-node[data-n="${id}"]:is(:hover,:focus-visible,[data-on]))`;
   const each = (tail: (id: string) => string) => nodes.map((n) => `${on(n.id)} ${tail(n.id)}`).join(",");
   return [
     `${each((id) => `.bp-node[data-t~="${id}"]`)}{color:var(--text);--bp-ring:var(--accent);--bp-tile:1}`,
@@ -127,6 +132,7 @@ function Node({ node }: { node: MapNode }) {
       <span className="bp-node-l">{node.label}</span>
       {node.private && <Icon name="lock" size={11} className="bp-node-lock" />}
       {node.live && <span className="bp-node-live" />}
+      <Icon name="arrow" size={12} className="bp-node-go" />
     </IntentLink>
   );
 }
@@ -135,8 +141,9 @@ function Node({ node }: { node: MapNode }) {
  * The work map: every project, research entry and role as a box, with a
  * wire where the content links two of them. Pointing at a box, or tabbing
  * to it, traces its wires and reads it out in the corner; the box itself is
- * the link to its page. All of it is CSS, so it works before any script
- * loads and stands still when motion is reduced.
+ * the link to its page. All of that is CSS, so it works before any script
+ * loads and stands still when motion is reduced. The one script, <MapTouch>,
+ * gives a finger the same first look before the link opens.
  */
 export function WorkMap() {
   const map = buildWorkMap();
@@ -191,6 +198,16 @@ export function WorkMap() {
           style={{ left: readout.x, top: readout.y, width: readout.w, height: readout.h }}
           aria-hidden="true"
         >
+          <p className="bp-key">
+            <span>
+              <i className="bp-node-live" />
+              Now
+            </span>
+            <span>
+              <Icon name="lock" size={11} />
+              Private
+            </span>
+          </p>
           {map.nodes.map((n) => (
             <div key={n.id} className="bp-read-i" data-for={n.id}>
               <b>{n.title}</b>
@@ -211,6 +228,7 @@ export function WorkMap() {
             {n.meta.join(", ")}. {n.line} {n.traces.map((t) => `${t.verb} ${t.label}.`).join(" ")}
           </p>
         ))}
+        <MapTouch />
       </div>
 
       <MiniMap lanes={map.lanes} />
