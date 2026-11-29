@@ -202,11 +202,6 @@
     display: none;
   }
 }
-.pj-rail-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px 12px;
-}
 
 /* ---------- numbered steps ---------- */
 /* The numbers match the ones in the diagram above them, on the same tile. */

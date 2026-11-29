@@ -3,6 +3,9 @@
 import { IntentLink as Link } from "@/components/ui/IntentLink";
 import { useEffect, useMemo, useState } from "react";
 import { usePalette } from "@/components/palette/PaletteProvider";
+import { PageIcon } from "@/components/kit/PageIcon";
+import { hueClass } from "@/lib/kit/looks";
+import { glyphOf } from "@/lib/search/glyph";
 import { searchIndex } from "@/lib/search/match";
 import type { SearchItem } from "@/lib/search/types";
 
@@ -87,23 +90,25 @@ export function Nearest() {
             {matches.length ? "Did you mean" : "Good places to start"}
           </h2>
         </div>
-        <div className="rows" role="list">
-          {(matches.length ? matches : FALLBACK).map((m) => (
-            <article className="row" role="listitem" key={m.href}>
-              <div className="row-top">
-                <h3>
-                  <Link href={m.href!}>{m.title}</Link>
-                </h3>
-                <span className="go" aria-hidden="true">
-                  <span className="go-l">Open </span>→
-                </span>
-              </div>
-              <p>
-                <span className="nf-url">{m.href}</span>
-                {m.subtitle}
-              </p>
-            </article>
-          ))}
+        <div className="entries" role="list">
+          {(matches.length ? matches : FALLBACK).map((m) => {
+            const glyph = glyphOf(m);
+            return (
+              <article className={`entry ${glyph.hue ? hueClass(glyph.hue) : ""}`.trim()} role="listitem" key={m.href}>
+                <PageIcon icon={glyph.name} hue={glyph.hue} size="lg" />
+                <div>
+                  <h3>
+                    <Link href={m.href!}>{m.title}</Link>
+                    <span className="go" aria-hidden="true">
+                      <span className="go-l">Open </span>→
+                    </span>
+                  </h3>
+                  <p className="entry-meta nf-url">{m.href}</p>
+                  {m.subtitle && <p className="entry-sum">{m.subtitle}</p>}
+                </div>
+              </article>
+            );
+          })}
         </div>
       </section>
     </>

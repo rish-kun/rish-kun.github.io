@@ -84,25 +84,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
       toc={toc}
       facts={{
         title: "Project",
-        items: [
-          ...facts,
-          ...(p.links.length
-            ? [
-                {
-                  label: "Links",
-                  value: (
-                    <span className="pj-rail-links">
-                      {p.links.map((l) => (
-                        <TextLink key={l.href} href={l.href}>
-                          {l.label}
-                        </TextLink>
-                      ))}
-                    </span>
-                  ),
-                },
-              ]
-            : []),
-        ],
+        items: facts,
       }}
     >
       <div className="pj-head">
