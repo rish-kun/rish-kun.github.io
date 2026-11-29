@@ -79,7 +79,7 @@ A private project needs nothing extra: with `visibility: "private"` and an empty
 
    export default function Body() {
      return (
-       <Article>
+       <Article slug={meta.slug}>
          <S id="method" />
          <p>Plain paragraphs, lists and <code>code</code> work as they are.</p>
          <Notes items={[]} />
@@ -101,9 +101,9 @@ What the kit gives you:
 | `Code` | Code block with a label and Copy. With `shell`, `$ ` lines are commands and `#` lines are comments; Copy takes the commands. |
 | `NoteRef` + `Notes` | A numbered note that opens beside the text (hover, focus or tap) and is listed again at the end. Keep the notes in one array and use it for both. |
 | `Cite` + `Sources` | `[1]` in the text, pointing at the numbered source list. A source without `href` is listed as private. |
-| `Fact`, `Note` (from `@/components/ui`) | A number that opens its source on hover, focus or tap (public sources are linked; see `lib/sources.ts`); an accent-ruled aside. |
+| `Fact`, `Note` (from `@/components/ui`) | A number that opens its source on hover, focus or tap (public sources are linked; see `lib/sources.ts`); an aside titled in the entry's hue. |
 | `StackBar`, `GateBars`, `SweepCharts` | Charts in HTML, CSS and SVG: parts of a whole, bars against a bar to clear, and lines across a sweep. |
-| `Flow`, `Box` | A row of numbered steps; nested process and sandbox boxes. |
+| `Flow`, `Box` | A row of numbered steps ending in a fork to its outcomes; nested process and sandbox boxes. |
 | `DataDetails` | "Show the numbers" under a chart. |
 
 Three more optional files sit next to an entry:
@@ -115,7 +115,7 @@ Three more optional files sit next to an entry:
 
 The words used for types and statuses are explained on the Research page from `content/research/labels.ts`.
 
-How the index grows: one or two entries are plain rows. From six entries a filter by type appears. Once entries span more than one year they are grouped under year headings. With zero entries the Research page shows one line of text, the Home section is left out, and the sidebar group collapses to a single link.
+How the index grows: every entry is one full-width card with its cover (its look, icon and hue, is one line in `lib/kit/looks.ts`; without one it gets a grey fallback). From six entries a filter by type appears. Once entries span more than one year they are grouped under year headings. With zero entries the Research page shows one line of text, the Home section is left out, and the sidebar group collapses to a single link.
 
 ## Add a role
 
