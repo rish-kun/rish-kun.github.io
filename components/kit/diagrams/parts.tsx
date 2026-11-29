@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { hueClass, type Hue } from "@/lib/kit/looks";
 import type { FlowNode } from "@/lib/kit/flagships";
+import { Unbroken } from "../Unbroken";
 import "../kit.css";
 
 export interface DiagramCaption {
@@ -51,12 +52,12 @@ export function Node({ node }: { node: FlowNode }) {
   const detail =
     node.mono && node.detail.includes(node.mono) ? (
       <>
-        {node.detail.split(node.mono)[0]}
+        <Unbroken>{node.detail.split(node.mono)[0]}</Unbroken>
         <span className="m">{node.mono}</span>
-        {node.detail.split(node.mono).slice(1).join(node.mono)}
+        <Unbroken>{node.detail.split(node.mono).slice(1).join(node.mono)}</Unbroken>
       </>
     ) : (
-      node.detail
+      <Unbroken>{node.detail}</Unbroken>
     );
   return (
     <div className="kit-dg-node" data-plain={node.n ? undefined : ""}>

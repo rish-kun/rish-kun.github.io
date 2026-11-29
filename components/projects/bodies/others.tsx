@@ -239,7 +239,7 @@ export function DealProofHow() {
       </Steps>
 
       <h3 id="ledger">Claim statuses</h3>
-      <Table label="Claim ledger statuses">
+      <Table stack label="Claim ledger statuses">
         <thead>
           <tr>
             <th scope="col">Status</th>

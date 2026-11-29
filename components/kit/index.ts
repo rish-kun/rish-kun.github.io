@@ -6,6 +6,7 @@
 export { Icon, KIT_ICON_NAMES, type KitIconName } from "./Icon";
 export { PageIcon } from "./PageIcon";
 export { Chip, Chips } from "./Chip";
+export { Unbroken } from "./Unbroken";
 export { Cover, type CoverProps } from "./covers/Cover";
 export { ProjectCover, DRAWN_PROJECTS, coverCaption } from "./covers/ProjectCover";
 export {

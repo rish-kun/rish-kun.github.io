@@ -12,6 +12,10 @@ import type { Hue } from "@/lib/kit/looks";
  * entry's image carries its glyph tile. No cover drawings and nothing the
  * pages don't say.
  *
+ * Type is the site's own face, Instrument Sans, read from lib/og-fonts/
+ * (static Regular and Bold, SIL Open Font License; the renderer can't use
+ * the variable font the pages load). Bold stands in for the site's 600.
+ *
  * Used by app/og.png, app/projects/og.png, app/projects/[slug]/og.png,
  * app/research/og.png and app/research/[slug]/og.png.
  */
@@ -119,6 +123,22 @@ interface OgOptions {
   glyph?: { icon: string; hue?: Hue };
 }
 
+const asset = (path: string) => readFile(join(process.cwd(), path));
+
+/**
+ * Read once per build, not once per image. The third face is the renderer's
+ * own bundled one, kept as a fallback for the one glyph these static
+ * Instrument Sans files lack (the rupee sign); if a Next upgrade moves it,
+ * the images still render without it.
+ */
+let fonts: Promise<[Buffer, Buffer, Buffer | null]> | undefined;
+const loadFonts = () =>
+  (fonts ??= Promise.all([
+    asset("lib/og-fonts/InstrumentSans-Regular.ttf"),
+    asset("lib/og-fonts/InstrumentSans-Bold.ttf"),
+    asset("node_modules/next/dist/compiled/@vercel/og/Geist-Regular.ttf").catch(() => null),
+  ]));
+
 const rgba = (hex: string, a: number) => {
   const n = parseInt(hex.slice(1), 16);
   return `rgba(${n >> 16}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
@@ -147,9 +167,9 @@ function Light({ hue, x, y, r, k = 1 }: { hue: Hue; x: number; y: number; r: num
 }
 
 export async function ogImage({ section, title, lede, path = "/", cells = [], mesh = ["grey"], glyph }: OgOptions) {
-  const avatar = await readFile(join(process.cwd(), "public/img/rishit-avatar.jpg"));
+  const [avatar, [regular, bold, fallback]] = await Promise.all([asset("public/img/rishit-avatar.jpg"), loadFonts()]);
   const src = `data:image/jpeg;base64,${avatar.toString("base64")}`;
-  const size = title.length > 70 ? 50 : title.length > 44 ? 58 : title.length > 26 ? 66 : 76;
+  const size = title.length > 70 ? 48 : title.length > 44 ? 56 : title.length > 26 ? 64 : 72;
   const [a = "grey", b = a, c = mesh.length > 1 ? a : b] = mesh;
   const tile = glyph?.hue ? PALETTE[glyph.hue] : { chip: INSET, ink: INK_2 };
 
@@ -164,6 +184,7 @@ export async function ogImage({ section, title, lede, path = "/", cells = [], me
           flexDirection: "column",
           background: BG,
           color: INK,
+          fontFamily: "Instrument Sans",
           padding: "56px 64px 48px",
         }}
       >
@@ -175,14 +196,14 @@ export async function ogImage({ section, title, lede, path = "/", cells = [], me
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={src} width={56} height={56} alt="" style={{ borderRadius: 15 }} />
           <div style={{ display: "flex", flexDirection: "column", marginLeft: 16 }}>
-            <div style={{ fontSize: 26, letterSpacing: "-0.02em" }}>{site.name}</div>
-            <div style={{ fontSize: 20, color: INK_2, marginTop: 2 }}>{site.focus}</div>
+            <div style={{ fontSize: 25, fontWeight: 700, letterSpacing: "-0.018em" }}>{site.name}</div>
+            <div style={{ fontSize: 20, color: INK_2, marginTop: 3 }}>{site.focus}</div>
           </div>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", flex: 1, justifyContent: "center" }}>
           {section && (
-            <div style={{ display: "flex", alignItems: "center", fontSize: 23, color: INK_2, marginBottom: 20 }}>
+            <div style={{ display: "flex", alignItems: "center", fontSize: 23, color: INK_2, marginBottom: 18 }}>
               {glyph && GLYPHS[glyph.icon] && (
                 <div
                   style={{
@@ -213,9 +234,11 @@ export async function ogImage({ section, title, lede, path = "/", cells = [], me
               {section}
             </div>
           )}
-          <div style={{ fontSize: size, lineHeight: 1.12, letterSpacing: "-0.035em", maxWidth: 1040 }}>{title}</div>
+          <div style={{ fontSize: size, fontWeight: 700, lineHeight: 1.1, letterSpacing: "-0.034em", maxWidth: 1040 }}>
+            {title}
+          </div>
           {lede && (
-            <div style={{ fontSize: 29, lineHeight: 1.36, letterSpacing: "-0.012em", color: INK_2, marginTop: 18, maxWidth: 940 }}>
+            <div style={{ fontSize: 27, lineHeight: 1.36, letterSpacing: "-0.012em", color: INK_2, marginTop: 16, maxWidth: 1072 }}>
               {lede}
             </div>
           )}
@@ -228,7 +251,7 @@ export async function ogImage({ section, title, lede, path = "/", cells = [], me
               border: `1px solid ${LINE}`,
               borderRadius: 14,
               background: BG,
-              marginBottom: 28,
+              marginBottom: 26,
             }}
           >
             {cells.slice(0, 3).map((cell, i) => (
@@ -238,12 +261,23 @@ export async function ogImage({ section, title, lede, path = "/", cells = [], me
                   display: "flex",
                   flexDirection: "column",
                   flex: 1,
-                  padding: "16px 22px 18px",
+                  padding: "14px 22px 16px",
                   borderLeft: i ? `1px solid ${LINE}` : "none",
                 }}
               >
-                <div style={{ fontSize: 30, letterSpacing: "-0.03em" }}>{cell.value}</div>
-                <div style={{ fontSize: 17, lineHeight: 1.3, color: INK_3, marginTop: 4 }}>{cell.label}</div>
+                <div style={{ display: "flex", fontSize: 29, fontWeight: 700, letterSpacing: "-0.024em" }}>
+                  {cell.value.split(/(₹)/).map((part, n) =>
+                    // The rupee sign comes from the fallback face, which has no bold: a hairline stroke brings it up to the digits' weight.
+                    part === "₹" ? (
+                      <span key={n} style={{ WebkitTextStroke: `1.1px ${INK}`, marginRight: 1 }}>
+                        {part}
+                      </span>
+                    ) : (
+                      part && <span key={n}>{part}</span>
+                    ),
+                  )}
+                </div>
+                <div style={{ fontSize: 17, lineHeight: 1.32, color: INK_3, marginTop: 5 }}>{cell.label}</div>
               </div>
             ))}
           </div>
@@ -264,6 +298,13 @@ export async function ogImage({ section, title, lede, path = "/", cells = [], me
         </div>
       </div>
     ),
-    OG_SIZE,
+    {
+      ...OG_SIZE,
+      fonts: [
+        { name: "Instrument Sans", data: regular, weight: 400, style: "normal" },
+        { name: "Instrument Sans", data: bold, weight: 700, style: "normal" },
+        ...(fallback ? [{ name: "Fallback", data: fallback, weight: 400 as const, style: "normal" as const }] : []),
+      ],
+    },
   );
 }
