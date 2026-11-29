@@ -146,16 +146,14 @@ export default async function ResearchEntryPage({ params }: Props) {
         </div>
       </div>
 
-      <div className="rs-pager">
-        <Pager
-          prev={
-            newer
-              ? { href: researchHref(newer.slug), title: newer.title, label: "Newer" }
-              : { href: "/research/", title: "Research index", label: "Back" }
-          }
-          next={older ? { href: researchHref(older.slug), title: older.title, label: "Older" } : undefined}
-        />
-      </div>
+      <Pager
+        prev={
+          newer
+            ? { href: researchHref(newer.slug), title: newer.title, label: "Newer" }
+            : { href: "/research/", title: "Research index", label: "Back" }
+        }
+        next={older ? { href: researchHref(older.slug), title: older.title, label: "Older" } : undefined}
+      />
     </Page>
   );
 }

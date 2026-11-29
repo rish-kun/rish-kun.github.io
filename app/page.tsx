@@ -44,19 +44,12 @@ export default function Home() {
     <Page
       toc={toc}
       backdrop={<HomeAtmosphere />}
-      facts={{
-        title: "At a glance",
-        items: [
-          { label: "Works on", value: "Backend, infrastructure, AI agents" },
-          { label: "Writes", value: "C++, Python, TypeScript, Go, Rust, Swift" },
-          { label: "Studying", value: "B.E. Computer Science, BITS Pilani, 2024–2028" },
-          { label: "Email", value: <TextLink href={mailto}>Say hello</TextLink> },
-          {
-            label: "Elsewhere",
-            value: <TextLink href={site.github.href}>github.com/{site.github.handle}</TextLink>,
-          },
-        ],
-      }}
+      rail={
+        <>
+          <h2>Languages</h2>
+          <p className="rail-p">C++, Python, TypeScript, Go, Rust, Swift</p>
+        </>
+      }
     >
       <header className="home-head">
         <div className="hello">
@@ -99,7 +92,7 @@ export default function Home() {
           title="Selected work"
           more={{ label: `All ${projects.length} projects`, href: "/projects/" }}
         />
-        <WorkCards projects={featuredProjects} label="Selected work" />
+        <WorkCards projects={featuredProjects} label="Selected work" pair />
       </section>
 
       {latest.length > 0 && (

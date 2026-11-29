@@ -74,6 +74,24 @@ interface PageHeaderProps {
   children?: ReactNode;
 }
 
+/**
+ * A hyphenated compound in a title ("eligibility-aware") stays on one line:
+ * balanced wrapping would otherwise happily break after the hyphen. The
+ * string itself is untouched; the word just sits in a no-wrap span.
+ */
+function keepCompounds(title: ReactNode): ReactNode {
+  if (typeof title !== "string" || !title.includes("-")) return title;
+  return title.split(/(\S+-\S+)/).map((part, i) =>
+    i % 2 ? (
+      <span key={i} className="nb">
+        {part}
+      </span>
+    ) : (
+      part
+    ),
+  );
+}
+
 /** Title block for every page except Home. */
 export function PageHeader({ title, eyebrow, icon, hue, stackEyebrow, lede, toc, children }: PageHeaderProps) {
   return (
@@ -86,7 +104,7 @@ export function PageHeader({ title, eyebrow, icon, hue, stackEyebrow, lede, toc,
       ) : (
         eyebrow && <p className="eyebrow">{eyebrow}</p>
       )}
-      <h1 className="h1 h1-doc">{title}</h1>
+      <h1 className="h1 h1-doc">{keepCompounds(title)}</h1>
       {lede && <p className="lede">{lede}</p>}
       {children}
       {toc && toc.length > 0 && <TocMobile items={toc} />}

@@ -211,8 +211,8 @@ export const extras: Record<string, ProjectExtra> = {
 
 export const getExtra = (slug: string): ProjectExtra | undefined => extras[slug];
 
-/** Entries in a project's `stack` that describe the project, not what it is built with. */
-const NOT_A_STACK = new Set(["Solo project", "Private repository"]);
+/** Entries in a project's `stack` that describe the project or its field, not what it is built with. */
+const NOT_A_STACK = new Set(["Solo project", "Private repository", "AI agents", "Evals"]);
 
 /** The technologies a project is built with. Empty when none are public: the page then has no Stack section. */
 export const stackOf = (p: Project): string[] => p.stack.filter((s) => !NOT_A_STACK.has(s));

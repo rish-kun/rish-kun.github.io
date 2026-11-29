@@ -86,7 +86,7 @@
 /* ---- palettes: dark (system, unless the reader chose light) ---- */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --kit-grey-0: #1f2023; --kit-grey-1: #2b2c30; --kit-grey-2: #4f5157; --kit-grey-3: #c2c3c8; --kit-grey-chip: #26272b; --kit-grey-glow: #9a9ca3;
+    --kit-grey-0: #22201d; --kit-grey-1: #2e2c28; --kit-grey-2: #56534c; --kit-grey-3: #c9c5bc; --kit-grey-chip: #292724; --kit-grey-glow: #a09c92;
     --kit-clay-0: #2b211b; --kit-clay-1: #3d2a1f; --kit-clay-2: #8a5a3c; --kit-clay-3: #eab08c; --kit-clay-chip: #3d2a1f; --kit-clay-glow: #f08a4f;
     --kit-amber-0: #292414; --kit-amber-1: #3a3018; --kit-amber-2: #86702a; --kit-amber-3: #e6c877; --kit-amber-chip: #3a3018; --kit-amber-glow: #f2c14a;
     --kit-green-0: #18271f; --kit-green-1: #1d3528; --kit-green-2: #3f7d5a; --kit-green-3: #8fd3aa; --kit-green-chip: #1d3528; --kit-green-glow: #46c985;
@@ -98,7 +98,7 @@
 }
 /* ---- palettes: dark (chosen) ---- */
 :root[data-theme="dark"] {
-  --kit-grey-0: #1f2023; --kit-grey-1: #2b2c30; --kit-grey-2: #4f5157; --kit-grey-3: #c2c3c8; --kit-grey-chip: #26272b; --kit-grey-glow: #9a9ca3;
+  --kit-grey-0: #22201d; --kit-grey-1: #2e2c28; --kit-grey-2: #56534c; --kit-grey-3: #c9c5bc; --kit-grey-chip: #292724; --kit-grey-glow: #a09c92;
   --kit-clay-0: #2b211b; --kit-clay-1: #3d2a1f; --kit-clay-2: #8a5a3c; --kit-clay-3: #eab08c; --kit-clay-chip: #3d2a1f; --kit-clay-glow: #f08a4f;
   --kit-amber-0: #292414; --kit-amber-1: #3a3018; --kit-amber-2: #86702a; --kit-amber-3: #e6c877; --kit-amber-chip: #3a3018; --kit-amber-glow: #f2c14a;
   --kit-green-0: #18271f; --kit-green-1: #1d3528; --kit-green-2: #3f7d5a; --kit-green-3: #8fd3aa; --kit-green-chip: #1d3528; --kit-green-glow: #46c985;
@@ -564,7 +564,7 @@
   padding: 9px 12px 10px;
   border-radius: 9px;
   background: var(--kit-dg-node);
-  box-shadow: 0 0 0 1px var(--kit-dg-edge), 0 1px 2px rgba(22, 23, 26, 0.05);
+  box-shadow: 0 0 0 1px var(--kit-dg-edge), 0 1px 2px rgba(40, 32, 20, 0.05);
 }
 .kit-dg-node[data-plain] {
   grid-template-columns: minmax(0, 1fr);

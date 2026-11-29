@@ -1,8 +1,8 @@
-import Link from "next/link";
 import { projectHref, type Project } from "@/content/projects";
 import { lookOfProject } from "@/lib/kit/looks";
 import { statusOf } from "@/lib/kit/status";
 import { Fact } from "@/components/ui/Fact";
+import { IntentLink } from "@/components/ui/IntentLink";
 import { Chip, Chips } from "./Chip";
 import { PageIcon } from "./PageIcon";
 import { ProjectCover } from "./covers/ProjectCover";
@@ -90,9 +90,9 @@ export function ProjectCard({
       <div className="kit-card-body">
         <H className="kit-card-title">
           <PageIcon icon={look.icon} hue={look.hue} size="md" />
-          <Link href={projectHref(p.slug)} className="kit-card-link">
+          <IntentLink href={projectHref(p.slug)} className="kit-card-link">
             {p.name}
-          </Link>
+          </IntentLink>
           {p.command && <code className="kit-card-alias">{p.command}</code>}
         </H>
         {line && <p className="kit-card-summary">{line}</p>}

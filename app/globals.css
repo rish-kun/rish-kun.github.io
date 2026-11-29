@@ -781,6 +781,14 @@ kbd,
   line-height: 19px;
   color: var(--text);
 }
+/* One plain line in the rail, under its own small heading. */
+.rail-p {
+  margin: 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  line-height: 19px;
+  color: var(--text);
+}
 
 /* Collapsible "On this page" for narrow screens. */
 .toc-m {
@@ -854,6 +862,9 @@ kbd,
 }
 .h1 .soft {
   color: var(--text-2);
+}
+.h1 .nb {
+  white-space: nowrap;
 }
 .h1-doc {
   font-size: 32px;
@@ -1019,6 +1030,10 @@ kbd,
 .lnk:hover {
   color: var(--text);
   text-decoration-color: var(--accent);
+}
+/* The external glyph stays with the word before it. */
+.lnk-end {
+  white-space: nowrap;
 }
 .lnk-ext {
   display: inline-block;
@@ -1675,40 +1690,64 @@ h3:hover .anc,
   color: var(--text);
 }
 
-/* ---------- pager ---------- */
+/* ---------- pager: the same on project and research pages ---------- */
+/* Previous / next are things you press, so they are sheets with the buttons' hover halo. */
 .pager {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
-  margin-top: 48px;
+  margin-top: 56px;
 }
 .pager a {
   display: block;
-  padding: 14px 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-l);
-  transition: border-color var(--fast), background var(--fast);
+  min-width: 0;
+  padding: 13px 16px 14px;
+  border-radius: var(--r-xl);
+  background: var(--bg-raise);
+  box-shadow: var(--shadow-sheet);
+  transition: box-shadow var(--fast);
 }
 .pager a:hover {
-  border-color: var(--line-strong);
-  background: var(--bg-subtle);
+  box-shadow: var(--shadow-sheet), 0 0 0 3px color-mix(in srgb, var(--text) 6%, transparent);
+}
+.pager a:focus-visible {
+  border-radius: var(--r-xl);
 }
 .pager small {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 5px;
   font-size: 12px;
   line-height: 16px;
   color: var(--text-3);
 }
+.pager small .kit-i {
+  transition: transform 180ms var(--ease), color var(--fast);
+}
+.pager a:hover small .kit-i {
+  color: var(--accent-text);
+}
+.pager a:not(.next):hover small .kit-i {
+  transform: translateX(-2px);
+}
+.pager .next:hover small .kit-i {
+  transform: translateX(2px);
+}
 .pager b {
   display: block;
-  margin-top: 2px;
+  margin-top: 3px;
   font-size: 14.5px;
   line-height: 21px;
   font-weight: 550;
+  letter-spacing: -0.008em;
+  text-wrap: balance;
 }
 .pager .next {
   grid-column: 2;
   text-align: right;
+}
+.pager .next small {
+  justify-content: flex-end;
 }
 
 /* ---------- prose + note (the base; research adds figures, code, footnotes) ---------- */
@@ -1825,6 +1864,11 @@ h3:hover .anc,
 .hello-pic + div {
   margin-left: 2px;
 }
+/* If the line under the name wraps, it wraps evenly: no last word alone. */
+.hello .eyebrow {
+  display: block;
+  text-wrap: balance;
+}
 .home-head .lede {
   max-width: 640px;
 }
@@ -1926,6 +1970,60 @@ h3:hover .anc,
     padding: 2px 0 2px 24px;
     border-top: 0;
     border-left: 1px solid var(--line);
+  }
+}
+/*
+ * Home on a phone: the two flagships stay side by side as small tiles, so
+ * both are on the first screen. A tile is the card in miniature: cover,
+ * tile and name, one line, the first receipt, the status. The third project
+ * keeps the full card under them.
+ */
+@container (max-width: 599.98px) {
+  .work-pair .work-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .work-pair .work-wide {
+    grid-column: 1 / -1;
+  }
+  .work-pair li:not(.work-wide) .kit-card-cover {
+    --kit-cover-ratio: 9 / 4;
+  }
+  .work-pair li:not(.work-wide) .kit-card-body {
+    padding: 10px 12px 12px;
+  }
+  .work-pair li:not(.work-wide) .kit-card-title {
+    gap: 7px;
+    font-size: 14.5px;
+  }
+  .work-pair li:not(.work-wide) .kit-card-title > .kit-ic {
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+    border-radius: 5px;
+  }
+  .work-pair li:not(.work-wide) .kit-card-title > .kit-ic .kit-i {
+    width: 12px;
+    height: 12px;
+  }
+  .work-pair li:not(.work-wide) .kit-card-alias,
+  .work-pair li:not(.work-wide) .kit-card-receipts li:nth-child(n + 2),
+  .work-pair li:not(.work-wide) .kit-card-chips li:nth-child(n + 2) {
+    display: none;
+  }
+  .work-pair li:not(.work-wide) .kit-card-summary {
+    margin-top: 6px;
+    font-size: 13px;
+    line-height: 19px;
+  }
+  .work-pair li:not(.work-wide) .kit-card-receipts {
+    margin-top: 10px;
+    padding-top: 9px;
+    font-size: 12.5px;
+    line-height: 18px;
+  }
+  .work-pair li:not(.work-wide) .kit-card-chips {
+    padding-top: 12px;
   }
 }
 .hello b {
@@ -2524,7 +2622,20 @@ h3:hover .anc,
     margin-left: 2px;
   }
   .hello {
-    margin-bottom: 18px;
+    margin-bottom: 16px;
+  }
+  /* Home's opening is a little tighter on a phone, so the work starts on the first screen. */
+  .page-lit {
+    padding-top: 24px;
+  }
+  .home-head .lede {
+    margin-top: 16px;
+  }
+  .home-head .cta {
+    margin-top: 22px;
+  }
+  .work {
+    margin-top: 16px;
   }
   .page-kicker {
     margin-bottom: 14px;

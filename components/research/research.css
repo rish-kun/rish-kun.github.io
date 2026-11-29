@@ -584,21 +584,6 @@
   font-size: 13.5px;
   color: var(--text-2);
 }
-/* Newer / older are things you press, so they are sheets with the buttons' hover halo. */
-.rs-pager .pager a {
-  border: 0;
-  border-radius: var(--r-xl);
-  background: var(--bg-raise);
-  box-shadow: var(--shadow-sheet);
-  transition: box-shadow var(--fast);
-}
-.rs-pager .pager a:hover {
-  background: var(--bg-raise);
-  box-shadow: var(--shadow-sheet), 0 0 0 3px color-mix(in srgb, var(--text) 6%, transparent);
-}
-.rs-pager .pager a:focus-visible {
-  border-radius: var(--r-xl);
-}
 
 /* ---------- chart: stacked composition bar ---------- */
 .rs-stack,
@@ -783,7 +768,7 @@
 .rs-sweep {
   min-width: 0;
 }
-.rs-sweep h4 {
+.rs-sweeps .rs-sweep h3 {
   /* Room for the frozen threshold's label, which stands above the plot. */
   margin: 0 0 20px;
   overflow: hidden;
