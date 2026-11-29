@@ -20,15 +20,19 @@ import {
 
 export interface ProjectBody {
   Overview?: ComponentType;
+  /** The diagram that leads "How it works" (the two flagships). */
+  Diagram?: ComponentType;
   How?: ComponentType;
+  /** "How it works" opens with a panel, which brings its own edge, so the heading above it has no rule. */
+  panelFirst?: boolean;
 }
 
 export const bodies: Record<string, ProjectBody> = {
   "claude-tracker": claudeTracker,
   "semantic-cache": semanticCache,
   // No "What it is": the headline and lede already say it.
-  "bits-fest-backend": { How: FestHow },
-  "university-admin-systems": { How: AdminHow },
+  "bits-fest-backend": { How: FestHow, panelFirst: true },
+  "university-admin-systems": { How: AdminHow, panelFirst: true },
   "agent-harness": { Overview: HarnessOverview, How: HarnessHow },
   hushnote: { Overview: HushnoteOverview, How: HushnoteHow },
   dealproof: { Overview: DealProofOverview, How: DealProofHow },

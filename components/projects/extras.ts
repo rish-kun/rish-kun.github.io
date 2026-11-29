@@ -43,6 +43,8 @@ export interface ProjectExtra {
   stack?: StackLayer[];
   /** Shown under "Numbers" when there are none to show. */
   noNumbers?: string;
+  /** The page has no "How it works" section (too little is public), so nothing links to that anchor. */
+  noHow?: boolean;
   /** The decision record under the title. Flagships only; every line needs a source on the page or behind a link. */
   decision?: DecisionRecord;
 }
@@ -203,6 +205,7 @@ export const extras: Record<string, ProjectExtra> = {
     headline: "Openlane is my eligibility-aware job and internship finder.",
     lede: "A solo project that matches candidates against live employer listings and filters on whether they are eligible for the role.",
     context: { label: "Role", value: "Solo project" },
+    noHow: true,
   },
 };
 
@@ -211,7 +214,13 @@ export const getExtra = (slug: string): ProjectExtra | undefined => extras[slug]
 /** Every sourced number for a project: the three from content, then the extras. */
 export const allNumbers = (p: Project): Metric[] => [...p.metrics, ...(extras[p.slug]?.numbers ?? [])];
 
-/** The anchor of the nth row in a project page's Numbers table. Search results for a number land here. */
+/** Entries in a project's `stack` that say how the work is run, not what it is built with. */
+const NOT_A_STACK = new Set(["Solo project", "Private repository"]);
+
+/** The technologies in a project's stack. Empty when the list names none, and the page then has no Stack section. */
+export const stackOf = (p: Project): string[] => p.stack.filter((s) => !NOT_A_STACK.has(s));
+
+/** The anchor of the nth row in a project page's Numbers list. Search results for a number land here. */
 export const numberId = (i: number) => `number-${i + 1}`;
 
 /** Section anchors on a project page. Shared by the page, its "On this page" list and ⌘K. */

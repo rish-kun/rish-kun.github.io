@@ -1,5 +1,6 @@
 import { Note, Table } from "@/components/ui";
-import { Code, Figure, Node } from "../parts";
+import { CachePipeline } from "@/components/kit";
+import { Code, Figure } from "../parts";
 
 export function Overview() {
   return (
@@ -14,84 +15,15 @@ export function Overview() {
   );
 }
 
-interface Stage {
-  n: number;
-  title: string;
-  detail: string;
-  /** Label on the line coming into this stage. */
-  via?: string;
-  exit?: { title: string; detail: string };
-}
-
-const stages: Stage[] = [
-  {
-    n: 1,
-    title: "Normalize, then look up the exact key",
-    detail: "A whitespace or case variant of a stored prompt hits here, with no embedding call",
-    exit: { title: "Exact hit", detail: "Return the stored response" },
-  },
-  {
-    n: 2,
-    via: "miss",
-    title: "Embed the prompt",
-    detail: "One call to the embedding model: 90–100 ms median for the two larger local models",
-  },
-  {
-    n: 3,
-    via: "embedding",
-    title: "Scan every stored vector",
-    detail: "FlatVectorStore with a NEON or AVX2 dot product: ~10.9 ms for 100,000 × 768",
-  },
-  {
-    n: 4,
-    via: "best score",
-    title: "Compare with the threshold",
-    detail: "A hit refreshes the entry’s eviction priority",
-    exit: { title: "Semantic hit", detail: "Return the neighbour’s response" },
-  },
-  {
-    n: 5,
-    via: "below threshold",
-    title: "Call the LLM",
-    detail: "API keys rotate round-robin and switch at once on HTTP 429",
-  },
-  {
-    n: 6,
-    via: "response",
-    title: "Store, account, evict",
-    detail: "Index the entry, charge it to the memory budget, evict by Greedy-Dual-Size, checkpoint a snapshot",
-  },
-];
-
-function Pipeline() {
+/** The request pipeline, drawn by the kit. It leads "How it works". */
+export function Diagram() {
   return (
-    <Figure
-      label="The request pipeline, from prompt to stored response"
-      caption={
-        <>
-          The REPL and the eval harness both drive this same class, so the measured path is the shipped path.
-        </>
-      }
-    >
-      <ol className="pj-pipe">
-        {stages.map((s) => (
-          <li key={s.n} data-via={s.via}>
-            <Node n={s.n} title={s.title}>
-              {s.detail}
-            </Node>
-            {s.exit && (
-              <div className="pj-exit">
-                <i aria-hidden="true" />
-                <span>
-                  <b>{s.exit.title}</b>
-                  {s.exit.detail}
-                </span>
-              </div>
-            )}
-          </li>
-        ))}
-      </ol>
-    </Figure>
+    <CachePipeline
+      className="pj-dg"
+      caption={{
+        text: "The REPL and the eval harness both drive this same class, so the measured path is the shipped path.",
+      }}
+    />
   );
 }
 
@@ -138,8 +70,6 @@ function Layout() {
 export function How() {
   return (
     <>
-      <Pipeline />
-
       <h3 id="flat-store">The flat store, and why it is flat</h3>
       <p>
         The store first held one heap allocation per vector. I moved every embedding into a single shared block, and
