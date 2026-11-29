@@ -97,13 +97,13 @@ What the kit gives you:
 |---|---|
 | `sectionHeadings(meta)` → `<S id>` | H2 with an anchor. The title comes from `meta.sections`. |
 | `H3` | Sub-heading with an anchor. |
-| `Figure` + `Panel` | A numbered figure (`kind="Figure"`) or table (`kind="Table"`) with a caption. Wrap charts and diagrams in `Panel`; put a `Table` from `@/components/ui` straight inside. |
+| `Figure` + `Panel` | A numbered figure (`kind="Figure"`) or table (`kind="Table"`) with a caption. Wrap a chart in `Panel` (its white sheet); put a `Table` from `@/components/ui` straight inside. |
 | `Code` | Code block with a label and Copy. With `shell`, `$ ` lines are commands and `#` lines are comments; Copy takes the commands. |
 | `NoteRef` + `Notes` | A numbered note that opens beside the text (hover, focus or tap) and is listed again at the end. Keep the notes in one array and use it for both. |
 | `Cite` + `Sources` | `[1]` in the text, pointing at the numbered source list. A source without `href` is listed as private. |
 | `Fact`, `Note` (from `@/components/ui`) | A number that opens its source on hover, focus or tap (public sources are linked; see `lib/sources.ts`); an accent-ruled aside. |
 | `StackBar`, `GateBars`, `SweepCharts` | Charts in HTML, CSS and SVG: parts of a whole, bars against a bar to clear, and lines across a sweep. |
-| `Flow`, `Box` | A row of numbered steps; nested process and sandbox boxes. |
+| `Diagram` + `Loop`, `Box` | A numbered figure drawn with the kit's diagram parts, in the entry's hue (it replaces `Figure` + `Panel` for a diagram): numbered steps ending in a decision with its outcomes; nested process and sandbox boxes. |
 | `DataDetails` | "Show the numbers" under a chart. |
 
 Three more optional files sit next to an entry:
