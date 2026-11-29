@@ -504,8 +504,9 @@ $ cmake --build build
 
 # Reproduce the reports offline from the recorded fixtures.
 $ python3 tests/evaluate_models.py
-
-# Or record each local Ollama model again first, with its documented task prefix.
+`}</Code>
+      <p>To record each local Ollama model again first, with its documented task prefix:</p>
+      <Code label="shell" shell>{`
 $ python3 tests/evaluate_models.py --force-record
 `}</Code>
       <p>Scan benchmarks require a Release build:</p>

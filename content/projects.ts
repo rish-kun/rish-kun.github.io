@@ -101,7 +101,7 @@ export const projects: Project[] = [
     command: "llmcache",
     year: "2026",
     summary:
-      "In-memory C++20 semantic cache for OpenAI-compatible LLM APIs with contiguous SIMD vector search, cost-aware eviction, and checksummed snapshots.",
+      "In-memory C++20 semantic cache for OpenAI-compatible chat-completions endpoints with contiguous SIMD vector search, cost-aware eviction, and checksummed snapshots.",
     short: "C++20 semantic cache for LLM responses with SIMD search.",
     benefit: "Answers repeat and near-repeat prompts from memory before calling the LLM.",
     areas: ["Infrastructure"],
