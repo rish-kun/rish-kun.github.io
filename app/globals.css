@@ -3249,6 +3249,17 @@ h3:hover .anc,
 .sw-index .kit-card-cover {
   --kit-cover-ratio: 4 / 1;
 }
+/* The plate on Home has no header of its own (the index names it), so its control sits close to the top edge. */
+.sw .pl {
+  padding-top: 12px;
+}
+.sw .atlas-ctl {
+  margin-bottom: 8px;
+}
+.sw .atlas-stage {
+  padding-top: 6px;
+  padding-bottom: 8px;
+}
 /* The project on the plate is on the plate's own field, so the two read as one thing. */
 .sw-index > [data-plated] .kit-card {
   background: var(--k0);
@@ -3257,27 +3268,34 @@ h3:hover .anc,
 .sw-index > [data-plated] .kit-card-alias {
   color: var(--text-2);
 }
-/* A pointer from the card to its plate: right when the plate is beside it, down when it is below. */
-.sw-index > [data-plated] .kit-card-summary::after {
-  content: "→";
-  content: "→" / "";
-  margin-left: 6px;
-  color: var(--k3);
-  font-weight: 600;
-}
 @container (max-width: 800px) {
   .sw {
     grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
   }
+  /* Middle widths: the index is short rows, a name column and its line, so the plate and its control come up into the first screen. */
   .sw-index {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
     grid-template-rows: none;
+    gap: 4px;
   }
   .sw-index .kit-card-cover,
   .sw-index .kit-card-alias {
     display: none;
   }
+  .sw-index .kit-card-body {
+    display: grid;
+    grid-template-columns: 184px minmax(0, 1fr);
+    align-items: baseline;
+    gap: 0 12px;
+    padding: 6px 14px 7px 10px;
+  }
+  .sw-index .kit-card-title {
+    align-items: center;
+    font-size: 15px;
+    line-height: 22px;
+  }
   .sw-index .kit-card-summary {
+    margin: 0;
     font-size: 13.5px;
     line-height: 20px;
   }
@@ -3285,10 +3303,6 @@ h3:hover .anc,
   .sw-index .kit-card-receipts,
   .sw-index .kit-card-chips {
     display: none;
-  }
-  .sw-index > [data-plated] .kit-card-summary::after {
-    content: "↓";
-    content: "↓" / "";
   }
 }
 @container (max-width: 560px) {
@@ -3300,6 +3314,7 @@ h3:hover .anc,
     gap: 6px;
   }
   .sw-index .kit-card-body {
+    display: flex;
     padding: 10px 14px 11px;
   }
   .sw-index .kit-card-title {

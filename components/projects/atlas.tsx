@@ -66,18 +66,25 @@ export function AtlasEntry({
   layout = "stacked",
   as: H = "h3",
   line = "benefit",
+  head = true,
 }: {
   project: Project;
   layout?: "stacked" | "beside";
   as?: "h2" | "h3";
   /** Which line leads: what it does for the people using it, or the short description. */
   line?: "benefit" | "short";
+  /**
+   * The name, chips and line over the plate. Home leaves them off: its index already names the project
+   * just above, and the room goes to the drawing. The entry then keeps its heading for screen readers.
+   */
+  head?: boolean;
 }) {
   const look = lookOfProject(p.slug);
   const plate = getPlate(p.slug);
   if (!plate) return null;
   return (
     <article className={`pl ${hueClass(look.hue)}`} data-layout={layout}>
+      {head ? (
       <header className="pl-head">
         <H className="pl-title">
           <PageIcon icon={look.icon} hue={look.hue} size="md" />
@@ -91,7 +98,12 @@ export function AtlasEntry({
           <Unbroken>{line === "benefit" ? (p.benefit ?? p.short) : p.short}</Unbroken>
         </p>
       </header>
-      <div className="pl-body">
+      ) : (
+        <H className="sr-only">
+          {p.name}: {plate.title.toLowerCase()}
+        </H>
+      )}
+      <div className="pl-body" data-head={head ? undefined : "none"}>
         <Atlas slug={p.slug} className="pl-atlas" />
         <div className="pl-side">
           <Brief project={p} />

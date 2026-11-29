@@ -89,7 +89,7 @@ export default function Home() {
                 </li>
               ))}
             </ul>
-            {plated && <AtlasEntry project={plated} />}
+            {plated && <AtlasEntry project={plated} head={false} />}
           </div>
         </div>
       </section>
