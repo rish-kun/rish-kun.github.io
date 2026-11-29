@@ -2,7 +2,8 @@ import { education, outside, skills } from "@/content/about";
 import { experience, formatRange } from "@/content/experience";
 import { site, mailto } from "@/content/site";
 import { pageMetadata } from "@/lib/metadata";
-import { Icon } from "@/components/kit";
+import { getProject, projectHref } from "@/content/projects";
+import { Icon, ProjectCover, Unbroken, hueClass, lookOfProject } from "@/components/kit";
 import {
   ButtonLink,
   ContactPanel,
@@ -12,6 +13,7 @@ import {
   PageHeader,
   Prose,
   SectionHeader,
+  SmartLink,
   Table,
   Tags,
   TextLink,
@@ -36,6 +38,24 @@ const toc: TocItem[] = [
   { id: "background", title: "Background" },
   { id: "contact", title: "Contact" },
 ];
+
+/** The system a role built, as its drawing: one link to the project's page, under the role. */
+function Built({ slug }: { slug: string }) {
+  const p = getProject(slug);
+  if (!p) return null;
+  return (
+    <SmartLink href={projectHref(p.slug)} className={`built ${hueClass(lookOfProject(p.slug).hue)}`}>
+      <ProjectCover slug={p.slug} className="built-art" />
+      <span className="built-text">
+        <b>{p.name}</b>
+        <Unbroken>{p.short}</Unbroken>
+      </span>
+      <span className="go" aria-hidden="true">
+        →
+      </span>
+    </SmartLink>
+  );
+}
 
 export default function About() {
   return (
@@ -135,6 +155,7 @@ export default function About() {
                   <li key={b}>{b}</li>
                 ))}
               </ul>
+              {r.project && <Built slug={r.project} />}
             </LogRow>
           ))}
         </Log>

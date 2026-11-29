@@ -26,6 +26,8 @@ export interface Role {
   numbers?: RoleNumber[];
   /** Shown in the Home snapshot. */
   snapshot?: boolean;
+  /** Slug of the project this role built. About shows that project's drawing under the role, linked to its page. */
+  project?: string;
 }
 
 export const experience: Role[] = [
@@ -94,7 +96,7 @@ export const experience: Role[] = [
       "Built the Django registration and payment system that handled ₹2 Cr+ in fest revenue and 6,000+ participants.",
       "Scaled a TOTP QR entry system across 100+ events (50,000+ requests) and a Firestore food-ordering backend (50,000+ orders).",
       "Ran it as Dockerized services behind NGINX and Cloudflare, with Prometheus, Loki, Grafana, and Sentry for observability.",
-    ],
+    ],    project: "bits-fest-backend",
   },
 ];
 
