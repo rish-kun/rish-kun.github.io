@@ -1,5 +1,4 @@
 import { experience, formatRange } from "@/content/experience";
-import { standing } from "@/content/now";
 import { featuredProjects, projectHref, projects, proofOf } from "@/content/projects";
 import { formatEntryDate, research, researchHref, statusLabel, typeLabel } from "@/content/research";
 import { site, mailto } from "@/content/site";
@@ -8,8 +7,6 @@ import {
   ContactPanel,
   Fact,
   Kind,
-  Log,
-  LogRow,
   Page,
   Row,
   Rows,
@@ -34,7 +31,6 @@ export default function Home() {
 
   const toc: TocItem[] = [
     { id: "work", title: "Selected work" },
-    { id: "now", title: "Now" },
     ...(latest.length ? [{ id: "research", title: "Latest research" }] : []),
     { id: "experience", title: "Experience" },
     { id: "contact", title: "Contact" },
@@ -121,30 +117,6 @@ export default function Home() {
             );
           })}
         </Rows>
-        <p className="sec-note">
-          I like systems I can check, so a number with a dotted underline carries its source: hover, focus or tap it.
-          Search covers every page, number and action.
-        </p>
-      </section>
-
-      <section aria-labelledby="now">
-        <SectionHeader id="now" title="Now" more={{ label: "Full log", href: "/now/" }} />
-        <Log label="What I’m doing now">
-          {standing.map((row) => (
-            <LogRow key={row.lead} when={row.when} live={row.live}>
-              <p>
-                <b>{row.lead}</b>
-                {row.rest}
-                {row.link && (
-                  <>
-                    {" "}
-                    <TextLink href={row.link.href}>{row.link.label}</TextLink>.
-                  </>
-                )}
-              </p>
-            </LogRow>
-          ))}
-        </Log>
       </section>
 
       {latest.length > 0 && (

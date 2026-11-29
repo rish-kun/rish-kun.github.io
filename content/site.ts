@@ -22,6 +22,7 @@ export const site = {
   github: { handle: "rish-kun", href: "https://github.com/rish-kun" },
   linkedin: { handle: "in/rish-kun", href: "https://linkedin.com/in/rish-kun" },
   resume: "/resume.pdf",
+  /** Not rendered since the round-10 copy pass; kept so the shape of `site` doesn’t change. */
   contactLine: "Reach out by email for engineering roles or technical conversations.",
 } as const;
 

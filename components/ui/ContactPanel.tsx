@@ -7,7 +7,6 @@ export function ContactPanel() {
   return (
     <div className="contact">
       <div>
-        <p>{site.contactLine}</p>
         <div className="contact-links">
           <TextLink href={site.github.href}>GitHub</TextLink>
           <TextLink href={site.linkedin.href}>LinkedIn</TextLink>
