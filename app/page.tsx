@@ -4,7 +4,7 @@ import { formatEntryDate, research, researchHref } from "@/content/research";
 import { site, mailto } from "@/content/site";
 import { PageIcon, ProjectCard, Unbroken, lookOfResearch } from "@/components/kit";
 import { EntryChips } from "@/components/research/EntryChips";
-import { ButtonLink, ContactPanel, Page, Row, Rows, SectionHeader, Table, TextLink } from "@/components/ui";
+import { ButtonLink, Page, Row, Rows, SectionHeader, Table, TextLink } from "@/components/ui";
 
 export default function Home() {
   const latest = research.slice(0, 3);
@@ -126,10 +126,6 @@ export default function Home() {
         </Table>
       </section>
 
-      <section aria-labelledby="contact">
-        <SectionHeader id="contact" title="Contact" bare />
-        <ContactPanel />
-      </section>
     </Page>
   );
 }
