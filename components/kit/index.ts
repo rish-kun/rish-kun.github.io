@@ -22,6 +22,7 @@ export {
 export { TrackerFlow } from "./diagrams/TrackerFlow";
 export { CachePipeline } from "./diagrams/CachePipeline";
 export { DiagramFigure, type DiagramCaption, Node as DiagramNode, Join as DiagramJoin, StepNo } from "./diagrams/parts";
+export { Atlas } from "./atlas/Atlas";
 export { ProjectCard, ProjectCardGrid, ProjectChips, type ProjectCardProps } from "./ProjectCard";
 export { Atmosphere, AtmosphereLayer, type AtmosphereLayerProps } from "./Atmosphere";
 export {

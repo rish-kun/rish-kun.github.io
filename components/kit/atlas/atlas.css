@@ -1,0 +1,362 @@
+/* ==========================================================================
+   Atlas plates (r13-atlas): a flagship's mechanism, drawn, with three routes
+   the reader can pick. Imported by <Atlas>.
+
+   How a route is lit, with no script:
+     1. The checked radio sets one of --a, --b, --c to 1 on the figure.
+     2. A part says which routes it is on with on-a / on-b / on-c, and when
+        it comes in along each with --da / --db / --dc (parts.tsx).
+     3. From those it works out --lit (0 or 1) and --wait (its turn), and
+        every style below is written in terms of the two.
+   A part that is off the route changes at once; a part coming on waits its
+   turn and then takes a quarter of a second. So nothing moves until the
+   reader picks a route, the ink runs once, and it rests on the lit drawing.
+   Under prefers-reduced-motion the site turns transitions off (globals.css)
+   and the route is simply lit.
+   ========================================================================== */
+
+.atlas {
+  --a: 0;
+  --b: 0;
+  --c: 0;
+  /* Steps of the new route that are already lit (AtlasControl). */
+  --skip: 0;
+  /* One step of the drawing's clock. */
+  --tick: 34ms;
+  margin: 0;
+  container-type: inline-size;
+}
+.atlas:has(.atlas-in[value="a"]:checked) {
+  --a: 1;
+}
+.atlas:has(.atlas-in[value="b"]:checked) {
+  --b: 1;
+}
+.atlas:has(.atlas-in[value="c"]:checked) {
+  --c: 1;
+}
+/* A browser without :has() shows the route the plate opens on; the drawing is then a still. */
+@supports not selector(:has(*)) {
+  .atlas[data-initial="a"] {
+    --a: 1;
+  }
+  .atlas[data-initial="b"] {
+    --b: 1;
+  }
+  .atlas[data-initial="c"] {
+    --c: 1;
+  }
+}
+
+.atlas .on-a {
+  --ma: 1;
+}
+.atlas .on-b {
+  --mb: 1;
+}
+.atlas .on-c {
+  --mc: 1;
+}
+.atlas :is(.on-a, .on-b, .on-c) {
+  --lit: max(calc(var(--a) * var(--ma, 0)), calc(var(--b) * var(--mb, 0)), calc(var(--c) * var(--mc, 0)));
+  --d: calc(var(--a) * var(--da, 0) + var(--b) * var(--db, 0) + var(--c) * var(--dc, 0));
+  --wait: calc(var(--lit) * max(0, var(--d) - var(--skip)) * var(--tick));
+}
+
+/* ---------- the stage: the cover's field, in the project's hue ---------- */
+.atlas-stage {
+  padding: 14px 16px 12px;
+  border-radius: var(--r-l);
+  background: var(--k0);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--k2) 34%, transparent);
+}
+.atlas-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.atlas-tall {
+  display: none;
+  max-width: 380px;
+  margin-inline: auto;
+}
+@container (max-width: 520px) {
+  .atlas-stage {
+    padding: 12px 12px 10px;
+  }
+  .atlas-wide {
+    display: none;
+  }
+  .atlas-tall {
+    display: block;
+  }
+}
+
+.atlas-svg .c0 { fill: var(--k0); }
+.atlas-svg .c1 { fill: var(--k1); }
+.atlas-svg .c2 { fill: var(--k2); }
+.atlas-svg .c3 { fill: var(--k3); }
+.atlas-svg .sh { fill: var(--kit-sheet); }
+.atlas-svg .s0 { fill: none; stroke: var(--k0); }
+.atlas-svg .s1 { fill: none; stroke: var(--k1); }
+.atlas-svg .s2 { fill: none; stroke: var(--k2); }
+.atlas-svg .s3 { fill: none; stroke: var(--k3); }
+
+/* ---------- lettering: never dimmer than --text-2 on the field (AA on every hue, both themes) ---------- */
+.atlas-svg text {
+  font-family: var(--sans);
+  letter-spacing: 0;
+}
+.atlas-svg .a-tt {
+  fill: color-mix(in srgb, var(--text) calc(var(--lit, 0) * 100%), var(--text-2));
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.006em;
+  transition: fill calc(var(--lit, 0) * 200ms) ease-out var(--wait, 0ms);
+}
+.atlas-svg .a-tt .a-n {
+  fill: var(--k3);
+  font-variant-numeric: tabular-nums;
+}
+/* Measurements. Sans with fixed-width figures: the mono face is too wide to sit between two stations. */
+.atlas-svg .a-an {
+  fill: var(--text-2);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+.atlas-svg .a-eg {
+  fill: var(--text-2);
+  font-size: 11.5px;
+}
+.atlas-svg .a-ex {
+  fill: color-mix(in srgb, var(--k3) calc(var(--lit, 0) * 100%), var(--text-2));
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.atlas-svg .a-sub {
+  fill: var(--text-2);
+  font-size: 11.5px;
+}
+.atlas-svg .a-nv {
+  fill: color-mix(in srgb, var(--text) calc(var(--lit, 0) * 100%), var(--text-2));
+  font-weight: 600;
+}
+/* Lettered on a line: the field's own colour behind the words, so the line stops for them. */
+.atlas-svg :is(.a-it, .a-zn) {
+  paint-order: stroke fill;
+  stroke: var(--k0);
+  stroke-width: 9px;
+  stroke-linejoin: round;
+}
+.atlas-svg .a-it {
+  fill: color-mix(in srgb, var(--text) calc(var(--lit, 0) * 100%), var(--text-2));
+  font-size: 12px;
+  font-weight: 500;
+  transition: fill calc(var(--lit, 0) * 160ms) ease-out var(--wait, 0ms);
+}
+.atlas-svg .a-zn {
+  fill: color-mix(in srgb, var(--k3) calc(var(--lit, 0) * 100%), var(--text-2));
+  font-size: 12.5px;
+  font-weight: 550;
+  stroke-width: 12px;
+}
+
+/* ---------- parts ---------- */
+.atlas-svg .a-gl {
+  opacity: calc(0.34 + 0.66 * var(--lit, 0));
+  transition: opacity calc(var(--lit, 0) * 220ms) ease-out var(--wait, 0ms);
+}
+.atlas-svg .a-rail {
+  fill: none;
+  stroke: var(--k2);
+  stroke-width: 1.5;
+  stroke-dasharray: 1 6;
+  stroke-linecap: round;
+}
+.atlas-svg .a-ink {
+  fill: none;
+  stroke: var(--k3);
+  stroke-width: 2;
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--lit, 0));
+  opacity: var(--lit, 0);
+  transition: stroke-dashoffset calc(var(--lit, 0) * var(--dur, 240ms)) var(--ease-out, ease-out) var(--wait, 0ms);
+}
+.atlas-svg .a-ah {
+  fill: none;
+  stroke: color-mix(in srgb, var(--k3) calc(var(--lit, 0) * 100%), var(--k2));
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke calc(var(--lit, 0) * 120ms) ease-out calc(var(--wait, 0ms) + var(--lit, 0) * var(--dur, 240ms) * 0.7);
+}
+/* A box is an outline on the field, and its edge takes the hue when its route is picked. */
+.atlas-svg .a-zone rect {
+  fill: none;
+  stroke: color-mix(in srgb, var(--k3) calc(var(--lit, 0) * 70%), var(--k2));
+  stroke-width: 1.5;
+  transition: stroke calc(var(--lit, 0) * 220ms) ease-out;
+}
+/* The flat store's cells are scanned in order, row by row; the best match comes last. */
+.atlas-svg .a-cell {
+  opacity: var(--lit, 0);
+  transition: opacity calc(var(--lit, 0) * 70ms) linear calc(var(--wait, 0ms) + var(--lit, 0) * var(--j, 0) * 12ms);
+}
+/* The score sits short of the threshold, and past it on a semantic hit. */
+.atlas-svg .a-score {
+  opacity: var(--lit, 0);
+  transform: translateX(calc(var(--b) * 19px));
+  transition:
+    opacity calc(var(--lit, 0) * 160ms) ease-out var(--wait, 0ms),
+    transform 300ms var(--spring, ease-out);
+}
+/* Only the padlock dims; the words keep their contrast. */
+.atlas-svg .a-keep > g {
+  opacity: calc(0.5 + 0.5 * var(--lit, 0));
+}
+.atlas-svg .a-keep .a-sub {
+  fill: var(--text-2);
+}
+.atlas-svg .a-keep .a-nv {
+  fill: color-mix(in srgb, var(--text) calc(var(--lit, 0) * 100%), var(--text-2));
+}
+
+/* ---------- the control: three radios as one segmented control ---------- */
+.atlas-ctl {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-top: 12px;
+}
+.atlas-q {
+  color: var(--text-2);
+  font: 500 13px/20px var(--sans);
+}
+.atlas-seg {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  min-width: min(100%, 300px);
+  padding: 2px;
+  border: 1px solid var(--line-ui);
+  border-radius: var(--r-m);
+  background: var(--bg-inset);
+}
+/* The thumb slides to the checked segment. */
+.atlas-seg::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 2px;
+  width: calc((100% - 4px) / 3);
+  border-radius: 5px;
+  background: var(--bg-thumb);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--text) 9%, transparent),
+    var(--shadow-btn);
+  transition: transform var(--t-move, 240ms) var(--ease-out, ease-out);
+}
+.atlas-seg:has(.atlas-opt:nth-child(2) > :checked)::before {
+  transform: translateX(100%);
+}
+.atlas-seg:has(.atlas-opt:nth-child(3) > :checked)::before {
+  transform: translateX(200%);
+}
+.atlas-opt {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 5px;
+  color: var(--text-2);
+  font: 500 13px/1 var(--sans);
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--fast, 120ms ease-out);
+}
+.atlas-opt:hover {
+  color: var(--text);
+}
+.atlas-opt:has(:checked) {
+  color: var(--text);
+  font-weight: 550;
+}
+.atlas-opt:has(:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
+}
+/* The radio itself covers its segment, unseen: the whole segment is the target, and the focus ring is the segment's. */
+.atlas-in {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+@supports not selector(:has(*)) {
+  .atlas-seg::before {
+    display: none;
+  }
+  .atlas-in {
+    position: static;
+    width: auto;
+    height: auto;
+    margin-right: 6px;
+    opacity: 1;
+  }
+}
+@media (hover: none) and (pointer: coarse) {
+  .atlas-opt {
+    height: 40px;
+  }
+}
+@container (max-width: 520px) {
+  .atlas-seg {
+    width: 100%;
+  }
+  .atlas-opt {
+    height: 40px;
+    padding: 0 6px;
+  }
+}
+
+/* ---------- the sentence for the picked route. All three share one cell, so the plate never changes height. ---------- */
+.atlas-reads {
+  display: grid;
+  margin-top: 10px;
+}
+.atlas-reads > p {
+  grid-area: 1 / 1;
+  max-width: 640px;
+  margin: 0;
+  color: var(--text-2);
+  font-size: 14px;
+  line-height: 21px;
+  text-wrap: pretty;
+  visibility: hidden;
+  opacity: 0;
+}
+.atlas:has(.atlas-in[value="a"]:checked) .atlas-reads > [data-k="a"],
+.atlas:has(.atlas-in[value="b"]:checked) .atlas-reads > [data-k="b"],
+.atlas:has(.atlas-in[value="c"]:checked) .atlas-reads > [data-k="c"] {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 200ms ease-out;
+}
+@supports not selector(:has(*)) {
+  .atlas[data-initial="a"] .atlas-reads > [data-k="a"],
+  .atlas[data-initial="b"] .atlas-reads > [data-k="b"],
+  .atlas[data-initial="c"] .atlas-reads > [data-k="c"] {
+    visibility: visible;
+    opacity: 1;
+  }
+}
