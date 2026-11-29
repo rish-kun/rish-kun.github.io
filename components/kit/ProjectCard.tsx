@@ -5,6 +5,7 @@ import { statusOf } from "@/lib/kit/status";
 import { Fact } from "@/components/ui/Fact";
 import { Chip, Chips } from "./Chip";
 import { PageIcon } from "./PageIcon";
+import { Unbroken } from "./Unbroken";
 import { ProjectCover } from "./covers/ProjectCover";
 import "./kit.css";
 import "./kit-motion.css";
@@ -106,12 +107,16 @@ export function ProjectCard({
           </Link>
           {p.command && <code className="kit-card-alias">{p.command}</code>}
         </H>
-        {line && <p className="kit-card-summary">{line}</p>}
+        {line && (
+          <p className="kit-card-summary">
+            <Unbroken>{line}</Unbroken>
+          </p>
+        )}
         {shown.length > 0 && (
           <ul className="kit-card-receipts" aria-label={`${p.name} in numbers`}>
             {shown.map((m) => (
               <li key={m.value + m.label}>
-                <Fact source={m.source}>{m.value}</Fact> {m.label}
+                <Fact source={m.source}>{m.value}</Fact> <Unbroken>{m.label}</Unbroken>
               </li>
             ))}
           </ul>

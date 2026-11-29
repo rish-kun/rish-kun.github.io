@@ -7,7 +7,17 @@ import { pageMetadata } from "@/lib/metadata";
 import { bodies } from "@/components/projects/bodies";
 import { SECTION, allNumbers, getExtra, stackOf } from "@/components/projects/extras";
 import { Decision, Numbers, Parts } from "@/components/projects/parts";
-import { Chip, Icon, PageIcon, ProjectCover, hueClass, isBuildingNow, lookOfProject, lookOfResearch } from "@/components/kit";
+import {
+  Chip,
+  Icon,
+  PageIcon,
+  ProjectCover,
+  Unbroken,
+  hueClass,
+  isBuildingNow,
+  lookOfProject,
+  lookOfResearch,
+} from "@/components/kit";
 import {
   ButtonLink,
   Kind,
@@ -144,8 +154,8 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
               )}
             </>
           }
-          title={extra?.headline ?? p.name}
-          lede={extra?.lede ?? p.summary}
+          title={<Unbroken>{extra?.headline ?? p.name}</Unbroken>}
+          lede={<Unbroken>{extra?.lede ?? p.summary}</Unbroken>}
         >
           {p.links.length > 0 && (
             <div className="cta">
@@ -225,9 +235,13 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           <ul className="pj-links">
             {p.links.map((l) => (
               <li key={l.href}>
-                <Icon name={onGitHub(l.href) ? "github" : "link"} size={15} />
-                <TextLink href={l.href}>{l.label}</TextLink>
-                <span>{bare(l.href)}</span>
+                {/* The whole row is the link, like a row in a list of pages. */}
+                <SmartLink href={l.href} className="pj-link">
+                  <Icon name={onGitHub(l.href) ? "github" : "link"} size={15} />
+                  <b>{l.label}</b>
+                  <span className="pj-link-url">{bare(l.href)}</span>
+                  <Icon name="ext" size={13} className="pj-link-go" />
+                </SmartLink>
               </li>
             ))}
           </ul>

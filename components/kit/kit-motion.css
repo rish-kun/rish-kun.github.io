@@ -104,7 +104,9 @@
 /* ---------- 2. cover one-shots ---------- */
 /*
  * A cover that should play gets the keyframe names as custom properties;
- * each moving part reads its own with `none` as the fallback. A card keeps
+ * each moving part reads its own with `none` as the fallback. The parts use
+ * the longhands: in the shorthand a resting `none` is read as the fill mode
+ * and the real fill-mode keyword becomes the animation's name. A card keeps
  * them while Pointer.tsx marks it data-playing (the length of the longest
  * one-shot), so a pointer passing through lets the drawing finish; after
  * that, leaving drops the names and the next hover plays it again.
@@ -146,9 +148,11 @@
 /* In order: everything dims, then each part comes back in its turn (--i). Rooms, waveform, ledger rows, loop steps. */
 .kit-cover .m-seq,
 .kit-loop li {
-  animation:
-    var(--kp-dim, none) 140ms ease-out forwards,
-    var(--kp-lit, none) 300ms var(--ease-out, ease-out) calc(170ms + var(--i, 0) * 13ms) forwards;
+  animation-name: var(--kp-dim, none), var(--kp-lit, none);
+  animation-duration: 140ms, 300ms;
+  animation-timing-function: ease-out, var(--ease-out, ease-out);
+  animation-delay: 0ms, calc(170ms + var(--i, 0) * 13ms);
+  animation-fill-mode: forwards;
 }
 @keyframes kit-dim {
   to {
@@ -167,7 +171,11 @@
 /* claude-tracker: one record runs the line, each stage answers as it passes, and the dashboard's bars come up. */
 .kit-cv .m-node,
 .kit-cv-glyph {
-  animation: var(--kp-pulse, none) 420ms var(--ease-out, ease-out) calc(60ms + var(--i, 0) * 95ms) both;
+  animation-name: var(--kp-pulse, none);
+  animation-duration: 420ms;
+  animation-timing-function: var(--ease-out, ease-out);
+  animation-delay: calc(60ms + var(--i, 0) * 95ms);
+  animation-fill-mode: both;
 }
 @keyframes kit-pulse {
   40% {
@@ -176,7 +184,11 @@
 }
 .kit-cv .m-packet {
   opacity: 0;
-  animation: var(--kp-packet, none) 560ms linear 40ms both;
+  animation-name: var(--kp-packet, none);
+  animation-duration: 560ms;
+  animation-timing-function: linear;
+  animation-delay: 40ms;
+  animation-fill-mode: both;
 }
 @keyframes kit-packet {
   0% {
@@ -193,7 +205,11 @@
   }
 }
 .kit-cv .m-bar {
-  animation: var(--kp-grow, none) 780ms var(--ease-out, ease-out) calc(var(--i, 0) * 45ms) both;
+  animation-name: var(--kp-grow, none);
+  animation-duration: 780ms;
+  animation-timing-function: var(--ease-out, ease-out);
+  animation-delay: calc(var(--i, 0) * 45ms);
+  animation-fill-mode: both;
 }
 @keyframes kit-grow {
   12%,
@@ -205,7 +221,10 @@
 /* semantic-cache: the scan head steps across the last six cells again. */
 .kit-cv .m-unscan {
   opacity: 0;
-  animation: var(--kp-unscan, none) 540ms steps(6, end) both;
+  animation-name: var(--kp-unscan, none);
+  animation-duration: 540ms;
+  animation-timing-function: steps(6, end);
+  animation-fill-mode: both;
 }
 @keyframes kit-unscan {
   from {
@@ -218,7 +237,10 @@
   }
 }
 .kit-cv .m-head {
-  animation: var(--kp-head, none) 540ms steps(6, end) both;
+  animation-name: var(--kp-head, none);
+  animation-duration: 540ms;
+  animation-timing-function: steps(6, end);
+  animation-fill-mode: both;
 }
 @keyframes kit-head {
   from {
@@ -226,7 +248,11 @@
   }
 }
 .kit-cv .m-ring {
-  animation: var(--kp-ping, none) 380ms var(--ease-out, ease-out) 560ms both;
+  animation-name: var(--kp-ping, none);
+  animation-duration: 380ms;
+  animation-timing-function: var(--ease-out, ease-out);
+  animation-delay: 560ms;
+  animation-fill-mode: both;
 }
 @keyframes kit-ping {
   40% {
@@ -238,7 +264,10 @@
 /* BITS fest backend: the reader's line passes over the code, and the code answers. */
 .kit-cv .m-beam {
   opacity: 0;
-  animation: var(--kp-beam, none) 640ms var(--ease-io, ease-in-out) both;
+  animation-name: var(--kp-beam, none);
+  animation-duration: 640ms;
+  animation-timing-function: var(--ease-io, ease-in-out);
+  animation-fill-mode: both;
 }
 @keyframes kit-beam {
   0% {
@@ -255,7 +284,11 @@
   }
 }
 .kit-cv .m-blink {
-  animation: var(--kp-blink, none) 300ms ease-in-out 600ms both;
+  animation-name: var(--kp-blink, none);
+  animation-duration: 300ms;
+  animation-timing-function: ease-in-out;
+  animation-delay: 600ms;
+  animation-fill-mode: both;
 }
 @keyframes kit-blink {
   50% {
@@ -265,7 +298,10 @@
 
 /* Agent harness: the loop turns once, and the result that beats the noise band rises out of it. */
 .kit-cv .m-spin {
-  animation: var(--kp-spin, none) 640ms var(--ease-io, ease-in-out) both;
+  animation-name: var(--kp-spin, none);
+  animation-duration: 640ms;
+  animation-timing-function: var(--ease-io, ease-in-out);
+  animation-fill-mode: both;
 }
 @keyframes kit-spin {
   to {
@@ -273,9 +309,11 @@
   }
 }
 .kit-cv .m-win {
-  animation:
-    var(--kp-sink, none) 160ms ease-in forwards,
-    var(--kp-rise, none) 340ms var(--spring, ease-out) 600ms forwards;
+  animation-name: var(--kp-sink, none), var(--kp-rise, none);
+  animation-duration: 160ms, 340ms;
+  animation-timing-function: ease-in, var(--spring, ease-out);
+  animation-delay: 0ms, 600ms;
+  animation-fill-mode: forwards;
 }
 @keyframes kit-sink {
   to {
@@ -293,9 +331,11 @@
 
 /* Openlane: the eligible listings come through the filter one at a time. */
 .kit-cv .m-pass {
-  animation:
-    var(--kp-back, none) 150ms ease-in forwards,
-    var(--kp-pass, none) 380ms var(--ease-out, ease-out) calc(200ms + var(--i, 0) * 85ms) forwards;
+  animation-name: var(--kp-back, none), var(--kp-pass, none);
+  animation-duration: 150ms, 380ms;
+  animation-timing-function: ease-in, var(--ease-out, ease-out);
+  animation-delay: 0ms, calc(200ms + var(--i, 0) * 85ms);
+  animation-fill-mode: forwards;
 }
 @keyframes kit-back {
   to {
@@ -316,7 +356,10 @@
 
 /* Research: the sweep is drawn again from the low threshold to the high one, one plot after another. */
 .kit-sweep-plot svg {
-  animation: var(--kp-wipe, none) 820ms var(--ease-out, ease-out) both;
+  animation-name: var(--kp-wipe, none);
+  animation-duration: 820ms;
+  animation-timing-function: var(--ease-out, ease-out);
+  animation-fill-mode: both;
 }
 .kit-sweep-plot:nth-child(2) svg {
   animation-delay: 80ms;
@@ -367,7 +410,11 @@
 }
 /* Research index: each sheet dips in turn. */
 .kit-sheet {
-  animation: var(--kp-dip, none) 420ms var(--ease-out, ease-out) calc(var(--i, 0) * 80ms) both;
+  animation-name: var(--kp-dip, none);
+  animation-duration: 420ms;
+  animation-timing-function: var(--ease-out, ease-out);
+  animation-delay: calc(var(--i, 0) * 80ms);
+  animation-fill-mode: both;
 }
 .kit-sheet:nth-child(2) {
   --i: 1;
