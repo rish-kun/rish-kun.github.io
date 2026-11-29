@@ -30,10 +30,10 @@ jobs:
           node-version: 24
           cache: pnpm
 
+      # No static_site_generator: it would write its own next.config.js over next.config.ts and drop
+      # trailingSlash, so /projects/ would 404. next.config.ts already sets output: "export".
       - name: Setup Pages
         uses: actions/configure-pages@v5
-        with:
-          static_site_generator: next
 
       - name: Restore cache
         uses: actions/cache@v4
