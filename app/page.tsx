@@ -1,11 +1,11 @@
 import { experience, formatRange } from "@/content/experience";
-import { featuredProjects, projectHref, projects, proofOf } from "@/content/projects";
+import { featuredProjects, projects } from "@/content/projects";
 import { formatEntryDate, research, researchHref, statusLabel, typeLabel } from "@/content/research";
 import { site, mailto } from "@/content/site";
+import { PageIcon, ProjectCard, lookOfResearch } from "@/components/kit";
 import {
   ButtonLink,
   ContactPanel,
-  Fact,
   Kind,
   Page,
   Row,
@@ -15,7 +15,6 @@ import {
   Table,
   TextLink,
   type BadgeTone,
-  type TocItem,
 } from "@/components/ui";
 
 const statusTone: Record<string, BadgeTone> = {
@@ -29,40 +28,19 @@ export default function Home() {
   const latest = research.slice(0, 3);
   const snapshot = experience.filter((r) => r.snapshot);
 
-  const toc: TocItem[] = [
-    { id: "work", title: "Selected work" },
-    ...(latest.length ? [{ id: "research", title: "Latest research" }] : []),
-    { id: "experience", title: "Experience" },
-    { id: "contact", title: "Contact" },
-  ];
-
   return (
-    <Page
-      toc={toc}
-      facts={{
-        title: "At a glance",
-        items: [
-          { label: "Works on", value: "Backend, infrastructure, AI agents" },
-          { label: "Writes", value: "C++, Python, TypeScript, Go, Rust, Swift" },
-          { label: "Studying", value: "B.E. Computer Science, BITS Pilani, 2024–2028" },
-          { label: "Email", value: <TextLink href={mailto}>Say hello</TextLink> },
-          {
-            label: "Elsewhere",
-            value: <TextLink href={site.github.href}>github.com/{site.github.handle}</TextLink>,
-          },
-        ],
-      }}
-    >
+    // The atmosphere is mixed from the hues of the three things I'm building: claude-tracker, semantic-cache, the agent harness.
+    <Page wide mesh={["clay", "teal", "violet"]}>
       <header>
         <div className="hello">
-          <img src="/img/rishit-avatar.jpg" alt="Rishit, smiling, outdoors in the sun" width={56} height={56} />
+          <img src="/img/rishit-avatar.jpg" alt="Rishit, smiling, outdoors in the sun" width={40} height={40} />
           <div>
             <b>Hi, I’m {site.name}.</b>
             <p className="eyebrow">{site.school}</p>
           </div>
         </div>
 
-        <h1 className="h1">{site.positioning}</h1>
+        <h1 className="h1 h1-home">{site.positioning}</h1>
 
         <p className="lede">
           <strong>Right now I’m building</strong>{" "}
@@ -80,8 +58,13 @@ export default function Home() {
             <TextLink href={site.github.href}>GitHub</TextLink>
             <TextLink href={site.linkedin.href}>LinkedIn</TextLink>
           </span>
+          {site.availability && (
+            <p className="avail">
+              <i aria-hidden="true" />
+              {site.availability}
+            </p>
+          )}
         </div>
-        {site.availability && <p className="sec-note">{site.availability}</p>}
       </header>
 
       <section aria-labelledby="work">
@@ -89,62 +72,49 @@ export default function Home() {
           id="work"
           title="Selected work"
           more={{ label: `All ${projects.length} projects`, href: "/projects/" }}
+          bare
         />
-        <Rows label="Selected work">
-          {featuredProjects.map((p) => {
-            const proof = proofOf(p);
-            return (
-              <Row
-                key={p.slug}
-                href={projectHref(p.slug)}
-                title={p.name}
-                go="Case study"
-                summary={p.benefit ?? p.summary}
-                aside={
-                  <>
-                    {p.command && <span className="cmd">{p.command}</span>}
-                    <span className="cmd">{p.year}</span>
-                    {p.visibility === "private" && <StatusBadge tone="ring">Private</StatusBadge>}
-                  </>
-                }
-              >
-                {proof && (
-                  <p className="row-proof">
-                    <Fact source={proof.source}>{proof.value}</Fact> {proof.label}
-                  </p>
-                )}
-              </Row>
-            );
-          })}
-        </Rows>
+        <div className="work-wrap">
+          <ul className="work" aria-label="Selected work" data-spot-group>
+            {featuredProjects.map((p) => (
+              <li key={p.slug}>
+                <ProjectCard project={p} receipts={2} />
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
 
       {latest.length > 0 && (
         <section aria-labelledby="research">
           <SectionHeader id="research" title="Latest research" more={{ label: "Research index", href: "/research/" }} />
           <Rows label="Latest research">
-            {latest.map((e) => (
-              <Row
-                key={e.slug}
-                href={researchHref(e.slug)}
-                title={e.title}
-                summary={e.abstract}
-                meta={
-                  <>
-                    <Kind>{typeLabel[e.type]}</Kind>
-                    <span className="when">{formatEntryDate(e)}</span>
-                    <StatusBadge tone={statusTone[e.status]}>{statusLabel[e.status]}</StatusBadge>
-                  </>
-                }
-              />
-            ))}
+            {latest.map((e) => {
+              const look = lookOfResearch(e.slug);
+              return (
+                <Row
+                  key={e.slug}
+                  href={researchHref(e.slug)}
+                  title={e.title}
+                  summary={e.abstract}
+                  icon={<PageIcon icon={look.icon} hue={look.hue} size="md" />}
+                  meta={
+                    <>
+                      <Kind>{typeLabel[e.type]}</Kind>
+                      <span className="when">{formatEntryDate(e)}</span>
+                      <StatusBadge tone={statusTone[e.status]}>{statusLabel[e.status]}</StatusBadge>
+                    </>
+                  }
+                />
+              );
+            })}
           </Rows>
         </section>
       )}
 
       <section aria-labelledby="experience">
         <SectionHeader id="experience" title="Experience" more={{ label: "Full history", href: "/about/#experience" }} />
-        <Table stack label="Experience">
+        <Table stack hover label="Experience">
           <thead>
             <tr>
               <th scope="col">Role</th>
@@ -170,7 +140,7 @@ export default function Home() {
       </section>
 
       <section aria-labelledby="contact">
-        <SectionHeader id="contact" title="Contact" />
+        <SectionHeader id="contact" title="Contact" bare />
         <ContactPanel />
       </section>
     </Page>

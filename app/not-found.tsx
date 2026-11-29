@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Nearest } from "@/components/not-found/Nearest";
 import { Page } from "@/components/ui";
-import "@/components/projects/projects.css";
 
 export const metadata: Metadata = {
   title: "Page not found",

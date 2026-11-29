@@ -13,6 +13,7 @@ export { Properties } from "./Props";
 export { Prose, Note } from "./Prose";
 export { Pager } from "./Pager";
 export { ContactPanel } from "./ContactPanel";
+export { CopyButton } from "./CopyButton";
 export { Page, PageHeader } from "./Page";
 export { OnThisPage, TocMobile, type TocItem } from "./OnThisPage";
 export { SearchIcon, MenuIcon, CloseIcon } from "./Icons";

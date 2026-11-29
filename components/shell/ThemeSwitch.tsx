@@ -2,17 +2,18 @@
 
 import { useEffect, useState } from "react";
 import { getTheme, setTheme, THEME_EVENT, type Theme } from "@/lib/theme";
+import { Icon, type KitIconName } from "@/components/kit/Icon";
 
-const OPTIONS: { value: Theme; label: string }[] = [
-  { value: "system", label: "System" },
-  { value: "light", label: "Light" },
-  { value: "dark", label: "Dark" },
+const OPTIONS: { value: Theme; label: string; icon: KitIconName }[] = [
+  { value: "system", label: "System", icon: "sys" },
+  { value: "light", label: "Light", icon: "sun" },
+  { value: "dark", label: "Dark", icon: "moon" },
 ];
 
 /**
- * System / Light / Dark. The pressed look comes from CSS reading
- * <html data-theme>, so it is correct before hydration; state here only
- * keeps aria-pressed in step.
+ * System / Light / Dark. The pressed look and the sliding thumb come from
+ * CSS reading <html data-theme>, so both are correct before hydration;
+ * state here only keeps aria-pressed in step.
  */
 export function ThemeSwitch() {
   const [theme, setLocal] = useState<Theme | null>(null);
@@ -34,6 +35,7 @@ export function ThemeSwitch() {
           aria-pressed={theme === null ? undefined : theme === o.value}
           onClick={() => setTheme(o.value)}
         >
+          <Icon name={o.icon} size={13} />
           {o.label}
         </button>
       ))}

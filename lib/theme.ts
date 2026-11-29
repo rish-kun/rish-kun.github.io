@@ -5,7 +5,7 @@ export const THEME_EVENT = "themechange";
 const KEY = "theme";
 
 /** The page background in each theme; the browser chrome (`theme-color`) is kept in step with it. */
-export const CANVAS = { light: "#ffffff", dark: "#0e0f11" } as const;
+export const CANVAS = { light: "#ffffff", dark: "#0b0c0e" } as const;
 
 export function getTheme(): Theme {
   const t = document.documentElement.dataset.theme;
@@ -36,7 +36,7 @@ function syncThemeColor(theme: Theme) {
   meta.content = CANVAS[theme];
 }
 
-export function setTheme(theme: Theme) {
+function apply(theme: Theme) {
   const root = document.documentElement;
   try {
     if (theme === "system") {
@@ -51,6 +51,34 @@ export function setTheme(theme: Theme) {
   }
   syncThemeColor(theme);
   window.dispatchEvent(new Event(THEME_EVENT));
+}
+
+type TransitionDocument = Document & { startViewTransition?: (update: () => void) => { finished: Promise<unknown> } };
+
+/**
+ * Changes the theme. Where the browser has view transitions, and the reader
+ * has not asked for less motion, the two themes cross-fade over 200ms
+ * instead of every colour snapping at once; `data-vt="theme"` on <html>
+ * tells the stylesheet which transition this is (app/globals.css).
+ */
+export function setTheme(theme: Theme) {
+  const root = document.documentElement;
+  const doc = document as TransitionDocument;
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!doc.startViewTransition || still || theme === getTheme()) {
+    apply(theme);
+    return;
+  }
+  root.dataset.vt = "theme";
+  const done = () => {
+    delete root.dataset.vt;
+  };
+  try {
+    doc.startViewTransition(() => apply(theme)).finished.then(done, done);
+  } catch {
+    done();
+    apply(theme);
+  }
 }
 
 /**

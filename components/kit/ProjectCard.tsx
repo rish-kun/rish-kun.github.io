@@ -1,12 +1,13 @@
-import Link from "next/link";
+import { IntentLink as Link } from "@/components/ui/IntentLink";
 import { projectHref, type Project } from "@/content/projects";
-import { areaHue, lookOfProject } from "@/lib/kit/looks";
+import { areaHue, hueClass, lookOfProject } from "@/lib/kit/looks";
 import { statusOf } from "@/lib/kit/status";
 import { Fact } from "@/components/ui/Fact";
 import { Chip, Chips } from "./Chip";
 import { PageIcon } from "./PageIcon";
 import { ProjectCover } from "./covers/ProjectCover";
 import "./kit.css";
+import "./kit-motion.css";
 
 /** The chips a card shows: status ("Building now" or the year), areas, and Private. */
 export function ProjectChips({ project: p, areas = true }: { project: Project; areas?: boolean }) {
@@ -67,6 +68,10 @@ export interface ProjectCardProps {
  * The whole card is the link (the name's link is stretched over it), and
  * each receipt stays its own focusable button above that layer, so a
  * keyboard user tabs to the card, then to its receipts.
+ *
+ * r10-motion: the card carries its project's hue and `data-spot`, so the
+ * pointer's light on it is in that hue (kit-motion.css), and its cover
+ * plays once when the card is hovered or focused.
  */
 export function ProjectCard({
   project: p,
@@ -83,7 +88,7 @@ export function ProjectCard({
   const shown = p.metrics.slice(0, Math.max(0, receipts));
   const line = summary === "benefit" ? (p.benefit ?? p.short) : summary === "short" ? p.short : null;
   return (
-    <article className={`kit-card ${className}`.trim()} data-variant={variant}>
+    <article className={`kit-card ${hueClass(look.hue)} ${className}`.trim()} data-variant={variant} data-spot>
       {cover && <ProjectCover slug={p.slug} className="kit-card-cover" />}
       <div className="kit-card-body">
         <H className="kit-card-title">
@@ -116,7 +121,7 @@ export function ProjectCardGrid({
   ...card
 }: { projects: Project[]; label?: string } & Omit<ProjectCardProps, "project">) {
   return (
-    <ul className="kit-cards" aria-label={label}>
+    <ul className="kit-cards" aria-label={label} data-spot-group>
       {projects.map((p) => (
         <li key={p.slug}>
           <ProjectCard project={p} {...card} />

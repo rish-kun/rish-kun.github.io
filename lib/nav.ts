@@ -1,10 +1,16 @@
 import { projects, pinnedProjects, projectHref } from "@/content/projects";
 import { research, researchHref } from "@/content/research";
 import { site } from "@/content/site";
+import { lookOfProject, lookOfResearch, pageIcon, type Hue } from "@/lib/kit/looks";
+import type { KitIconName } from "@/components/kit/Icon";
 
 export interface NavItem {
   label: string;
   href: string;
+  /** The row's glyph (lib/kit/looks.ts). */
+  icon?: KitIconName;
+  /** Set for a project or a research entry: the glyph sits on a tile in its hue. */
+  hue?: Hue;
   /** Mono count on the right. */
   count?: number;
   /** Mono note on the right ("PDF ↗"). */
@@ -29,8 +35,8 @@ export function buildNav(): NavGroup[] {
   return [
     {
       items: [
-        { label: "Home", href: "/" },
-        { label: "Now", href: "/now/" },
+        { label: "Home", href: "/", icon: pageIcon.home },
+        { label: "Now", href: "/now/", icon: pageIcon.now },
       ],
     },
     {
@@ -38,8 +44,9 @@ export function buildNav(): NavGroup[] {
         {
           label: "Projects",
           href: "/projects/",
+          icon: pageIcon.projects,
           count: projects.length,
-          children: pinnedProjects.map((p) => ({ label: p.name, href: projectHref(p.slug) })),
+          children: pinnedProjects.map((p) => ({ label: p.name, href: projectHref(p.slug), ...lookOfProject(p.slug) })),
         },
       ],
     },
@@ -48,10 +55,11 @@ export function buildNav(): NavGroup[] {
         {
           label: "Research",
           href: "/research/",
+          icon: pageIcon.research,
           count: research.length || undefined,
           children: research
             .slice(0, RESEARCH_IN_NAV)
-            .map((e) => ({ label: e.navTitle ?? e.title, href: researchHref(e.slug) })),
+            .map((e) => ({ label: e.navTitle ?? e.title, href: researchHref(e.slug), ...lookOfResearch(e.slug) })),
         },
       ],
     },
@@ -60,12 +68,13 @@ export function buildNav(): NavGroup[] {
         {
           label: "About",
           href: "/about/",
+          icon: pageIcon.about,
           children: [
-            { label: "Experience", href: "/about/#experience" },
-            { label: "Contact", href: "/about/#contact" },
+            { label: "Experience", href: "/about/#experience", icon: "briefcase" },
+            { label: "Contact", href: "/about/#contact", icon: pageIcon.email },
           ],
         },
-        { label: "Resume", href: site.resume, ext: "PDF ↗" },
+        { label: "Resume", href: site.resume, icon: pageIcon.resume, ext: "PDF ↗" },
       ],
     },
   ];

@@ -57,8 +57,10 @@ export default async function Now() {
   const earlier = recent.slice(0, -2).reverse();
 
   return (
-    <Page toc={toc}>
+    // Green is the kit's "building now" hue, so it is this page's light.
+    <Page toc={toc} mesh={["green", "grey"]}>
       <PageHeader
+        icon="now"
         eyebrow="Now"
         title="Right now I’m building developer tooling and AI agents held to evals."
       />

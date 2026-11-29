@@ -5,6 +5,19 @@ import { useEffect, useMemo, useState } from "react";
 import { usePalette } from "@/components/palette/PaletteProvider";
 import { searchIndex } from "@/lib/search/match";
 import type { SearchItem } from "@/lib/search/types";
+import { PageIcon } from "@/components/kit/PageIcon";
+import type { KitIconName } from "@/components/kit/Icon";
+import { lookOfProject, lookOfResearch, type Look } from "@/lib/kit/looks";
+
+const SECTION: Record<string, KitIconName> = { now: "now", projects: "projects", research: "research", about: "about" };
+
+/** The icon of the page a path leads to: a project's or an entry's own, else its section's. */
+function lookOf(href: string): Partial<Look> {
+  const [section, slug] = href.split("/").filter(Boolean);
+  if (slug && section === "projects") return lookOfProject(slug);
+  if (slug && section === "research") return lookOfResearch(slug);
+  return { icon: SECTION[section] ?? "home" };
+}
 
 /** "/projects/semantic-cach/" → "semantic cach". The last segment is what was meant. */
 function wordsFrom(pathname: string): string {
@@ -89,7 +102,10 @@ export function Nearest() {
         </div>
         <div className="rows" role="list">
           {(matches.length ? matches : FALLBACK).map((m) => (
-            <article className="row" role="listitem" key={m.href}>
+            <article className="row row-icon" role="listitem" key={m.href}>
+              <span className="row-ic">
+                <PageIcon {...lookOf(m.href!)} size="md" />
+              </span>
               <div className="row-top">
                 <h3>
                   <Link href={m.href!}>{m.title}</Link>

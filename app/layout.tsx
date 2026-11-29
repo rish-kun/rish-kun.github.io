@@ -6,6 +6,7 @@ import { rootMetadata } from "@/lib/metadata";
 import { buildNav, routeTitles } from "@/lib/nav";
 import { CANVAS, themeScript } from "@/lib/theme";
 import { getTimeline, lastMonths, monthLabel } from "@/lib/timeline";
+import { Pointer } from "@/components/motion/Pointer";
 import { PaletteProvider } from "@/components/palette/PaletteProvider";
 import { Footer } from "@/components/shell/Footer";
 import { Sidebar, type ActivityData, type SidebarData } from "@/components/shell/Sidebar";
@@ -46,7 +47,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         </a>
         <PaletteProvider>
           <div className="shell">
-            <aside className="side">
+            <aside className="side" data-spot>
               <div className="side-inner">
                 <Sidebar {...sidebar} />
               </div>
@@ -55,6 +56,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
               <TopBar
                 titles={routeTitles()}
                 links={[
+                  { label: "Resume", href: site.resume, external: true },
                   { label: "GitHub", href: site.github.href, external: true },
                   { label: "LinkedIn", href: site.linkedin.href, external: true },
                   { label: "Email", href: mailto },
@@ -68,6 +70,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             </div>
           </div>
         </PaletteProvider>
+        <Pointer />
       </body>
     </html>
   );

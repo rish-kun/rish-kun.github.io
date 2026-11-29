@@ -6,91 +6,137 @@
    Light is the default; dark applies from the system unless the reader has
    chosen a theme (data-theme on <html>, set before paint in app/layout.tsx).
    ========================================================================== */
+/*
+ * r10-motion. Cool neutrals in both themes, one vermilion accent used for
+ * state only, and colour that comes from the work (the mesh and the covers).
+ * Every duration and curve the site moves with is a token at the end of this block.
+ */
 :root {
   --bg: #ffffff;
-  --bg-subtle: #f7f7f5;
-  --bg-inset: #f0f0ed;
+  --bg-subtle: #f9f9fa;
+  --bg-inset: #f1f1f3;
   --bg-raise: #ffffff;
-  --line: #e6e6e2;
-  --line-strong: #cdcdc7;
+  /* The raised thumb of a segmented control, and the selected row's fill. */
+  --bg-thumb: #ffffff;
+  --line: #e9e9ec;
+  --line-strong: #d3d3d9;
   /* Hairlines above are decoration. A control's own edge uses --line-ui (3:1 or better on every surface). */
-  --line-ui: #84878e;
+  --line-ui: #84868f;
   /* The marker on the selected row of a list (the palette). */
-  --sel: #16171a;
-  --text: #16171a;
-  --text-2: #54575e;
-  --text-3: #686b72;
+  --sel: #111216;
+  --text: #111216;
+  --text-2: #50535b;
+  --text-3: #64676f;
   --accent: #d2401f;
   --accent-soft: #fcede8;
   --accent-text: #b93618;
   --ok: #1b7a4b;
   --warn: #8f6200;
   --bad: #c0321f;
-  --shadow: 0 24px 64px -16px rgba(22, 23, 26, 0.28), 0 0 0 1px rgba(22, 23, 26, 0.08);
-  --shadow-tip: 0 6px 20px -6px rgba(22, 23, 26, 0.22), 0 0 0 1px rgba(22, 23, 26, 0.08);
+  --shadow: 0 0 0 1px rgba(17, 18, 22, 0.07), 0 2px 4px rgba(17, 18, 22, 0.04), 0 12px 28px -8px rgba(17, 18, 22, 0.12),
+    0 36px 72px -20px rgba(17, 18, 22, 0.22);
+  --shadow-tip: 0 0 0 1px rgba(17, 18, 22, 0.08), 0 2px 4px rgba(17, 18, 22, 0.04), 0 10px 24px -8px rgba(17, 18, 22, 0.2);
+  --shadow-btn: 0 1px 1.5px rgba(17, 18, 22, 0.06);
+  --shadow-ink: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 1px 2px rgba(17, 18, 22, 0.24);
+  /* How strong the mesh and the pointer light may get. Capped so text over them stays AA. */
+  --mesh-a: 14%;
+  --spot-a: 8%;
 
   --sans: var(--font-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: var(--font-mono), ui-monospace, "SF Mono", Menlo, monospace;
 
-  --r-s: 4px;
-  --r-m: 6px;
-  --r-l: 10px;
-  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --fast: 120ms ease-out;
+  --r-s: 5px;
+  --r-m: 7px;
+  --r-l: 12px;
 
-  --side: 256px;
+  --side: 264px;
   --bar: 52px;
   --col: 680px;
-  --rail: 192px;
+  --col-wide: 920px;
+  --rail: 184px;
   --shell: 1360px;
 
+  /*
+   * Motion. Interface motion is 240ms or less. --spring overshoots by about
+   * 8% and has settled by the end; --ease-out is for things that arrive,
+   * --ease-in for things that leave. prefers-reduced-motion removes all of it.
+   */
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
+  --spring: cubic-bezier(0.34, 1.36, 0.64, 1);
+  --t-press: 80ms;
+  --t-hover: 140ms;
+  --t-enter: 200ms;
+  --t-move: 240ms;
+  --fast: 120ms ease-out;
+
   color-scheme: light;
+}
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --spring: linear(
+      0, 0.086, 0.279, 0.502, 0.706, 0.868, 0.981, 1.048, 1.078, 1.083, 1.073, 1.055, 1.037, 1.021, 1.008, 1, 0.995,
+      0.993, 0.993, 0.994, 0.996, 0.997, 0.999, 1, 1
+    );
+  }
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0e0f11;
-    --bg-subtle: #131417;
-    --bg-inset: #1a1c20;
-    --bg-raise: #17181c;
-    --line: #25272c;
-    --line-strong: #383b42;
-    --line-ui: #6a6e78;
-    --sel: #ecedee;
-    --text: #ecedee;
-    --text-2: #a6a9b0;
-    --text-3: #878b93;
+    --bg: #0b0c0e;
+    --bg-subtle: #0f1013;
+    --bg-inset: #181a1e;
+    --bg-raise: #121316;
+    --bg-thumb: #2a2d33;
+    --line: #1f2126;
+    --line-strong: #31343b;
+    --line-ui: #6c707a;
+    --sel: #ededef;
+    --text: #ededef;
+    --text-2: #a4a7ae;
+    --text-3: #868a93;
     --accent: #ff6c47;
     --accent-soft: #2a1812;
     --accent-text: #ff8a6b;
     --ok: #4cc38a;
     --warn: #e2ac40;
     --bad: #ff7b72;
-    --shadow: 0 24px 64px -16px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.07);
-    --shadow-tip: 0 6px 20px -6px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.09);
+    --shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 16px 32px -8px rgba(0, 0, 0, 0.6), 0 40px 80px -20px rgba(0, 0, 0, 0.8);
+    --shadow-tip: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 10px 24px -8px rgba(0, 0, 0, 0.7);
+    --shadow-btn: 0 1px 1.5px rgba(0, 0, 0, 0.4);
+    --shadow-ink: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 1px 2px rgba(0, 0, 0, 0.5);
+    --mesh-a: 12%;
+    --spot-a: 10%;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0e0f11;
-  --bg-subtle: #131417;
-  --bg-inset: #1a1c20;
-  --bg-raise: #17181c;
-  --line: #25272c;
-  --line-strong: #383b42;
-  --line-ui: #6a6e78;
-  --sel: #ecedee;
-  --text: #ecedee;
-  --text-2: #a6a9b0;
-  --text-3: #878b93;
+  --bg: #0b0c0e;
+  --bg-subtle: #0f1013;
+  --bg-inset: #181a1e;
+  --bg-raise: #121316;
+  --bg-thumb: #2a2d33;
+  --line: #1f2126;
+  --line-strong: #31343b;
+  --line-ui: #6c707a;
+  --sel: #ededef;
+  --text: #ededef;
+  --text-2: #a4a7ae;
+  --text-3: #868a93;
   --accent: #ff6c47;
   --accent-soft: #2a1812;
   --accent-text: #ff8a6b;
   --ok: #4cc38a;
   --warn: #e2ac40;
   --bad: #ff7b72;
-  --shadow: 0 24px 64px -16px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.07);
-  --shadow-tip: 0 6px 20px -6px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.09);
+  --shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 16px 32px -8px rgba(0, 0, 0, 0.6), 0 40px 80px -20px rgba(0, 0, 0, 0.8);
+  --shadow-tip: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 10px 24px -8px rgba(0, 0, 0, 0.7);
+  --shadow-btn: 0 1px 1.5px rgba(0, 0, 0, 0.4);
+  --shadow-ink: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 1px 2px rgba(0, 0, 0, 0.5);
+  --mesh-a: 12%;
+  --spot-a: 10%;
   color-scheme: dark;
 }
 
@@ -177,8 +223,30 @@ kbd,
   grid-template-columns: calc(max(0px, (100vw - var(--shell)) / 2) + var(--side)) minmax(0, 1fr);
 }
 .side {
+  position: relative;
   border-right: 1px solid var(--line);
   background: var(--bg-subtle);
+}
+/*
+ * The pointer's light on the sidebar. components/motion/Pointer.tsx writes
+ * --mx/--my and marks the element once it has; without it (touch, reduced
+ * motion, no script) there is simply no light.
+ */
+.side::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    280px circle at var(--mx, 50%) var(--my, 0px),
+    color-mix(in srgb, var(--text) var(--spot-a), transparent),
+    transparent 72%
+  );
+  opacity: 0;
+  transition: opacity 320ms ease-out;
+}
+.side[data-lit]:hover::before {
+  opacity: 1;
 }
 .side-inner {
   position: sticky;
@@ -189,9 +257,11 @@ kbd,
   margin-left: auto;
   display: flex;
   flex-direction: column;
-  padding: 20px 12px 12px;
+  padding: 18px 12px 12px;
 }
 .main {
+  position: relative;
+  isolation: isolate;
   min-width: 0;
   max-width: calc(var(--shell) - var(--side));
 }
@@ -200,12 +270,12 @@ kbd,
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 4px 8px 16px;
+  padding: 4px 8px 14px;
   border-radius: var(--r-m);
 }
 .ident img {
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   border-radius: 8px;
   flex: none;
   object-fit: cover;
@@ -215,9 +285,9 @@ kbd,
 .ident b {
   display: block;
   font-weight: 600;
-  font-size: 14px;
-  line-height: 18px;
-  letter-spacing: -0.01em;
+  font-size: 13.5px;
+  line-height: 17px;
+  letter-spacing: -0.012em;
 }
 .ident span span {
   display: block;
@@ -231,19 +301,27 @@ kbd,
   align-items: center;
   gap: 8px;
   width: 100%;
-  height: 34px;
-  padding: 0 8px 0 10px;
+  height: 32px;
+  padding: 0 6px 0 9px;
   border: 1px solid var(--line-ui);
   border-radius: var(--r-m);
   background: var(--bg);
+  box-shadow: var(--shadow-btn);
   color: var(--text-2);
   font-size: 13.5px;
   text-align: left;
-  transition: border-color var(--fast), color var(--fast);
+  transition:
+    border-color var(--fast),
+    color var(--fast),
+    transform var(--t-move) var(--spring);
 }
 .search:hover {
-  border-color: var(--text-3);
+  border-color: var(--text-2);
   color: var(--text);
+}
+.search:active {
+  transform: scale(0.985);
+  transition-duration: var(--fast), var(--fast), var(--t-press);
 }
 /* ⌘K on Apple devices, Ctrl K elsewhere (data-os is set before paint); no key hints where there is no keyboard. */
 .k-other,
@@ -262,6 +340,7 @@ kbd,
 }
 .search svg {
   flex: none;
+  color: var(--text-3);
 }
 .search > span {
   flex: 1;
@@ -270,75 +349,85 @@ kbd,
 .nav {
   flex: 1;
   min-height: 0;
-  margin: 16px -12px 0;
+  margin: 14px -12px 0;
   padding: 0 12px 16px;
   overflow-y: auto;
   overscroll-behavior: contain;
+  scrollbar-width: thin;
 }
 .nav > ul + ul {
-  margin-top: 14px;
+  margin-top: 12px;
 }
+/* Hover arrives at once and leaves over 160ms, so a pointer running down the list leaves a short trail. */
 .nav a {
   position: relative;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  gap: 9px;
   height: 30px;
   padding: 0 8px;
   border-radius: var(--r-m);
   color: var(--text-2);
   font-size: 13.5px;
-  transition: background var(--fast), color var(--fast);
+  transition:
+    background 160ms ease-out,
+    color 160ms ease-out;
 }
 .nav a:hover {
-  background: var(--bg-inset);
+  background: color-mix(in srgb, var(--text) 5%, transparent);
   color: var(--text);
+  transition-duration: 0ms;
+}
+.nav a:active {
+  background: color-mix(in srgb, var(--text) 9%, transparent);
+}
+.nav a > .kit-i {
+  color: var(--text-3);
+  transition: color 160ms ease-out;
+}
+.nav a:hover > .kit-i,
+.nav a[aria-current="page"] > .kit-i,
+.nav a[data-section] > .kit-i {
+  color: var(--text);
+  transition-duration: 0ms;
 }
 .nav a[aria-current="page"] {
-  background: var(--bg);
   color: var(--text);
   font-weight: 550;
-  box-shadow: 0 0 0 1px var(--line);
 }
-.nav a[aria-current="page"]::before {
-  content: "";
+/*
+ * The current page's fill is its own element, so a navigation can carry it
+ * from the old row to the new one (see "View transitions" below). It is a
+ * tint, not a solid, so the label under it stays readable while it travels.
+ */
+.nav-pill {
   position: absolute;
-  left: -12px;
-  top: 7px;
-  bottom: 7px;
-  width: 2px;
-  border-radius: 0 2px 2px 0;
-  background: var(--accent);
+  inset: 0;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+  pointer-events: none;
 }
-/* In this section, but not this page: ink and weight, with a quiet marker. aria-current stays with the exact page. */
+.side .nav-pill {
+  view-transition-name: nav-active;
+}
+/* In this section, but not this page: ink and weight only. aria-current stays with the exact page. */
 .nav a[data-section] {
   color: var(--text);
   font-weight: 550;
 }
-.nav a[data-section]::before {
-  content: "";
-  position: absolute;
-  left: -12px;
-  top: 11px;
-  bottom: 11px;
-  width: 2px;
-  border-radius: 0 2px 2px 0;
-  background: var(--text-3);
-}
 .nav .sub {
-  margin: 2px 0 2px 14px;
+  margin: 2px 0 4px 15px;
   padding-left: 6px;
   border-left: 1px solid var(--line);
 }
 .nav .sub a {
+  gap: 8px;
   height: 28px;
   font-size: 13px;
 }
-.nav .sub a[aria-current="page"]::before {
-  left: -33px;
-}
-.nav a > span:first-child {
+.nav-l {
+  flex: 1;
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -346,8 +435,14 @@ kbd,
 .nav .count,
 .nav .ext {
   flex: none;
-  font: 400 11.5px/1 var(--mono);
+  font: 400 11px/1 var(--mono);
   color: var(--text-3);
+}
+/* On a tinted row the small grey would dip under AA, so it steps up one tone. */
+.nav a:hover .count,
+.nav a:hover .ext,
+.nav a[aria-current="page"] .count {
+  color: var(--text-2);
 }
 
 .side-foot {
@@ -367,11 +462,13 @@ kbd,
 }
 .act-h .arr {
   color: var(--text-3);
-  transition: transform 180ms var(--ease), color var(--fast);
+  transition:
+    transform var(--t-enter) var(--spring),
+    color var(--fast);
 }
 .act:hover .act-h .arr {
-  color: var(--accent-text);
-  transform: translateX(2px);
+  color: var(--text);
+  transform: translateX(3px);
 }
 /* Heights are linear. The baseline is drawn separately, so a small month reads as "almost nothing", not as a bar. */
 .act-bars {
@@ -383,15 +480,23 @@ kbd,
 }
 .act-bars i {
   flex: 1;
-  border-radius: 1.5px 1.5px 0 0;
+  border-radius: 2px 2px 0 0;
   background: var(--line-strong);
-  transition: background var(--fast);
+  transform-origin: 50% 100%;
+  transition:
+    background var(--fast),
+    transform var(--t-move) var(--spring);
+  transition-delay: calc(var(--i, 0) * 14ms);
 }
 .act-bars i.cur {
   background: var(--accent);
 }
 .act:hover .act-bars i:not(.cur) {
   background: var(--text-3);
+}
+/* One short lift, left to right, when the pointer arrives. The bars keep their true heights at rest. */
+.act:hover .act-bars i {
+  transform: scaleY(1.08);
 }
 .act-ax {
   display: flex;
@@ -416,30 +521,62 @@ kbd,
   letter-spacing: -0.02em;
 }
 
+/* Theme: three segments and a thumb that slides to the chosen one. */
 .theme {
-  display: flex;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   margin-top: 12px;
   padding: 2px;
   border: 1px solid var(--line-ui);
   border-radius: var(--r-m);
-  background: var(--bg);
+  background: var(--bg-inset);
+}
+.theme::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 2px;
+  width: calc((100% - 4px) / 3);
+  border-radius: 5px;
+  background: var(--bg-thumb);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--text) 9%, transparent),
+    var(--shadow-btn);
+  transition: transform var(--t-move) var(--spring);
+}
+:root[data-theme="light"] .theme::before {
+  transform: translateX(100%);
+}
+:root[data-theme="dark"] .theme::before {
+  transform: translateX(200%);
 }
 .theme button {
-  flex: 1;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
   height: 24px;
-  border-radius: 4px;
+  border-radius: 5px;
   font-size: 12px;
   color: var(--text-3);
-  transition: background var(--fast), color var(--fast);
+  transition: color var(--fast);
 }
 .theme button:hover {
   color: var(--text);
+}
+.theme button:active .kit-i {
+  transform: scale(0.86);
+}
+.theme .kit-i {
+  transition: transform var(--t-enter) var(--spring);
 }
 /* The pressed look is driven by <html data-theme>, so it is right before hydration. */
 :root:not([data-theme]) .theme button[data-value="system"],
 :root[data-theme="light"] .theme button[data-value="light"],
 :root[data-theme="dark"] .theme button[data-value="dark"] {
-  background: var(--bg-inset);
   color: var(--text);
   font-weight: 500;
 }
@@ -455,10 +592,28 @@ kbd,
   gap: 16px;
   height: var(--bar);
   padding: 0 48px 0 56px;
-  background: color-mix(in srgb, var(--bg) 86%, transparent);
-  -webkit-backdrop-filter: saturate(1.4) blur(12px);
-  backdrop-filter: saturate(1.4) blur(12px);
+  background: color-mix(in srgb, var(--bg) 84%, transparent);
+  -webkit-backdrop-filter: saturate(1.6) blur(16px);
+  backdrop-filter: saturate(1.6) blur(16px);
   border-bottom: 1px solid var(--line);
+}
+/* At the top of a page the bar is clear, so the mesh runs under it unbroken; its frost and its rule arrive with the first scroll. */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .bar {
+      animation: bar-rule linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 32px;
+    }
+  }
+}
+@keyframes bar-rule {
+  from {
+    border-bottom-color: transparent;
+    background-color: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 .bar .ident {
   display: none;
@@ -471,6 +626,10 @@ kbd,
   font-size: 13px;
   color: var(--text-3);
 }
+.crumbs > .kit-i {
+  margin-right: -1px;
+  color: var(--text-3);
+}
 .crumbs a {
   white-space: nowrap;
   transition: color var(--fast);
@@ -480,6 +639,7 @@ kbd,
 }
 .crumbs .here {
   color: var(--text);
+  font-weight: 500;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -491,18 +651,28 @@ kbd,
 .bar-links {
   display: flex;
   flex: none;
-  gap: 20px;
+  gap: 4px;
+  margin-right: -8px;
   font-size: 13px;
   color: var(--text-2);
 }
 .bar-links a {
-  transition: color var(--fast);
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: var(--r-m);
+  transition:
+    background 160ms ease-out,
+    color 160ms ease-out;
 }
 .bar-links a:hover {
+  background: color-mix(in srgb, var(--text) 5%, transparent);
   color: var(--text);
+  transition-duration: 0ms;
 }
 .bar-links a span {
-  margin-left: 2px;
+  margin-left: 3px;
   font-size: 11px;
   color: var(--text-3);
 }
@@ -516,11 +686,18 @@ kbd,
   height: 36px;
   border-radius: var(--r-m);
   color: var(--text-2);
-  transition: background var(--fast), color var(--fast);
+  transition:
+    background 160ms ease-out,
+    color 160ms ease-out,
+    transform var(--t-move) var(--spring);
 }
 .icon-btn:hover {
-  background: var(--bg-inset);
+  background: color-mix(in srgb, var(--text) 6%, transparent);
   color: var(--text);
+}
+.icon-btn:active {
+  transform: scale(0.92);
+  transition-duration: 0ms, 0ms, var(--t-press);
 }
 
 /* ---------- mobile drawer ---------- */
@@ -537,17 +714,60 @@ kbd,
   border-right: 1px solid var(--line);
   background: var(--bg-subtle);
   color: var(--text);
+  box-shadow: var(--shadow);
+  /* Leaving: quicker than arriving, and without the settle. Browsers without discrete transitions just close it. */
+  opacity: 0;
+  transform: translateX(-24px);
+  transition:
+    opacity 120ms var(--ease-in),
+    transform 120ms var(--ease-in),
+    overlay 120ms allow-discrete,
+    display 120ms allow-discrete;
 }
 .drawer[open] {
-  animation: drawer-in 240ms var(--ease);
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 140ms ease-out,
+    transform var(--t-move) var(--ease-out),
+    overlay var(--t-move) allow-discrete,
+    display var(--t-move) allow-discrete;
 }
-.drawer::backdrop {
-  background: color-mix(in srgb, var(--bg) 62%, transparent);
-  -webkit-backdrop-filter: blur(3px);
-  backdrop-filter: blur(3px);
-  animation: fade 140ms ease-out;
+@starting-style {
+  .drawer[open] {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+}
+.drawer::backdrop,
+.kp::backdrop {
+  background: transparent;
+  -webkit-backdrop-filter: blur(0);
+  backdrop-filter: blur(0);
+  transition:
+    background 140ms ease-out,
+    backdrop-filter 140ms ease-out,
+    -webkit-backdrop-filter 140ms ease-out,
+    overlay 140ms allow-discrete,
+    display 140ms allow-discrete;
+}
+.drawer[open]::backdrop,
+.kp[open]::backdrop {
+  background: color-mix(in srgb, var(--bg) 60%, transparent);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  transition-duration: 200ms;
+}
+@starting-style {
+  .drawer[open]::backdrop,
+  .kp[open]::backdrop {
+    background: transparent;
+    -webkit-backdrop-filter: blur(0);
+    backdrop-filter: blur(0);
+  }
 }
 .drawer .side-inner {
+  position: static;
   width: 100%;
   height: 100%;
   padding-top: 12px;
@@ -582,6 +802,7 @@ kbd,
   margin-top: 0;
 }
 .nav-drawer a {
+  gap: 11px;
   height: 44px;
   font-size: 15px;
 }
@@ -606,14 +827,16 @@ kbd,
   height: 44px;
   border-radius: var(--r-m);
   color: var(--text-2);
-  transition: background var(--fast), color var(--fast);
+  transition:
+    background 160ms ease-out,
+    color var(--fast);
 }
 .nav-tog:hover {
-  background: var(--bg-inset);
+  background: color-mix(in srgb, var(--text) 6%, transparent);
   color: var(--text);
 }
 .nav-tog svg {
-  transition: transform 180ms var(--ease);
+  transition: transform var(--t-move) var(--spring);
 }
 .nav-tog[aria-expanded="true"] svg {
   transform: rotate(180deg);
@@ -624,12 +847,6 @@ kbd,
 .drawer .theme button {
   height: 36px;
   font-size: 13px;
-}
-@keyframes drawer-in {
-  from {
-    transform: translateX(-16px);
-    opacity: 0;
-  }
 }
 @keyframes fade {
   from {
@@ -643,19 +860,23 @@ kbd,
 .page {
   display: grid;
   grid-template-columns: minmax(0, var(--col)) var(--rail);
-  gap: 56px;
-  padding: 56px 48px 0 56px;
+  gap: 64px;
+  padding: 52px 48px 0 56px;
+}
+/* Home: one wider column and no rail, so the cards have room. */
+.page-wide {
+  grid-template-columns: minmax(0, var(--col-wide));
 }
 .page-body {
   min-width: 0;
 }
 .page-body > section,
 .section {
-  margin-top: 72px;
+  margin-top: 80px;
 }
 /* The first section belongs to the heading above it, so it sits closer. */
 .page-body > section:first-of-type {
-  margin-top: 40px;
+  margin-top: 52px;
 }
 .rail-inner {
   position: sticky;
@@ -668,6 +889,7 @@ kbd,
   color: var(--text-3);
 }
 .toc {
+  position: relative;
   margin: 0 0 28px;
   border-left: 1px solid var(--line);
 }
@@ -678,7 +900,7 @@ kbd,
   border-left: 1px solid transparent;
   color: var(--text-2);
   line-height: 18px;
-  transition: color var(--fast), border-color var(--fast);
+  transition: color var(--t-hover) ease-out;
 }
 .toc a:hover {
   color: var(--text);
@@ -686,6 +908,23 @@ kbd,
 .toc a[aria-current="true"] {
   color: var(--text);
   border-left-color: var(--accent);
+}
+/* Once the script has measured the list, one marker slides between the items instead of each item switching its own. */
+.toc[data-ready] a[aria-current="true"] {
+  border-left-color: transparent;
+}
+.toc[data-ready]::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  top: 0;
+  width: 1px;
+  height: var(--toc-h, 0);
+  background: var(--accent);
+  transform: translateY(var(--toc-y, 0));
+  transition:
+    transform var(--t-move) var(--ease-out),
+    height var(--t-move) var(--ease-out);
 }
 .toc .lvl-3 a {
   padding-left: 24px;
@@ -775,9 +1014,17 @@ kbd,
 }
 .h1 {
   margin: 0;
-  font: 600 36px/1.14 var(--sans);
-  letter-spacing: -0.026em;
+  font: 600 36px/1.12 var(--sans);
+  letter-spacing: -0.03em;
   text-wrap: balance;
+}
+/* Home's title: two lines on a wide column, breaking after the comma. */
+.h1-home {
+  max-width: 860px;
+  font-size: 40px;
+  line-height: 1.1;
+  letter-spacing: -0.034em;
+  text-wrap: pretty;
 }
 .h1 .soft {
   color: var(--text-2);
@@ -787,6 +1034,7 @@ kbd,
   line-height: 1.18;
 }
 .lede {
+  max-width: 660px;
   margin: 20px 0 0;
   font-size: 17px;
   line-height: 28px;
@@ -804,6 +1052,10 @@ kbd,
 .page-head .eyebrow {
   margin-bottom: 16px;
 }
+.eyebrow > .kit-i {
+  margin-right: -2px;
+  color: var(--text-3);
+}
 
 .cta {
   display: flex;
@@ -819,6 +1071,7 @@ kbd,
   font-size: 14px;
   color: var(--text-2);
 }
+/* A press sinks at once (80ms) and the release springs back (240ms): quick to answer, short to settle. */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -828,22 +1081,28 @@ kbd,
   padding: 0 14px;
   border: 1px solid var(--line-ui);
   border-radius: var(--r-m);
-  background: var(--bg);
+  background: var(--bg-raise);
+  box-shadow: var(--shadow-btn);
   font-size: 14px;
   font-weight: 550;
   white-space: nowrap;
-  transition: background var(--fast), border-color var(--fast), transform var(--fast);
+  transition:
+    background var(--fast),
+    border-color var(--fast),
+    transform var(--t-move) var(--spring);
 }
 .btn:hover {
   background: var(--bg-subtle);
   border-color: var(--text-2);
 }
 .btn:active {
-  transform: translateY(1px);
+  transform: scale(0.97);
+  transition-duration: var(--fast), var(--fast), var(--t-press);
 }
 .btn-primary {
   background: var(--text);
   border-color: var(--text);
+  box-shadow: var(--shadow-ink);
   color: var(--bg);
 }
 .btn-primary:hover {
@@ -853,11 +1112,14 @@ kbd,
 .btn .arr,
 .more .arr {
   display: inline-block;
-  transition: transform 180ms var(--ease);
+  transition: transform var(--t-enter) var(--spring);
 }
 .btn:hover .arr,
 .more:hover .arr {
-  transform: translateX(2px);
+  transform: translateX(3px);
+}
+.btn .kit-i {
+  margin: 0 -1px;
 }
 .btn-mono {
   font: 500 13.5px/1 var(--mono);
@@ -887,9 +1149,18 @@ kbd,
 .sec-h h2,
 .prose h2 {
   margin: 0;
-  font: 600 20px/28px var(--sans);
-  letter-spacing: -0.014em;
+  font: 600 19px/28px var(--sans);
+  letter-spacing: -0.016em;
   color: var(--text);
+}
+/* Above a grid of cards the rule would be a second edge, so the heading stands alone. */
+.sec-h-bare {
+  padding-bottom: 16px;
+  border-bottom: 0;
+}
+.sec-h-bare + .contact,
+.sec-h-bare + .download {
+  margin-top: 0;
 }
 .anc {
   margin-left: 8px;
@@ -910,7 +1181,7 @@ h3:hover .anc,
   transition: color var(--fast);
 }
 .more:hover {
-  color: var(--accent-text);
+  color: var(--text);
 }
 .sec-note {
   margin: 12px 0 0;
@@ -1063,20 +1334,32 @@ h3:hover .anc,
   margin-left: auto;
   font-size: 13px;
   color: var(--text-3);
-  transition: color var(--fast), transform 180ms var(--ease);
+  transition:
+    color var(--fast),
+    transform var(--t-enter) var(--spring);
 }
 .go-l {
   white-space: pre;
 }
 .row:hover .go {
-  color: var(--accent-text);
-  transform: translateX(2px);
+  color: var(--text);
+  transform: translateX(3px);
 }
-.row:hover h3 a {
-  text-decoration: underline;
-  text-decoration-color: var(--line-strong);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 4px;
+/* The whole row is the link, so the whole row answers: a soft fill that arrives at once and fades when the pointer leaves. */
+.row::before {
+  content: "";
+  position: absolute;
+  inset: 0 -12px;
+  z-index: -1;
+  border-radius: var(--r-l);
+  background: color-mix(in srgb, var(--text) 4%, transparent);
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+  pointer-events: none;
+}
+.row:hover::before {
+  opacity: 1;
+  transition-duration: 0ms;
 }
 .row > p {
   max-width: 62ch;
@@ -1227,10 +1510,24 @@ h3:hover .anc,
   text-decoration-thickness: 1px;
   text-underline-offset: 4px;
   cursor: help;
-  border-radius: 2px;
+  border-radius: 3px;
   -webkit-user-select: text;
   user-select: text;
-  transition: text-decoration-color var(--fast);
+  transition:
+    text-decoration-color var(--fast),
+    background var(--t-hover) ease-out,
+    box-shadow var(--t-hover) ease-out;
+}
+/* While its receipt is open the number sits on a soft tint, so it is clear which number the receipt belongs to. */
+.fact:hover .fact-v,
+.fact-v:focus-visible,
+.fact[data-open] .fact-v {
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--text) 6%, transparent);
+}
+.fact[data-dismissed] .fact-v {
+  background: none;
+  box-shadow: none;
 }
 .fact:hover .fact-v,
 .fact-v:focus-visible,
@@ -1265,7 +1562,11 @@ h3:hover .anc,
   cursor: auto;
   -webkit-user-select: text;
   user-select: text;
-  transition: opacity var(--fast), transform 180ms var(--ease);
+  /* The receipt grows out of the number it belongs to. */
+  transform-origin: calc(var(--tip-x, -8px) * -1 + 16px) 100%;
+  transition:
+    opacity 110ms ease-out,
+    transform var(--t-enter) var(--spring);
 }
 /* Bridges the gap to the number, so the pointer can reach the link inside. */
 .fact-tip::after {
@@ -1279,6 +1580,7 @@ h3:hover .anc,
 .fact[data-side="below"] .fact-tip {
   top: calc(100% + 8px);
   bottom: auto;
+  transform-origin: calc(var(--tip-x, -8px) * -1 + 16px) 0;
 }
 .fact[data-side="below"] .fact-tip::after {
   top: auto;
@@ -1321,7 +1623,7 @@ h3:hover .anc,
 @starting-style {
   .fact .fact-tip {
     opacity: 0;
-    transform: translateY(3px);
+    transform: translateY(4px) scale(0.96);
   }
 }
 
@@ -1427,10 +1729,11 @@ h3:hover .anc,
   color: var(--text-3);
 }
 .tbl tbody tr {
-  transition: background var(--fast);
+  transition: background 200ms ease-out;
 }
 .tbl-hover tbody tr:hover {
-  background: var(--bg-subtle);
+  background: color-mix(in srgb, var(--text) 3.5%, transparent);
+  transition-duration: 0ms;
 }
 .tbl-flush thead th {
   padding-top: 0;
@@ -1438,26 +1741,33 @@ h3:hover .anc,
 
 /* ---------- contact + footer ---------- */
 .contact {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 24px;
+  justify-content: space-between;
+  gap: 12px 24px;
   margin-top: 20px;
-  padding: 24px;
+  padding: 12px 18px 12px 12px;
   border: 1px solid var(--line);
   border-radius: var(--r-l);
-  background: var(--bg-subtle);
+  background: var(--bg-raise);
 }
-.contact p {
-  margin: 0;
-  color: var(--text-2);
-  text-wrap: pretty;
+.contact-mail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 4px;
+  min-width: 0;
+}
+.contact-mail .btn {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .contact-links {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 16px;
-  margin-top: 8px;
   font-size: 14px;
   color: var(--text-2);
 }
@@ -1478,7 +1788,7 @@ h3:hover .anc,
   gap: 6px 18px;
 }
 .foot a {
-  transition: color var(--fast);
+  transition: color var(--t-hover) ease-out;
 }
 .foot a:hover {
   color: var(--text);
@@ -1496,11 +1806,19 @@ h3:hover .anc,
   padding: 14px 16px;
   border: 1px solid var(--line);
   border-radius: var(--r-l);
-  transition: border-color var(--fast), background var(--fast);
+  background: var(--bg-raise);
+  transition:
+    border-color var(--fast),
+    background var(--fast),
+    transform var(--t-move) var(--spring);
 }
 .pager a:hover {
   border-color: var(--line-strong);
   background: var(--bg-subtle);
+}
+.pager a:active {
+  transform: scale(0.985);
+  transition-duration: var(--fast), var(--fast), var(--t-press);
 }
 .pager small {
   display: block;
@@ -1613,23 +1931,26 @@ h3:hover .anc,
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-bottom: 20px;
+  margin-bottom: 22px;
 }
 .hello img {
-  width: 48px;
-  height: 48px;
+  width: 40px;
+  height: 40px;
   flex: none;
-  border-radius: 12px;
+  border-radius: 11px;
   object-fit: cover;
   background: var(--bg-inset);
-  box-shadow: 0 0 0 1px var(--line);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 10%, transparent);
 }
 .hello b {
   display: block;
-  font-size: 16px;
-  line-height: 24px;
+  font-size: 15px;
+  line-height: 21px;
   font-weight: 600;
   letter-spacing: -0.012em;
+}
+.hello .eyebrow {
+  line-height: 19px;
 }
 .about-top {
   display: grid;
@@ -1647,7 +1968,9 @@ h3:hover .anc,
   object-fit: cover;
   border-radius: var(--r-l);
   background: var(--bg-inset);
-  box-shadow: 0 0 0 1px var(--line);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--text) 10%, transparent),
+    0 12px 28px -14px color-mix(in srgb, var(--text) 30%, transparent);
 }
 .portrait figcaption {
   margin-top: 8px;
@@ -1660,8 +1983,11 @@ h3:hover .anc,
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 16px 0;
-  border-bottom: 1px solid var(--line);
+  margin-top: 20px;
+  padding: 14px 16px 14px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-l);
+  background: var(--bg-raise);
 }
 .download p {
   margin: 0;
@@ -1679,6 +2005,7 @@ h3:hover .anc,
   padding: 20px 20px 14px;
   border: 1px solid var(--line);
   border-radius: var(--r-l);
+  background: var(--bg-raise);
 }
 .chart-bars {
   display: grid;
@@ -1709,7 +2036,22 @@ h3:hover .anc,
   border-radius: 3px 3px 0 0;
   background: var(--line-strong);
 }
-.chart-col.cur i {
+.chart-col i {
+  transition: background 200ms ease-out;
+}
+.chart-col .v {
+  transition: color 200ms ease-out;
+}
+.chart-col:hover i {
+  background: var(--text-3);
+  transition-duration: 0ms;
+}
+.chart-col:hover .v {
+  color: var(--text);
+  transition-duration: 0ms;
+}
+.chart-col.cur i,
+.chart-col.cur:hover i {
   background: var(--accent);
 }
 .chart-col.cur .v {
@@ -1745,7 +2087,7 @@ h3:hover .anc,
   display: none;
 }
 .history summary:hover {
-  color: var(--accent-text);
+  color: var(--text);
 }
 .history summary::before {
   content: "+";
@@ -1794,34 +2136,42 @@ h3:hover .anc,
    Command palette (⌘K)
    ========================================================================== */
 .kp {
+  flex-direction: column;
   width: calc(100% - 32px);
-  max-width: 580px;
+  max-width: 600px;
   /* Fits what is left of the screen when a phone keyboard is open. */
-  max-height: min(520px, calc(100dvh - 14vh - 16px));
-  margin: 14vh auto 0;
+  max-height: min(540px, calc(100dvh - 13vh - 16px));
+  margin: 13vh auto 0;
   padding: 0;
   border: 0;
-  border-radius: 12px;
+  border-radius: 14px;
   background: var(--bg-raise);
   color: var(--text);
   box-shadow: var(--shadow);
   overflow: hidden;
+  /* Leaving: 100ms, no settle. Arriving (below): a 200ms spring from just under full size. */
+  opacity: 0;
+  transform: scale(0.985);
+  transition:
+    opacity 100ms var(--ease-in),
+    transform 100ms var(--ease-in),
+    overlay 100ms allow-discrete,
+    display 100ms allow-discrete;
 }
 .kp[open] {
   display: flex;
-  flex-direction: column;
-  animation: pop 180ms var(--ease);
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 120ms ease-out,
+    transform var(--t-enter) var(--spring),
+    overlay var(--t-enter) allow-discrete,
+    display var(--t-enter) allow-discrete;
 }
-.kp::backdrop {
-  background: color-mix(in srgb, var(--bg) 62%, transparent);
-  -webkit-backdrop-filter: blur(3px);
-  backdrop-filter: blur(3px);
-  animation: fade 140ms ease-out;
-}
-@keyframes pop {
-  from {
+@starting-style {
+  .kp[open] {
     opacity: 0;
-    transform: translateY(6px) scale(0.985);
+    transform: translateY(6px) scale(0.97);
   }
 }
 .kp-in {
@@ -1829,8 +2179,8 @@ h3:hover .anc,
   flex: none;
   align-items: center;
   gap: 10px;
-  height: 50px;
-  padding: 0 8px 0 14px;
+  height: 52px;
+  padding: 0 8px 0 16px;
   border-bottom: 1px solid var(--line);
   color: var(--text-3);
   transition: box-shadow var(--fast);
@@ -1847,7 +2197,9 @@ h3:hover .anc,
   outline: 0;
   background: none;
   font: 400 16px/1 var(--sans);
+  letter-spacing: -0.006em;
   color: var(--text);
+  caret-color: var(--accent);
 }
 .kp-in input::placeholder {
   color: var(--text-3);
@@ -1865,10 +2217,12 @@ h3:hover .anc,
   border-radius: var(--r-m);
   font-size: 13px;
   color: var(--text-2);
-  transition: background var(--fast), color var(--fast);
+  transition:
+    background 160ms ease-out,
+    color var(--fast);
 }
 .kp-x:hover {
-  background: var(--bg-inset);
+  background: color-mix(in srgb, var(--text) 6%, transparent);
   color: var(--text);
 }
 .kp-x-key {
@@ -1891,28 +2245,78 @@ h3:hover .anc,
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
+  scrollbar-width: thin;
 }
 .kp-list {
-  padding: 6px;
+  position: relative;
+  padding: 4px 8px 8px;
 }
 .kp-list[hidden] {
   display: none;
 }
+/*
+ * One highlight for the whole list. It slides to the selected row (110ms)
+ * instead of each row switching its own fill, so the eye can follow the
+ * arrow keys. The fill alone is about 1.1:1 on the dark surface, so it also
+ * carries an ink marker.
+ */
+.kp-hl {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 0;
+  height: var(--hl-h, 36px);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+  transform: translateY(var(--hl-y, 0));
+  transition:
+    transform 110ms var(--ease-out),
+    height 110ms var(--ease-out),
+    opacity 80ms ease-out;
+  pointer-events: none;
+}
+.kp-hl::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 9px;
+  bottom: 9px;
+  width: 2px;
+  border-radius: 0 2px 2px 0;
+  background: var(--sel);
+}
+.kp-hl[data-instant] {
+  transition: none;
+}
 .kp-g {
-  padding: 10px 8px 4px;
-  font: 500 12px/16px var(--sans);
+  padding: 12px 10px 4px;
+  font: 500 11.5px/16px var(--sans);
   color: var(--text-3);
 }
 .kp-i {
+  position: relative;
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 10px;
-  padding: 8px;
-  border-radius: var(--r-m);
+  min-height: 36px;
+  padding: 7px 10px;
+  border-radius: 8px;
   font-size: 14px;
   line-height: 20px;
   cursor: pointer;
   scroll-margin: 6px;
+}
+.kp-i > .kit-ic,
+.kp-i > .kit-i {
+  flex: none;
+}
+.kp-i > .kit-i {
+  width: 22px;
+  color: var(--text-3);
+  transition: color var(--fast);
+}
+.kp-i[aria-selected="true"] > .kit-i {
+  color: var(--text);
 }
 .kp-i b {
   font-weight: 550;
@@ -1946,13 +2350,11 @@ h3:hover .anc,
   background: none;
   color: var(--accent-text);
 }
-/* The fill alone is about 1.04:1 on the dark surface, so the selected row also carries an ink marker. */
-.kp-i[aria-selected="true"] {
-  background: var(--bg-inset);
-  box-shadow: inset 2px 0 0 var(--sel);
-}
 .kp-i[aria-selected="true"] .hint {
   color: var(--text-2);
+}
+.kp-i:active b {
+  opacity: 0.7;
 }
 .kp-empty {
   margin: 0;
@@ -1978,9 +2380,10 @@ h3:hover .anc,
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 16px;
-  min-height: 37px;
-  padding: 8px 14px;
+  min-height: 38px;
+  padding: 8px 16px;
   border-top: 1px solid var(--line);
+  background: var(--bg-subtle);
   font-size: 12px;
   color: var(--text-3);
 }
@@ -2010,6 +2413,302 @@ h3:hover .anc,
   color: var(--text);
   -webkit-user-select: all;
   user-select: all;
+}
+
+/* ==========================================================================
+   Atmosphere: a slow three-light mesh behind the top of every page. Each
+   light takes a hue that means something on that page (on Home, the three
+   things I'm building). Transform-only, so it costs nothing on the main
+   thread; it holds still under prefers-reduced-motion.
+   ========================================================================== */
+.mesh {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: 480px;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(#000 18%, transparent);
+  mask-image: linear-gradient(#000 18%, transparent);
+}
+.mesh i {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--c) var(--mesh-a), transparent),
+    color-mix(in srgb, var(--c) calc(var(--mesh-a) * 0.56), transparent) 40%,
+    color-mix(in srgb, var(--c) calc(var(--mesh-a) * 0.16), transparent) 72%,
+    transparent
+  );
+  will-change: transform;
+}
+.mesh i:nth-child(1) {
+  --c: var(--m1);
+  left: -12%;
+  top: -190px;
+  width: max(66%, 440px);
+  height: 540px;
+  animation: mesh-a 47s var(--ease-io) infinite alternate;
+}
+.mesh i:nth-child(2) {
+  --c: var(--m2);
+  left: 30%;
+  top: -250px;
+  width: max(58%, 400px);
+  height: 580px;
+  animation: mesh-b 61s var(--ease-io) infinite alternate;
+}
+.mesh i:nth-child(3) {
+  --c: var(--m3);
+  left: 62%;
+  top: -170px;
+  width: max(42%, 320px);
+  height: 420px;
+  opacity: 0.85;
+  animation: mesh-c 73s var(--ease-io) infinite alternate;
+}
+@keyframes mesh-a {
+  from {
+    transform: translate3d(-4%, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(10%, 24px, 0) scale(1.12);
+  }
+}
+@keyframes mesh-b {
+  from {
+    transform: translate3d(7%, 14px, 0) scale(1.08);
+  }
+  to {
+    transform: translate3d(-11%, -10px, 0) scale(0.94);
+  }
+}
+@keyframes mesh-c {
+  from {
+    transform: translate3d(2%, 0, 0) scale(0.92);
+  }
+  to {
+    transform: translate3d(-15%, 28px, 0) scale(1.14);
+  }
+}
+/* A little grain, so the fades never band on a dark screen. */
+.mesh::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.07;
+}
+
+/* ==========================================================================
+   View transitions. A navigation fades the old page out (70ms) and brings
+   the new one up 6px (180ms); the shell does not move, the mesh cross-fades
+   in place, and the sidebar's current-page fill travels to its new row.
+   React's <ViewTransition> in components/ui/Page.tsx drives it; a browser
+   without the API just swaps the page.
+   ========================================================================== */
+::view-transition {
+  pointer-events: none;
+}
+/* The shell is identical on both sides of a navigation, so it is swapped, not faded. */
+:root:not([data-vt])::view-transition-old(root),
+::view-transition-old(.bar-hold) {
+  display: none;
+}
+:root:not([data-vt])::view-transition-new(root),
+::view-transition-new(.bar-hold),
+::view-transition-group(.bar-hold) {
+  animation: none;
+}
+/* The bar stays above a leaving page that had been scrolled under it. */
+::view-transition-group(.bar-hold) {
+  z-index: 10;
+}
+/* One after the other, so two pages of text are never legible at once: out in 70ms, in from 60ms to 240ms. */
+::view-transition-old(.page-out) {
+  animation: 70ms var(--ease-in) both vt-out;
+}
+::view-transition-new(.page-in) {
+  animation: 180ms var(--ease-out) 60ms both vt-in;
+}
+::view-transition-group(.mesh-x),
+::view-transition-group(nav-active) {
+  animation-duration: 240ms;
+  animation-timing-function: var(--ease-out);
+}
+/* A theme change is one 200ms cross-fade of everything (lib/theme.ts sets data-vt for its duration). */
+:root[data-vt="theme"]::view-transition-group(*),
+:root[data-vt="theme"]::view-transition-old(*),
+:root[data-vt="theme"]::view-transition-new(*) {
+  animation-duration: 200ms;
+  animation-timing-function: ease-out;
+}
+@keyframes vt-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes vt-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* ==========================================================================
+   Home
+   ========================================================================== */
+.avail {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 0 auto;
+  font-size: 13.5px;
+  line-height: 20px;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.avail i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ok);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 20%, transparent);
+}
+
+/* Selected work: three cards across, two with the third below at mid widths, one on a phone. Never an orphan. */
+.work-wrap {
+  container-type: inline-size;
+}
+.work {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.work > li {
+  display: flex;
+  min-width: 0;
+}
+@container (max-width: 800px) {
+  .work {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .work > li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .work > li:last-child:nth-child(odd) .kit-card-cover {
+    --kit-cover-ratio: 9 / 2;
+  }
+}
+@container (max-width: 540px) {
+  .work {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .work > li:last-child:nth-child(odd) {
+    grid-column: auto;
+  }
+  .work > li .kit-card-cover,
+  .work > li:last-child:nth-child(odd) .kit-card-cover {
+    --kit-cover-ratio: 3 / 1;
+  }
+}
+
+/* A row can lead with its page icon: the icon takes a narrow first column and the row's lines sit beside it. */
+.row-icon {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  column-gap: 12px;
+}
+.row-icon > * {
+  grid-column: 2;
+}
+.row-icon > .row-ic {
+  grid-column: 1;
+  grid-row: 1 / span 6;
+  display: flex;
+  padding-top: 1px;
+}
+
+/* ---------- copy button: the icon turns into a tick, with one short spring ---------- */
+.copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 9px 0 7px;
+  border-radius: var(--r-m);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-2);
+  transition:
+    background 160ms ease-out,
+    color var(--fast),
+    transform var(--t-move) var(--spring);
+}
+.copy:hover {
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  color: var(--text);
+}
+.copy:active {
+  transform: scale(0.95);
+  transition-duration: 0ms, 0ms, var(--t-press);
+}
+.copy-ic {
+  position: relative;
+  display: grid;
+  width: 14px;
+  height: 14px;
+}
+.copy-ic .kit-i {
+  grid-area: 1 / 1;
+  transition:
+    opacity 100ms ease-out,
+    transform var(--t-move) var(--spring);
+}
+.copy-ic .kit-i:last-child {
+  opacity: 0;
+  transform: scale(0.5) rotate(-12deg);
+  color: var(--ok);
+}
+.copy[data-state="done"] .kit-i:first-child {
+  opacity: 0;
+  transform: scale(0.5);
+}
+.copy[data-state="done"] .kit-i:last-child {
+  opacity: 1;
+  transform: none;
+}
+.copy[data-state="done"] {
+  color: var(--text);
+}
+
+/* ---------- 404 ---------- */
+.nf-url {
+  display: block;
+  font: 400 12.5px/20px var(--mono);
+  letter-spacing: -0.02em;
+  color: var(--text-3);
+  overflow-wrap: anywhere;
+}
+.nf-path {
+  display: inline-block;
+  max-width: 100%;
+  padding: 2px 6px;
+  border-radius: var(--r-s);
+  background: var(--bg-inset);
+  font: 400 0.86em/1.5 var(--mono);
+  letter-spacing: -0.02em;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.nf-near {
+  margin-top: 48px;
 }
 
 /* ==========================================================================
@@ -2059,19 +2758,48 @@ h3:hover .anc,
   }
   .page {
     display: block;
-    padding: 32px 16px 0;
+    padding: 28px 16px 0;
   }
   .page-body > section,
   .section {
     margin-top: 56px;
   }
   .page-body > section:first-of-type {
-    margin-top: 32px;
+    margin-top: 36px;
   }
   .h1 {
     font-size: 28px;
     line-height: 1.16;
-    letter-spacing: -0.022em;
+    letter-spacing: -0.024em;
+  }
+  .h1-home {
+    font-size: 29px;
+    line-height: 1.14;
+    letter-spacing: -0.028em;
+  }
+  .hello {
+    margin-bottom: 18px;
+  }
+  /* A page title's eyebrow wraps here, so the separator dot would dangle at a line end. */
+  .page-head .eyebrow {
+    gap: 0 8px;
+  }
+  .page-head .eyebrow > i {
+    display: none;
+  }
+  /* Buttons on one line; the profile links and the availability line share the next. */
+  .cta .txt {
+    margin-top: 2px;
+  }
+  .mesh {
+    height: 400px;
+  }
+  .btn,
+  .copy {
+    min-height: 40px;
+  }
+  .row::before {
+    inset: 0 -8px;
   }
   .h1-doc {
     font-size: 26px;
@@ -2143,8 +2871,13 @@ h3:hover .anc,
     line-height: 20px;
   }
   .contact {
-    grid-template-columns: 1fr;
-    padding: 20px;
+    padding: 12px 14px 14px 12px;
+  }
+  .contact-links {
+    padding-left: 4px;
+  }
+  .download {
+    padding: 12px 12px 12px 14px;
   }
   .foot {
     margin: 72px 16px 0;
@@ -2231,6 +2964,9 @@ h3:hover .anc,
     max-height: calc(100dvh - 24px);
     margin-top: 12px;
   }
+  .kp-i {
+    min-height: 44px;
+  }
 }
 
 /*
@@ -2273,6 +3009,17 @@ figure:target {
     background-color: var(--accent-soft);
     box-shadow: 0 0 0 6px var(--accent-soft);
   }
+  /* Pages swap without a transition, and the pointer's light is never drawn. */
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+  .side::before,
+  .kit-card::before,
+  .kit-card::after {
+    display: none !important;
+  }
 }
 
 @tailwind utilities;
@@ -2295,6 +3042,8 @@ figure:target {
   clip-path: inset(50%);
   white-space: nowrap;
   opacity: 0;
+  transform: translateY(4px) scale(0.96);
+  transition: none;
 }
 @media (hover: hover) {
   .fact:not([data-open]):hover .fact-tip {
@@ -2307,6 +3056,10 @@ figure:target {
     clip-path: none;
     white-space: normal;
     opacity: 1;
+    transform: none;
+    transition:
+      opacity 110ms ease-out,
+      transform var(--t-enter) var(--spring);
   }
   .fact[data-side="below"]:not([data-open]):hover .fact-tip {
     top: calc(100% + 8px);

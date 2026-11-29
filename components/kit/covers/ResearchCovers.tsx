@@ -25,17 +25,21 @@ const fx2 = (n: number) => n.toFixed(2);
  * what is recovered, the line is false hits, the dashed tick is the frozen
  * threshold. No axes; the figure in the body has them.
  */
+type Play = "hover" | "load";
+
 export function SweepCover({
   hue,
   series,
   yMax,
   note,
+  play,
   className,
 }: {
   hue: Hue;
   series: SweepSeries[];
   yMax: number;
   note?: ReactNode;
+  play?: Play;
   className?: string;
 }) {
   if (!series.length) return null;
@@ -46,6 +50,7 @@ export function SweepCover({
       hue={hue}
       className={className}
       note={note}
+      play={play}
       label={`The calibration sweep for ${series.map((s) => s.name).join(", ")}. As the similarity threshold rises from ${fx2(
         lo,
       )} to ${fx2(hi)}, the paraphrases recovered and the false hits both fall towards zero.`}
@@ -84,6 +89,7 @@ export function LoopCover({
   outcomes,
   what,
   note,
+  play,
   className,
 }: {
   hue: Hue;
@@ -92,6 +98,7 @@ export function LoopCover({
   /** Names the drawing: "One iteration of the harness". */
   what: string;
   note?: ReactNode;
+  play?: Play;
   className?: string;
 }) {
   return (
@@ -99,6 +106,7 @@ export function LoopCover({
       hue={hue}
       className={className}
       note={note}
+      play={play}
       label={`${what}: ${steps.join(", then ")}. It ends in one of ${outcomes.length} outcomes: ${outcomes
         .map((o) => o.label.toLowerCase())
         .join(" or ")}.`}
@@ -136,13 +144,24 @@ export interface ShelfSheet {
  * its icon, one line per section. Both counts are computed, so the cover
  * grows with the index.
  */
-export function ShelfCover({ sheets, note, className }: { sheets: ShelfSheet[]; note?: ReactNode; className?: string }) {
+export function ShelfCover({
+  sheets,
+  note,
+  play,
+  className,
+}: {
+  sheets: ShelfSheet[];
+  note?: ReactNode;
+  play?: Play;
+  className?: string;
+}) {
   const longest = Math.max(1, ...sheets.flatMap((s) => s.sections.map((t) => t.length)));
   return (
     <Cover
       hue="grey"
       className={className}
       note={note}
+      play={play}
       label={
         sheets.length
           ? `${sheets.length} ${sheets.length === 1 ? "sheet" : "sheets"}, one for each research entry: ${sheets
@@ -200,10 +219,21 @@ export function FallbackCover({
 }
 
 /** The cover for a research entry, from its slug. */
-export function ResearchCover({ slug, title, className }: { slug: string; title?: string; className?: string }) {
+export function ResearchCover({
+  slug,
+  title,
+  play,
+  className,
+}: {
+  slug: string;
+  title?: string;
+  /** Play the drawing on "hover", or once on "load". See Cover. */
+  play?: Play;
+  className?: string;
+}) {
   const { hue, icon } = lookOfResearch(slug);
   if (slug === "evaluating-semantic-caching")
-    return <SweepCover hue={hue} series={cacheSweep.series} yMax={cacheSweep.yMax} className={className} />;
+    return <SweepCover hue={hue} series={cacheSweep.series} yMax={cacheSweep.yMax} play={play} className={className} />;
   if (slug === "self-evolving-agent-harness")
     return (
       <LoopCover
@@ -211,6 +241,7 @@ export function ResearchCover({ slug, title, className }: { slug: string; title?
         steps={harnessLoop.steps}
         outcomes={harnessLoop.outcomes}
         what={harnessLoop.what}
+        play={play}
         className={className}
       />
     );
@@ -218,6 +249,6 @@ export function ResearchCover({ slug, title, className }: { slug: string; title?
 }
 
 /** The Research index cover, from content/research. */
-export function ResearchShelfCover({ className }: { className?: string }) {
-  return <ShelfCover sheets={shelfSheets()} className={className} />;
+export function ResearchShelfCover({ play, className }: { play?: Play; className?: string }) {
+  return <ShelfCover sheets={shelfSheets()} play={play} className={className} />;
 }

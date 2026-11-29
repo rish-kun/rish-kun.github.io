@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 export interface TocItem {
   id: string;
@@ -40,10 +40,21 @@ export function OnThisPage({ items }: { items: TocItem[] }) {
     };
   }, [items]);
 
+  // One marker slides to the current item (CSS: .toc[data-ready]::before). Until this has run, each item marks itself.
+  const list = useRef<HTMLOListElement>(null);
+  useLayoutEffect(() => {
+    const ol = list.current;
+    const link = ol?.querySelector<HTMLElement>('a[aria-current="true"]');
+    if (!ol || !link) return;
+    ol.style.setProperty("--toc-y", `${link.offsetTop}px`);
+    ol.style.setProperty("--toc-h", `${link.offsetHeight}px`);
+    ol.dataset.ready = "";
+  }, [active]);
+
   return (
     <nav aria-label="On this page">
       <h2>On this page</h2>
-      <ol className="toc">
+      <ol className="toc" ref={list}>
         {items.map((i) => (
           <li key={i.id} className={i.level === 3 ? "lvl-3" : undefined}>
             <a href={`#${i.id}`} aria-current={active === i.id ? "true" : undefined}>

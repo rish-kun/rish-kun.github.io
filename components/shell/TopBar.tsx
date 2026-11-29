@@ -2,8 +2,9 @@
 
 import { IntentLink as Link } from "@/components/ui/IntentLink";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, ViewTransition } from "react";
 import { CloseIcon, MenuIcon, SearchIcon } from "@/components/ui/Icons";
+import { Icon, type KitIconName } from "@/components/kit/Icon";
 import { usePalette } from "@/components/palette/PaletteProvider";
 import { Ident, Sidebar, type SidebarData } from "./Sidebar";
 
@@ -13,6 +14,15 @@ interface Props {
   /** What the mobile drawer shows. It is rendered the first time the menu opens, not in the page HTML. */
   sidebar: SidebarData;
 }
+
+/** The glyph of the section a path is in, shown before the breadcrumb. */
+const SECTION_ICON: Record<string, KitIconName> = {
+  "": "home",
+  now: "now",
+  projects: "projects",
+  research: "research",
+  about: "about",
+};
 
 function crumbsFor(pathname: string, titles: Record<string, string>) {
   if (pathname === "/") return [{ href: "/", title: titles["/"] ?? "Home" }];
@@ -39,6 +49,7 @@ export function TopBar({ titles, links, sidebar }: Props) {
   const [open, setOpen] = useState(false);
   const [used, setUsed] = useState(false);
   const crumbs = crumbsFor(pathname, titles);
+  const sectionIcon = SECTION_ICON[pathname.split("/")[1] ?? ""];
 
   // The native dialog traps focus and returns it to the Menu button when it closes.
   useEffect(() => {
@@ -56,9 +67,17 @@ export function TopBar({ titles, links, sidebar }: Props) {
   useEffect(() => setOpen(false), [pathname]);
 
   return (
+    <>
+    {/*
+      * The bar holds still while a page changes. It is named only for the length of a navigation (its
+      * breadcrumb updates, so React includes it): a permanent view-transition-name would make the bar
+      * its own backdrop root and its frost would have nothing behind it to blur.
+      */}
+    <ViewTransition name="bar" update="bar-hold" default="none">
     <header className="bar">
       <Ident name={sidebar.name} place={sidebar.place} />
       <nav className="crumbs" aria-label="Breadcrumb">
+        {sectionIcon && <Icon name={sectionIcon} size={15} />}
         {crumbs.map((c, i) =>
           i === crumbs.length - 1 ? (
             <span key={c.href} className="here" aria-current="page">
@@ -105,7 +124,10 @@ export function TopBar({ titles, links, sidebar }: Props) {
           <MenuIcon />
         </button>
       </div>
+    </header>
+    </ViewTransition>
 
+      {/* Outside the bar on purpose: the bar is captured on its own during a navigation, and the drawer lives in the top layer. */}
       <dialog
         ref={dialog}
         className="drawer"
@@ -128,6 +150,6 @@ export function TopBar({ titles, links, sidebar }: Props) {
           {used && <Sidebar {...sidebar} drawer />}
         </div>
       </dialog>
-    </header>
+    </>
   );
 }

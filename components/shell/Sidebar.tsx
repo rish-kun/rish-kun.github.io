@@ -2,10 +2,12 @@
 
 import { IntentLink as Link } from "@/components/ui/IntentLink";
 import { usePathname } from "next/navigation";
-import { useId, useState } from "react";
+import { useId, useState, type CSSProperties } from "react";
 import type { NavGroup, NavItem } from "@/lib/nav";
 import { SmartLink } from "@/components/ui/SmartLink";
 import { SearchIcon } from "@/components/ui/Icons";
+import { Icon } from "@/components/kit/Icon";
+import { PageIcon } from "@/components/kit/PageIcon";
 import { usePalette } from "@/components/palette/PaletteProvider";
 import { ThemeSwitch } from "./ThemeSwitch";
 
@@ -50,7 +52,9 @@ function NavLink({ item, pathname }: { item: NavItem; pathname: string }) {
       aria-current={state === "page" ? "page" : undefined}
       data-section={state === "section" ? "" : undefined}
     >
-      <span>{item.label}</span>
+      {state === "page" && <span className="nav-pill" aria-hidden="true" />}
+      {item.icon && (item.hue ? <PageIcon icon={item.icon} hue={item.hue} size="sm" /> : <Icon name={item.icon} size={15} />)}
+      <span className="nav-l">{item.label}</span>
       {item.count !== undefined && (
         <span className="count" aria-label={`${item.count} in total`}>
           {item.count}
@@ -196,7 +200,7 @@ export function Sidebar({ nav, activity, name, place, resume, mailto, drawer }: 
                 key={b.label}
                 className={i === activity.bars.length - 1 ? "cur" : undefined}
                 // Linear, with no floor: a month too small to draw shows the baseline tick only.
-                style={{ height: `${(b.total / max) * 100}%` }}
+                style={{ height: `${(b.total / max) * 100}%`, "--i": i } as CSSProperties}
                 title={`${b.label}: ${b.total.toLocaleString("en-US")}`}
               />
             ))}

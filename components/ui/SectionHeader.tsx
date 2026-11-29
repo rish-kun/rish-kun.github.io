@@ -8,13 +8,15 @@ interface Props {
   more?: { label: string; href: string };
   /** One quiet line under the rule. */
   note?: ReactNode;
+  /** No rule under the heading: use above a grid of cards, which bring their own edges. */
+  bare?: boolean;
 }
 
 /** H2 on a hairline, with an optional "more" link on the right. */
-export function SectionHeader({ id, title, more, note }: Props) {
+export function SectionHeader({ id, title, more, note, bare }: Props) {
   return (
     <>
-      <div className="sec-h">
+      <div className={bare ? "sec-h sec-h-bare" : "sec-h"}>
         <h2 id={id}>
           {title}
           <a className="anc" href={`#${id}`} aria-label={`Link to ${title}`}>

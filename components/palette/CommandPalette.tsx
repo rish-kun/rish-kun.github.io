@@ -7,6 +7,9 @@ import { highlight, searchIndex } from "@/lib/search/match";
 import type { SearchItem } from "@/lib/search/types";
 import { setTheme } from "@/lib/theme";
 import { SearchIcon } from "@/components/ui/Icons";
+import { Icon, type KitIconName } from "@/components/kit/Icon";
+import { PageIcon } from "@/components/kit/PageIcon";
+import { lookOfProject, lookOfResearch } from "@/lib/kit/looks";
 import type { IndexStatus } from "./PaletteProvider";
 
 interface Props {
@@ -45,6 +48,50 @@ function markTarget(href: string) {
   window.setTimeout(look, 60);
 }
 
+const PAGE_ICON: [RegExp, KitIconName][] = [
+  [/^\/$/, "home"],
+  [/#activity$/, "status"],
+  [/^\/now\//, "now"],
+  [/^\/projects\//, "projects"],
+  [/^\/research\//, "research"],
+  [/#experience$/, "briefcase"],
+  [/#skills$/, "stack"],
+  [/#education$/, "cap"],
+  [/#contact$/, "mail"],
+  [/^\/about\//, "about"],
+];
+const ACTION_ICON: [RegExp, KitIconName][] = [
+  [/email/, "mail"],
+  [/resume/, "resume"],
+  [/github/, "github"],
+  [/linkedin/, "linkedin"],
+  [/light/, "sun"],
+  [/dark/, "moon"],
+  [/system/, "sys"],
+];
+const first = (table: [RegExp, KitIconName][], text: string) => table.find(([re]) => re.test(text))?.[1];
+
+/**
+ * A row's icon, worked out from what the row already says (its group, where
+ * it goes), so the search index carries no look data. A project or a research
+ * entry gets its own glyph on a tile in its hue; everything else a plain glyph.
+ */
+function RowIcon({ item }: { item: SearchItem }) {
+  const href = item.href ?? "";
+  const slug = href.split("/")[2] ?? "";
+  if (slug && href.startsWith("/projects/")) return <PageIcon {...lookOfProject(slug)} size="md" />;
+  if (slug && href.startsWith("/research/")) return <PageIcon {...lookOfResearch(slug)} size="md" />;
+  const name: KitIconName =
+    item.group === "Numbers"
+      ? "hash"
+      : item.group === "Experience"
+        ? "briefcase"
+        : item.group === "Actions"
+          ? (first(ACTION_ICON, item.id) ?? "arrow")
+          : (first(PAGE_ICON, href) ?? "file");
+  return <Icon name={name} size={15} />;
+}
+
 function Marked({ text, query }: { text: string; query: string }) {
   return (
     <>
@@ -63,6 +110,9 @@ export function CommandPalette({ open, onClose, index, status, onRetry, initialQ
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLDivElement>(null);
+  const hl = useRef<HTMLDivElement>(null);
+  // True when the list itself has just changed (opened, typed): the highlight is then placed, not slid.
+  const placed = useRef(true);
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(0);
   const [notice, setNotice] = useState<Notice | null>(null);
@@ -74,6 +124,7 @@ export function CommandPalette({ open, onClose, index, status, onRetry, initialQ
       setQuery(initialQuery);
       setSelected(0);
       setNotice(null);
+      placed.current = true;
       el.showModal();
       input.current?.focus();
     } else if (!open && el.open) {
@@ -85,10 +136,24 @@ export function CommandPalette({ open, onClose, index, status, onRetry, initialQ
   const flat = useMemo(() => groups.flatMap((g) => g.items), [groups]);
   const active = flat[Math.min(selected, flat.length - 1)];
 
+  // The highlight is one element that moves to the selected row, so the arrow keys read as travel, not as a jump.
+  // Declared after the effect that opens the dialog: a closed dialog has no layout to measure.
   useEffect(() => {
-    if (!active) return;
-    list.current?.querySelector(`[data-id="${active.id}"]`)?.scrollIntoView({ block: "nearest" });
-  }, [active]);
+    const bar = hl.current;
+    if (!bar) return;
+    const row = active ? list.current?.querySelector<HTMLElement>(`[data-id="${active.id}"]`) : null;
+    if (!row) {
+      bar.style.opacity = "0";
+      return;
+    }
+    if (placed.current) bar.dataset.instant = "";
+    else delete bar.dataset.instant;
+    placed.current = false;
+    bar.style.opacity = "1";
+    bar.style.setProperty("--hl-y", `${row.offsetTop}px`);
+    bar.style.setProperty("--hl-h", `${row.offsetHeight}px`);
+    row.scrollIntoView({ block: "nearest" });
+  }, [active, groups, open]);
 
   const run = (item: SearchItem) => {
     if (item.action === "copy-email") {
@@ -163,6 +228,7 @@ export function CommandPalette({ open, onClose, index, status, onRetry, initialQ
             setQuery(e.target.value);
             setSelected(0);
             setNotice(null);
+            placed.current = true;
           }}
           onKeyDown={onKeyDown}
           placeholder="Search projects, research, numbers…"
@@ -215,6 +281,7 @@ export function CommandPalette({ open, onClose, index, status, onRetry, initialQ
           </p>
         )}
         <div className="kp-list" id="kp-list" role="listbox" aria-label="Results" ref={list} hidden={count === 0}>
+          <div className="kp-hl" ref={hl} aria-hidden="true" />
           {groups.map((g) => (
             <div key={g.group} role="group" aria-label={g.group}>
               <div className="kp-g" aria-hidden="true">
@@ -235,6 +302,7 @@ export function CommandPalette({ open, onClose, index, status, onRetry, initialQ
                   }}
                   onClick={() => run(item)}
                 >
+                  <RowIcon item={item} />
                   <b>
                     <Marked text={item.title} query={query} />
                   </b>

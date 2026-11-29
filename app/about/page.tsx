@@ -2,6 +2,7 @@ import { education, outside, skills } from "@/content/about";
 import { experience, formatRange } from "@/content/experience";
 import { site, mailto } from "@/content/site";
 import { pageMetadata } from "@/lib/metadata";
+import { Icon } from "@/components/kit";
 import {
   ButtonLink,
   ContactPanel,
@@ -38,8 +39,10 @@ const toc: TocItem[] = [
 
 export default function About() {
   return (
+    // A page about me, not about one project: the atmosphere takes the site's own accent.
     <Page
       toc={toc}
+      mesh={["accent", "grey"]}
       facts={{
         title: "In short",
         items: [
@@ -52,6 +55,7 @@ export default function About() {
     >
       <div className="about-top">
         <PageHeader
+          icon="about"
           eyebrow={
             <>
               About me
@@ -197,14 +201,15 @@ export default function About() {
       </section>
 
       <section aria-labelledby="resume">
-        <SectionHeader id="resume" title="Resume" />
+        <SectionHeader id="resume" title="Resume" bare />
         <div className="download">
           <p>
             <b>Rishit Verma, resume</b>
             One page, PDF.
           </p>
           <ButtonLink href={site.resume}>
-            Open PDF <span aria-hidden="true">↓</span>
+            <Icon name="download" size={15} />
+            Open PDF
           </ButtonLink>
         </div>
       </section>
@@ -218,7 +223,7 @@ export default function About() {
       </section>
 
       <section aria-labelledby="contact">
-        <SectionHeader id="contact" title="Contact" />
+        <SectionHeader id="contact" title="Contact" bare />
         <ContactPanel />
       </section>
     </Page>
