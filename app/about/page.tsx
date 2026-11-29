@@ -54,7 +54,7 @@ export default function About() {
           title="I build backend services, infrastructure, and AI agents held to rules and evals."
           lede={
             <>
-              I’m Rishit. I lead APOGEE ’27, BITS Pilani’s technical fest, as a CoSTAAn, build campus systems, and
+              I’m Rishit. I lead APOGEE&nbsp;’27, BITS Pilani’s technical fest, as a CoSTAAn, build campus systems, and
               write developer tools and evaluated AI agents.{" "}
               <strong>Right now I’m exploring agentic engineering and MLOps.</strong>
             </>

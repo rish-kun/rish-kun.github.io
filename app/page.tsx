@@ -29,7 +29,7 @@ export default function Home() {
           <TextLink href="/projects/claude-tracker/">claude-tracker</TextLink>,{" "}
           <TextLink href="/projects/semantic-cache/">semantic-cache</TextLink>, and a{" "}
           <TextLink href="/projects/agent-harness/">self-evolving agent harness</TextLink>, exploring agentic
-          engineering and MLOps, and leading APOGEE ’27 as a CoSTAAn.
+          engineering and MLOps, and leading APOGEE&nbsp;’27 as a CoSTAAn.
         </p>
         <div className="cta">
           <ButtonLink href={site.resume} variant="primary">
