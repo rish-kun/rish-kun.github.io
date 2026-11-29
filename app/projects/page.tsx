@@ -12,7 +12,6 @@ import {
   SectionHeader,
   StatusBadge,
   Table,
-  TextLink,
   type TocItem,
 } from "@/components/ui";
 import "@/components/projects/projects.css";
@@ -55,15 +54,12 @@ export default function Projects() {
         title: "In short",
         items: [
           { label: "Projects", value: `${projects.length}, ${open} with public source` },
-          { label: "Private work", value: "Described, never linked" },
-          { label: "Commit history", value: <TextLink href="/now/#activity">On the Now page</TextLink> },
         ],
       }}
     >
       <PageHeader
         eyebrow="Projects"
         title="What I’m building now, and the systems I’ve shipped."
-        lede="Systems work, developer tools, and AI agents. Two are open source with a diagram and the numbers I can back; the rest follow."
         toc={toc}
       />
 
@@ -98,11 +94,7 @@ export default function Projects() {
       </section>
 
       <section aria-labelledby="more">
-        <SectionHeader
-          id="more"
-          title="More work"
-          note="Production backends, campus systems, agents and an app. Private repositories are described but not linked."
-        />
+        <SectionHeader id="more" title="More work" />
         <div className="pj-rows">
         <Rows label="More projects">
           {rest.map((p) => {
@@ -131,7 +123,7 @@ export default function Projects() {
       </section>
 
       <section aria-labelledby="by-area">
-        <SectionHeader id="by-area" title="By area" note="The same projects, grouped by the kind of work." />
+        <SectionHeader id="by-area" title="By area" />
         <Table stack label="Projects by area">
           <thead className="sr-only">
             <tr>

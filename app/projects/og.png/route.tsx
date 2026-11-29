@@ -11,9 +11,8 @@ export function GET() {
     title: "What I’m building now, and the systems I’ve shipped.",
     path: "/projects/",
     cells: [
-      { value: String(projects.length), label: "projects, each with its own page" },
+      { value: String(projects.length), label: "projects" },
       { value: String(open), label: "with public source" },
-      { value: "2", label: "to start with: claude-tracker and semantic-cache" },
     ],
   });
 }
