@@ -2974,9 +2974,10 @@ h3:hover .anc,
     transparent calc(100% - 4px)
   );
   /*
-   * Without anchor positioning the patches cannot follow the text, so the marks are kept to where
-   * the layout itself has no text: the two rows between the bar and the first line, and the left
-   * gutter. That zone is the last layer; the tile, the side fade and the downward fade cut it.
+   * Without anchor positioning (and in Firefox, see below) the patches cannot follow the text, so
+   * the marks are kept to where the layout itself has no text: the two rows between the bar and the
+   * first line, and the left gutter. That zone is the last layer; the tile, the side fade and the
+   * downward fade cut it.
    */
   --mark-zone:
     linear-gradient(#000 calc(var(--mark-by) + var(--mark-band)), transparent calc(var(--mark-by) + var(--mark-band))),
@@ -3041,32 +3042,82 @@ h3:hover .anc,
 .mesh > s:nth-of-type(6) {
   --clear: --clear-6;
 }
-@supports (bottom: calc(100% - round(up, 100% - anchor(--a bottom), 28px))) {
+/*
+ * The clearing is on only where it has been run: Chrome, and Safari's engine (WKWebView). Firefox has the same
+ * features on paper but was not run, so it keeps the band and the gutter: -moz-appearance is a property only
+ * Firefox knows. The test itself is the hardest declaration below: an anchor with a fallback, inside round() with
+ * a percentage.
+ */
+@supports (bottom: calc(100% - round(up, 100% - anchor(--a bottom, 0px), 28px))) and selector(:has(a)) and
+  (not (-moz-appearance: none)) {
   /* The patches do the clearing, so the field runs wherever the fades allow. */
   .mesh-marks {
     --mark-zone: linear-gradient(#000, #000);
   }
+  /*
+   * A patch is laid only for a block the page has and shows: a line of its header, the column, the rail, what
+   * follows the header. So an anchor that fails to resolve is a fault, never a missing block, and every anchor()
+   * carries a fallback that grows the patch: up to the field's first row, out to .main's sides, down past the
+   * field's end. A fault can only hide marks (a lost line blanks the whole field); it cannot leave one under
+   * text. The same holds for a header that ends in the hidden contents list: with no last line to measure from,
+   * the column is cleared from the field's first row down.
+   */
+  .mesh:has(~ .page :is(.hero, .page-head) > :nth-child(1)) > s:nth-of-type(1),
+  .mesh:has(~ .page :is(.hero, .page-head) > :nth-child(2)) > s:nth-of-type(2),
+  .mesh:has(~ .page :is(.hero, .page-head) > :nth-child(3)) > s:nth-of-type(3),
+  .mesh:has(~ .page :is(.hero, .page-head) > :nth-child(4)) > s:nth-of-type(4),
+  .mesh:has(~ .page :is(.hero, .page-head) > :nth-child(5)) > s:nth-of-type(5),
+  .mesh:has(~ .page :is(.hero, .page-head) > :nth-child(6)) > s:nth-of-type(6),
+  .mesh > s:nth-of-type(7),
+  .mesh:has(~ .page :is(.hero, .page-head) + *) > s:nth-of-type(9) {
+    display: block;
+  }
+  @media (min-width: 1181px) {
+    /* The rail is only there from this width up. */
+    .mesh:has(~ .page .rail) > s:nth-of-type(8) {
+      display: block;
+    }
+    /* And the collapsible contents list is not: as a header's line it has no box here, so no patch. */
+    .mesh:has(~ .page :is(.hero, .page-head) > .toc-m:nth-child(1)) > s:nth-of-type(1),
+    .mesh:has(~ .page :is(.hero, .page-head) > .toc-m:nth-child(2)) > s:nth-of-type(2),
+    .mesh:has(~ .page :is(.hero, .page-head) > .toc-m:nth-child(3)) > s:nth-of-type(3),
+    .mesh:has(~ .page :is(.hero, .page-head) > .toc-m:nth-child(4)) > s:nth-of-type(4),
+    .mesh:has(~ .page :is(.hero, .page-head) > .toc-m:nth-child(5)) > s:nth-of-type(5),
+    .mesh:has(~ .page :is(.hero, .page-head) > .toc-m:nth-child(6)) > s:nth-of-type(6) {
+      display: none;
+    }
+  }
   /* A patch stops at .main's own edges: the last cell may run past them, and nothing may widen the page. */
   .mesh > s {
-    display: block;
-    top: calc(round(down, anchor(var(--clear) top) + var(--clear-in) - var(--mark-by), 28px) + var(--mark-by));
+    top: calc(
+      round(down, anchor(var(--clear) top, var(--mark-by)) + var(--clear-in) - var(--mark-by), 28px) + var(--mark-by)
+    );
     left: max(
       0px,
-      round(down, anchor(var(--clear) left) + var(--clear-left) - var(--mark-bx), 28px) + var(--mark-bx)
+      round(down, anchor(var(--clear) left, 0px) + var(--clear-left) - var(--mark-bx), 28px) + var(--mark-bx)
     );
     right: max(
       0px,
-      100% - var(--mark-bx) - round(up, 100% - anchor(var(--clear) right) + var(--clear-out) - var(--mark-bx), 28px)
+      100% - var(--mark-bx) -
+        round(up, 100% - anchor(var(--clear) right, 0px) + var(--clear-out) - var(--mark-bx), 28px)
     );
     bottom: calc(
-      100% - var(--mark-by) - round(up, 100% - anchor(var(--clear) bottom) + var(--clear-down) - var(--mark-by), 28px)
+      100% - var(--mark-by) -
+        round(
+          up,
+          100% - anchor(var(--clear) bottom, calc(100% - var(--mesh-h))) + var(--clear-down) - var(--mark-by),
+          28px
+        )
     );
   }
   /* Under the header's last line the column is clear, across its width and down past the end of the field. */
   .mesh > s:nth-of-type(7) {
-    top: calc(round(down, anchor(--clear-last bottom) - var(--mark-by), 28px) + var(--mark-by));
-    left: max(0px, round(down, anchor(--clear-body left) + var(--clear-left) - var(--mark-bx), 28px) + var(--mark-bx));
-    right: max(0px, 100% - var(--mark-bx) - round(up, 100% - anchor(--clear-body right) - var(--mark-bx), 28px));
+    top: calc(round(down, anchor(--clear-last bottom, var(--mark-by)) - var(--mark-by), 28px) + var(--mark-by));
+    left: max(
+      0px,
+      round(down, anchor(--clear-body left, 0px) + var(--clear-left) - var(--mark-bx), 28px) + var(--mark-bx)
+    );
+    right: max(0px, 100% - var(--mark-bx) - round(up, 100% - anchor(--clear-body right, 0px) - var(--mark-bx), 28px));
     bottom: auto;
     height: 560px;
   }
@@ -3523,7 +3574,8 @@ h3:hover .anc,
   .mesh > s {
     --clear-left: -12px;
   }
-  @supports (width: round(down, 1px, 1px)) {
+  /* Tested on the property that takes it: round() with a length alone is older than round() with a percentage. */
+  @supports (mask-position: round(down, 50%, 1px) 52px) {
     .mesh {
       --mark-bx: round(down, 50%, 1px);
     }
@@ -3817,6 +3869,10 @@ figure:target {
   .drawer[open]::backdrop,
   .kp[open]::backdrop {
     transition: none !important;
+  }
+  /* The lights hold still, so none of them needs a layer of its own. */
+  .mesh i {
+    will-change: auto;
   }
   /* Pages swap without a transition, and the pointer's light is never drawn. */
   ::view-transition-group(*),

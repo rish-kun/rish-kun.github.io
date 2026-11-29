@@ -26,8 +26,9 @@ const CLEARS = 9;
  * Type has right of way. Between the marks and the light lie blank patches
  * (`<s>`), each tied by CSS anchor positioning to one block of text and
  * snapped to the field's cells, so a mark is drawn only in a cell no text
- * touches. A browser without anchor positioning draws the marks only where
- * the layout itself has no text (the band above the title and the gutter).
+ * touches. A browser without anchor positioning, and Firefox (not yet run),
+ * draws the marks only where the layout itself has no text (the band above
+ * the title and the gutter).
  *
  * Three layers, bottom to top: marks, patches, light. Pure CSS
  * (app/globals.css, "Atmosphere"): no canvas, no script. The wrapper has no
