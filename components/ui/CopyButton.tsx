@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/kit/Icon";
 
 interface Props {
@@ -8,7 +8,7 @@ interface Props {
   text: string;
   /** Names the thing for screen readers: "Copy email address". */
   label: string;
-  /** The id of the element that shows `text`; if the clipboard refuses, that text is selected instead. */
+  /** Kept for callers; the manual fallback now shows `text` itself. */
   selects?: string;
 }
 
@@ -18,8 +18,14 @@ interface Props {
  * If the browser refuses the clipboard, the visible text is selected so the
  * reader can copy it by hand; the button never claims a copy that didn't happen.
  */
-export function CopyButton({ text, label, selects }: Props) {
+export function CopyButton({ text, label }: Props) {
   const [state, setState] = useState<"idle" | "done" | "selected">("idle");
+  const [manual, setManual] = useState(false);
+  const field = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (manual) field.current?.select();
+  }, [manual]);
   const timer = useRef(0);
 
   const settle = (next: "done" | "selected") => {
@@ -28,10 +34,9 @@ export function CopyButton({ text, label, selects }: Props) {
     timer.current = window.setTimeout(() => setState("idle"), 1800);
   };
 
+  // The clipboard refused: offer the exact text (not the displayed block, which may carry prompts) to copy by hand.
   const fallback = () => {
-    const el = selects ? document.getElementById(selects) : null;
-    if (!el) return;
-    window.getSelection()?.selectAllChildren(el);
+    setManual(true);
     settle("selected");
   };
 
@@ -41,6 +46,7 @@ export function CopyButton({ text, label, selects }: Props) {
   };
 
   return (
+    <>
     <button type="button" className="copy" data-state={state} onClick={copy} aria-label={label} title={label}>
       <span className="copy-ic" aria-hidden="true">
         <Icon name="copy" size={14} />
@@ -48,8 +54,22 @@ export function CopyButton({ text, label, selects }: Props) {
       </span>
       {/* Not shown: the icon is the control. A screen reader hears the state change here. */}
       <span className="copy-w" aria-live="polite">
-        {state === "done" ? "Copied" : state === "selected" ? "Selected" : ""}
+        {state === "done" ? "Copied" : state === "selected" ? "Copy manually" : ""}
       </span>
     </button>
+    {manual && (
+      <span className="copy-manual" role="status">
+        <span>Copy manually</span>
+        <input
+          ref={field}
+          readOnly
+          value={text}
+          aria-label={`${label}: select and copy`}
+          onFocus={(e) => e.currentTarget.select()}
+          onBlur={() => setManual(false)}
+        />
+      </span>
+    )}
+    </>
   );
 }

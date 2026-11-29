@@ -6,7 +6,7 @@ export function Overview() {
   return (
     <>
       <p>
-        semantic-cache sits in front of any OpenAI-compatible API, forwarding misses to the model and indexing
+        semantic-cache sits in front of an OpenAI-compatible chat-completions endpoint, forwarding misses to the model and indexing
         responses. Embeddings live in a single contiguous float buffer scanned with NEON and AVX2 dot-product kernels,
         eviction weights responses by generation cost, and snapshots are CRC-32 checksummed and written atomically.
       </p>
