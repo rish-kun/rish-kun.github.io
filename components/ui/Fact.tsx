@@ -22,7 +22,7 @@ export function Fact({ source, children }: { source: string; children: ReactNode
       data-dismissed={tip.dismissed || undefined}
       {...tip.handlers}
     >
-      <button type="button" className="fact-v" aria-expanded={tip.open} aria-describedby={id} onClick={tip.toggle}>
+      <button type="button" className="fact-v" aria-describedby={id} aria-controls={id} onClick={tip.toggle}>
         {children}
       </button>
       <span className="fact-tip" id={id}>

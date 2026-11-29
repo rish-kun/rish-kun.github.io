@@ -250,6 +250,8 @@ export function DealProofHow() {
           {[
             ["supported", "An outside record backs the claim."],
             ["contradicted", "An outside record says otherwise. Silence in a source never counts as this."],
+            ["partially_corroborated", "Some parts of the claim match a record; the rest stay unsettled."],
+            ["conflicting_evidence", "Adequate sources disagree with each other."],
             ["cannot_verify", "No source can settle it. The ledger names what is missing."],
             ["not_checked", "The check was skipped, for example because the case budget was reached."],
           ].map(([status, meaning]) => (
@@ -283,8 +285,8 @@ export function OpenlaneOverview() {
   return (
     <>
       <p>
-        It is the largest single workstream on my 2026{" "}
-        <Mention href="/now/#activity">commit timeline</Mention>, with 579 commits in October 2026.
+        It was my largest workstream in October 2026, with 579 commits on my{" "}
+        <Mention href="/now/#activity">commit timeline</Mention>.
       </p>
     </>
   );
