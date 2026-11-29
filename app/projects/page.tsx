@@ -1,6 +1,7 @@
 import { projects } from "@/content/projects";
 import { pageMetadata } from "@/lib/metadata";
 import { ProjectCard } from "@/components/kit";
+import { AtlasEntry } from "@/components/projects/atlas";
 import { Page, PageHeader, SectionHeader } from "@/components/ui";
 import "@/components/projects/projects.css";
 
@@ -23,15 +24,14 @@ export default function Projects() {
 
       <section aria-labelledby="start-here">
         <SectionHeader id="start-here" title="Flagships" bare />
-        <div className="pj-flag-wrap">
-          <ul className="pj-flag" aria-label="Flagship projects" data-spot-group>
-            {flagships.map((p) => (
-              <li key={p.slug}>
-                <ProjectCard project={p} receipts={3} summary="benefit" />
-              </li>
-            ))}
-          </ul>
-        </div>
+        {/* Each flagship is an entry of the atlas: its mechanism drawn, and the decision and result beside it. */}
+        <ul className="pj-atlas" aria-label="Flagship projects">
+          {flagships.map((p) => (
+            <li key={p.slug}>
+              <AtlasEntry project={p} layout="beside" />
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section aria-labelledby="more">

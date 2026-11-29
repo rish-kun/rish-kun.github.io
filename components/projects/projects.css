@@ -20,12 +20,11 @@
   box-shadow: 0 0 0 1px var(--line);
 }
 
-/* ---------- index: flagships ---------- */
-.pj-flag-wrap,
+/* ---------- index: flagships, as entries of the atlas ---------- */
 .pj-more-wrap {
   container-type: inline-size;
 }
-.pj-flag,
+.pj-atlas,
 .pj-more {
   display: grid;
   gap: 16px;
@@ -33,45 +32,187 @@
   padding: 0;
   list-style: none;
 }
-.pj-flag {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
 .pj-more {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
-.pj-flag > li,
+.pj-atlas > li,
 .pj-more > li {
   display: flex;
   min-width: 0;
 }
-/* The two I point people at first get a little more room than the six below. */
-.pj-flag .kit-card-body {
-  padding: 16px 18px 18px;
+
+/*
+ * An atlas entry (components/projects/atlas.tsx): a card-sized panel that
+ * holds a flagship's name and line, its plate, and the decision and result.
+ * It is not one big link, so it has no hover of its own; the plate inside
+ * answers the reader instead.
+ */
+.pl {
+  flex: 1;
+  min-width: 0;
+  padding: 16px 18px 16px;
+  border-radius: var(--kit-card-radius);
+  background: var(--kit-card-bg);
+  box-shadow: 0 0 0 1px var(--kit-card-line);
+  container-type: inline-size;
 }
-.pj-flag .kit-card-title {
-  font-size: 17px;
-  line-height: 22px;
+.pl-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 12px;
+}
+.pl-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  margin: 0;
+  color: var(--text);
+  font: 600 17px/22px var(--sans);
   letter-spacing: -0.014em;
 }
-.pj-flag .kit-card-summary {
+.pl-name {
+  min-width: 0;
+  color: inherit;
+  text-decoration: underline transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: text-decoration-color var(--fast);
+}
+.pl-name:hover {
+  text-decoration-color: var(--line-ui);
+}
+.pl-title .kit-card-alias {
+  margin-left: 0;
+  padding-left: 0;
+}
+.pl-head .kit-card-chips {
+  max-height: 22px;
+  margin-top: 0;
+  padding-top: 0;
+}
+.pl-line {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--text-2);
   font-size: 14.5px;
   line-height: 22px;
+  text-wrap: pretty;
 }
-.pj-flag .kit-card-receipts {
-  gap: 7px;
+.pl-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  margin-top: 14px;
+}
+.pl[data-layout="beside"] .pl-body {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.4fr);
+  gap: 20px;
+  align-items: start;
+}
+
+/* Constraint, decision, result: the same three lines as the decision record on the project's page. */
+.pl-brief {
+  margin: 0;
+  border-top: 1px solid var(--line);
+}
+.pl-brief > div {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 12px;
+  padding: 10px 0 11px;
+  border-bottom: 1px solid var(--line);
+}
+.pl-brief dt {
+  color: var(--text-3);
+  font: 500 12.5px/21px var(--sans);
+}
+.pl-brief dd {
+  margin: 0;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 21px;
+  text-wrap: pretty;
+}
+.pl-results {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-2);
+}
+.pl-results li {
+  margin: 0;
+  text-wrap: pretty;
+}
+.pl-results .fact-v {
+  color: var(--text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.pl-more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 18px;
+  margin: 11px 0 0;
+  color: var(--text-2);
   font-size: 13.5px;
   line-height: 20px;
 }
-@container (max-width: 620px) {
-  .pj-flag {
+.pl-open {
+  color: var(--text);
+  font-weight: 550;
+  white-space: nowrap;
+}
+.pl-open .arr {
+  display: inline-block;
+  transition: transform var(--t-enter) var(--spring);
+}
+.pl-open:hover .arr {
+  transform: translateX(3px);
+}
+/* Beside the plate the brief is a narrow column: each label sits over its line, and the first needs no rule above it. */
+.pl[data-layout="beside"] .pl-brief {
+  border-top: 0;
+}
+.pl[data-layout="beside"] .pl-brief > div {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1px;
+}
+.pl[data-layout="beside"] .pl-brief > div:first-child {
+  padding-top: 0;
+}
+@container (max-width: 760px) {
+  .pl[data-layout="beside"] .pl-body {
     grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .pl[data-layout="beside"] .pl-brief {
+    border-top: 1px solid var(--line);
+  }
+  .pl[data-layout="beside"] .pl-brief > div {
+    grid-template-columns: 76px minmax(0, 1fr);
     gap: 12px;
   }
-  .pj-flag .kit-card-cover {
-    --kit-cover-ratio: 3 / 1;
+  .pl[data-layout="beside"] .pl-brief > div:first-child {
+    padding-top: 10px;
   }
-  .pj-flag .kit-card-body {
-    padding: 14px 16px 16px;
+}
+@container (max-width: 480px) {
+  .pl-head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pl-head .kit-card-chips {
+    order: 3;
+  }
+  .pl-brief > div,
+  .pl[data-layout="beside"] .pl-brief > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1px;
   }
 }
 /* Six cards: three across, then two, then one. Never an orphan. */
@@ -103,6 +244,11 @@
 .pj-head .btn .kit-i:last-child {
   margin-right: -3px;
   opacity: 0.7;
+}
+
+/* A flagship's plate takes the cover's place: the mechanism, drawn in the project's hue. */
+.pj-plate {
+  margin-top: 32px;
 }
 
 /* The cover: what the project does, drawn in its hue. */
@@ -597,9 +743,15 @@
 }
 
 @media (max-width: 880px) {
-  .pj-flag,
+  .pj-atlas,
   .pj-more {
     gap: 12px;
+  }
+  .pl {
+    padding: 14px 14px 14px;
+  }
+  .pj-plate {
+    margin-top: 24px;
   }
   .pj-cover {
     --kit-cover-h: 120px;

@@ -3,11 +3,19 @@ import { featuredProjects, projects } from "@/content/projects";
 import { formatEntryDate, research, researchHref } from "@/content/research";
 import { site, mailto } from "@/content/site";
 import { PageIcon, ProjectCard, Unbroken, lookOfResearch } from "@/components/kit";
+import { AtlasEntry } from "@/components/projects/atlas";
+import "@/components/projects/projects.css";
 import { EntryChips } from "@/components/research/EntryChips";
 import { ButtonLink, Page, Row, Rows, SectionHeader, Table, TextLink } from "@/components/ui";
 
+/** The flagship whose plate is on Home. The other selected projects are the short index beside it. */
+const PLATE = "semantic-cache";
+
 export default function Home() {
   const latest = research.slice(0, 3);
+  const plated = featuredProjects.find((p) => p.slug === PLATE);
+  // The plated project leads the index, so the plate beside it (under it on a phone) reads as its picture.
+  const index = [...featuredProjects].sort((a, b) => Number(b.slug === PLATE) - Number(a.slug === PLATE));
   const snapshot = experience.filter((r) => r.snapshot);
 
   return (
@@ -61,14 +69,28 @@ export default function Home() {
           more={{ label: `All ${projects.length} projects`, href: "/projects/" }}
           bare
         />
-        <div className="work-wrap">
-          <ul className="work" aria-label="Selected work" data-spot-group>
-            {featuredProjects.map((p) => (
-              <li key={p.slug}>
-                <ProjectCard project={p} receipts={2} />
-              </li>
-            ))}
-          </ul>
+        {/*
+          An index and a plate. The index is every selected project as a short card (name, one line), so all of
+          them are on the first screen at any width; the plate is one flagship's mechanism, drawn, with the
+          decision and the result under it.
+        */}
+        <div className="sw-wrap">
+          <div className="sw">
+            <ul className="sw-index" aria-label="Selected work" data-spot-group>
+              {index.map((p) => (
+                <li key={p.slug} data-plated={p.slug === PLATE || undefined}>
+                  <ProjectCard
+                    project={p}
+                    cover={p.slug !== PLATE}
+                    receipts={p.slug === PLATE ? 0 : 1}
+                    tags={p.slug !== PLATE}
+                    areas={false}
+                  />
+                </li>
+              ))}
+            </ul>
+            {plated && <AtlasEntry project={plated} />}
+          </div>
         </div>
       </section>
 

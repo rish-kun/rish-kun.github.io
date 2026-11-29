@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getProject, projectHref, projects } from "@/content/projects";
 import { getResearch, researchHref, formatEntryDate } from "@/content/research";
+import { hasPlate } from "@/lib/kit/atlas";
 import { pageMetadata } from "@/lib/metadata";
 import { bodies } from "@/components/projects/bodies";
 import { SECTION, allNumbers, getExtra, stackOf } from "@/components/projects/extras";
 import { Decision, Numbers, Parts } from "@/components/projects/parts";
 import {
+  Atlas,
   Chip,
   Icon,
   PageIcon,
@@ -160,8 +162,15 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           )}
         </PageHeader>
 
-        {/* What the project does, drawn. It plays once when the page arrives. */}
-        <ProjectCover slug={p.slug} play="load" label className="pj-cover" />
+        {/*
+          What the project does, drawn. A flagship gets its plate: the mechanism, lettered, with three routes to
+          follow. Every other project keeps its cover, which plays once when the page arrives.
+        */}
+        {hasPlate(p.slug) ? (
+          <Atlas slug={p.slug} className="pj-plate" />
+        ) : (
+          <ProjectCover slug={p.slug} play="load" label className="pj-cover" />
+        )}
 
         {extra?.decision && <Decision record={extra.decision} />}
 

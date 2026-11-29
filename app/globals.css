@@ -3152,100 +3152,106 @@ h3:hover .anc,
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 20%, transparent);
 }
 
-/* Selected work: three cards across, two with the third below at mid widths, one on a phone. Never an orphan. */
-.work-wrap {
+/*
+ * Selected work (r13-atlas): an index and a plate.
+ *
+ * The index is every selected project as a short card: its name and one
+ * line. The plate is one flagship's mechanism, drawn (components/projects/
+ * atlas.tsx). Wide, the index is a column and the plate sits beside it, like
+ * a list and the page it opens. Narrower, the index runs across the top; on
+ * a phone it stacks, one card to a line, so no sentence is squeezed into
+ * half the screen. At every width the index comes first, which is what puts
+ * both flagships' names and lines on the first screen.
+ */
+.sw-wrap {
   container-type: inline-size;
 }
-.work {
+.sw {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 0.48fr) minmax(0, 1fr);
   gap: 16px;
+  align-items: start;
+}
+.sw-index {
+  display: grid;
+  grid-template-rows: auto 1fr 1fr;
+  align-self: stretch;
+  gap: 12px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.work > li {
+.sw-index > li {
   display: flex;
   min-width: 0;
 }
+.sw-index .kit-card-cover {
+  --kit-cover-ratio: 4 / 1;
+}
+/* The project on the plate is on the plate's own field, so the two read as one thing. */
+.sw-index > [data-plated] .kit-card {
+  background: var(--k0);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--k2) 46%, var(--line));
+}
+.sw-index > [data-plated] .kit-card-alias {
+  color: var(--text-2);
+}
+/* A pointer from the card to its plate: right when the plate is beside it, down when it is below. */
+.sw-index > [data-plated] .kit-card-summary::after {
+  content: "→";
+  content: "→" / "";
+  margin-left: 6px;
+  color: var(--k3);
+  font-weight: 600;
+}
 @container (max-width: 800px) {
-  .work {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .sw {
+    grid-template-columns: minmax(0, 1fr);
   }
-  .work > li:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
+  .sw-index {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: none;
   }
-  .work > li:last-child:nth-child(odd) .kit-card-cover {
-    --kit-cover-ratio: 9 / 2;
+  .sw-index .kit-card-cover,
+  .sw-index .kit-card-alias {
+    display: none;
+  }
+  .sw-index .kit-card-summary {
+    font-size: 13.5px;
+    line-height: 20px;
+  }
+  /* Across the top, and on a phone, the index is names and lines; the numbers and chips are on the plate and the project pages. */
+  .sw-index .kit-card-receipts,
+  .sw-index .kit-card-chips {
+    display: none;
+  }
+  .sw-index > [data-plated] .kit-card-summary::after {
+    content: "↓";
+    content: "↓" / "";
   }
 }
-/*
- * Phones: the two flagships stay side by side, so both are on the first
- * screen. A card this narrow carries its cover, its name, its line and one
- * number; the alias, the second number and the area chips are on the
- * project's own page.
- */
-@container (max-width: 540px) {
-  .work {
-    gap: 10px;
+@container (max-width: 560px) {
+  .sw {
+    gap: 12px;
   }
-  .work .kit-card-cover {
-    --kit-cover-ratio: 9 / 4;
+  .sw-index {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
   }
-  .work > li:last-child:nth-child(odd) .kit-card-cover {
-    --kit-cover-ratio: 4 / 1;
+  .sw-index .kit-card-body {
+    padding: 10px 14px 11px;
   }
-  .work .kit-card-body {
-    padding: 11px 12px 12px;
-  }
-  .work .kit-card-title {
-    gap: 7px;
+  .sw-index .kit-card-title {
     font-size: 15px;
     line-height: 20px;
   }
-  .work .kit-card-title > .kit-ic {
-    margin-top: -1px;
-  }
-  .work .kit-card-alias,
-  .work .kit-card-receipts > li:nth-child(n + 2),
-  .work .kit-card-chips > li:has(> .kit-chip-area) {
-    display: none;
-  }
-  .work .kit-card-summary {
-    margin-top: 6px;
-    font-size: 13px;
-    line-height: 19px;
-  }
-  .work .kit-card-receipts {
-    margin-top: 10px;
-    padding-top: 9px;
-    font-size: 12.5px;
-    line-height: 18px;
-  }
-  /* The number takes its own line, so the label under it wraps cleanly in a narrow card. */
-  .work .kit-card-receipts .fact {
+  .sw-index .kit-card-alias {
     display: block;
-    width: fit-content;
-    margin-bottom: 1px;
+    line-height: 20px;
   }
-  .work .kit-card-chips {
-    --kit-chips-top: 12px;
-  }
-}
-/* The narrowest phones (360px): a name as long as "semantic-cache" stays on one line, so both flagships' lines are on the first screen. */
-@container (max-width: 340px) {
-  .work .kit-card-cover {
-    --kit-cover-ratio: 5 / 2;
-  }
-  .work .kit-card-title {
-    gap: 6px;
-    font-size: 14px;
-    letter-spacing: -0.014em;
-  }
-  .work .kit-card-title > .kit-ic {
-    width: 20px;
-    height: 20px;
-    margin-top: 0;
+  .sw-index .kit-card-summary {
+    margin-top: 4px;
+    line-height: 19px;
   }
 }
 
