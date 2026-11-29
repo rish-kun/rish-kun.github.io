@@ -47,7 +47,10 @@ function Story({ project: p, as = "lead" }: { project: Project; as?: "lead" | "n
         )}
         <RecordRows record={record} numbers={numbers} />
         <div className="sw-story-foot">
-          <RecordLinks record={record} base={projectHref(p.slug)} />
+          <RecordLinks
+            record={{ ...record, links: [...record.links, { label: "Case study", href: projectHref(p.slug) }] }}
+            base={projectHref(p.slug)}
+          />
           <ProjectChips project={p} />
         </div>
       </div>

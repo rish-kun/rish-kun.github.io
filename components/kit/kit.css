@@ -1112,7 +1112,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 3px 10px;
-    padding: 13px 0 14px;
+    padding: 11px 0 12px;
   }
   .kit-as-rows .kit-card-title {
     font-size: 15.5px;

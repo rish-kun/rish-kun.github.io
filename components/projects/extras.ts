@@ -75,7 +75,7 @@ export const extras: Record<string, ProjectExtra> = {
     headline: "I’m building claude-tracker to track Claude Code usage for teams sharing subscriptions.",
     lede: "I built a Rust CLI that parses local Claude Code session transcripts and uploads usage counts and session metadata to a Go API and React dashboard.",
     tension:
-      "Per-person usage of a shared Claude Code subscription, counted on each machine so raw prompts never leave it.",
+      "Claude Code usage per person, counted locally: prompts, responses and files stay on the machine.",
     decision: {
       title: "Transcripts are parsed on the machine",
       constraint:
@@ -120,14 +120,14 @@ export const extras: Record<string, ProjectExtra> = {
     headline: "I’m building semantic-cache, an in-memory C++20 cache for LLM APIs.",
     lede: "I built an in-memory cache that checks normalized exact matches first, then runs a SIMD nearest-neighbour scan over prompt embeddings before calling the LLM.",
     tension:
-      "A C++20 cache for LLM responses with no approximate index: an exact scan of 100,000 vectors takes {~10.9 ms}.",
+      "A C++20 LLM cache with no approximate index: a NEON scan of 100,000 768-dimensional vectors takes {~10.9 ms} on Apple Silicon.",
     decision: {
       title: "An exact scan instead of an approximate index",
       constraint:
         "Every semantic lookup embeds the prompt first, which takes 90–100 ms median on the two larger local models I tested.",
       choice: "Run an exact flat SIMD scan over one contiguous float array instead of an approximate index.",
       evidence:
-        "The NEON scan covers 100,000 768-d vectors in {~10.9 ms} ({2.99×} scalar, {26.1 GiB/s}), so search is not the bottleneck at this scale. The open problem is embedding quality: none of the three local models reached both zero held-out false hits and at least 20% paraphrase recall.",
+        "On Apple Silicon, the NEON scan covers 100,000 768-dimensional vectors in {~10.9 ms} ({2.99×} scalar, {26.1 GiB/s}), so search is not the bottleneck at this scale. The open problem is embedding quality: none of the three local models reached both zero held-out false hits and at least 20% paraphrase recall.",
       links: [
         { label: "Benchmark", href: "https://github.com/rish-kun/semantic-cache#simd-vs-scalar" },
         { label: "Held-out results", href: "/research/evaluating-semantic-caching/#results" },
@@ -205,14 +205,14 @@ export const extras: Record<string, ProjectExtra> = {
       constraint: "When an agent change scores higher, it may not have beaten run-to-run noise.",
       choice:
         "A proposer suggests one change at a time. It runs on paired tasks (same task, same seed) and stays only if it beats noise calibrated from repeated baseline runs.",
-      evidence: "None yet. I haven’t published any results for the harness, and the working notes claim none.",
+      evidence: "I haven’t published eval results for the harness. These are design notes, and they claim no results.",
       links: [
         { label: "Noise gate", href: "/research/self-evolving-agent-harness/#gate" },
         { label: "One iteration", href: "#how-it-works" },
       ],
     },
     context: { label: "Runs as", value: "Python CLI with sandboxed workers" },
-    noNumbers: "I haven’t published any results for the harness.",
+    noNumbers: "I haven’t published eval results for the harness.",
   },
   hushnote: {
     headline: "I built Hushnote, a local-first meeting notebook for Apple Silicon Macs.",
@@ -237,12 +237,12 @@ export const extras: Record<string, ProjectExtra> = {
     headline: "I built DealProof, an agent that screens acquisition targets and cites every claim it checks.",
     lede: "Built for ContextCon 05. It confirms which legal entity a company is, checks seller claims against external records, and lets fixed rules, not the model, decide the next step.",
     tension:
-      "An acquisition-screening agent where fixed rules, not the model, decide the outcome, backed by {~770} pytest tests.",
+      "An acquisition-screening agent where deterministic policy rules, not the model, decide the screening disposition, backed by {~770} pytest tests.",
     decision: {
-      title: "Rules decide; the model only extracts and drafts",
+      title: "Rules set the disposition; the model only extracts and drafts",
       constraint: "In first-pass screening of an acquisition target, a wrong answer is worse than “cannot verify”.",
       choice:
-        "The model only extracts and drafts. Deterministic policy rules decide the disposition, and a named person approves the one email sent to the seller.",
+        "The model only extracts and drafts. Deterministic policy rules decide the screening disposition. The email to the seller needs a named approver and is sent at most once.",
       evidence:
         "{~770} pytest tests cover the pass-mark checks, including copied announcements, sources that disagree, a silent source, and a skipped check.",
       links: [

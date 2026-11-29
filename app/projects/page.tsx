@@ -32,7 +32,7 @@ export default function Projects() {
 
       {/* The two I point people at first: each leads with its tension, then the numbers behind it. */}
       <section aria-labelledby="start-here">
-        <SectionHeader id="start-here" title="Flagships" note="Public, and what I’m building now." bare />
+        <SectionHeader id="start-here" title="Flagships" bare />
         <div className="pj-flag-wrap">
           <ul className="pj-flag" aria-label="Flagship projects" data-spot-group>
             {flagships.map((p) => (
@@ -44,7 +44,9 @@ export default function Projects() {
                   line={plain(lineOf(p))}
                   foot={
                     getExtra(p.slug)?.decision && (
-                      <TextLink href={`${projectHref(p.slug)}#decision`}>Decision record →</TextLink>
+                      <TextLink href={`${projectHref(p.slug)}#decision`}>
+                        Decision record<span className="sr-only"> for {p.name}</span> →
+                      </TextLink>
                     )
                   }
                 />

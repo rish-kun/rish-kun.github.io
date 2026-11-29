@@ -3541,10 +3541,10 @@ h3:hover .anc,
   }
   /* Home: the work starts a little sooner, so both flagships' names and lines are on the first screen of a 360 by 740 phone. */
   .page-wide .page-body > section:first-of-type {
-    margin-top: 28px;
+    margin-top: 22px;
   }
   .page-wide .page-body > section:first-of-type > .sec-h-bare {
-    padding-bottom: 12px;
+    padding-bottom: 8px;
   }
   .h1 {
     font-size: 28px;
