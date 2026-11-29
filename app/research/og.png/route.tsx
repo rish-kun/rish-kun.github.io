@@ -6,7 +6,7 @@ export const dynamic = "force-static";
 export function GET() {
   return ogImage({
     section: "Research",
-    title: "Studies and working notes on the systems I’m building.",
+    title: "Evaluation studies and design notes on the systems I build.",
     path: "/research/",
     mesh: ["teal", "violet"],
     glyph: { icon: "research" },

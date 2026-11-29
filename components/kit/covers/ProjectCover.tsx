@@ -382,7 +382,7 @@ const DRAWINGS: Record<string, Drawing> = {
 
 /** What each drawing shows, for a page cover's label and caption. */
 export const coverCaption: Record<string, string> = {
-  "claude-tracker": "Transcripts, the cctrack CLI, the API, Postgres and the dashboard, in order",
+  "claude-tracker": "Transcripts, cctrack CLI, API, Postgres, and dashboard, in order",
   "semantic-cache": "One contiguous block of memory cells, scanned in order",
   "bits-fest-backend": "A QR entry code, drawn as a schematic",
   "university-admin-systems": "Hostel wings, their rooms filling up to capacity",

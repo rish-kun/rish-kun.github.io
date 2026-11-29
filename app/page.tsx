@@ -43,9 +43,9 @@ export default function Home() {
         <h1 className="h1 h1-home">{site.positioning}</h1>
 
         <p className="lede">
-          <strong>Right now I’m building</strong>{" "}
+          <strong>I’m building</strong>{" "}
           <TextLink href="/projects/claude-tracker/">claude-tracker</TextLink>,{" "}
-          <TextLink href="/projects/semantic-cache/">semantic-cache</TextLink> and a{" "}
+          <TextLink href="/projects/semantic-cache/">semantic-cache</TextLink>, and a{" "}
           <TextLink href="/projects/agent-harness/">self-evolving agent harness</TextLink>, exploring agentic
           engineering and MLOps, and leading APOGEE ’27 as a CoSTAAn.
         </p>
@@ -87,7 +87,7 @@ export default function Home() {
 
       {latest.length > 0 && (
         <section aria-labelledby="research">
-          <SectionHeader id="research" title="Latest research" more={{ label: "Research index", href: "/research/" }} />
+          <SectionHeader id="research" title="Latest research" more={{ label: "All research", href: "/research/" }} />
           <Rows label="Latest research">
             {latest.map((e) => {
               const look = lookOfResearch(e.slug);

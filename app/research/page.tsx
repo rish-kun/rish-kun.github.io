@@ -5,8 +5,7 @@ import { ResearchIndex } from "@/components/research/ResearchIndex";
 
 export const metadata = pageMetadata({
   title: "Research",
-  description:
-    "Studies and working notes on the systems I’m building: how I evaluate them, and the numbers.",
+  description: "Evaluation studies and design notes on the systems I build.",
   path: "/research/",
   image: "/research/og.png",
 });
@@ -15,7 +14,7 @@ export default function Research() {
   return (
     // The atmosphere takes the hues of the two entries: the caching study (teal) and the harness notes (violet).
     <Page wide mesh={["teal", "violet"]}>
-      <PageHeader icon="research" eyebrow="Research" title="Studies and working notes on the systems I’m building." />
+      <PageHeader icon="research" eyebrow="Research" title="Evaluation studies and design notes on the systems I build." />
 
       {/* The cards carry their own titles, so the list needs no heading of its own. */}
       <section aria-label="Entries">

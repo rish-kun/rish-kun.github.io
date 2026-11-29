@@ -16,7 +16,7 @@ import {
 export const metadata = pageMetadata({
   title: "Now",
   description:
-    "What I’m building right now: claude-tracker, semantic-cache and a self-evolving agent harness. Plus a dated log and my commit timeline.",
+    "What I’m building now: claude-tracker, semantic-cache, and a self-evolving agent harness, plus a dated log and commit timeline.",
   path: "/now/",
 });
 
@@ -62,7 +62,7 @@ export default async function Now() {
       <PageHeader
         icon="now"
         eyebrow="Now"
-        title="Right now I’m building developer tooling and AI agents held to evals."
+        title="I’m building developer tools, evaluated AI agents, and campus portals."
       />
 
       <section aria-labelledby="now">
@@ -89,14 +89,14 @@ export default async function Now() {
           title="Commit timeline"
           note={
             <>
-              Monthly commits across my public, private and organization repositories, from GitHub’s contributor
-              stats: {formatCount(total)} in the latest eight months, as of {snapshotDate(timeline)}.
+              Monthly commits across public, private, and organisation repositories from GitHub contributor stats:{" "}
+              {formatCount(total)} over the latest eight months (as of {snapshotDate(timeline)}).
             </>
           }
         />
         <ActivityChart months={timeline.months} window={8} />
 
-        <h3 className="sub-h">The two latest months</h3>
+        <h3 className="sub-h">Latest two months</h3>
         <Log label="The two latest months on the commit timeline">
           {latest.map((m) => {
             const top = visibleGroups(m)
@@ -106,7 +106,7 @@ export default async function Now() {
               <LogRow key={m.month} when={monthLabel(m.month, true)}>
                 <p>
                   <b>{formatCount(m.total)} commits.</b>
-                  {top.length > 0 && ` The largest workstreams: ${list(top)}.`}
+                  {top.length > 0 && ` Top workstreams: ${list(top)}.`}
                 </p>
               </LogRow>
             );
@@ -118,7 +118,7 @@ export default async function Now() {
           <thead>
             <tr>
               <th scope="col">Month</th>
-              <th scope="col">Mostly</th>
+              <th scope="col">Top workstreams</th>
               <th scope="col" className="r">
                 Commits
               </th>

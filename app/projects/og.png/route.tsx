@@ -8,7 +8,7 @@ export function GET() {
   const open = projects.filter((p) => p.visibility === "public").length;
   return ogImage({
     section: "Projects",
-    title: "What I’m building now, and the systems I’ve shipped.",
+    title: "What I’m building now, and what I’ve shipped.",
     path: "/projects/",
     mesh: ["clay", "teal"],
     glyph: { icon: "projects" },

@@ -157,7 +157,7 @@ export default async function ResearchEntryPage({ params }: Props) {
         prev={
           newer
             ? { href: researchHref(newer.slug), title: newer.title, label: "Newer" }
-            : { href: "/research/", title: "Research index", label: "Back" }
+            : { href: "/research/", title: "All research", label: "Back" }
         }
         next={older ? { href: researchHref(older.slug), title: older.title, label: "Older" } : undefined}
       />

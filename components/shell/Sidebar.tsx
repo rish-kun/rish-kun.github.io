@@ -155,7 +155,7 @@ export function Sidebar({ nav, activity, name, place, resume, mailto, drawer }: 
         aria-keyshortcuts="Meta+K Control+K"
       >
         <SearchIcon />
-        <span>Search everything</span>
+        <span>Search</span>
         <ModK />
       </button>
 

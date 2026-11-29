@@ -22,7 +22,7 @@ import {
 export const metadata = pageMetadata({
   title: "About",
   description:
-    "I build backends, infrastructure and evaluated AI agents, lead APOGEE ’27 as a CoSTAAn, and work on BITS Pilani’s internal systems.",
+    "I build backends, infrastructure, and evaluated AI agents, lead APOGEE ’27 as a CoSTAAn, and work on BITS Pilani’s internal systems.",
   path: "/about/",
 });
 
@@ -51,12 +51,11 @@ export default function About() {
               <span>{site.school}</span>
             </>
           }
-          title="I work on backend services, the infrastructure around them, and AI agents held to rules and evals."
+          title="I build backend services, infrastructure, and AI agents held to rules and evals."
           lede={
             <>
-              I’m Rishit. I lead APOGEE ’27, BITS Pilani’s technical fest, as a CoSTAAn (a member of the Committee
-              of Students for Academic Activities), build the university’s internal systems, and write developer
-              tools and evaluated agents on my own time.{" "}
+              I’m Rishit. I lead APOGEE ’27, BITS Pilani’s technical fest, as a CoSTAAn, build campus systems, and
+              write developer tools and evaluated AI agents.{" "}
               <strong>Right now I’m exploring agentic engineering and MLOps.</strong>
             </>
           }
@@ -90,11 +89,11 @@ export default function About() {
         <SectionHeader id="working-on" title="What I’m working on" />
         <Prose className="mt-s4">
           <p>
-            I work on the university’s own systems, including the hostel allocation portal, the Student Welfare
-            Division portal redesign, and internal ERP and complaints workflows.
+            At BITS Pilani, I build internal campus systems including the hostel allocation portal, the Student Welfare
+            Division portal redesign, student services ERP, and a complaints workflow.
           </p>
           <p>
-            On my own time I build developer tools and agents I can measure:{" "}
+            Outside campus, I build developer tools and agents I can measure:{" "}
             <TextLink href="/projects/claude-tracker/">claude-tracker</TextLink>, a usage tracker for teams sharing
             Claude subscriptions; <TextLink href="/projects/semantic-cache/">semantic-cache</TextLink>, a C++20 cache
             in front of an LLM API; and a <TextLink href="/projects/agent-harness/">self-evolving agent harness</TextLink>.
@@ -107,17 +106,17 @@ export default function About() {
         <Prose className="mt-s4">
           <p>
             I prefer systems you can verify from code and tests: explicit memory and cost budgets, checksummed
-            persistence, reproducible benchmarks, and hard-negative eval sets rather than unmeasured claims.
+            persistence, reproducible benchmarks, and hard-negative eval sets over unmeasured claims.
           </p>
           <p>
             When <TextLink href="/research/evaluating-semantic-caching/">my own eval</TextLink> for semantic-cache
-            showed that none of the three local embedding models I tested reached both zero false hits and at least 20%
-            paraphrase recall on the held-out split, I wrote that down instead of quoting a hit rate.
+            showed none of the three local embedding models I tested reached both zero false hits and at least 20%
+            paraphrase recall on the held-out split, I published that result instead of quoting a hit rate.
           </p>
           <p>
             I constrain AI agents with deterministic rules and offline evals. In DealProof, fixed policy rules make the
-            final call and a named person approves any email before it is sent. In the agent harness, a change only
-            stays if it beats measured noise.
+            final call and a named person approves any outgoing email. In the agent harness, a change stays only if it
+            beats measured noise.
           </p>
         </Prose>
       </section>

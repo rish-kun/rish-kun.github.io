@@ -5,9 +5,9 @@ export const site = {
   url: "https://rish-kun.github.io",
   title: "Rishit Verma — Backend, Infrastructure & AI Agents",
   description:
-    "Computer science student at BITS Pilani (2024–2028). I build backends, the infrastructure they run on, and AI agents with guardrails and evals.",
+    "Computer science student at BITS Pilani (2024–2028). I build backends, infrastructure, and AI agents with guardrails and evals.",
   positioning:
-    "I build backends, the infrastructure they run on, and AI agents with guardrails and evals.",
+    "I build backends, infrastructure, and AI agents with guardrails and evals.",
   /** Short role line under my name in the sidebar. */
   focus: "Backend, infra, AI agents",
   school: "Computer science at BITS Pilani, class of 2028",

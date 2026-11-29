@@ -8,7 +8,7 @@ const entry: ResearchEntry = {
   status: "in-progress",
   year: 2026,
   abstract:
-    "An offline eval over 190 labelled prompts in 25 clusters, 50 of them hard negatives, with thresholds calibrated on one split and tested on a held-out one. None of the three local embedding models I tested achieved both zero false hits and at least 20% paraphrase recall on the held-out split.",
+    "An offline eval over 190 labelled prompts in 25 clusters (50 hard negatives), with thresholds calibrated on 15 clusters and tested on 10 held-out clusters. None of the three local embedding models I tested achieved both zero false hits and at least 20% paraphrase recall.",
   tags: ["evals", "embeddings", "caching", "SIMD", "C++20"],
   links: [{ label: "semantic-cache on GitHub", href: "https://github.com/rish-kun/semantic-cache" }],
   project: "semantic-cache",
@@ -18,10 +18,10 @@ const entry: ResearchEntry = {
     { id: "dataset", title: "The dataset" },
     { id: "method", title: "Method" },
     { id: "results", title: "Results" },
-    { id: "sweep", title: "Why the thresholds end up so high" },
+    { id: "sweep", title: "Why thresholds end up so high" },
     { id: "scan", title: "The scan is not the bottleneck" },
     { id: "limits", title: "Limits" },
-    { id: "reproduce", title: "Reproduce it" },
+    { id: "reproduce", title: "Reproduce" },
   ],
 };
 

@@ -53,33 +53,34 @@ const RESUME_FESTS = "Resume · Production Backend for BITS Festivals";
 
 export const extras: Record<string, ProjectExtra> = {
   "claude-tracker": {
-    headline: "I’m building claude-tracker, usage tracking for a team that shares Claude subscriptions.",
-    lede: "A team sharing a few Claude subscriptions needs to know where the plan goes. I wrote a Rust CLI that parses Claude Code’s session transcripts on each machine and uploads usage counts and session metadata to a Go API, with a dashboard on top.",
+    headline: "I’m building claude-tracker to track Claude Code usage for teams sharing subscriptions.",
+    lede: "I built a Rust CLI that parses local Claude Code session transcripts and uploads usage counts and session metadata to a Go API and React dashboard.",
     decision: {
       constraint:
-        "The team needs usage per person, but the transcripts that hold it also hold everyone’s prompts and code.",
-      choice: "Parse the transcripts on each machine in the Rust CLI, and send the Go API usage counts and session metadata, plus an optional 1–2 line summary.",
+        "Teams need usage per person, but local transcripts also contain raw prompts and code.",
+      choice:
+        "Parse transcripts locally in the Rust CLI and upload only usage counts, session metadata, and an optional 1–2 line summary.",
       evidence:
-        "The upload is token counts, model, speed and session metadata, plus an optional 1–2 line summary. Raw prompts, responses and file contents never leave the machine.",
+        "Uploads contain token counts, model, speed, session metadata, and an optional 1–2 line summary. Raw prompts, responses, and file contents never leave the machine.",
       links: [
         {
           label: "What is collected",
           href: "https://github.com/rish-kun/claude-tracker/blob/main/docs/setup.md#what-is-collected",
         },
-        { label: "The data flow", href: "#how-it-works" },
+        { label: "Data flow", href: "#how-it-works" },
       ],
     },
-    context: { label: "Runs as", value: "CLI, plugin, API and dashboard" },
+    context: { label: "Runs as", value: "CLI, plugin, API, and dashboard" },
     flow: ["Session transcripts", "cctrack (Rust)", "Go API", "Postgres", "React dashboard"],
     numbers: [
       {
         value: "426",
-        label: "the status an outdated CLI gets; its usage is held locally and uploads after the update",
+        label: "HTTP status returned to outdated CLIs; usage buffers locally until updated",
         source: "claude-tracker · docs/setup.md, §4",
       },
       {
         value: "2 s",
-        label: "limit on the online login check at the start of a session",
+        label: "timeout on the online login check at session start",
         source: "claude-tracker · apps/cli/src/hook.rs, lines 300–301",
       },
     ],
@@ -88,26 +89,26 @@ export const extras: Record<string, ProjectExtra> = {
       { layer: "API", tools: "Go, serving /api/*", path: "apps/server" },
       { layer: "Storage", tools: "PostgreSQL on Neon" },
       { layer: "Dashboard", tools: "TypeScript, React, Vite", path: "apps/web" },
-      { layer: "Plugin", tools: "Claude Code hooks and a skill", path: "plugin/cctrack" },
+      { layer: "Plugin", tools: "Claude Code hooks and skill", path: "plugin/cctrack" },
       { layer: "Contract", tools: "OpenAPI", path: "api/openapi.yaml" },
       { layer: "CI and releases", tools: "GitHub Actions", path: ".github/workflows" },
     ],
   },
   "semantic-cache": {
-    headline: "I’m building semantic-cache, a C++20 cache that sits in front of an LLM API.",
-    lede: "A call to an LLM is slow and costs tokens, and many prompts are repeats or near-repeats. I wrote a cache that answers from memory when it can: an exact match first, then a nearest-neighbour scan over prompt embeddings.",
+    headline: "I’m building semantic-cache, an in-memory C++20 cache for LLM APIs.",
+    lede: "I built an in-memory cache that checks normalized exact matches first, then runs a SIMD nearest-neighbour scan over prompt embeddings before calling the LLM.",
     decision: {
       constraint:
-        "Every semantic lookup embeds the prompt first, and the two larger local models I tested take 90–100 ms at the median to do that.",
-      choice: "Keep an exact flat scan over one contiguous block of floats instead of reaching for an approximate index.",
+        "Every semantic lookup embeds the prompt first, which takes 90–100 ms median on the two larger local models I tested.",
+      choice: "Run an exact flat SIMD scan over one contiguous float array instead of an approximate index.",
       evidence:
-        "The NEON scan covers 100,000 768-d vectors in about 10.9 ms, 2.99× the scalar kernel, so search is not the bottleneck at this size. The open problem is the embeddings: none of the three local models reached both zero held-out false hits and at least 20% paraphrase recall.",
+        "The NEON scan covers 100,000 768-d vectors in ~10.9 ms (2.99× scalar, 26.1 GiB/s), so search is not the bottleneck at this scale. The open problem is embedding quality: none of the three local models reached both zero held-out false hits and at least 20% paraphrase recall.",
       links: [
         { label: "Benchmark", href: "https://github.com/rish-kun/semantic-cache#simd-vs-scalar" },
         { label: "Held-out results", href: "/research/evaluating-semantic-caching/#results" },
       ],
     },
-    context: { label: "Runs as", value: "In-memory cache with a REPL and an eval harness" },
+    context: { label: "Runs as", value: "In-memory cache, REPL, and eval harness" },
     flow: ["Prompt", "Exact match", "Embed", "SIMD flat scan", "LLM on a miss"],
     numbers: [
       {
@@ -117,7 +118,7 @@ export const extras: Record<string, ProjectExtra> = {
       },
       {
         value: "+18.9%",
-        label: "throughput at 100,000 vectors from the contiguous layout, same kernel and data",
+        label: "throughput gain at 100,000 vectors from contiguous layout (same kernel and data)",
         source: "semantic-cache · README.md, “Why the layout is contiguous”",
       },
       {
@@ -127,7 +128,7 @@ export const extras: Record<string, ProjectExtra> = {
       },
       {
         value: "0 of 3",
-        label: "local embedding models cleared zero held-out false hits with at least 20% paraphrase recall",
+        label: "local embedding models achieved zero held-out false hits with at least 20% paraphrase recall",
         source: "semantic-cache · README.md, “Embedding-model evidence”",
       },
     ],
@@ -141,8 +142,8 @@ export const extras: Record<string, ProjectExtra> = {
     ],
   },
   "bits-fest-backend": {
-    headline: "I built and ran the backend behind BITS Pilani’s two fests, Oasis and Apogee.",
-    lede: "One production Django backend for registration, payments, QR entry, notifications and food ordering, run through the Department of Visual Media.",
+    headline: "I built and ran the production backend for BITS Pilani’s fests, Oasis and Apogee.",
+    lede: "A Django backend for registration, payments, QR entry, notifications, and food ordering, operated through the Department of Visual Media.",
     context: { label: "Built for", value: "Dept. of Visual Media, BITS Pilani" },
     when: "Apr 2025 – May 2026",
     numbers: [
@@ -152,36 +153,36 @@ export const extras: Record<string, ProjectExtra> = {
     ],
   },
   "university-admin-systems": {
-    headline: "I work on BITS Pilani’s internal systems: hostel allocation, student welfare, ERP and complaints.",
-    lede: "Administrative and student-service platforms for campus operations. I modelled the hostel allocation, and the Student Welfare Division portal is what I’m building now.",
+    headline: "I build BITS Pilani’s internal campus systems: hostel allocation, student welfare, ERP, and complaints.",
+    lede: "Administrative and student-service platforms for campus operations. I modelled the hostel allocation and I’m building the Student Welfare Division portal redesign now.",
     context: { label: "Built for", value: "BITS Pilani campus operations" },
   },
   "agent-harness": {
-    headline: "I’m building a harness that tests one change to an agent at a time and keeps it only if it beats measured noise.",
-    lede: "A fixed agent loop runs an ordered list of small plugins. A proposer model suggests one change, and the change stays only if it beats measured noise on paired tasks.",
+    headline: "I’m building an agent harness that keeps changes only when they beat measured noise.",
+    lede: "A fixed kernel loop runs an ordered list of small plugins. A proposer model suggests one change at a time, and a gate keeps it only if it beats measured baseline noise on paired tasks.",
     context: { label: "Runs as", value: "Python CLI with sandboxed workers" },
     noNumbers: "I haven’t published any results for the harness.",
   },
   hushnote: {
     headline: "I built Hushnote, a local-first meeting notebook for Apple Silicon Macs.",
-    lede: "It records the audio the Mac is playing, transcribes it on the device, labels the speakers, and only shows a summary claim that cites the transcript.",
+    lede: "It records system audio, transcribes and labels speakers on-device, and rejects any summary claim that can’t cite the transcript.",
     context: { label: "Runs on", value: "Apple Silicon, macOS 15 or newer" },
     numbers: [
       {
         value: "48 kHz",
-        label: "mono LPCM, written to a CAF file as it is captured",
+        label: "mono LPCM, streamed incrementally to numbered CAF takes",
         source: "hushnote · README.md, “Capture — AudioPipeline/”",
       },
       {
         value: "2 passes",
-        label: "of WhisperKit: live while recording, then the whole file after Stop",
+        label: "of WhisperKit: live streaming during capture, full-file accuracy pass after Stop",
         source: "hushnote · README.md, “Speech — SpeechPipeline/”",
       },
     ],
   },
   dealproof: {
     headline: "I built DealProof, an agent that screens acquisition targets and cites every claim it checks.",
-    lede: "Built for ContextCon 05. It confirms which legal entity a company is, checks the seller’s claims against outside records, and lets fixed rules, not the model, decide the next step.",
+    lede: "Built for ContextCon 05. It confirms which legal entity a company is, checks seller claims against external records, and lets fixed rules, not the model, decide the next step.",
     context: { label: "Built for", value: "ContextCon 05, Investing track" },
     numbers: [
       {
@@ -196,14 +197,14 @@ export const extras: Record<string, ProjectExtra> = {
       },
       {
         value: "60 s",
-        label: "lease a worker holds on a step, with a fencing token",
+        label: "worker lease per step, guarded by a fencing token",
         source: "contextcon · README.md, §6",
       },
     ],
   },
   openlane: {
-    headline: "Openlane is my eligibility-aware job and internship finder.",
-    lede: "A solo project that matches candidates against live employer listings and filters on whether they are eligible for the role.",
+    headline: "I built Openlane, an eligibility-aware job and internship finder.",
+    lede: "A solo project that matches candidates against live employer listings and filters on role eligibility.",
     context: { label: "Role", value: "Solo project" },
     noHow: true,
   },
@@ -225,7 +226,7 @@ export const numberId = (i: number) => `number-${i + 1}`;
 
 /** Section anchors on a project page. Shared by the page, its "On this page" list and ⌘K. */
 export const SECTION = {
-  overview: { id: "overview", title: "What it is" },
+  overview: { id: "overview", title: "Overview" },
   how: { id: "how-it-works", title: "How it works" },
   numbers: { id: "numbers", title: "Numbers" },
   stack: { id: "stack", title: "Stack" },

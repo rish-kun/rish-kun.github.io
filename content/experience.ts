@@ -34,7 +34,7 @@ export const experience: Role[] = [
     title: "CoSTAAn, Head of Fest & Department",
     org: "Dept. of Visual Media, BITS Pilani",
     context:
-      "Committee of Students for Academic Activities, the apex governing body of APOGEE ’27, BITS Pilani’s technical fest.",
+      "Committee of Students for Academic Activities, apex governing body of APOGEE ’27 (BITS Pilani’s technical fest).",
     start: "2026-05",
     end: "present",
     short: "Apex governing body of APOGEE ’27",
@@ -86,14 +86,14 @@ export const experience: Role[] = [
     id: "dvm-fest-backends",
     title: "Fest backends, Oasis & Apogee",
     org: "Dept. of Visual Media, BITS Pilani",
-    context: "The student department behind the websites, portals and media for BITS Pilani’s fests.",
+    context: "Student department behind websites, portals, and media for BITS Pilani’s fests.",
     start: "2025-04",
     end: "2026-05",
     short: "Backends for BITS Pilani’s cultural and technical fests",
     bullets: [
       "Built the Django registration and payment system that handled ₹2 Cr+ in fest revenue and 6,000+ participants.",
       "Scaled a TOTP QR entry system across 100+ events (50,000+ requests) and a Firestore food-ordering backend (50,000+ orders).",
-      "Ran it as Dockerized services behind NGINX and Cloudflare, with Prometheus, Loki, Grafana and Sentry for observability.",
+      "Ran it as Dockerized services behind NGINX and Cloudflare, with Prometheus, Loki, Grafana, and Sentry for observability.",
     ],
   },
 ];

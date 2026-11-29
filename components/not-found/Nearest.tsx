@@ -77,12 +77,12 @@ export function Nearest() {
       <p className="lede">
         {pathname ? (
           <>
-            Nothing lives at <span className="nf-path">{pathname}</span>.
+            No page at <span className="nf-path">{pathname}</span>.
           </>
         ) : (
-          "Nothing lives at this address."
+          "No page at this address."
         )}{" "}
-        The link may be old, or the address may have a typo.
+        The link may be outdated or mistyped.
       </p>
 
       <div className="cta">
@@ -97,7 +97,7 @@ export function Nearest() {
       <section className="section nf-near" aria-labelledby="nearest">
         <div className="sec-h">
           <h2 id="nearest" aria-live="polite">
-            {matches.length ? "Did you mean" : "Good places to start"}
+            {matches.length ? "Did you mean" : "Start here"}
           </h2>
         </div>
         <div className="rows" role="list">
@@ -128,8 +128,8 @@ export function Nearest() {
 }
 
 const FALLBACK: Pick<SearchItem, "title" | "subtitle" | "href">[] = [
-  { title: "Projects", subtitle: "What I’m building now, and the systems I’ve shipped.", href: "/projects/" },
-  { title: "Research", subtitle: "Studies and working notes.", href: "/research/" },
-  { title: "About", subtitle: "What I work on, experience, skills and my resume.", href: "/about/" },
-  { title: "Now", subtitle: "What I’m doing at the moment, and my commit timeline.", href: "/now/" },
+  { title: "Projects", subtitle: "What I’m building now, and what I’ve shipped.", href: "/projects/" },
+  { title: "Research", subtitle: "Evaluation studies and design notes.", href: "/research/" },
+  { title: "About", subtitle: "Background, experience, skills, and resume.", href: "/about/" },
+  { title: "Now", subtitle: "Current work and commit timeline.", href: "/now/" },
 ];
