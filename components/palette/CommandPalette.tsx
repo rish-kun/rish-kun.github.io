@@ -208,6 +208,8 @@ export function CommandPalette({ open, onClose, index, status, onRetry, initialQ
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    // Let IME users finish composing: Enter/arrows then belong to the candidate window (229 = Safari's confirm).
+    if (e.nativeEvent.isComposing || e.keyCode === 229) return;
     // Only the keys that move the selection are taken; Home, End and the rest keep working on the text.
     const last = flat.length - 1;
     if (e.key === "ArrowDown") {
