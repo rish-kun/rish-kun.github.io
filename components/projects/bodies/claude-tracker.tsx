@@ -5,15 +5,10 @@ export function Overview() {
   return (
     <>
       <p>
-        claude-tracker records Claude Code usage per person, device and session, and shows it on a dashboard. It has
-        four parts: a Rust CLI called <code>cctrack</code> on each developer’s machine, a Claude Code plugin
+        It tracks usage per person, device and session, in four parts: a Rust CLI called <code>cctrack</code> on each developer’s machine, a Claude Code plugin
         that runs it, a Go API with Postgres behind it, and a React dashboard. Once the plugin is on, Claude Code
         refuses to work until <code>cctrack login</code> has succeeded, and usage uploads after every turn, so nobody
         has to remember to report anything.
-      </p>
-      <p>
-        The rule I held to is that the work itself stays local. Usage counts and session metadata are uploaded; raw
-        prompts, responses and file contents never leave the machine.
       </p>
     </>
   );
@@ -23,12 +18,6 @@ function Diagram() {
   return (
     <Figure
       label="How usage gets from a developer’s machine to the dashboard"
-      caption={
-        <>
-          <b>What crosses the wire.</b> Usage counts and session metadata are uploaded, plus an optional 1–2 line
-          summary. Raw prompts, responses and file contents stay local. The numbers match the steps below.
-        </>
-      }
     >
       <div className="pj-ct">
         <div className="pj-lane">
@@ -92,7 +81,7 @@ export function How() {
         <Step title="Usage counts and session metadata are uploaded">
           Per session it adds the working directory, git branch, device hostname and the session’s short title (the
           one Claude Code generated or one set with <code>/rename</code>), and optionally a 1–2 line summary written
-          by a Haiku subagent. Raw prompts, responses and file contents stay local.
+          by a Haiku subagent.
         </Step>
         <Step title="The API checks who is asking">
           Sign-in is Google OAuth, limited to configured Workspace domains or individual addresses on an allowlist.
@@ -159,7 +148,7 @@ export function How() {
         plugin’s own tests.
       </p>
 
-      <Note title="One honest gap">
+      <Note title="Known gap">
         Plan-limit percentages come from Claude Code’s cached utilisation in a local file. That file is undocumented
         and may be missing, so the dashboard can’t promise that number.
       </Note>

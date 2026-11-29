@@ -65,12 +65,13 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   const isPrivate = p.visibility === "private";
   const when = extra?.when ?? p.year;
 
-  // A project with a write-up but no "How" (too little is public) skips the section.
+  // A project with a write-up but no "What it is" (the header already says it) or no "How" (too little is public) skips the section.
+  const showOverview = body ? !!body.Overview : true;
   const showHow = body ? !!body.How : p.details.length > 0;
   const showNumbers = numbers.length > 0 || !!extra?.noNumbers;
 
   const toc: TocItem[] = [
-    SECTION.overview,
+    ...(showOverview ? [SECTION.overview] : []),
     ...(showHow ? [SECTION.how] : []),
     ...(showNumbers ? [SECTION.numbers] : []),
     SECTION.stack,
@@ -156,10 +157,12 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         </PageHeader>
       </div>
 
-      <section aria-labelledby={SECTION.overview.id}>
-        <SectionHeader {...SECTION.overview} />
-        <Prose className="mt-s4">{body?.Overview ? <body.Overview /> : <p>{p.summary}</p>}</Prose>
-      </section>
+      {showOverview && (
+        <section aria-labelledby={SECTION.overview.id}>
+          <SectionHeader {...SECTION.overview} />
+          <Prose className="mt-s4">{body?.Overview ? <body.Overview /> : <p>{p.summary}</p>}</Prose>
+        </section>
+      )}
 
       {showHow && (
         <section aria-labelledby={SECTION.how.id}>
@@ -176,10 +179,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
 
       {showNumbers && (
         <section aria-labelledby={SECTION.numbers.id}>
-          <SectionHeader
-            {...SECTION.numbers}
-            note={numbers.length ? "Each one with where it comes from. If I can’t source a number, it isn’t here." : undefined}
-          />
+          <SectionHeader {...SECTION.numbers} />
           {numbers.length > 0 ? (
             <Table stack label={`Numbers for ${p.name}`}>
               <thead>
@@ -241,7 +241,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           </ul>
         ) : (
           <p className="pj-private">
-            This is private work, so there is no repository or live link to give. I’m happy to walk through it:{" "}
+            Private, so there’s nothing to link. I’m happy to walk through it:{" "}
             <SmartLink className="lnk" href={mailto}>
               email me
             </SmartLink>

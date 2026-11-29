@@ -8,11 +8,9 @@ import * as claudeTracker from "./claude-tracker";
 import * as semanticCache from "./semantic-cache";
 import {
   AdminHow,
-  AdminOverview,
   DealProofHow,
   DealProofOverview,
   FestHow,
-  FestOverview,
   HarnessHow,
   HarnessOverview,
   HushnoteHow,
@@ -28,8 +26,9 @@ export interface ProjectBody {
 export const bodies: Record<string, ProjectBody> = {
   "claude-tracker": claudeTracker,
   "semantic-cache": semanticCache,
-  "bits-fest-backend": { Overview: FestOverview, How: FestHow },
-  "university-admin-systems": { Overview: AdminOverview, How: AdminHow },
+  // No "What it is": the headline and lede already say it.
+  "bits-fest-backend": { How: FestHow },
+  "university-admin-systems": { How: AdminHow },
   "agent-harness": { Overview: HarnessOverview, How: HarnessHow },
   hushnote: { Overview: HushnoteOverview, How: HushnoteHow },
   dealproof: { Overview: DealProofOverview, How: DealProofHow },

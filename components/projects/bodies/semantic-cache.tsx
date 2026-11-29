@@ -1,20 +1,14 @@
-import { Note, Table, TextLink } from "@/components/ui";
+import { Note, Table } from "@/components/ui";
 import { Code, Figure, Node } from "../parts";
 
 export function Overview() {
   return (
     <>
       <p>
-        semantic-cache (the binary is <code>llmcache</code>) sits in front of an OpenAI-compatible API. On a miss it
-        calls the model and indexes the result. Every part is built so I can measure it. The vectors live in one contiguous block of floats, the dot product
+        semantic-cache sits in front of an OpenAI-compatible API. On a miss it calls the model and indexes the
+        result. The vectors live in one contiguous block of floats, the dot product
         has NEON and AVX2 kernels, eviction knows what a response cost to generate, and snapshots are checksummed and
         written atomically.
-      </p>
-      <p>
-        What it doesn’t have is a semantic hit rate I’d quote. In my own eval, none of the three local embedding
-        models I tried reached both zero held-out false hits and at least 20% paraphrase recall, so this page gives
-        the scan numbers and the method instead. The{" "}
-        <TextLink href="/research/evaluating-semantic-caching/">study in Research</TextLink> has the details.
       </p>
     </>
   );
@@ -75,8 +69,7 @@ function Pipeline() {
       label="The request pipeline, from prompt to stored response"
       caption={
         <>
-          <b>One request.</b> Two stages can answer without the model. The REPL and the eval harness both drive this
-          same class, so the measured path is the shipped path.
+          The REPL and the eval harness both drive this same class, so the measured path is the shipped path.
         </>
       }
     >
@@ -196,11 +189,6 @@ export function How() {
           ))}
         </tbody>
       </Table>
-      <p>
-        Scanning 100,000 768-d vectors takes about 11 ms. Embedding the prompt takes 90–100 ms on the two larger
-        local models, so search is not the bottleneck at this scale. That is my argument for keeping the flat store
-        and not reaching for an approximate index.
-      </p>
       <p>
         The layout change itself was worth +18.9% throughput at 100,000 vectors with the same kernel and data. The old
         layout lost speed as the store grew, from 25.7 GiB/s at 1,000 vectors down to 22.1 at 100,000. The contiguous

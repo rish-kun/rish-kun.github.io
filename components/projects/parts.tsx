@@ -22,12 +22,12 @@ export function Step({ title, children }: { title: string; children: ReactNode }
   );
 }
 
-/** A figure with a caption. `label` names it for screen readers. */
-export function Figure({ children, caption, label }: { children: ReactNode; caption: ReactNode; label: string }) {
+/** A figure, with an optional caption. `label` names it for screen readers. */
+export function Figure({ children, caption, label }: { children: ReactNode; caption?: ReactNode; label: string }) {
   return (
     <figure className="pj-fig" aria-label={label}>
       {children}
-      <figcaption>{caption}</figcaption>
+      {caption && <figcaption>{caption}</figcaption>}
     </figure>
   );
 }

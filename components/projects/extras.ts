@@ -58,7 +58,7 @@ export const extras: Record<string, ProjectExtra> = {
         "The team needs usage per person, but the transcripts that hold it also hold everyone’s prompts and code.",
       choice: "Parse the transcripts on each machine in the Rust CLI, and send the Go API usage counts and session metadata only.",
       evidence:
-        "The upload is token counts, model, speed and session metadata, plus an optional 1–2 line summary. Raw prompts, responses and file contents never leave the machine. One limit: plan-limit percentages come from an undocumented local file that may be missing.",
+        "The upload is token counts, model, speed and session metadata, plus an optional 1–2 line summary. Raw prompts, responses and file contents never leave the machine.",
       links: [
         {
           label: "What is collected",
@@ -158,8 +158,7 @@ export const extras: Record<string, ProjectExtra> = {
     headline: "I’m building a harness that improves an agent one measured change at a time.",
     lede: "A fixed agent loop runs an ordered list of small plugins. A proposer model suggests one change, and the change stays only if it beats measured noise on paired tasks.",
     context: { label: "Runs as", value: "Python CLI with sandboxed workers" },
-    noNumbers:
-      "There are no numbers here because I haven’t published any results for the harness. This page describes the design only.",
+    noNumbers: "I haven’t published any results for the harness.",
   },
   hushnote: {
     headline: "I built Hushnote, a local-first meeting notebook for Apple Silicon Macs.",

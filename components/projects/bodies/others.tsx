@@ -3,22 +3,6 @@ import { Parts, Step, Steps } from "../parts";
 
 /* ---------- BITS fest backend ---------- */
 
-export function FestOverview() {
-  return (
-    <>
-      <p>
-        From April 2025 to May 2026 I built and ran the backend for Oasis and Apogee, BITS Pilani’s cultural and
-        technical fests, through the Department of Visual Media. One Django backend covered registration, payments,
-        QR entry, notifications and food ordering.
-      </p>
-      <p>
-        ₹2 Cr+ in fest revenue and 6,000+ participants went through it. The repositories are private, so this page
-        describes the system without linking to it.
-      </p>
-    </>
-  );
-}
-
 export function FestHow() {
   return (
     <>
@@ -57,18 +41,6 @@ export function FestHow() {
 
 /* ---------- University admin systems ---------- */
 
-export function AdminOverview() {
-  return (
-    <>
-      <p>
-        Alongside the fests I work on the systems BITS Pilani uses to run the campus. These are internal
-        administrative and student-service platforms, so the code is private and this page stays at the level of what
-        each one does.
-      </p>
-    </>
-  );
-}
-
 export function AdminHow() {
   return (
     <Parts
@@ -102,12 +74,6 @@ export function HarnessOverview() {
     <>
       <p>
         The harness is built around one question: when a change to an agent looks better, is it better than noise?
-        It is domain-agnostic Python that runs an agent, lets a model propose a change to it, and keeps the change
-        only when the improvement beats the noise it measured.
-      </p>
-      <p>
-        The repository is private and I haven’t published results, so this page describes the design. My{" "}
-        <TextLink href="/research/self-evolving-agent-harness/">working notes</TextLink> are in Research.
       </p>
     </>
   );
@@ -167,12 +133,11 @@ export function HushnoteOverview() {
   return (
     <>
       <p>
-        Hushnote is a meeting notebook where the recording stays on the Mac. It records the audio the Mac is playing, so a call in any app can be captured without a virtual audio device, transcribes it
-        on the device, and labels the speakers.
+        Because it records the audio the Mac is playing, a call in any app can be captured without a virtual audio
+        device.
       </p>
       <p>
-        Nothing leaves the machine unless you pick a cloud summarizer, and that is an explicit choice. It is a
-        developer-signed prototype: capture quality in real call apps, long sessions and sleep and wake still need
+        Nothing leaves the machine unless you pick a cloud summarizer. It is a developer-signed prototype: capture quality in real call apps, long sessions and sleep and wake still need
         checking on actual Macs.
       </p>
     </>
@@ -237,7 +202,7 @@ export function DealProofOverview() {
     <>
       <p>
         DealProof does the first-pass screening of an acquisition or investment target: the research an analyst does
-        by hand across company databases, registry lookups and the seller’s deck. I built it for ContextCon 05.
+        by hand across company databases, registry lookups and the seller’s deck.
       </p>
       <p>
         The design rule is that a wrong answer is worse than “cannot verify”. The model only extracts and drafts.
@@ -318,12 +283,8 @@ export function OpenlaneOverview() {
   return (
     <>
       <p>
-        Openlane matches candidates against live employer listings and filters on role eligibility.
-      </p>
-      <p>
-        It is a solo project and the largest single workstream on my 2026 commit timeline, with 579 commits in
-        October 2026. The repository is private, so that is all I’ll say here for now. The{" "}
-        <TextLink href="/now/#activity">commit timeline</TextLink> shows where it sits.
+        It is the largest single workstream on my 2026{" "}
+        <TextLink href="/now/#activity">commit timeline</TextLink>, with 579 commits in October 2026.
       </p>
     </>
   );
