@@ -17,7 +17,7 @@ export const site = {
    * line (e.g. "Open to summer 2027 internships") and it will show next to
    * the contact buttons on Home. Leave it null until you confirm.
    */
-  availability: null as string | null,
+  availability: "Open to internships." as string | null,
   email: "mail.rishit.verma@gmail.com",
   github: { handle: "rish-kun", href: "https://github.com/rish-kun" },
   linkedin: { handle: "in/rish-kun", href: "https://linkedin.com/in/rish-kun" },
