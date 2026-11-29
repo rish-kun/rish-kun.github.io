@@ -1,8 +1,9 @@
 import { experience, formatRange } from "@/content/experience";
-import { featuredProjects, projects } from "@/content/projects";
+import { briefProjects, leadProject, projects } from "@/content/projects";
 import { formatEntryDate, research, researchHref } from "@/content/research";
 import { site, mailto } from "@/content/site";
-import { PageIcon, ProjectCard, Unbroken, lookOfResearch } from "@/components/kit";
+import { PageIcon, Unbroken, lookOfResearch } from "@/components/kit";
+import { SelectedWork } from "@/components/home/SelectedWork";
 import { EntryChips } from "@/components/research/EntryChips";
 import { ButtonLink, Page, Row, Rows, SectionHeader, Table, TextLink } from "@/components/ui";
 
@@ -61,15 +62,7 @@ export default function Home() {
           more={{ label: `All ${projects.length} projects`, href: "/projects/" }}
           bare
         />
-        <div className="work-wrap">
-          <ul className="work" aria-label="Selected work" data-spot-group>
-            {featuredProjects.map((p) => (
-              <li key={p.slug}>
-                <ProjectCard project={p} receipts={2} />
-              </li>
-            ))}
-          </ul>
-        </div>
+        <SelectedWork lead={leadProject} briefs={briefProjects} />
       </section>
 
       {latest.length > 0 && (

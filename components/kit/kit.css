@@ -1020,6 +1020,115 @@
 .kit-card[data-variant="compact"] .kit-card-body {
   padding: 12px 14px 14px;
 }
+/* A link on the chips' line (a card's `foot`): the chips keep the left, the link the right. */
+.kit-card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-top: auto;
+  padding-top: 16px;
+}
+.kit-card-foot .kit-card-chips {
+  flex: 1 1 0;
+  min-width: min(100%, 180px);
+  max-height: 22px;
+  margin-top: 0;
+  padding-top: 0;
+}
+.kit-card-more {
+  position: relative;
+  z-index: 2;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+/* A receipt inside a card's line reads as the number it is. */
+.kit-card-summary .fact-v {
+  color: var(--text);
+  font-weight: 550;
+}
+
+/*
+ * layout="side": the cover is a panel down the left edge and the words run
+ * beside it. For the cards of a list, where a band on top of each would
+ * outweigh the line under it.
+ */
+.kit-card[data-layout="side"] {
+  flex-direction: row;
+}
+.kit-card[data-layout="side"] .kit-card-cover {
+  width: var(--kit-card-side, 148px);
+  height: auto;
+  aspect-ratio: auto;
+  border-radius: var(--kit-card-radius) 0 0 var(--kit-card-radius);
+}
+.kit-card[data-layout="side"] .kit-card-cover::after {
+  box-shadow: inset -1px 0 0 color-mix(in srgb, var(--text) 7%, transparent);
+}
+
+/*
+ * .kit-as-rows on a list of cards: under 620px of room each card is a row
+ * at the full measure instead: its name, its state at the end of that line,
+ * and its line. No cover and no surface, a hairline between rows. The
+ * project's own page has the drawing. (The query reads the nearest
+ * container, so wrap the list in one.)
+ */
+@container (max-width: 619px) {
+  .kit-as-rows {
+    display: block;
+    border-top: 1px solid var(--line);
+  }
+  .kit-as-rows > li {
+    display: block;
+    margin: 0;
+  }
+  .kit-as-rows .kit-card {
+    display: flex;
+    flex-direction: column;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .kit-as-rows .kit-card:hover {
+    box-shadow: none;
+  }
+  .kit-as-rows .kit-card[data-spot]::before,
+  .kit-as-rows .kit-card[data-spot]::after,
+  .kit-as-rows .kit-card-cover,
+  .kit-as-rows .kit-card-alias,
+  .kit-as-rows .kit-card-chips > li:has(> .kit-chip-area),
+  .kit-as-rows .kit-card-chips > li:has(> .kit-mk-ring) {
+    display: none;
+  }
+  .kit-as-rows .kit-card:has(.kit-card-link:focus-visible) {
+    outline-offset: 0;
+    border-radius: var(--r-m, 7px);
+  }
+  .kit-as-rows .kit-card-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 3px 10px;
+    padding: 13px 0 14px;
+  }
+  .kit-as-rows .kit-card-title {
+    font-size: 15.5px;
+  }
+  .kit-as-rows .kit-card-chips {
+    grid-area: 1 / 2;
+    max-height: 22px;
+    margin: 0;
+    padding: 0;
+  }
+  .kit-as-rows .kit-card-summary {
+    grid-area: 2 / 1 / auto / -1;
+    margin: 0;
+    line-height: 20px;
+  }
+}
 
 /* ==========================================================================
    Atmosphere: a soft light field over a faint texture, behind a header.
