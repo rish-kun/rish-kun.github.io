@@ -708,7 +708,8 @@ kbd,
   gap: 16px;
   height: var(--bar);
   padding: 0 48px 0 56px;
-  background: color-mix(in srgb, var(--bg) 84%, transparent);
+  /* 90%: enough of the page's colour comes through to read as frost, not enough for letters to smear at the bar's lower edge. */
+  background: color-mix(in srgb, var(--bg) 90%, transparent);
   -webkit-backdrop-filter: saturate(1.6) blur(16px);
   backdrop-filter: saturate(1.6) blur(16px);
   border-bottom: 1px solid transparent;
