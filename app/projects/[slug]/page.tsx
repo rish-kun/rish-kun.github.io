@@ -24,7 +24,6 @@ import {
   SmartLink,
   StatusBadge,
   Tags,
-  TextLink,
   type BadgeTone,
   type TocItem,
 } from "@/components/ui";
@@ -105,22 +104,6 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           { label: "Areas", value: p.areas.join(", ") },
           ...(extra?.context ? [extra.context] : []),
           { label: "Source", value: isPrivate ? "Private" : "Public" },
-          ...(p.links.length
-            ? [
-                {
-                  label: "Links",
-                  value: (
-                    <span className="pj-rail-links">
-                      {p.links.map((l) => (
-                        <TextLink key={l.href} href={l.href}>
-                          {l.label}
-                        </TextLink>
-                      ))}
-                    </span>
-                  ),
-                },
-              ]
-            : []),
         ],
       }}
     >

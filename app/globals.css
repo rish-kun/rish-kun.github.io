@@ -2329,6 +2329,10 @@ h3:hover .anc,
   .kp-x-word {
     display: inline;
   }
+  /* No key hints on a touch screen, so with nothing to report the footer has nothing in it. */
+  .kp-f:has(.kp-status:empty) {
+    display: none;
+  }
 }
 .kp-body {
   flex: 1 1 auto;

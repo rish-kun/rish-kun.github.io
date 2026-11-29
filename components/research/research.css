@@ -177,8 +177,25 @@
 .rs {
   margin-top: 48px;
 }
+/* A section heading sits on a hairline, as on every other page (SectionHeader). */
 .rs > h2 {
+  margin-top: 72px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
   scroll-margin-top: calc(var(--bar) + 20px);
+}
+.rs > h2:first-child {
+  margin-top: 0;
+}
+.rs > h2 + p,
+.rs > h2 + ul,
+.rs > h2 + ol {
+  margin-top: 16px;
+}
+@media (max-width: 880px) {
+  .rs > h2 {
+    margin-top: 56px;
+  }
 }
 .rs > ul,
 .rs > ol {

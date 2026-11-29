@@ -110,11 +110,14 @@ export function CommandPalette({ open, onClose, index, status, onRetry, initialQ
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(0);
   const [notice, setNotice] = useState<Notice | null>(null);
+  // The long hint doesn't fit a phone's field, and a focused field can't ellipsize it; a phone gets the short one.
+  const [narrow, setNarrow] = useState(false);
 
   useEffect(() => {
     const el = dialog.current;
     if (!el) return;
     if (open && !el.open) {
+      setNarrow(window.matchMedia("(max-width: 520px)").matches);
       setQuery(initialQuery);
       setSelected(0);
       setNotice(null);
@@ -180,12 +183,8 @@ export function CommandPalette({ open, onClose, index, status, onRetry, initialQ
   };
 
   const count = flat.length;
-  const summary =
-    status === "ready" && index
-      ? query.trim()
-        ? `${count} ${count === 1 ? "result" : "results"}`
-        : `${index.length} entries, indexed at build`
-      : "";
+  // Says how many results a query has; with no query there is nothing worth saying.
+  const summary = status === "ready" && index && query.trim() ? `${count} ${count === 1 ? "result" : "results"}` : "";
 
   return (
     <dialog
@@ -209,7 +208,7 @@ export function CommandPalette({ open, onClose, index, status, onRetry, initialQ
             setNotice(null);
           }}
           onKeyDown={onKeyDown}
-          placeholder="Search projects, research, numbers…"
+          placeholder={narrow ? "Search everything" : "Search projects, research, numbers…"}
           aria-label="Search projects, research and numbers"
           role="combobox"
           aria-expanded={count > 0}

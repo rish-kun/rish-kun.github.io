@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getProject, projectHref } from "@/content/projects";
 import { formatEntryDate, getResearch, research, researchHref, statusLabel, typeLabel } from "@/content/research";
 import { bodies } from "@/content/research/bodies";
 import { pageMetadata } from "@/lib/metadata";
 import { hueClass, lookOfResearch } from "@/lib/kit/looks";
 import { Icon } from "@/components/kit/Icon";
 import { ResearchCover } from "@/components/kit/covers/ResearchCovers";
-import { Kind, Mention, Page, PageHeader, Pager, Properties, StatusBadge, Tags, TextLink, type TocItem } from "@/components/ui";
+import { Kind, Page, PageHeader, Pager, Properties, StatusBadge, Tags, TextLink, type TocItem } from "@/components/ui";
 import { statusTone } from "@/components/research";
 
 /*
@@ -43,7 +42,6 @@ export default async function ResearchEntryPage({ params }: Props) {
   const { Body, properties } = body;
 
   const look = lookOfResearch(entry.slug);
-  const project = entry.project ? getProject(entry.project) : undefined;
   const at = research.findIndex((e) => e.slug === entry.slug);
   const newer = research[at - 1];
   const older = research[at + 1];
@@ -59,36 +57,7 @@ export default async function ResearchEntryPage({ params }: Props) {
   ];
 
   return (
-    <Page
-      toc={toc}
-      facts={{
-        title: "Entry",
-        items: [
-          { label: "Type", value: typeLabel[entry.type] },
-          { label: "Status", value: statusLabel[entry.status] },
-          { label: entry.date ? "Published" : "Year", value: formatEntryDate(entry) },
-          ...(entry.updated
-            ? [{ label: "Updated", value: formatEntryDate({ year: entry.year, date: entry.updated }) }]
-            : []),
-          ...(project
-            ? [{ label: "Project", value: <Mention href={projectHref(project.slug)}>{project.name}</Mention> }]
-            : []),
-          ...(entry.links.length
-            ? [
-                {
-                  label: "Links",
-                  value: entry.links.map((l) => (
-                    <span key={l.href} style={{ display: "block" }}>
-                      <TextLink href={l.href}>{l.label}</TextLink>
-                    </span>
-                  )),
-                },
-              ]
-            : []),
-          { label: "Topics", value: entry.tags.join(", ") },
-        ],
-      }}
-    >
+    <Page toc={toc}>
       <ResearchCover slug={entry.slug} title={entry.title} className="page-cover rs-cover" />
 
       <div className="rs-head">

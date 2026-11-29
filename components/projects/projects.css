@@ -491,12 +491,6 @@
   color: var(--text-2);
 }
 
-.pj-rail-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px 12px;
-}
-
 /* ---------- inside <Prose>: its list styling must not reach the step list, the cells or the kit diagrams ---------- */
 .prose .pj-steps,
 .prose .pj-cells,

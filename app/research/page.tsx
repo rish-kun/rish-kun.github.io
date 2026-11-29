@@ -1,4 +1,4 @@
-import { research, statusLabel, typeLabel } from "@/content/research";
+import { research } from "@/content/research";
 import { pageMetadata } from "@/lib/metadata";
 import { Page, PageHeader, SectionHeader } from "@/components/ui";
 import { EntryCard } from "@/components/research/EntryCard";
@@ -21,32 +21,8 @@ export default function Research() {
     card: <EntryCard entry={e} as={grouped ? "h4" : "h3"} />,
   }));
 
-  const types = [...new Set(research.map((e) => e.type))];
-  const statuses = [...new Set(research.map((e) => e.status))];
-  const tally = <T extends string>(keys: T[], pick: (k: T) => number, label: Record<T, string>) =>
-    keys.map((k) => `${label[k]} ${pick(k)}`).join(", ");
-
   return (
-    <Page
-      facts={
-        research.length
-          ? {
-              title: "Index",
-              items: [
-                { label: "Entries", value: String(research.length) },
-                {
-                  label: "By type",
-                  value: tally(types, (t) => research.filter((e) => e.type === t).length, typeLabel),
-                },
-                {
-                  label: "By status",
-                  value: tally(statuses, (s) => research.filter((e) => e.status === s).length, statusLabel),
-                },
-              ],
-            }
-          : undefined
-      }
-    >
+    <Page>
       <PageHeader
         icon="research"
         eyebrow="Research"
@@ -61,7 +37,6 @@ export default function Research() {
           <ResearchIndex entries={entries} />
         )}
       </section>
-
     </Page>
   );
 }

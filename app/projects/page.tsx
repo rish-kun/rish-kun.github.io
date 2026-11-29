@@ -30,10 +30,14 @@ export default function Projects() {
   return (
     <Page
       toc={toc}
-      facts={{
-        title: "In short",
-        items: [{ label: "Projects", value: `${projects.length}, ${open} with public source` }],
-      }}
+      rail={
+        <>
+          <h2>In short</h2>
+          <p className="rail-p">
+            {projects.length} projects, {open} with public source
+          </p>
+        </>
+      }
     >
       <PageHeader
         icon="projects"
