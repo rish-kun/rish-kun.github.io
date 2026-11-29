@@ -2329,6 +2329,22 @@ h3:hover .anc,
 /* ==========================================================================
    Home + About specifics
    ========================================================================== */
+/*
+ * Home's header is a two-column grid so the availability line can sit beside the buttons on a wide
+ * window and beside the greeting on a phone (where it would otherwise take a line of its own under
+ * the buttons, and push the work off the first screen). Everything else spans both columns.
+ */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 16px;
+}
+.hero > * {
+  grid-column: 1 / -1;
+}
+.hero > .cta {
+  grid-column: 1;
+}
 .hello {
   display: flex;
   align-items: center;
@@ -3135,10 +3151,12 @@ h3:hover .anc,
    Home
    ========================================================================== */
 .avail {
+  grid-column: 2;
+  align-self: center;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin: 0 0 0 auto;
+  margin: 24px 0 0;
   font-size: 13.5px;
   line-height: 20px;
   color: var(--text-2);
@@ -3152,100 +3170,31 @@ h3:hover .anc,
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 20%, transparent);
 }
 
-/* Selected work: three cards across, two with the third below at mid widths, one on a phone. Never an orphan. */
-.work-wrap {
-  container-type: inline-size;
-}
-.work {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.work > li {
-  display: flex;
-  min-width: 0;
-}
-@container (max-width: 800px) {
-  .work {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .work > li:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
-  }
-  .work > li:last-child:nth-child(odd) .kit-card-cover {
-    --kit-cover-ratio: 9 / 2;
-  }
-}
 /*
- * Phones: the two flagships stay side by side, so both are on the first
- * screen. A card this narrow carries its cover, its name, its line and one
- * number; the alias, the second number and the area chips are on the
- * project's own page.
+ * Selected work is the project index (components/projects/project-index.css). On a short phone
+ * (360 by 740) the résumé, the email and both flagships' names and lines have to fit one screen:
+ * there the lead row drops its cover and the rows keep their numbers for the project pages, and the
+ * space above the list tightens a step.
  */
-@container (max-width: 540px) {
-  .work {
-    gap: 10px;
-  }
-  .work .kit-card-cover {
-    --kit-cover-ratio: 9 / 4;
-  }
-  .work > li:last-child:nth-child(odd) .kit-card-cover {
-    --kit-cover-ratio: 4 / 1;
-  }
-  .work .kit-card-body {
-    padding: 11px 12px 12px;
-  }
-  .work .kit-card-title {
-    gap: 7px;
-    font-size: 15px;
-    line-height: 20px;
-  }
-  .work .kit-card-title > .kit-ic {
-    margin-top: -1px;
-  }
-  .work .kit-card-alias,
-  .work .kit-card-receipts > li:nth-child(n + 2),
-  .work .kit-card-chips > li:has(> .kit-chip-area) {
+@media (max-width: 560px) and (max-height: 780px) {
+  .work-idx .pix-row-cover,
+  .work-idx .pix-receipts {
     display: none;
   }
-  .work .kit-card-summary {
-    margin-top: 6px;
-    font-size: 13px;
-    line-height: 19px;
+  .hero .hello {
+    margin-bottom: 12px;
   }
-  .work .kit-card-receipts {
-    margin-top: 10px;
-    padding-top: 9px;
-    font-size: 12.5px;
-    line-height: 18px;
+  .hero .lede {
+    margin-top: 16px;
   }
-  /* The number takes its own line, so the label under it wraps cleanly in a narrow card. */
-  .work .kit-card-receipts .fact {
-    display: block;
-    width: fit-content;
-    margin-bottom: 1px;
+  .hero .cta {
+    margin-top: 20px;
   }
-  .work .kit-card-chips {
-    --kit-chips-top: 12px;
+  .page-wide .page-body > section:first-of-type {
+    margin-top: 28px;
   }
-}
-/* The narrowest phones (360px): a name as long as "semantic-cache" stays on one line, so both flagships' lines are on the first screen. */
-@container (max-width: 340px) {
-  .work .kit-card-cover {
-    --kit-cover-ratio: 5 / 2;
-  }
-  .work .kit-card-title {
-    gap: 6px;
-    font-size: 14px;
-    letter-spacing: -0.014em;
-  }
-  .work .kit-card-title > .kit-ic {
-    width: 20px;
-    height: 20px;
-    margin-top: 0;
+  .page-wide .sec-h-bare:has(+ .work-idx) {
+    padding-bottom: 12px;
   }
 }
 
@@ -3445,7 +3394,18 @@ h3:hover .anc,
     letter-spacing: -0.028em;
   }
   .hello {
+    grid-row: 1;
     margin-bottom: 16px;
+  }
+  /* On the greeting's first line, at the right: the name is short, so the two never meet (360px and up). */
+  .hero > .avail {
+    grid-row: 1;
+    align-self: start;
+    margin: 1px 0 0;
+    font-size: 13px;
+  }
+  .hero > .cta {
+    grid-column: 1 / -1;
   }
   /* The bar above already carries the photo and the name here, so the greeting is text only. */
   .hello img {

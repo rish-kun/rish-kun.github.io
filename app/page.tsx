@@ -2,7 +2,8 @@ import { experience, formatRange } from "@/content/experience";
 import { featuredProjects, projects } from "@/content/projects";
 import { formatEntryDate, research, researchHref } from "@/content/research";
 import { site, mailto } from "@/content/site";
-import { PageIcon, ProjectCard, Unbroken, lookOfResearch } from "@/components/kit";
+import { PageIcon, Unbroken, lookOfResearch } from "@/components/kit";
+import { ProjectIndex } from "@/components/projects/ProjectIndex";
 import { EntryChips } from "@/components/research/EntryChips";
 import { ButtonLink, Page, Row, Rows, SectionHeader, Table, TextLink } from "@/components/ui";
 
@@ -24,34 +25,27 @@ export default function Home() {
 
         <h1 className="h1 h1-home">{site.positioning}</h1>
 
+        {/* How I decide a system can be trusted, with the time I held my own work to it; then what I am doing now. */}
         <p className="lede">
-          <strong>I’m building</strong>{" "}
-          <TextLink href="/projects/claude-tracker/">
-            <Unbroken>claude-tracker</Unbroken>
-          </TextLink>
-          ,{" "}
-          <TextLink href="/projects/semantic-cache/">
-            <Unbroken>semantic-cache</Unbroken>
-          </TextLink>
-          , and a{" "}
-          <TextLink href="/projects/agent-harness/">
-            <Unbroken>self-evolving agent harness</Unbroken>
-          </TextLink>
-          , exploring agentic
-          engineering and MLOps, and leading APOGEE&nbsp;’27 as a CoSTAAn.
+          <strong>I trust systems I can verify from code and tests.</strong> When no model in{" "}
+          <TextLink href="/research/evaluating-semantic-caching/#results">
+            my <Unbroken>semantic-cache</Unbroken> eval
+          </TextLink>{" "}
+          cleared my bar, I published that instead of a hit rate. I’m exploring agentic engineering and MLOps, and
+          leading APOGEE&nbsp;’27 as a CoSTAAn.
         </p>
         <div className="cta">
           <ButtonLink href={site.resume} variant="primary">
             Resume (PDF)
           </ButtonLink>
           <ButtonLink href={mailto}>Email me</ButtonLink>
-          {site.availability && (
-            <p className="avail">
-              <i aria-hidden="true" />
-              {site.availability}
-            </p>
-          )}
         </div>
+        {site.availability && (
+          <p className="avail">
+            <i aria-hidden="true" />
+            {site.availability}
+          </p>
+        )}
       </header>
 
       <section aria-labelledby="work">
@@ -61,14 +55,9 @@ export default function Home() {
           more={{ label: `All ${projects.length} projects`, href: "/projects/" }}
           bare
         />
-        <div className="work-wrap">
-          <ul className="work" aria-label="Selected work" data-spot-group>
-            {featuredProjects.map((p) => (
-              <li key={p.slug}>
-                <ProjectCard project={p} receipts={2} />
-              </li>
-            ))}
-          </ul>
+        {/* An index, not a gallery: three readable rows, and beside them a preview of the one in focus. */}
+        <div className="work-idx">
+          <ProjectIndex groups={[{ projects: featuredProjects }]} label="Selected work" leadCover />
         </div>
       </section>
 
