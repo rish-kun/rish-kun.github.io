@@ -9,6 +9,11 @@ import { useEffect } from "react";
  * and CSS draws a soft light there. Inside a `[data-spot-group]` every member
  * is updated, so the edge of a neighbouring card catches the light too.
  *
+ * The dot grid at the top of a page (`[data-spot-field]`, the Mesh) gets the
+ * same two variables wherever the pointer is over the page's column, so the
+ * dots nearest the pointer brighten. Nothing is written once the grid has
+ * scrolled out of view.
+ *
  * Nothing runs for touch input or under prefers-reduced-motion; the elements
  * then keep their plain hover styles. Renders nothing.
  *
@@ -26,27 +31,49 @@ export function Pointer() {
     let x = 0;
     let y = 0;
     let over: Element | null = null;
+    let moved = false;
+    let field: HTMLElement | null = null;
+    let fx = 0;
+    let fy = 0;
+
+    const place = (el: HTMLElement, px: number, py: number) => {
+      const box = el.getBoundingClientRect();
+      el.style.setProperty("--mx", `${Math.round(px - box.left)}px`);
+      el.style.setProperty("--my", `${Math.round(py - box.top)}px`);
+      el.dataset.lit = "";
+    };
 
     const paint = () => {
       frame = 0;
-      if (!over?.isConnected) return;
-      const group = over.closest("[data-spot-group]");
-      const targets = group ? group.querySelectorAll<HTMLElement>("[data-spot]") : [over as HTMLElement];
-      for (const el of targets) {
-        const box = el.getBoundingClientRect();
-        el.style.setProperty("--mx", `${Math.round(x - box.left)}px`);
-        el.style.setProperty("--my", `${Math.round(y - box.top)}px`);
-        el.dataset.lit = "";
+      if (moved && over?.isConnected) {
+        const group = over.closest("[data-spot-group]");
+        const targets = group ? group.querySelectorAll<HTMLElement>("[data-spot]") : [over as HTMLElement];
+        for (const el of targets) place(el, x, y);
       }
+      moved = false;
+      if (field?.isConnected) place(field, fx, fy);
+      field = null;
     };
 
     const onMove = (e: PointerEvent) => {
       if (e.pointerType !== "mouse" && e.pointerType !== "pen") return;
-      const el = (e.target as Element | null)?.closest?.("[data-spot], [data-spot-group]") ?? null;
-      if (!el) return;
-      over = el.matches("[data-spot]") ? el : el.querySelector("[data-spot]");
-      x = e.clientX;
-      y = e.clientY;
+      const target = e.target as Element | null;
+      const el = target?.closest?.("[data-spot], [data-spot-group]") ?? null;
+      // The dot grid is the first 480px of the page; past that there is nothing to light.
+      const dots =
+        window.scrollY < 640 ? (target?.closest?.(".main")?.querySelector<HTMLElement>("[data-spot-field]") ?? null) : null;
+      if (!el && !dots) return;
+      if (el) {
+        over = el.matches("[data-spot]") ? el : el.querySelector("[data-spot]");
+        x = e.clientX;
+        y = e.clientY;
+        moved = true;
+      }
+      if (dots) {
+        field = dots;
+        fx = e.clientX;
+        fy = e.clientY;
+      }
       if (!frame) frame = requestAnimationFrame(paint);
     };
 

@@ -8,7 +8,7 @@ import type { Hue } from "@/lib/kit/looks";
 /**
  * Open Graph images, drawn at build time in the site's own look: a white
  * page, ink type, hairlines, and the page's atmosphere as soft lights in
- * its hues (the same hues its <Page mesh> uses). A project's or a research
+ * its hues (the same hues its <Page mesh> uses) over the same dot grid. A project's or a research
  * entry's image carries its glyph tile. No cover drawings and nothing the
  * pages don't say.
  *
@@ -166,6 +166,55 @@ function Light({ hue, x, y, r, k = 1 }: { hue: Hue; x: number; y: number; r: num
   );
 }
 
+/** The three lights of an image's atmosphere: where each is, how far it reaches, how strong. */
+const LIGHTS = [
+  { x: 250, y: 30, r: 540, k: 1 },
+  { x: 730, y: -40, r: 560, k: 1 },
+  { x: 1050, y: 40, r: 400, k: 0.85 },
+];
+
+const mix = (from: number[], hex: string, a: number) => {
+  const n = parseInt(hex.slice(1), 16);
+  const to = [n >> 16, (n >> 8) & 255, n & 255];
+  return from.map((v, i) => v + (to[i] - v) * a);
+};
+
+/**
+ * The dot grid of the pages (`.mesh-dots` in globals.css) at the image's
+ * scale: a 2px dot every 40px, ink at 11% at rest, taking a light's hue the
+ * nearer it is to that light (84% at the centre, the same falloff as the
+ * pages), and gone by the title. A column stands on the left edge of the
+ * text, and no dot sits among the lines of the name.
+ * Each dot's colour is worked out here, so the image needs no mask.
+ */
+function Dots({ hues }: { hues: Hue[] }) {
+  const dots: ReactNode[] = [];
+  for (let y = 6; y < 300; y += 40) {
+    const fade = y < 110 ? 1 : Math.max(0, 1 - (y - 110) / 190);
+    for (let x = 22; x < OG_SIZE.width; x += 40) {
+      // The one row that would run between the two lines of the name stops short of them.
+      if (y > 56 && y < 116 && x > 120 && x < 400) continue;
+      let c = mix([255, 255, 255], INK, 0.11 * fade);
+      LIGHTS.forEach((l, i) => {
+        const d = Math.hypot(x - l.x, y - l.y) / l.r;
+        const a = d < 0.38 ? 1 - (d / 0.38) * 0.34 : d < 0.7 ? 0.66 - ((d - 0.38) / 0.32) * 0.4 : d < 0.98 ? 0.26 * (1 - (d - 0.7) / 0.28) : 0;
+        c = mix(c, PALETTE[hues[i]].glow, 0.84 * a * l.k * fade);
+      });
+      dots.push(<rect key={`${x}.${y}`} x={x} y={y} width="2" height="2" fill={`rgb(${c.map(Math.round).join(",")})`} />);
+    }
+  }
+  return (
+    <svg
+      width={OG_SIZE.width}
+      height={OG_SIZE.height}
+      viewBox={`0 0 ${OG_SIZE.width} ${OG_SIZE.height}`}
+      style={{ position: "absolute", left: 0, top: 0 }}
+    >
+      {dots}
+    </svg>
+  );
+}
+
 export async function ogImage({ section, title, lede, path = "/", cells = [], mesh = ["grey"], glyph }: OgOptions) {
   const [avatar, [regular, bold, fallback]] = await Promise.all([asset("public/img/rishit-avatar.jpg"), loadFonts()]);
   const src = `data:image/jpeg;base64,${avatar.toString("base64")}`;
@@ -188,9 +237,10 @@ export async function ogImage({ section, title, lede, path = "/", cells = [], me
           padding: "56px 64px 48px",
         }}
       >
-        <Light hue={a} x={250} y={30} r={540} />
-        <Light hue={b} x={730} y={-40} r={560} />
-        <Light hue={c} x={1050} y={40} r={400} k={0.85} />
+        {LIGHTS.map((l, i) => (
+          <Light key={i} hue={[a, b, c][i]} {...l} />
+        ))}
+        <Dots hues={[a, b, c]} />
 
         <div style={{ display: "flex", alignItems: "center" }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -41,6 +41,20 @@
   /* How strong the mesh and the pointer light may get. Capped so text over them stays AA. */
   --mesh-a: 14%;
   --spot-a: 8%;
+  /*
+   * The dot grid under the atmosphere. A dot at rest is --text at --dot-rest; under a light it takes
+   * that light's hue, up to --dot-a at the centre; --dot-spot is what the pointer adds. The pitch is
+   * 20px because every column on the site (640, 680, 920) is a multiple of it: offset by --dot-x, a
+   * column of dots stands on the content's left edge and another on its right edge, for a 680px page
+   * and a 920px one alike. --dot-y puts the rows above and below the bar's text, never through it.
+   */
+  --dot: 1px;
+  --dot-pitch: 20px;
+  --dot-x: 15px;
+  --dot-y: 16px;
+  --dot-rest: 11%;
+  --dot-a: 84%;
+  --dot-spot: 44%;
 
   --sans: var(--font-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: var(--font-mono), ui-monospace, "SF Mono", Menlo, monospace;
@@ -116,6 +130,9 @@
     --shadow-ink: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 1px 2px rgba(0, 0, 0, 0.5);
     --mesh-a: 12%;
     --spot-a: 10%;
+    --dot-rest: 9%;
+    --dot-a: 88%;
+    --dot-spot: 50%;
     color-scheme: dark;
   }
 }
@@ -144,6 +161,9 @@
   --shadow-ink: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 1px 2px rgba(0, 0, 0, 0.5);
   --mesh-a: 12%;
   --spot-a: 10%;
+  --dot-rest: 9%;
+  --dot-a: 88%;
+  --dot-spot: 50%;
   color-scheme: dark;
 }
 
@@ -906,9 +926,21 @@ html:has(dialog.drawer[open], dialog.kp[open]) {
     overlay 140ms allow-discrete,
     display 140ms allow-discrete;
 }
+/*
+ * The veil is the same sheet as the dot grid at the top of a page, held in front of it: the page
+ * blurs, and the grid stays sharp on the veil at its resting strength. A disc of half a pixel on a
+ * pixel's centre fills exactly that pixel at 1x, 2x and 3x.
+ */
 .drawer[open]::backdrop,
 .kp[open]::backdrop {
-  background: color-mix(in srgb, var(--bg) 60%, transparent);
+  background:
+    radial-gradient(
+        circle at 0.5px 0.5px,
+        color-mix(in srgb, var(--text) var(--dot-rest), transparent) 0.5px,
+        transparent 0
+      )
+      0 0 / var(--dot-pitch) var(--dot-pitch),
+    color-mix(in srgb, var(--bg) 60%, transparent);
   -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
   transition-duration: 200ms;
@@ -1023,7 +1055,12 @@ html:has(dialog.drawer[open], dialog.kp[open]) {
   grid-template-columns: minmax(0, var(--col)) var(--rail);
   /* 680 + 56 + 184 is the 920 of a wide page, so both kinds of page share a right edge. */
   gap: 56px;
-  padding: 52px 48px 0 56px;
+  /*
+   * 44px (it was 52): the small line that opens a page (the eyebrow, Home's greeting) then sits
+   * between two rows of the dot grid exactly as the bar's text does, so no row of dots runs through
+   * either. See --dot-y.
+   */
+  padding: 44px 48px 0 56px;
 }
 /* Home: one wider column and no rail, so the cards have room. */
 .page-wide {
@@ -2801,10 +2838,11 @@ h3:hover .anc,
 }
 
 /* ==========================================================================
-   Atmosphere: a slow three-light mesh behind the top of every page. Each
-   light takes a hue that means something on that page (on Home, the three
-   things I'm building). Transform-only, so it costs nothing on the main
-   thread; it holds still under prefers-reduced-motion.
+   Atmosphere: a slow three-light mesh behind the top of every page, over an
+   even grid of 1px dots that the lights light up. Each light takes a hue
+   that means something on that page (on Home, the three things I'm
+   building). Transform-only, so it costs nothing on the main thread; under
+   prefers-reduced-motion the lights hold still and the dots stay.
    ========================================================================== */
 .mesh {
   position: absolute;
@@ -2894,6 +2932,80 @@ h3:hover .anc,
   to {
     transform: translate3d(-15%, 28px, 0) scale(1.14);
   }
+}
+/*
+ * The dot grid: a sheet with a 1px hole every --dot-pitch, cut by crossing two sets of hairlines
+ * (so each hole is a whole pixel, never an anti-aliased disc). The sheet's own colour is the dot at
+ * rest. Behind the holes run the same three lights as above, with the same boxes and the same
+ * loops, so they stay in step, but far stronger: a dot under a light is that light's hue. Nothing
+ * here repaints: the mask is a still image and the lights move by transform.
+ */
+.mesh-dots {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--text) var(--dot-rest), transparent);
+  --hole-x: linear-gradient(90deg, #000 var(--dot), transparent 0);
+  --hole-y: linear-gradient(#000 var(--dot), transparent 0);
+  /* The dots are gone a little before the light is, so the last thing above the content is plain colour. */
+  --dots-down: linear-gradient(#000 34%, rgb(0 0 0 / 0.7) 52%, rgb(0 0 0 / 0.3) 70%, transparent 88%);
+  -webkit-mask-image: var(--hole-x), var(--hole-y), var(--dots-down);
+  mask-image: var(--hole-x), var(--hole-y), var(--dots-down);
+  -webkit-mask-size:
+    var(--dot-pitch) var(--dot-pitch),
+    var(--dot-pitch) var(--dot-pitch),
+    100% 100%;
+  mask-size:
+    var(--dot-pitch) var(--dot-pitch),
+    var(--dot-pitch) var(--dot-pitch),
+    100% 100%;
+  -webkit-mask-position:
+    var(--dot-x) var(--dot-y),
+    var(--dot-x) var(--dot-y),
+    0 0;
+  mask-position:
+    var(--dot-x) var(--dot-y),
+    var(--dot-x) var(--dot-y),
+    0 0;
+  -webkit-mask-repeat: repeat, repeat, no-repeat;
+  mask-repeat: repeat, repeat, no-repeat;
+  -webkit-mask-composite: source-in, source-in;
+  mask-composite: intersect, intersect;
+}
+/* Without intersecting masks the two sets of hairlines would add up to a ruled grid, so the sheet is left out. */
+@supports not ((mask-composite: intersect) or (-webkit-mask-composite: source-in)) {
+  .mesh-dots {
+    display: none;
+  }
+}
+.mesh-dots i {
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--c) var(--dot-a), transparent),
+    color-mix(in srgb, var(--c) calc(var(--dot-a) * 0.66), transparent) 38%,
+    color-mix(in srgb, var(--c) calc(var(--dot-a) * 0.26), transparent) 70%,
+    transparent 98%
+  );
+}
+/* The pointer's light on the same sheet: the dots nearest it step up. Moved by transform (Pointer.tsx writes --mx/--my). */
+.mesh-dots b {
+  position: absolute;
+  left: -130px;
+  top: -130px;
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--text) var(--dot-spot), transparent),
+    color-mix(in srgb, var(--text) calc(var(--dot-spot) * 0.4), transparent) 50%,
+    transparent
+  );
+  transform: translate3d(var(--mx, 0px), var(--my, 0px), 0);
+  opacity: 0;
+  transition: opacity var(--t-spot) ease-out;
+}
+.main:hover .mesh[data-lit] b {
+  opacity: 1;
 }
 /* A little grain, so the fades never band on a dark screen. */
 .mesh::after {
@@ -3206,14 +3318,15 @@ h3:hover .anc,
 }
 /* A shorter window comes with this width (1024 by 768): the cards of a wide page start a little sooner, so Home shows both flagships' lines on the first screen. */
 @media (min-width: 881px) and (max-width: 1180px) {
-  .page-wide {
-    padding-top: 40px;
-  }
   .page-wide .page-body > section:first-of-type {
     margin-top: 40px;
   }
 }
 @media (max-width: 880px) {
+  /* The bar's name sits a pixel higher here, and so do the rows of dots that pass above and below it. */
+  :root {
+    --dot-y: 15px;
+  }
   .shell {
     display: block;
   }
@@ -3253,7 +3366,8 @@ h3:hover .anc,
   }
   .page {
     display: block;
-    padding: 28px 16px 0;
+    /* 22px for the same reason as the 44px above: the first line clears the rows of dots. */
+    padding: 22px 16px 0;
   }
   .page-body > section,
   .section {
@@ -3512,7 +3626,8 @@ figure:target {
   .side::before,
   .side::after,
   .kit-card::before,
-  .kit-card::after {
+  .kit-card::after,
+  .mesh-dots b {
     display: none !important;
   }
 }
