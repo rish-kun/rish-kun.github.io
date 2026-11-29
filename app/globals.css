@@ -3070,10 +3070,18 @@ h3:hover .anc,
 ::view-transition-new(.page-in) {
   animation: 180ms var(--ease-out) 60ms both vt-in;
 }
-::view-transition-group(.mesh-x),
 ::view-transition-group(nav-active) {
   animation-duration: 240ms;
   animation-timing-function: var(--ease-out);
+}
+/* One light per page means one hue on screen at a time: the atmosphere swaps in a single frame
+   (no cross-fade blending two hues) while the content keeps its out-then-in transition. */
+:root:not([data-vt])::view-transition-old(.mesh-x) {
+  display: none;
+}
+:root:not([data-vt])::view-transition-new(.mesh-x),
+:root:not([data-vt])::view-transition-group(.mesh-x) {
+  animation: none;
 }
 /* A theme change is one 200ms cross-fade of everything (lib/theme.ts sets data-vt for its duration). */
 :root[data-vt="theme"]::view-transition-group(*),
