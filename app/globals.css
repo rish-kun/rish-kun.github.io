@@ -2864,7 +2864,11 @@ h3:hover .anc,
     letter-spacing: -0.028em;
   }
   .hello {
-    margin-bottom: 18px;
+    margin-bottom: 16px;
+  }
+  /* The bar above already carries the photo and the name here, so the greeting is text only. */
+  .hello img {
+    display: none;
   }
   /* A page title's eyebrow wraps here, so the separator dot would dangle at a line end. */
   .page-head .eyebrow {

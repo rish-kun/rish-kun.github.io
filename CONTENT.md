@@ -115,7 +115,7 @@ Three more optional files sit next to an entry:
 
 The words used for types and statuses are explained on the Research page from `content/research/labels.ts`.
 
-How the index grows: every entry is one full-width card with its cover (its look, icon and hue, is one line in `lib/kit/looks.ts`; without one it gets a grey fallback). From six entries a filter by type appears. Once entries span more than one year they are grouped under year headings. With zero entries the Research page shows one line of text, the Home section is left out, and the sidebar group collapses to a single link.
+How the index grows: every entry is a card with its cover, two across (an odd one out takes the full row) and one per row on phones (its look, icon and hue, is one line in `lib/kit/looks.ts`; without one it gets a grey fallback). From six entries a filter by type appears. Once entries span more than one year they are grouped under year headings. With zero entries the Research page shows one line of text, the Home section is left out, and the sidebar group collapses to a single link.
 
 ## Add a role
 
