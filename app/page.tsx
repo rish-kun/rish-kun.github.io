@@ -11,8 +11,8 @@ export default function Home() {
   const snapshot = experience.filter((r) => r.snapshot);
 
   return (
-    // The atmosphere is mixed from the hues of the three things I'm building: claude-tracker, semantic-cache, the agent harness.
-    <Page wide light="accent">
+    // Home is ink on paper: the lamp has no hue here, so the colour on the page is the work's own (cards, covers, icons).
+    <Page wide light="ink">
       <header className="hero">
         <div className="hello">
           <img src="/img/rishit-avatar.jpg" alt="Rishit, smiling, outdoors in the sun" width={40} height={40} />

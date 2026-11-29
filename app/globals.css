@@ -49,6 +49,15 @@
   --light-plain: #4d515c;
   --plain-wash: 0.3;
   /*
+   * The ink light, Home's: no hue at all. Graphite by day, so a lit line is a pencil line on
+   * white; a cool moonlight by night. It is darker than --light-plain and it shades its cells
+   * (pencil hatching, in the "Atmosphere" block), where the plain light fills none. --ink-wash
+   * and --ink-lines are its shares of --mesh-a and --grid-a.
+   */
+  --light-ink: #1f2228;
+  --ink-wash: 0.32;
+  --ink-lines: 1.06;
+  /*
    * The graph paper under the light. One cell, cells per major line, and the origin: one pixel
    * left of the column and the bar's lowest pixel row, so a line hugs the text's edge without
    * touching it. --grid-a is a lit line's strength at the heart of the light, --grid-rest an unlit
@@ -176,6 +185,9 @@
     --spot-a: 10%;
     --light-plain: #b4c0d6;
     --plain-wash: 0.5;
+    --light-ink: #d3ddf0;
+    --ink-wash: 0.75;
+    --ink-lines: 0.97;
     --grid-a: 32%;
     --grid-rest: 3.5%;
     color-scheme: dark;
@@ -208,6 +220,9 @@
   --spot-a: 10%;
   --light-plain: #b4c0d6;
   --plain-wash: 0.5;
+  --light-ink: #d3ddf0;
+  --ink-wash: 0.75;
+  --ink-lines: 0.97;
   --grid-a: 32%;
   --grid-rest: 3.5%;
   color-scheme: dark;
@@ -2875,7 +2890,7 @@ h3:hover .anc,
    Atmosphere: one light over graph paper, behind the top of every page. The
    light is in one place on every page, above the top right of the content,
    and has one hue: the page's own (a project's, an entry's, the site's
-   vermilion, or plain). The paper's lines take that hue where the light
+   vermilion, Home's ink, or plain). The paper's lines take that hue where the light
    falls. Two colours are never on the paper at once; going from page to
    page, the light stays where it is and changes colour. It breathes in
    place, transform-only, so it costs nothing on the main thread; under
@@ -2929,6 +2944,20 @@ h3:hover .anc,
 }
 .mesh[data-light="grey"] .mesh-grid {
   --cells: none;
+}
+/*
+ * The ink light (Home): the same lamp in the same place, with no hue. Its wash is faint, as a
+ * grey wash at a hue's strength is a smudge, and its cells are hatched the way a cell is shaded
+ * in pencil: diagonal strokes 4px apart, firm in some and lighter in others. A flat grey square
+ * would read as a loading placeholder. The cells are the same nine squares a hue fills, seen
+ * through the same window, so a cell still shows only beside the lamp.
+ */
+.mesh[data-light="ink"] {
+  --mesh-a-k: var(--ink-wash);
+  --grid-a-k: var(--ink-lines);
+}
+.mesh[data-light="ink"] .mesh-grid {
+  --cells: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1104' height='460'%3E%3Cdefs%3E%3Cpattern id='h' width='4' height='4' patternUnits='userSpaceOnUse' patternTransform='rotate(-45)'%3E%3Crect width='4' height='1'/%3E%3C/pattern%3E%3C/defs%3E%3Cg fill='url(%23h)'%3E%3Crect x='116' y='1' width='22' height='22' fill-opacity='0.6'/%3E%3Crect x='231' y='24' width='22' height='22' fill-opacity='0.9'/%3E%3Crect x='392' y='24' width='22' height='22' fill-opacity='0.6'/%3E%3Crect x='507' y='1' width='22' height='22' fill-opacity='0.9'/%3E%3Crect x='576' y='24' width='22' height='22' fill-opacity='0.6'/%3E%3Crect x='691' y='1' width='22' height='22' fill-opacity='0.8'/%3E%3Crect x='760' y='24' width='22' height='22' fill-opacity='0.9'/%3E%3Crect x='829' y='1' width='22' height='22' fill-opacity='0.6'/%3E%3Crect x='921' y='1' width='22' height='22' fill-opacity='0.8'/%3E%3C/g%3E%3C/svg%3E");
 }
 /*
  * The light: one ellipse, brightest at its centre, gone at its edge. A tight heart inside a long
@@ -3457,6 +3486,9 @@ h3:hover .anc,
   }
   .mesh-grid {
     --cells: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1104' height='460'%3E%3Cg fill-opacity='0.3'%3E%3Crect x='116' y='1' width='22' height='22'/%3E%3Crect x='254' y='1' width='22' height='22' fill-opacity='0.36'/%3E%3Crect x='438' y='1' width='22' height='22'/%3E%3Crect x='576' y='1' width='22' height='22'/%3E%3Crect x='714' y='1' width='22' height='22' fill-opacity='0.36'/%3E%3C/g%3E%3C/svg%3E");
+  }
+  .mesh[data-light="ink"] .mesh-grid {
+    --cells: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1104' height='460'%3E%3Cdefs%3E%3Cpattern id='h' width='4' height='4' patternUnits='userSpaceOnUse' patternTransform='rotate(-45)'%3E%3Crect width='4' height='1'/%3E%3C/pattern%3E%3C/defs%3E%3Cg fill='url(%23h)'%3E%3Crect x='116' y='1' width='22' height='22' fill-opacity='0.9'/%3E%3Crect x='254' y='1' width='22' height='22' fill-opacity='0.7'/%3E%3Crect x='438' y='1' width='22' height='22' fill-opacity='0.8'/%3E%3Crect x='576' y='1' width='22' height='22' fill-opacity='0.6'/%3E%3Crect x='714' y='1' width='22' height='22' fill-opacity='0.9'/%3E%3C/g%3E%3C/svg%3E");
   }
   .btn,
   .copy {

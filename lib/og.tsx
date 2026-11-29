@@ -10,7 +10,7 @@ import type { Hue } from "@/lib/kit/looks";
  * page, ink type, hairlines, and the page's atmosphere: one light in the
  * page's own hue (the same hue its <Page light> uses), above the top right,
  * over the site's graph paper, whose lines take the hue where the light
- * falls. A project's or a research entry's image carries its glyph tile. No
+ * falls. Home's light is ink: graphite, with its cells hatched in pencil. A project's or a research entry's image carries its glyph tile. No
  * cover drawings and nothing the pages don't say.
  *
  * Type is the site's own face, Instrument Sans, read from lib/og-fonts/
@@ -30,9 +30,10 @@ const INK_3 = "#64676f";
 const LINE = "#e9e9ec";
 const INSET = "#f1f1f3";
 
-/** The site's vermilion (--accent) and the plain light (--light-plain), light theme, from app/globals.css. */
+/** The site's vermilion (--accent), the plain light (--light-plain) and the ink light (--light-ink), light theme, from app/globals.css. */
 const ACCENT = "#d2401f";
 const PLAIN = "#4d515c";
+const GRAPHITE = "#1f2228";
 
 /** The light palettes from components/kit/kit.css: the atmosphere's light, the tile's fill, the glyph's ink. */
 const PALETTE: Record<Hue, { glow: string; chip: string; ink: string }> = {
@@ -122,8 +123,8 @@ interface OgOptions {
   path?: string;
   /** Up to three numbers in a strip. */
   cells?: OgCell[];
-  /** The page's light: the same one hue as its <Page light>. Default: grey, the plain light. */
-  light?: Hue | "accent";
+  /** The page's light: the same one hue as its <Page light>, or "ink" (Home). Default: grey, the plain light. */
+  light?: Hue | "accent" | "ink";
   /** A glyph tile beside the section line. With a hue it is the project's own tile; without, a neutral one. */
   glyph?: { icon: string; hue?: Hue };
 }
@@ -162,18 +163,34 @@ const WASH = sample((t) => Math.exp(-3.2 * t ** 1.25) * (1 - t ** 3));
 const REACH = sample((t) => Math.exp(-4.24 * t ** 1.19) * (1 - t ** 4));
 const WASH_R = 600;
 const REACH_R = 1180;
-/** --mesh-a, --grid-a, and the plain light's shares of them (--plain-wash, --grid-plain). */
+/** --mesh-a and --grid-a, and the shares of them the plain light (--plain-wash, --grid-plain) and the ink light (--ink-wash, --ink-lines) take. */
 const WASH_PEAK = 0.14;
 const LIT_PEAK = 0.38;
 const PLAIN_WASH = 0.3;
 const PLAIN_LIT = 0.7;
+const INK_WASH = 0.32;
+const INK_LIT = 1.06;
+
+/** One page's lamp: its colour, how strongly it washes the paper and lifts a line, and what it does to a cell. */
+interface Lamp {
+  color: string;
+  wash: number;
+  lit: number;
+  /** A hue fills its cells, ink hatches them in pencil, the plain light leaves them empty. */
+  cells: "fill" | "hatch" | "none";
+}
+const lampOf = (light: Hue | "accent" | "ink"): Lamp =>
+  light === "ink"
+    ? { color: GRAPHITE, wash: WASH_PEAK * INK_WASH, lit: LIT_PEAK * INK_LIT, cells: "hatch" }
+    : light === "grey"
+      ? { color: PLAIN, wash: WASH_PEAK * PLAIN_WASH, lit: LIT_PEAK * PLAIN_LIT, cells: "none" }
+      : { color: light === "accent" ? ACCENT : PALETTE[light].glow, wash: WASH_PEAK, lit: LIT_PEAK, cells: "fill" };
 
 /**
  * The wash: the light as a circle that has faded out by WASH_R. The stops are
  * in pixels, so the light never shows the edge of a box.
  */
-function Light({ color, plain }: { color: string; plain: boolean }) {
-  const k = WASH_PEAK * (plain ? PLAIN_WASH : 1);
+function Light({ color, wash: k }: Lamp) {
   const stops = WASH.map(([a, at]) => `${rgba(color, +(a * k).toFixed(4))} ${Math.round(WASH_R * at)}px`).join(", ");
   return (
     <div
@@ -206,18 +223,37 @@ const LIT: [number, number, number][] = [
   [29, -1, 0.3],
   [31, 1, 0.3],
 ];
+/** The same cells under the ink light, as the strength of the pencil in each: a firm hand in some, a lighter one in others. */
+const HATCHED = [0.6, 0.9, 0.8, 0.6, 0.9];
+/** Where the paper ends, and how much of it is left at a height: the fade of #og-fade below. */
+const PAPER_END = 310;
+const PAPER_FADE: [number, number][] = [
+  [0.16, 1],
+  [0.4, 0.7],
+  [0.7, 0.3],
+  [1, 0],
+];
+const fadeAt = (y: number) => {
+  const t = y / PAPER_END;
+  if (t <= PAPER_FADE[0][0]) return 1;
+  for (let i = 1; i < PAPER_FADE.length; i++) {
+    const [t0, a0] = PAPER_FADE[i - 1];
+    const [t1, a1] = PAPER_FADE[i];
+    if (t <= t1) return a0 + ((a1 - a0) * (t - t0)) / (t1 - t0);
+  }
+  return 0;
+};
 
 /**
  * The paper under the light: a second, stronger and wider copy of the light seen only through a
  * mask of grid lines and a few cells, over a whisper of ink, fading out above the title. The
- * plain light lifts a line less and fills no cells, as on the pages.
+ * plain light lifts a line less and fills no cells, and the ink light hatches them, as on the pages.
  */
-function Paper({ color, plain }: { color: string; plain: boolean }) {
+function Paper({ color, lit: peak, cells }: Lamp) {
   const { width: W, height: H } = OG_SIZE;
   const cols = Array.from({ length: 37 }, (_, i) => i - 2).filter((c) => gx(c) >= 0 && gx(c) < W);
   const rows = Array.from({ length: 14 }, (_, i) => i - 2).filter((r) => gy(r) >= 0 && gy(r) < 320);
   const major = (n: number) => n % 4 === 0;
-  const peak = LIT_PEAK * (plain ? PLAIN_LIT : 1);
   return (
     <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: "absolute", left: 0, top: 0 }}>
       <defs>
@@ -226,12 +262,15 @@ function Paper({ color, plain }: { color: string; plain: boolean }) {
             <stop key={at} offset={at.toFixed(4)} stopColor={color} stopOpacity={(peak * a).toFixed(4)} />
           ))}
         </radialGradient>
-        <linearGradient id="og-fade" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="310">
-          <stop offset="0.16" stopColor="#fff" />
-          <stop offset="0.4" stopColor="#fff" stopOpacity="0.7" />
-          <stop offset="0.7" stopColor="#fff" stopOpacity="0.3" />
-          <stop offset="1" stopColor="#fff" stopOpacity="0" />
+        <linearGradient id="og-fade" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2={PAPER_END}>
+          {PAPER_FADE.map(([at, a]) => (
+            <stop key={at} offset={at} stopColor="#fff" stopOpacity={a} />
+          ))}
         </linearGradient>
+        {/* Pencil hatching: diagonal strokes 6px apart, the image's scale of the pages' 4px. */}
+        <pattern id="og-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+          <rect width="6" height="1.5" fill="#fff" />
+        </pattern>
         <mask id="og-paper" maskUnits="userSpaceOnUse" x="0" y="0" width={W} height={H}>
           <g fill="url(#og-fade)">
             {cols.map((c) => (
@@ -240,7 +279,7 @@ function Paper({ color, plain }: { color: string; plain: boolean }) {
             {rows.map((r) => (
               <rect key={`r${r}`} x="0" y={gy(r) - 1} width={W} height="1" fillOpacity={major(r) ? 1 : 0.5} />
             ))}
-            {!plain &&
+            {cells === "fill" &&
               LIT.map(([c, r, a]) => (
                 <rect
                   key={`l${c}.${r}`}
@@ -252,6 +291,19 @@ function Paper({ color, plain }: { color: string; plain: boolean }) {
                 />
               ))}
           </g>
+          {/* A pattern can't take the fade as its fill, so a hatched cell carries the fade at its own height. */}
+          {cells === "hatch" &&
+            LIT.map(([c, r], i) => (
+              <rect
+                key={`h${c}.${r}`}
+                x={gx(c)}
+                y={gy(r)}
+                width={gx(c + 1) - gx(c) - 1}
+                height={gy(r + 1) - gy(r) - 1}
+                fill="url(#og-hatch)"
+                fillOpacity={HATCHED[i] * fadeAt(gy(r) + CELL / 2)}
+              />
+            ))}
         </mask>
       </defs>
       <g mask="url(#og-paper)">
@@ -266,8 +318,7 @@ export async function ogImage({ section, title, lede, path = "/", cells = [], li
   const [avatar, [regular, bold, fallback]] = await Promise.all([asset("public/img/rishit-avatar.jpg"), loadFonts()]);
   const src = `data:image/jpeg;base64,${avatar.toString("base64")}`;
   const size = title.length > 70 ? 48 : title.length > 44 ? 56 : title.length > 26 ? 64 : 72;
-  const plain = light === "grey";
-  const color = light === "accent" ? ACCENT : plain ? PLAIN : PALETTE[light].glow;
+  const lamp = lampOf(light);
   const tile = glyph?.hue ? PALETTE[glyph.hue] : { chip: INSET, ink: INK_2 };
 
   return new ImageResponse(
@@ -285,8 +336,8 @@ export async function ogImage({ section, title, lede, path = "/", cells = [], li
           padding: "56px 64px 48px",
         }}
       >
-        <Light color={color} plain={plain} />
-        <Paper color={color} plain={plain} />
+        <Light {...lamp} />
+        <Paper {...lamp} />
 
         <div style={{ display: "flex", alignItems: "center" }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}

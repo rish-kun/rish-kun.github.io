@@ -13,8 +13,9 @@ interface PageProps {
   rail?: ReactNode;
   /**
    * The one hue of the light at the top of the page. A hue means something:
-   * a project's or an entry's own hue (lib/kit/looks.ts), "accent" for the
-   * site's own pages. Default: grey, the plain light.
+   * a project's or an entry's own hue (lib/kit/looks.ts), "accent" for
+   * About, "ink" for Home (no hue: pencil on paper). Default: grey, the
+   * plain light.
    */
   light?: MeshHue;
   /** One 920px column and no rail (Home). */
