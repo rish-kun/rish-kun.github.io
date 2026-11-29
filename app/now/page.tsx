@@ -78,9 +78,12 @@ export default async function Now() {
       <section aria-labelledby="now">
         <SectionHeader id="now" title="Right now" />
         <Log label="Right now">
-          {standing.map((row) => (
-            <Entry key={row.lead} row={row} />
-          ))}
+          {/* The "Building" row is shown as the cards above; it stays in content because it drives "Building now". */}
+          {standing
+            .filter((row) => !(building.length > 0 && row.when === "Building"))
+            .map((row) => (
+              <Entry key={row.lead} row={row} />
+            ))}
         </Log>
       </section>
 

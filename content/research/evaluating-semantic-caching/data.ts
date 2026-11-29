@@ -11,7 +11,7 @@
  */
 
 export const REPO = "https://github.com/rish-kun/semantic-cache";
-export const EVIDENCE = `${REPO}/tree/main/reports/resume-evidence`;
+export const EVIDENCE = `${REPO}/blob/main/reports/resume-evidence/model_evaluation_summary.json`;
 
 /**
  * DATASET, counted by `role`. 25 + 25 + 75 + 50 + 15 = 190. `mark` is only

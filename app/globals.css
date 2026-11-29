@@ -2328,7 +2328,7 @@ h3:hover .anc,
   flex: 1 1 0;
   min-width: 0;
   font-size: 13px;
-  color: var(--text-3);
+  color: var(--text-2);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2357,9 +2357,21 @@ h3:hover .anc,
 /* A match is marked with a tint and an underline, so it shows on every hue, grey included. */
 .kp-i mark {
   border-radius: 2px;
-  background: color-mix(in srgb, var(--accent) 20%, transparent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
   box-shadow: 0 1px 0 color-mix(in srgb, var(--accent) 70%, transparent);
-  color: inherit;
+  color: var(--text);
+}
+/* Phones: a number's description gets a second line, and the right-hand label gives way first. */
+@media (max-width: 560px) {
+  .kp-i[data-group="Numbers"] .sub {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+  .kp-i[data-group="Numbers"] .hint {
+    display: none;
+  }
 }
 /* The fill alone is low-contrast on the dark surface, so the selected row also carries an ink marker. */
 .kp-i[aria-selected="true"] {
