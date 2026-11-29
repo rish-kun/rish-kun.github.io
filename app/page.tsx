@@ -36,10 +36,6 @@ export default function Home() {
             Resume (PDF)
           </ButtonLink>
           <ButtonLink href={mailto}>Email me</ButtonLink>
-          <span className="txt">
-            <TextLink href={site.github.href}>GitHub</TextLink>
-            <TextLink href={site.linkedin.href}>LinkedIn</TextLink>
-          </span>
           {site.availability && (
             <p className="avail">
               <i aria-hidden="true" />
