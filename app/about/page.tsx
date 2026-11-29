@@ -2,6 +2,8 @@ import { education, outside, skills } from "@/content/about";
 import { experience, formatRange } from "@/content/experience";
 import { site, mailto } from "@/content/site";
 import { pageMetadata } from "@/lib/metadata";
+import { getTimeline } from "@/lib/timeline";
+import { RoleTimeline, Sheet } from "@/components/blueprint";
 import {
   ButtonLink,
   ContactPanel,
@@ -36,7 +38,11 @@ const toc: TocItem[] = [
   { id: "contact", title: "Contact" },
 ];
 
-export default function About() {
+export default async function About() {
+  // The right edge of the role timeline: the month of the latest commit snapshot.
+  const timeline = await getTimeline();
+  const now = timeline.months[timeline.months.length - 1].month;
+
   return (
     <Page
       toc={toc}
@@ -52,6 +58,7 @@ export default function About() {
     >
       <div className="about-top">
         <PageHeader
+          icon="about"
           eyebrow={
             <>
               About me
@@ -132,6 +139,9 @@ export default function About() {
 
       <section aria-labelledby="experience">
         <SectionHeader id="experience" title="Experience" />
+        <Sheet>
+          <RoleTimeline roles={experience} now={now} />
+        </Sheet>
         <Log wide label="Experience">
           {experience.map((r) => (
             <LogRow key={r.id} id={`exp-${r.id}`} when={formatRange(r.start, r.end)}>

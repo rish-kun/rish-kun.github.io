@@ -8,37 +8,42 @@
    ========================================================================== */
 :root {
   --bg: #ffffff;
-  --bg-subtle: #f7f7f5;
-  --bg-inset: #f0f0ed;
+  --bg-subtle: #f6f7f9;
+  --bg-inset: #eef0f4;
   --bg-raise: #ffffff;
-  --line: #e6e6e2;
-  --line-strong: #cdcdc7;
+  --line: #e4e7ec;
+  --line-strong: #c9ced7;
   /* Hairlines above are decoration. A control's own edge uses --line-ui (3:1 or better on every surface). */
-  --line-ui: #84878e;
+  --line-ui: #808691;
   /* The marker on the selected row of a list (the palette). */
-  --sel: #16171a;
-  --text: #16171a;
-  --text-2: #54575e;
-  --text-3: #686b72;
-  --accent: #d2401f;
-  --accent-soft: #fcede8;
-  --accent-text: #b93618;
+  --sel: #14161b;
+  --text: #14161b;
+  --text-2: #4f5560;
+  --text-3: #646a76;
+  /* Blueprint ink. The one accent: traces on the map, the active marker, focus, link underlines on hover. */
+  --accent: #1f4acc;
+  --accent-soft: #e8edfb;
+  --accent-text: #1a3fae;
   --ok: #1b7a4b;
   --warn: #8f6200;
   --bad: #c0321f;
-  --shadow: 0 24px 64px -16px rgba(22, 23, 26, 0.28), 0 0 0 1px rgba(22, 23, 26, 0.08);
-  --shadow-tip: 0 6px 20px -6px rgba(22, 23, 26, 0.22), 0 0 0 1px rgba(22, 23, 26, 0.08);
+  --shadow: 0 24px 64px -16px rgba(20, 26, 44, 0.26), 0 0 0 1px rgba(20, 26, 44, 0.08);
+  --shadow-tip: 0 6px 20px -6px rgba(20, 26, 44, 0.2), 0 0 0 1px rgba(20, 26, 44, 0.08);
+  /* The drafting grid: fine lines every --grid, a heavier one every fifth. */
+  --grid: 16px;
+  --grid-minor: rgba(31, 74, 204, 0.04);
+  --grid-major: rgba(31, 74, 204, 0.075);
 
   --sans: var(--font-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: var(--font-mono), ui-monospace, "SF Mono", Menlo, monospace;
 
   --r-s: 4px;
   --r-m: 6px;
-  --r-l: 10px;
+  --r-l: 8px;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --fast: 120ms ease-out;
 
-  --side: 256px;
+  --side: 260px;
   --bar: 52px;
   --col: 680px;
   --rail: 192px;
@@ -49,48 +54,52 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0e0f11;
-    --bg-subtle: #131417;
-    --bg-inset: #1a1c20;
-    --bg-raise: #17181c;
-    --line: #25272c;
-    --line-strong: #383b42;
-    --line-ui: #6a6e78;
-    --sel: #ecedee;
-    --text: #ecedee;
-    --text-2: #a6a9b0;
-    --text-3: #878b93;
-    --accent: #ff6c47;
-    --accent-soft: #2a1812;
-    --accent-text: #ff8a6b;
+    --bg: #0c0e12;
+    --bg-subtle: #11141a;
+    --bg-inset: #181c24;
+    --bg-raise: #151920;
+    --line: #212631;
+    --line-strong: #343b49;
+    --line-ui: #667085;
+    --sel: #eceef2;
+    --text: #eceef2;
+    --text-2: #a4abb8;
+    --text-3: #838b9a;
+    --accent: #7c9dff;
+    --accent-soft: #151c33;
+    --accent-text: #9db6ff;
     --ok: #4cc38a;
     --warn: #e2ac40;
     --bad: #ff7b72;
     --shadow: 0 24px 64px -16px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.07);
     --shadow-tip: 0 6px 20px -6px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.09);
+    --grid-minor: rgba(124, 157, 255, 0.04);
+    --grid-major: rgba(124, 157, 255, 0.085);
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0e0f11;
-  --bg-subtle: #131417;
-  --bg-inset: #1a1c20;
-  --bg-raise: #17181c;
-  --line: #25272c;
-  --line-strong: #383b42;
-  --line-ui: #6a6e78;
-  --sel: #ecedee;
-  --text: #ecedee;
-  --text-2: #a6a9b0;
-  --text-3: #878b93;
-  --accent: #ff6c47;
-  --accent-soft: #2a1812;
-  --accent-text: #ff8a6b;
+  --bg: #0c0e12;
+  --bg-subtle: #11141a;
+  --bg-inset: #181c24;
+  --bg-raise: #151920;
+  --line: #212631;
+  --line-strong: #343b49;
+  --line-ui: #667085;
+  --sel: #eceef2;
+  --text: #eceef2;
+  --text-2: #a4abb8;
+  --text-3: #838b9a;
+  --accent: #7c9dff;
+  --accent-soft: #151c33;
+  --accent-text: #9db6ff;
   --ok: #4cc38a;
   --warn: #e2ac40;
   --bad: #ff7b72;
   --shadow: 0 24px 64px -16px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.07);
   --shadow-tip: 0 6px 20px -6px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.09);
+  --grid-minor: rgba(124, 157, 255, 0.04);
+  --grid-major: rgba(124, 157, 255, 0.085);
   color-scheme: dark;
 }
 
@@ -282,8 +291,7 @@ kbd,
   position: relative;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  gap: 9px;
   height: 30px;
   padding: 0 8px;
   border-radius: var(--r-m);
@@ -327,21 +335,41 @@ kbd,
   background: var(--text-3);
 }
 .nav .sub {
-  margin: 2px 0 2px 14px;
-  padding-left: 6px;
+  margin: 2px 0 2px 15px;
+  padding-left: 5px;
   border-left: 1px solid var(--line);
 }
 .nav .sub a {
   height: 28px;
+  gap: 8px;
+  padding: 0 6px;
   font-size: 13px;
 }
 .nav .sub a[aria-current="page"]::before {
   left: -33px;
 }
-.nav a > span:first-child {
+.nav-l {
+  flex: 1;
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+/* Top-level rows carry a line glyph; projects and research entries carry their own tile. */
+.nav-ic {
+  flex: none;
+  color: var(--text-3);
+  transition: color var(--fast);
+}
+.nav a:hover .nav-ic,
+.nav a[aria-current="page"] .nav-ic,
+.nav a[data-section] .nav-ic {
+  color: var(--text);
+}
+.nav .sub .kit-ic-sm {
+  width: 16px;
+  height: 16px;
+  border-radius: 4.5px;
 }
 .nav .count,
 .nav .ext {
@@ -641,10 +669,20 @@ kbd,
    Page grid: content column + right rail
    ========================================================================== */
 .page {
+  position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: minmax(0, var(--col)) var(--rail);
   gap: 56px;
   padding: 56px 48px 0 56px;
+}
+/* One full column, no rail: Home, and any page that leads with a wide drawing. */
+.page-wide {
+  grid-template-columns: minmax(0, 1fr);
+  padding: 32px 40px 0;
+}
+.page-wide > .page-body {
+  container: page / inline-size;
 }
 .page-body {
   min-width: 0;
@@ -955,14 +993,14 @@ h3:hover .anc,
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: var(--accent-text);
+  color: var(--ok);
 }
 .log-when.live::before {
   content: "";
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--ok);
 }
 .log p {
   margin: 0;
@@ -1478,6 +1516,9 @@ h3:hover .anc,
   gap: 6px 18px;
 }
 .foot a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   transition: color var(--fast);
 }
 .foot a:hover {
@@ -1613,23 +1654,33 @@ h3:hover .anc,
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-bottom: 20px;
+  margin-bottom: 16px;
 }
 .hello img {
-  width: 48px;
-  height: 48px;
+  width: 40px;
+  height: 40px;
   flex: none;
-  border-radius: 12px;
+  border-radius: 10px;
   object-fit: cover;
   background: var(--bg-inset);
   box-shadow: 0 0 0 1px var(--line);
 }
+.hello p {
+  margin: 0;
+  min-width: 0;
+}
 .hello b {
   display: block;
-  font-size: 16px;
-  line-height: 24px;
+  font-size: 15px;
+  line-height: 20px;
   font-weight: 600;
   letter-spacing: -0.012em;
+}
+.hello span {
+  display: block;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--text-2);
 }
 .about-top {
   display: grid;
@@ -1899,6 +1950,9 @@ h3:hover .anc,
   display: none;
 }
 .kp-g {
+  display: flex;
+  align-items: center;
+  gap: 7px;
   padding: 10px 8px 4px;
   font: 500 12px/16px var(--sans);
   color: var(--text-3);
@@ -2272,6 +2326,240 @@ figure:target {
   .landed {
     background-color: var(--accent-soft);
     box-shadow: 0 0 0 6px var(--accent-soft);
+  }
+}
+
+/* ==========================================================================
+   Blueprint (round 10): what this iteration adds on top of the base.
+   Parts with their own file: components/blueprint/blueprint.css.
+   ========================================================================== */
+
+/* The kit, tuned to this theme. `html:root` so these win over kit.css whatever order the two files load in. */
+html:root {
+  --kit-dg-radius: 10px;
+  --kit-card-shadow-hover: 0 14px 30px -16px rgba(20, 26, 44, 0.22), 0 2px 6px -2px rgba(20, 26, 44, 0.06);
+  --kit-atmo-peak: 8%;
+}
+@media (prefers-color-scheme: dark) {
+  html:root:not([data-theme="light"]) {
+    --kit-card-shadow-hover: 0 14px 34px -14px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(124, 157, 255, 0.05);
+    --kit-atmo-peak: 11%;
+  }
+}
+html:root[data-theme="dark"] {
+  --kit-card-shadow-hover: 0 14px 34px -14px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(124, 157, 255, 0.05);
+  --kit-atmo-peak: 11%;
+}
+
+/* ---------- Home: the headline beside the work map ---------- */
+.hero {
+  display: grid;
+  gap: 28px 32px;
+  align-items: start;
+}
+.hero-text {
+  container: hero-text / inline-size;
+  min-width: 0;
+  max-width: 680px;
+}
+.hero .h1 {
+  font-size: clamp(28px, 8.7cqi, 36px);
+}
+.hero .lede {
+  margin-top: 14px;
+  font-size: 16px;
+  line-height: 25px;
+}
+.hero .cta {
+  gap: 8px;
+  margin-top: 18px;
+}
+.cta .icon-btn {
+  border: 1px solid var(--line-ui);
+  background: var(--bg);
+  color: var(--text);
+  transition: background var(--fast), border-color var(--fast), transform var(--fast);
+}
+.cta .icon-btn:hover {
+  background: var(--bg-subtle);
+  border-color: var(--text-2);
+}
+.cta .icon-btn:active {
+  transform: translateY(1px);
+}
+.avail {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin: 12px 0 0;
+  font-size: 13.5px;
+  line-height: 20px;
+  color: var(--text-2);
+}
+.avail::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin-left: 3px;
+  border-radius: 50%;
+  background: var(--ok);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 18%, transparent);
+}
+.hero-map {
+  container: bp-map / inline-size;
+  min-width: 0;
+}
+@container page (min-width: 888px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr) 548px;
+  }
+  .hero-map {
+    padding-top: 2px;
+  }
+}
+/* Cards follow their section's rule at one distance everywhere. */
+.sec-h + .kit-cards {
+  margin-top: 20px;
+}
+/* A section that is a single figure: the sheet sits under the rule like a card grid does. */
+.sec-h + .bp-sheet {
+  margin-top: 20px;
+}
+
+/* ---------- 404 ---------- */
+.nf-url {
+  display: block;
+  font: 400 12.5px/20px var(--mono);
+  letter-spacing: -0.02em;
+  color: var(--text-3);
+  overflow-wrap: anywhere;
+}
+.nf-path {
+  display: inline-block;
+  max-width: 100%;
+  padding: 2px 6px;
+  border-radius: var(--r-s);
+  background: var(--bg-inset);
+  font: 400 0.86em/1.5 var(--mono);
+  letter-spacing: -0.02em;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.nf-near {
+  margin-top: 40px;
+}
+
+/* ---------- drawings already on the site, on the same paper ---------- */
+.chart {
+  background:
+    linear-gradient(var(--grid-minor) 1px, transparent 1px) 0 -1px / var(--grid) var(--grid),
+    linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px) -1px 0 / var(--grid) var(--grid),
+    var(--bg);
+}
+
+@media (max-width: 880px) {
+  .page-wide {
+    padding: 24px 16px 0;
+  }
+  .hero {
+    gap: 22px;
+  }
+  /* The top bar already carries the photo and the name here. */
+  .hero .hello img,
+  .hero .hello b {
+    display: none;
+  }
+  .hero .hello {
+    margin-bottom: 10px;
+  }
+  .hero .h1 {
+    font-size: 28px;
+  }
+  .hero .lede {
+    margin-top: 14px;
+    font-size: 15.5px;
+    line-height: 24px;
+  }
+  .hero .cta {
+    margin-top: 18px;
+  }
+  .hero .cta .btn,
+  .hero .cta .icon-btn {
+    height: 40px;
+  }
+  .hero .cta .icon-btn {
+    width: 40px;
+  }
+  .hero .cta .btn {
+    flex: 1;
+  }
+  .avail {
+    margin-top: 12px;
+  }
+  .page-wide > .page-body > section.work {
+    margin-top: 28px;
+  }
+}
+/*
+ * Phones: the two flagships side by side, so both are on the first screen.
+ * Each keeps its cover, name, line and first receipt; the third card runs
+ * full width under them with everything.
+ */
+@media (max-width: 560px) {
+  .work .kit-cards {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .work .kit-cards > li:nth-child(n + 3) {
+    grid-column: 1 / -1;
+  }
+  .work .kit-cards > li:nth-child(-n + 2) .kit-card-body {
+    padding: 10px 12px 12px;
+  }
+  .work .kit-cards > li:nth-child(-n + 2) .kit-card-title {
+    gap: 7px;
+    font-size: 14.5px;
+    line-height: 20px;
+  }
+  .work .kit-cards > li:nth-child(-n + 2) .kit-ic-md {
+    width: 20px;
+    height: 20px;
+  }
+  .work .kit-cards > li:nth-child(-n + 2) .kit-card-alias,
+  .work .kit-cards > li:nth-child(-n + 2) .kit-card-chips,
+  .work .kit-cards > li:nth-child(-n + 2) .kit-card-receipts li:nth-child(n + 2) {
+    display: none;
+  }
+  .work .kit-cards > li:nth-child(-n + 2) .kit-card-summary {
+    margin-top: 6px;
+    font-size: 13px;
+    line-height: 18px;
+  }
+  .work .kit-cards > li:nth-child(-n + 2) .kit-card-receipts {
+    margin-top: 10px;
+    padding-top: 9px;
+    font-size: 12.5px;
+    line-height: 17px;
+  }
+  .work .kit-cards > li:nth-child(-n + 2) .kit-card-receipts .fact-v {
+    font-size: 13px;
+  }
+}
+/* The narrowest phones: the two names still fit on one line each. */
+@media (max-width: 380px) {
+  .work .kit-cards > li:nth-child(-n + 2) .kit-card-body {
+    padding: 10px 10px 12px;
+  }
+  .work .kit-cards > li:nth-child(-n + 2) .kit-card-title {
+    gap: 6px;
+    font-size: 14px;
+    letter-spacing: -0.015em;
+  }
+  .work .kit-cards > li:nth-child(-n + 2) .kit-ic-md {
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
   }
 }
 

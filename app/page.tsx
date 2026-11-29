@@ -1,144 +1,76 @@
 import { experience, formatRange } from "@/content/experience";
-import { featuredProjects, projectHref, projects, proofOf } from "@/content/projects";
-import { formatEntryDate, research, researchHref, statusLabel, typeLabel } from "@/content/research";
+import { featuredProjects, projects } from "@/content/projects";
+import { research } from "@/content/research";
 import { site, mailto } from "@/content/site";
-import {
-  ButtonLink,
-  ContactPanel,
-  Fact,
-  Kind,
-  Page,
-  Row,
-  Rows,
-  SectionHeader,
-  StatusBadge,
-  Table,
-  TextLink,
-  type BadgeTone,
-  type TocItem,
-} from "@/components/ui";
-
-const statusTone: Record<string, BadgeTone> = {
-  "in-progress": "progress",
-  "working-notes": "ring",
-  published: "ok",
-  archived: "neutral",
-};
+import { ResearchCardGrid, WorkMap } from "@/components/blueprint";
+import { Icon, ProjectCardGrid } from "@/components/kit";
+import { ButtonLink, ContactPanel, Page, SectionHeader, Table, TextLink } from "@/components/ui";
 
 export default function Home() {
-  const latest = research.slice(0, 3);
+  const latest = research.slice(0, 2);
   const snapshot = experience.filter((r) => r.snapshot);
 
-  const toc: TocItem[] = [
-    { id: "work", title: "Selected work" },
-    ...(latest.length ? [{ id: "research", title: "Latest research" }] : []),
-    { id: "experience", title: "Experience" },
-    { id: "contact", title: "Contact" },
-  ];
-
   return (
-    <Page
-      toc={toc}
-      facts={{
-        title: "At a glance",
-        items: [
-          { label: "Works on", value: "Backend, infrastructure, AI agents" },
-          { label: "Writes", value: "C++, Python, TypeScript, Go, Rust, Swift" },
-          { label: "Studying", value: "B.E. Computer Science, BITS Pilani, 2024–2028" },
-          { label: "Email", value: <TextLink href={mailto}>Say hello</TextLink> },
-          {
-            label: "Elsewhere",
-            value: <TextLink href={site.github.href}>github.com/{site.github.handle}</TextLink>,
-          },
-        ],
-      }}
-    >
-      <header>
-        <div className="hello">
-          <img src="/img/rishit-avatar.jpg" alt="Rishit, smiling, outdoors in the sun" width={56} height={56} />
-          <div>
-            <b>Hi, I’m {site.name}.</b>
-            <p className="eyebrow">{site.school}</p>
+    <Page wide grid="hero">
+      <header className="hero">
+        <div className="hero-text">
+          <div className="hello">
+            <img src="/img/rishit-avatar.jpg" alt="Rishit, smiling, outdoors in the sun" width={40} height={40} />
+            <p>
+              <b>Hi, I’m {site.name}.</b>
+              <span>{site.school}</span>
+            </p>
           </div>
+
+          <h1 className="h1">{site.positioning}</h1>
+
+          <p className="lede">
+            <strong>Right now I’m building</strong>{" "}
+            <TextLink href="/projects/claude-tracker/">claude-tracker</TextLink>,{" "}
+            <TextLink href="/projects/semantic-cache/">semantic-cache</TextLink> and a{" "}
+            <TextLink href="/projects/agent-harness/">self-evolving agent harness</TextLink>, exploring agentic
+            engineering and MLOps, and leading APOGEE ’27 as a CoSTAAn.
+          </p>
+
+          <div className="cta">
+            <ButtonLink href={site.resume} variant="primary">
+              Resume (PDF)
+            </ButtonLink>
+            <ButtonLink href={mailto}>Email me</ButtonLink>
+            <a className="icon-btn" href={site.github.href} target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+              <Icon name="github" size={17} />
+            </a>
+            <a
+              className="icon-btn"
+              href={site.linkedin.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="LinkedIn"
+            >
+              <Icon name="linkedin" size={17} />
+            </a>
+          </div>
+          {site.availability && <p className="avail">{site.availability}</p>}
         </div>
 
-        <h1 className="h1">{site.positioning}</h1>
-
-        <p className="lede">
-          <strong>Right now I’m building</strong>{" "}
-          <TextLink href="/projects/claude-tracker/">claude-tracker</TextLink>,{" "}
-          <TextLink href="/projects/semantic-cache/">semantic-cache</TextLink> and a{" "}
-          <TextLink href="/projects/agent-harness/">self-evolving agent harness</TextLink>, exploring agentic
-          engineering and MLOps, and leading APOGEE ’27 as a CoSTAAn.
-        </p>
-        <div className="cta">
-          <ButtonLink href={site.resume} variant="primary">
-            Resume (PDF)
-          </ButtonLink>
-          <ButtonLink href={mailto}>Email me</ButtonLink>
-          <span className="txt">
-            <TextLink href={site.github.href}>GitHub</TextLink>
-            <TextLink href={site.linkedin.href}>LinkedIn</TextLink>
-          </span>
+        <div className="hero-map">
+          <WorkMap />
         </div>
-        {site.availability && <p className="sec-note">{site.availability}</p>}
       </header>
 
-      <section aria-labelledby="work">
+      <section aria-labelledby="work" className="work">
         <SectionHeader
           id="work"
           title="Selected work"
           more={{ label: `All ${projects.length} projects`, href: "/projects/" }}
         />
-        <Rows label="Selected work">
-          {featuredProjects.map((p) => {
-            const proof = proofOf(p);
-            return (
-              <Row
-                key={p.slug}
-                href={projectHref(p.slug)}
-                title={p.name}
-                go="Case study"
-                summary={p.benefit ?? p.summary}
-                aside={
-                  <>
-                    {p.command && <span className="cmd">{p.command}</span>}
-                    <span className="cmd">{p.year}</span>
-                    {p.visibility === "private" && <StatusBadge tone="ring">Private</StatusBadge>}
-                  </>
-                }
-              >
-                {proof && (
-                  <p className="row-proof">
-                    <Fact source={proof.source}>{proof.value}</Fact> {proof.label}
-                  </p>
-                )}
-              </Row>
-            );
-          })}
-        </Rows>
+        <ProjectCardGrid projects={featuredProjects} label="Selected work" />
       </section>
 
       {latest.length > 0 && (
         <section aria-labelledby="research">
           <SectionHeader id="research" title="Latest research" more={{ label: "Research index", href: "/research/" }} />
-          <Rows label="Latest research">
-            {latest.map((e) => (
-              <Row
-                key={e.slug}
-                href={researchHref(e.slug)}
-                title={e.title}
-                summary={e.abstract}
-                meta={
-                  <>
-                    <Kind>{typeLabel[e.type]}</Kind>
-                    <span className="when">{formatEntryDate(e)}</span>
-                    <StatusBadge tone={statusTone[e.status]}>{statusLabel[e.status]}</StatusBadge>
-                  </>
-                }
-              />
-            ))}
-          </Rows>
+          <ResearchCardGrid entries={latest} label="Latest research" />
         </section>
       )}
 

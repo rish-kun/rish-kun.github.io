@@ -6,6 +6,8 @@ import { useId, useState } from "react";
 import type { NavGroup, NavItem } from "@/lib/nav";
 import { SmartLink } from "@/components/ui/SmartLink";
 import { SearchIcon } from "@/components/ui/Icons";
+import { Icon } from "@/components/kit/Icon";
+import { PageIcon } from "@/components/kit/PageIcon";
 import { usePalette } from "@/components/palette/PaletteProvider";
 import { ThemeSwitch } from "./ThemeSwitch";
 
@@ -50,7 +52,13 @@ function NavLink({ item, pathname }: { item: NavItem; pathname: string }) {
       aria-current={state === "page" ? "page" : undefined}
       data-section={state === "section" ? "" : undefined}
     >
-      <span>{item.label}</span>
+      {item.icon &&
+        (item.hue ? (
+          <PageIcon icon={item.icon} hue={item.hue} size="sm" />
+        ) : (
+          <Icon name={item.icon} size={15} className="nav-ic" />
+        ))}
+      <span className="nav-l">{item.label}</span>
       {item.count !== undefined && (
         <span className="count" aria-label={`${item.count} in total`}>
           {item.count}

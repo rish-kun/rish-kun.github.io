@@ -4,6 +4,8 @@ import { IntentLink as Link } from "@/components/ui/IntentLink";
 import { useEffect, useMemo, useState } from "react";
 import { usePalette } from "@/components/palette/PaletteProvider";
 import { searchIndex } from "@/lib/search/match";
+import { Icon } from "@/components/kit/Icon";
+import "@/components/blueprint/blueprint.css";
 import type { SearchItem } from "@/lib/search/types";
 
 /** "/projects/semantic-cach/" → "semantic cach". The last segment is what was meant. */
@@ -71,6 +73,16 @@ export function Nearest() {
         )}{" "}
         The link may be old, or the address may have a typo.
       </p>
+
+      {/* The missing page, drawn the way the site draws everything else: a wire from Home that breaks before a dashed box. */}
+      <div className="bp-lost" aria-hidden="true">
+        <span className="bp-lost-node">
+          <Icon name="home" size={14} />
+          Home
+        </span>
+        <span className="bp-lost-wire" />
+        <span className="bp-lost-gone">{pathname ?? "this address"}</span>
+      </div>
 
       <div className="cta">
         <button type="button" className="btn btn-primary" onClick={() => open(words)}>

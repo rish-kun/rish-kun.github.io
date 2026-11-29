@@ -7,6 +7,7 @@ import { highlight, searchIndex } from "@/lib/search/match";
 import type { SearchItem } from "@/lib/search/types";
 import { setTheme } from "@/lib/theme";
 import { SearchIcon } from "@/components/ui/Icons";
+import { Icon, type KitIconName } from "@/components/kit/Icon";
 import type { IndexStatus } from "./PaletteProvider";
 
 interface Props {
@@ -17,6 +18,16 @@ interface Props {
   onRetry: () => void;
   initialQuery: string;
 }
+
+/** The glyph beside each group's name. */
+const GROUP_ICON: Record<SearchItem["group"], KitIconName> = {
+  Pages: "file",
+  Projects: "projects",
+  Research: "research",
+  Numbers: "hash",
+  Experience: "briefcase",
+  Actions: "term",
+};
 
 /** What the footer says after an action. `copy` is text the reader can select when the clipboard refused it. */
 interface Notice {
@@ -218,6 +229,7 @@ export function CommandPalette({ open, onClose, index, status, onRetry, initialQ
           {groups.map((g) => (
             <div key={g.group} role="group" aria-label={g.group}>
               <div className="kp-g" aria-hidden="true">
+                <Icon name={GROUP_ICON[g.group]} size={13} />
                 {g.group}
               </div>
               {g.items.map((item) => (

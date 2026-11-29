@@ -59,6 +59,7 @@ export default async function Now() {
   return (
     <Page toc={toc}>
       <PageHeader
+        icon="now"
         eyebrow="Now"
         title="Right now I’m building developer tooling and AI agents held to evals."
       />
