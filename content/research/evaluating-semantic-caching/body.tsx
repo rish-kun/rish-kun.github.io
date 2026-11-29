@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Fact, Note, Table, TextLink } from "@/components/ui";
+import { Fact, Note, Table, TextLink, WorkLink } from "@/components/ui";
 import {
   Article,
   Cite,
@@ -32,7 +32,7 @@ const README = "semantic-cache · README.md";
 const REPORT = "semantic-cache · reports/resume-evidence/model_evaluation_summary.json";
 
 export const properties: EntryProperty[] = [
-  { label: "Project", value: <TextLink href={projectHref("semantic-cache")}>semantic-cache</TextLink> },
+  { label: "Project", value: <WorkLink slug="semantic-cache">semantic-cache</WorkLink> },
   { label: "Dataset", value: "190 prompts, 25 clusters" },
   { label: "Models", value: "3 local embedding models" },
   { label: "Raw evidence", value: <TextLink href={EVIDENCE}>In the repo</TextLink> },
@@ -128,7 +128,7 @@ zero held-out false hits and at least{" "}
         caption="Composition of the 190 prompts. A little over a quarter of the set is there only to catch a threshold that is too loose."
       >
         <Panel>
-          <StackBar parts={composition} unit="prompts" />
+          <StackBar parts={[...composition]} unit="prompts" />
         </Panel>
       </Figure>
       <p>
@@ -145,7 +145,7 @@ zero held-out false hits and at least{" "}
           </>
         }
       >
-        <Table label="One cluster from the dataset">
+        <Table stack label="One cluster from the dataset">
           <thead>
             <tr>
               <th scope="col">Role</th>

@@ -13,14 +13,19 @@
 export const REPO = "https://github.com/rish-kun/semantic-cache";
 export const EVIDENCE = `${REPO}/tree/main/reports/resume-evidence`;
 
-/** DATASET, counted by `role`. 25 + 25 + 75 + 50 + 15 = 190. */
+/**
+ * DATASET, counted by `role`. 25 + 25 + 75 + 50 + 15 = 190. `mark` is only
+ * how Figure 1 draws each part: the hard negatives are the solid one because
+ * the figure is about them, and the unrelated prompts are dashed because
+ * they sit outside the clusters.
+ */
 export const composition = [
-  { value: 25, label: "seeds", tone: "var(--text-3)" },
-  { value: 25, label: "exact variants", tone: "var(--line-strong)" },
-  { value: 75, label: "paraphrases", tone: "var(--text-2)" },
-  { value: 50, label: "hard negatives", tone: "var(--text)" },
-  { value: 15, label: "unrelated" },
-];
+  { value: 25, label: "seeds", mark: "open" },
+  { value: 25, label: "exact variants", mark: "hatch" },
+  { value: 75, label: "paraphrases", mark: "tint" },
+  { value: 50, label: "hard negatives", mark: "solid" },
+  { value: 15, label: "unrelated", mark: "dash" },
+] as const;
 
 /** DATASET, the `py-sort-list` cluster, verbatim. */
 export const exampleCluster = [

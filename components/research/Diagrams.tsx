@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 
 /*
- * Diagrams drawn as plain boxes in HTML and CSS: a row of steps, and nested
- * boundaries. They read in order without CSS and need no script.
+ * Diagrams drawn in HTML and CSS as line drawings: a loop of steps in the
+ * kit's pill-and-connector language, and nested boundaries as outlines.
+ * They read in order without CSS and need no script.
  */
 
 export interface FlowStep {
@@ -10,41 +11,50 @@ export interface FlowStep {
   text: ReactNode;
 }
 
-/** Numbered steps left to right (top to bottom on a phone), with what can happen at the end. */
-export function Flow({
-  steps,
-  outcomes,
-  label,
-}: {
-  steps: FlowStep[];
-  outcomes?: { title: string; text: ReactNode }[];
-  label: string;
-}) {
+export interface FlowOutcome {
+  title: string;
+  text: ReactNode;
+  /** Drawn solid when the change is kept, dashed when it is dropped. */
+  kept?: boolean;
+}
+
+/**
+ * Steps as pills joined by arrows, left to right (top to bottom when the
+ * figure is narrow). The last step is the decision, and each outcome hangs
+ * off it. The same drawing as the entry's cover, with the words added.
+ */
+export function Flow({ steps, outcomes, label }: { steps: FlowStep[]; outcomes?: FlowOutcome[]; label: string }) {
   return (
-    <>
-      <ol className="rs-flow" aria-label={label}>
-        {steps.map((s) => (
-          <li key={s.title}>
-            <b>{s.title}</b>
-            {s.text}
-          </li>
-        ))}
+    <div className="rs-loop">
+      <ol className="rs-loop-steps" aria-label={label}>
+        {steps.map((s, i) => {
+          const gate = i === steps.length - 1;
+          return (
+            <li key={s.title} className={gate ? "gate" : undefined}>
+              <span className="rs-loop-h">
+                <b className="rs-pill">{s.title}</b>
+                {(!gate || outcomes) && <i aria-hidden="true" />}
+              </span>
+              <span className="rs-loop-t">{s.text}</span>
+            </li>
+          );
+        })}
       </ol>
       {outcomes && (
-        <div className="rs-outcomes">
+        <ul className="rs-loop-out" aria-label="Outcomes">
           {outcomes.map((o) => (
-            <p key={o.title} style={{ margin: 0 }}>
-              <b>{o.title}</b>
-              {o.text}
-            </p>
+            <li key={o.title} className={o.kept ? "kept" : "dropped"}>
+              <b className="rs-pill">{o.title}</b>
+              <span className="rs-loop-t">{o.text}</span>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
-    </>
+    </div>
   );
 }
 
-/** A solid box for a process, or a dashed one for a sandbox. Nest them to show what contains what. */
+/** A solid outline for a process, or a dashed one for a sandbox. Nest them to show what contains what. */
 export function Box({
   title,
   note,

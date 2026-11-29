@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
-import { StatusBadge, Table, TextLink } from "@/components/ui";
+import { Table, WorkLink } from "@/components/ui";
+import { Chip } from "@/components/kit/Chip";
 import { Article, Box, Cite, Figure, Flow, NoteRef, Notes, Panel, Sources, sectionHeadings, type Source } from "@/components/research";
-import { projectHref } from "@/content/projects";
 import type { EntryProperty } from "../bodies";
 import meta from "./meta";
 
@@ -12,10 +12,17 @@ import meta from "./meta";
  */
 
 export const properties: EntryProperty[] = [
-  { label: "Project", value: <TextLink href={projectHref("agent-harness")}>Agent harness</TextLink> },
+  { label: "Project", value: <WorkLink slug="agent-harness">Agent harness</WorkLink> },
   { label: "Stage", value: "Design notes" },
   { label: "Results", value: "None claimed" },
-  { label: "Code", value: <StatusBadge tone="ring">Private</StatusBadge> },
+  {
+    label: "Code",
+    value: (
+      <Chip outline icon="lock">
+        Private
+      </Chip>
+    ),
+  },
 ];
 
 const notes: ReactNode[] = [
@@ -64,7 +71,7 @@ export default function Body() {
               { title: "Gate", text: "Does it beat the measured noise?" },
             ]}
             outcomes={[
-              { title: "Yes: keep it", text: "The change stays." },
+              { title: "Yes: keep it", text: "The change stays.", kept: true },
               { title: "No: drop it", text: "The agent stays as it was." },
             ]}
           />

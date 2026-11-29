@@ -1,4 +1,5 @@
-import { research, researchHref, typeLabel, formatEntryDate } from "@/content/research";
+import { getProject } from "@/content/projects";
+import { research, researchHref, statusLabel, typeLabel, formatEntryDate } from "@/content/research";
 import { researchNumbers } from "@/content/research/numbers";
 import type { SearchItem } from "../types";
 
@@ -19,7 +20,10 @@ export function researchItems(): SearchItem[] {
       subtitle: typeLabel[e.type],
       hint: formatEntryDate(e),
       href: researchHref(e.slug),
-      keywords: `${e.abstract} ${e.tags.join(" ")}`,
+      // Also found by its status ("working notes") and by the project it belongs to.
+      keywords: [e.abstract, e.tags.join(" "), statusLabel[e.status], e.project ? getProject(e.project)?.name : ""]
+        .filter(Boolean)
+        .join(" "),
     });
     for (const s of e.sections ?? []) {
       items.push({
