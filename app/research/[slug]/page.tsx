@@ -4,6 +4,7 @@ import { getProject, projectHref } from "@/content/projects";
 import { formatEntryDate, getResearch, research, researchHref, statusLabel, typeLabel } from "@/content/research";
 import { bodies } from "@/content/research/bodies";
 import { pageMetadata } from "@/lib/metadata";
+import { lookOfResearch } from "@/lib/kit/looks";
 import { Kind, Page, PageHeader, Pager, Properties, StatusBadge, Tags, TextLink, type TocItem } from "@/components/ui";
 import { statusTone } from "@/components/research";
 
@@ -54,6 +55,7 @@ export default async function ResearchEntryPage({ params }: Props) {
 
   return (
     <Page
+      hue={lookOfResearch(entry.slug).hue}
       toc={toc}
       facts={{
         title: "Entry",

@@ -6,6 +6,8 @@ import { useId, useState } from "react";
 import type { NavGroup, NavItem } from "@/lib/nav";
 import { SmartLink } from "@/components/ui/SmartLink";
 import { SearchIcon } from "@/components/ui/Icons";
+import { Icon } from "@/components/kit/Icon";
+import { hueClass } from "@/lib/kit/looks";
 import { usePalette } from "@/components/palette/PaletteProvider";
 import { ThemeSwitch } from "./ThemeSwitch";
 
@@ -50,7 +52,10 @@ function NavLink({ item, pathname }: { item: NavItem; pathname: string }) {
       aria-current={state === "page" ? "page" : undefined}
       data-section={state === "section" ? "" : undefined}
     >
-      <span>{item.label}</span>
+      {item.icon && (
+        <Icon name={item.icon} size={15} className={item.hue ? `nav-ic nav-ic-hue ${hueClass(item.hue)}` : "nav-ic"} />
+      )}
+      <span className="nav-l">{item.label}</span>
       {item.count !== undefined && (
         <span className="count" aria-label={`${item.count} in total`}>
           {item.count}
@@ -82,7 +87,7 @@ function Collapsible({ item, pathname }: { item: NavItem; pathname: string }) {
           onClick={() => setOpen((v) => !v)}
         >
           <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
-            <path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </button>
       </div>
@@ -132,9 +137,11 @@ export function Sidebar({ nav, activity, name, place, resume, mailto, drawer }: 
       {drawer && (
         <div className="drawer-pri">
           <SmartLink className="btn btn-primary" href={resume}>
+            <Icon name="resume" size={15} />
             Resume (PDF)
           </SmartLink>
           <SmartLink className="btn" href={mailto}>
+            <Icon name="mail" size={15} />
             Email me
           </SmartLink>
         </div>
@@ -188,7 +195,7 @@ export function Sidebar({ nav, activity, name, place, resume, mailto, drawer }: 
         >
           <span className="act-h" aria-hidden="true">
             <span>Commit timeline</span>
-            <span className="arr">→</span>
+            <Icon name="arrow" size={13} className="arr" />
           </span>
           <span className="act-bars" aria-hidden="true">
             {activity.bars.map((b, i) => (

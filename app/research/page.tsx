@@ -35,6 +35,8 @@ export default function Research() {
 
   return (
     <Page
+      hue="violet"
+      hue2="teal"
       facts={
         research.length
           ? {

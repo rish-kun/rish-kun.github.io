@@ -4,6 +4,7 @@ import { getProject, projectHref, projects } from "@/content/projects";
 import { getResearch, researchHref, statusLabel, typeLabel, formatEntryDate } from "@/content/research";
 import { mailto } from "@/content/site";
 import { pageMetadata } from "@/lib/metadata";
+import { lookOfProject } from "@/lib/kit/looks";
 import { bodies } from "@/components/projects/bodies";
 import { SECTION, allNumbers, getExtra, numberId } from "@/components/projects/extras";
 import { Decision, Parts } from "@/components/projects/parts";
@@ -85,6 +86,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
 
   return (
     <Page
+      hue={lookOfProject(p.slug).hue}
       toc={toc}
       facts={{
         title: "Project",

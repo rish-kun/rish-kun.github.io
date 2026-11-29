@@ -7,6 +7,8 @@ export interface AtmosphereLayerProps {
   hue?: Hue | "accent";
   /** Any CSS colour; overrides `hue`. */
   color?: string;
+  /** A second hue for the smaller light on the right. Defaults to the first, so one page reads as one colour. */
+  hue2?: Hue;
   /** The texture under the light: a faint grid, a dot grid, or none. Default "grid". */
   texture?: "grid" | "dots" | "none";
   /** A slow drift of the light (about 30 s a cycle). Stops under prefers-reduced-motion. Default false. */
@@ -20,9 +22,10 @@ export interface AtmosphereLayerProps {
   className?: string;
 }
 
-function vars({ color, origin, strength, height }: AtmosphereLayerProps): CSSProperties {
+function vars({ color, hue2, origin, strength, height }: AtmosphereLayerProps): CSSProperties {
   const v: Record<string, string> = {};
   if (color) v["--kit-atmo-color"] = color;
+  if (hue2) v["--kit-atmo-color-2"] = `var(--kit-${hue2}-glow)`;
   if (origin) v["--kit-atmo-origin"] = origin;
   if (strength !== undefined) v["--kit-atmo-k"] = String(Math.min(1, Math.max(0, strength)));
   if (height) v["--kit-atmo-h"] = height;
@@ -31,9 +34,10 @@ function vars({ color, origin, strength, height }: AtmosphereLayerProps): CSSPro
 
 /**
  * Just the backdrop: an absolutely positioned layer for a container that is
- * already `position: relative`. Pure CSS (two radial gradients over a grid
- * or dot texture, faded out with a mask), no canvas, no script, so it costs
- * no layout and nothing on the main thread. Always aria-hidden.
+ * already `position: relative`. Pure CSS (two radial lights and a fine
+ * grain over a grid or dot texture, faded out with a mask), no canvas, no
+ * script, so it costs no layout and nothing on the main thread. Always
+ * aria-hidden.
  */
 export function AtmosphereLayer(props: AtmosphereLayerProps) {
   const { hue = "accent", color, texture = "grid", drift = false, className = "" } = props;

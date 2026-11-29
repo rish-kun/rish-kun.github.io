@@ -1,4 +1,6 @@
 import { log, standing, type NowRow } from "@/content/now";
+import { projects } from "@/content/projects";
+import { ProjectCardGrid, isBuildingNow } from "@/components/kit";
 import { pageMetadata } from "@/lib/metadata";
 import { formatCount, getTimeline, lastMonths, monthLabel, snapshotDate, visibleGroups } from "@/lib/timeline";
 import {
@@ -55,13 +57,23 @@ export default async function Now() {
   // Newest first: two months written out, the rest in a table.
   const latest = recent.slice(-2).reverse();
   const earlier = recent.slice(0, -2).reverse();
+  // The projects the "Building" row names, so the cards can't drift from the log below them.
+  const building = projects.filter(isBuildingNow);
 
   return (
-    <Page toc={toc}>
+    // Amber is the kit's "in progress" hue (lib/kit/looks.ts, statusLook).
+    <Page toc={toc} hue="amber">
       <PageHeader
+        icon="now"
         eyebrow="Now"
         title="Right now I’m building developer tooling and AI agents held to evals."
-      />
+      >
+        {building.length > 0 && (
+          <div className="building">
+            <ProjectCardGrid projects={building} label="Building now" variant="compact" as="h2" />
+          </div>
+        )}
+      </PageHeader>
 
       <section aria-labelledby="now">
         <SectionHeader id="now" title="Right now" />

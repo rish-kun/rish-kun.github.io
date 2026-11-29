@@ -4,7 +4,7 @@ import { Instrument_Sans, Geist_Mono } from "next/font/google";
 import { site, mailto } from "@/content/site";
 import { rootMetadata } from "@/lib/metadata";
 import { buildNav, routeTitles } from "@/lib/nav";
-import { CANVAS, themeScript } from "@/lib/theme";
+import { DEFAULT_THEME, defaultThemeColor, themeScript } from "@/lib/theme";
 import { getTimeline, lastMonths, monthLabel } from "@/lib/timeline";
 import { PaletteProvider } from "@/components/palette/PaletteProvider";
 import { Footer } from "@/components/shell/Footer";
@@ -18,12 +18,7 @@ const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono", display: 
 
 export const metadata = rootMetadata;
 
-export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: CANVAS.light },
-    { media: "(prefers-color-scheme: dark)", color: CANVAS.dark },
-  ],
-};
+export const viewport: Viewport = { themeColor: defaultThemeColor };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const timeline = await getTimeline();
@@ -36,7 +31,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const sidebar: SidebarData = { nav, activity, name: site.name, place: site.focus, resume: site.resume, mailto };
 
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
+    // data-theme is the default here; the inline script swaps in a saved choice before first paint.
+    <html lang="en" className={`${sans.variable} ${mono.variable}`} data-theme={DEFAULT_THEME} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
@@ -55,9 +51,9 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
               <TopBar
                 titles={routeTitles()}
                 links={[
-                  { label: "GitHub", href: site.github.href, external: true },
-                  { label: "LinkedIn", href: site.linkedin.href, external: true },
-                  { label: "Email", href: mailto },
+                  { label: "GitHub", href: site.github.href, icon: "github", external: true },
+                  { label: "LinkedIn", href: site.linkedin.href, icon: "linkedin", external: true },
+                  { label: "Email", href: mailto, icon: "mail" },
                 ]}
                 sidebar={sidebar}
               />

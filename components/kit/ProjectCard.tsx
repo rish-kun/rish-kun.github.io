@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { projectHref, type Project } from "@/content/projects";
-import { areaHue, lookOfProject } from "@/lib/kit/looks";
+import { areaHue, hueClass, lookOfProject } from "@/lib/kit/looks";
 import { statusOf } from "@/lib/kit/status";
 import { Fact } from "@/components/ui/Fact";
 import { Chip, Chips } from "./Chip";
@@ -83,7 +83,8 @@ export function ProjectCard({
   const shown = p.metrics.slice(0, Math.max(0, receipts));
   const line = summary === "benefit" ? (p.benefit ?? p.short) : summary === "short" ? p.short : null;
   return (
-    <article className={`kit-card ${className}`.trim()} data-variant={variant}>
+    // The hue class gives the card its project's colour for the hover glow.
+    <article className={`kit-card ${hueClass(look.hue)} ${className}`.trim()} data-variant={variant}>
       {cover && <ProjectCover slug={p.slug} className="kit-card-cover" />}
       <div className="kit-card-body">
         <H className="kit-card-title">

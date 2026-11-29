@@ -15,8 +15,10 @@ import {
   Tags,
   TextLink,
   TocMobile,
+  WorkLink,
   type TocItem,
 } from "@/components/ui";
+import { Icon } from "@/components/kit";
 
 export const metadata = pageMetadata({
   title: "About",
@@ -38,20 +40,11 @@ const toc: TocItem[] = [
 
 export default function About() {
   return (
-    <Page
-      toc={toc}
-      facts={{
-        title: "In short",
-        items: [
-          { label: "Focus", value: "Backend, infrastructure, AI agents" },
-          { label: "Degree", value: "B.E. Computer Science, BITS Pilani, 2024–2028" },
-          { label: "Based in", value: "Pilani, India" },
-          { label: "Resume", value: <TextLink href={site.resume}>One page, PDF</TextLink> },
-        ],
-      }}
-    >
+    // The person, not a project: the one page lit in a neutral light.
+    <Page toc={toc} hue="grey">
       <div className="about-top">
         <PageHeader
+          icon="about"
           eyebrow={
             <>
               About me
@@ -71,13 +64,14 @@ export default function About() {
         >
           <div className="cta">
             <ButtonLink href={site.resume} variant="primary">
+              <Icon name="resume" size={15} />
               Resume (PDF)
             </ButtonLink>
-            <ButtonLink href="#experience">
-              Experience <span aria-hidden="true">↓</span>
+            <ButtonLink href={mailto}>
+              <Icon name="mail" size={15} />
+              Email me
             </ButtonLink>
             <span className="txt">
-              <TextLink href={mailto}>Email</TextLink>
               <TextLink href={site.github.href}>GitHub</TextLink>
               <TextLink href={site.linkedin.href}>LinkedIn</TextLink>
             </span>
@@ -103,9 +97,9 @@ export default function About() {
           </p>
           <p>
             On my own time I build developer tools and agents I can measure:{" "}
-            <TextLink href="/projects/claude-tracker/">claude-tracker</TextLink>, a usage tracker for teams sharing
-            Claude subscriptions; <TextLink href="/projects/semantic-cache/">semantic-cache</TextLink>, a C++20 cache
-            in front of an LLM API; and a <TextLink href="/projects/agent-harness/">self-evolving agent harness</TextLink>.
+            <WorkLink slug="claude-tracker">claude-tracker</WorkLink>, a usage tracker for teams sharing Claude
+            subscriptions; <WorkLink slug="semantic-cache">semantic-cache</WorkLink>, a C++20 cache in front of an LLM
+            API; and a <WorkLink slug="agent-harness">self-evolving agent harness</WorkLink>.
           </p>
         </Prose>
       </section>
@@ -204,7 +198,8 @@ export default function About() {
             One page, PDF.
           </p>
           <ButtonLink href={site.resume}>
-            Open PDF <span aria-hidden="true">↓</span>
+            <Icon name="download" size={15} />
+            Open PDF
           </ButtonLink>
         </div>
       </section>

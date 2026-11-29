@@ -2,6 +2,7 @@
 export { SmartLink, isExternal } from "./SmartLink";
 export { ButtonLink } from "./Button";
 export { TextLink } from "./TextLink";
+export { WorkLink } from "./WorkLink";
 export { Tag, Tags, Kind, StatusBadge, type BadgeTone } from "./Tag";
 export { SectionHeader } from "./SectionHeader";
 export { Fact } from "./Fact";
@@ -13,7 +14,7 @@ export { Properties } from "./Props";
 export { Prose, Note } from "./Prose";
 export { Pager } from "./Pager";
 export { ContactPanel } from "./ContactPanel";
-export { Page, PageHeader } from "./Page";
+export { Page, PageHeader, HeadIcon } from "./Page";
 export { OnThisPage, TocMobile, type TocItem } from "./OnThisPage";
 export { SearchIcon, MenuIcon, CloseIcon } from "./Icons";
 export { ActivityChart } from "./ActivityChart";

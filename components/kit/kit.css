@@ -18,15 +18,24 @@
   --kit-sheet: var(--bg-raise);
   --kit-card-bg: var(--bg-raise);
   --kit-card-line: var(--line);
-  --kit-card-line-hover: var(--line-strong);
-  --kit-card-shadow-hover: 0 10px 28px -12px rgba(22, 23, 26, 0.18), 0 2px 6px -2px rgba(22, 23, 26, 0.06);
-  --kit-card-radius: var(--r-l, 10px);
+  --kit-card-radius: 12px;
   --kit-card-min: 264px;
   --kit-card-gap: 16px;
   --kit-card-lift: -2px;
-  --kit-dg-bg: var(--bg-subtle);
-  --kit-dg-node: var(--bg);
-  --kit-dg-edge: var(--line);
+  /*
+   * The hover glow: an edge in the card's hue, a soft bloom under it and a
+   * faint halo around it. These are strengths; the colours are the card's
+   * own (--k2, --kg from its hue class) and are mixed on the card.
+   */
+  --kit-card-edge: 70%;
+  --kit-card-bloom: 50%;
+  --kit-card-halo: 0%;
+  /* How bright a card's cover sits at rest where there is a pointer; it comes up to 1 on hover or focus. */
+  --kit-cover-rest: 1;
+  /* Diagrams are line drawings: boxes are outlines, not filled plates. */
+  --kit-dg-bg: transparent;
+  --kit-dg-node: transparent;
+  --kit-dg-edge: var(--line-strong);
   --kit-dg-line: var(--line-ui);
   --kit-dg-radius: 12px;
 
@@ -38,35 +47,46 @@
   --kit-icon-stroke: 1.4;
 
   /*
-   * Atmosphere. The peak glow is capped so text stays AA on the light field
-   * for every hue: --text and --text-2 at 5.7:1 or better, --text-3 at 4.7:1
-   * (checked in both themes; see KIT.md). Raise --kit-atmo-peak only with a
-   * fresh contrast check.
+   * Atmosphere. The peak is the strength at the centre of the light, which
+   * a page puts on the lower edge of the top bar. Text starts 56px below,
+   * where the field is at three quarters of the peak; there --text-2 stays
+   * at 6:1 and --text-3 at 4.6:1 or better for every hue in both themes
+   * (see DECISIONS.md). Raise --kit-atmo-peak only with a fresh check.
    */
-  --kit-atmo-peak: 9%;
-  --kit-atmo-line: rgba(22, 23, 26, 0.05);
-  --kit-atmo-dot: rgba(22, 23, 26, 0.13);
+  --kit-atmo-peak: 11%;
+  --kit-atmo-line: rgba(17, 17, 19, 0.055);
+  --kit-atmo-dot: rgba(17, 17, 19, 0.13);
   --kit-atmo-cell: 32px;
-  --kit-atmo-h: 360px;
-  --kit-atmo-origin: 28% 0%;
-  --kit-atmo-origin-2: 82% 6%;
+  --kit-atmo-h: 420px;
+  --kit-atmo-origin: 24% 0%;
+  --kit-atmo-origin-2: 84% 4%;
   --kit-atmo-k: 1;
   --kit-atmo-period: 32s;
+  /* A fine grain over the light, so a low-alpha gradient never bands (dark specks here, light specks at night). */
+  --kit-atmo-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .1 0 0 0 -.04'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
   --kit-ease: var(--ease, cubic-bezier(0.2, 0.8, 0.2, 1));
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --kit-card-shadow-hover: 0 12px 32px -12px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.02);
-    --kit-atmo-peak: 10%;
-    --kit-atmo-line: rgba(255, 255, 255, 0.04);
+    --kit-card-edge: 78%;
+    --kit-card-bloom: 60%;
+    --kit-card-halo: 6%;
+    --kit-cover-rest: 0.9;
+    --kit-atmo-peak: 14%;
+    --kit-atmo-line: rgba(255, 255, 255, 0.06);
     --kit-atmo-dot: rgba(255, 255, 255, 0.11);
+    --kit-atmo-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .13 0 0 0 -.052'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 }
 :root[data-theme="dark"] {
-  --kit-card-shadow-hover: 0 12px 32px -12px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.02);
-  --kit-atmo-peak: 10%;
-  --kit-atmo-line: rgba(255, 255, 255, 0.04);
+  --kit-card-edge: 78%;
+  --kit-card-bloom: 60%;
+  --kit-card-halo: 6%;
+  --kit-cover-rest: 0.9;
+  --kit-atmo-peak: 14%;
+  --kit-atmo-line: rgba(255, 255, 255, 0.06);
   --kit-atmo-dot: rgba(255, 255, 255, 0.11);
+  --kit-atmo-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .13 0 0 0 -.052'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 /* ---- palettes: light (default) ---- */
@@ -83,7 +103,7 @@
 /* ---- palettes: dark (system, unless the reader chose light) ---- */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --kit-grey-0: #1f2023; --kit-grey-1: #2b2c30; --kit-grey-2: #4f5157; --kit-grey-3: #c2c3c8; --kit-grey-chip: #26272b; --kit-grey-glow: #9a9ca3;
+    --kit-grey-0: #1f2023; --kit-grey-1: #2b2c30; --kit-grey-2: #4f5157; --kit-grey-3: #c2c3c8; --kit-grey-chip: #26272b; --kit-grey-glow: #b9bdc9;
     --kit-clay-0: #2b211b; --kit-clay-1: #3d2a1f; --kit-clay-2: #8a5a3c; --kit-clay-3: #eab08c; --kit-clay-chip: #3d2a1f; --kit-clay-glow: #f08a4f;
     --kit-amber-0: #292414; --kit-amber-1: #3a3018; --kit-amber-2: #86702a; --kit-amber-3: #e6c877; --kit-amber-chip: #3a3018; --kit-amber-glow: #f2c14a;
     --kit-green-0: #18271f; --kit-green-1: #1d3528; --kit-green-2: #3f7d5a; --kit-green-3: #8fd3aa; --kit-green-chip: #1d3528; --kit-green-glow: #46c985;
@@ -95,7 +115,7 @@
 }
 /* ---- palettes: dark (chosen) ---- */
 :root[data-theme="dark"] {
-  --kit-grey-0: #1f2023; --kit-grey-1: #2b2c30; --kit-grey-2: #4f5157; --kit-grey-3: #c2c3c8; --kit-grey-chip: #26272b; --kit-grey-glow: #9a9ca3;
+  --kit-grey-0: #1f2023; --kit-grey-1: #2b2c30; --kit-grey-2: #4f5157; --kit-grey-3: #c2c3c8; --kit-grey-chip: #26272b; --kit-grey-glow: #b9bdc9;
   --kit-clay-0: #2b211b; --kit-clay-1: #3d2a1f; --kit-clay-2: #8a5a3c; --kit-clay-3: #eab08c; --kit-clay-chip: #3d2a1f; --kit-clay-glow: #f08a4f;
   --kit-amber-0: #292414; --kit-amber-1: #3a3018; --kit-amber-2: #86702a; --kit-amber-3: #e6c877; --kit-amber-chip: #3a3018; --kit-amber-glow: #f2c14a;
   --kit-green-0: #18271f; --kit-green-1: #1d3528; --kit-green-2: #3f7d5a; --kit-green-3: #8fd3aa; --kit-green-chip: #1d3528; --kit-green-glow: #46c985;
@@ -561,12 +581,15 @@
   padding: 9px 12px 10px;
   border-radius: 9px;
   background: var(--kit-dg-node);
-  box-shadow: 0 0 0 1px var(--kit-dg-edge), 0 1px 2px rgba(22, 23, 26, 0.05);
+  box-shadow: inset 0 0 0 1px var(--kit-dg-edge);
 }
+/* Data at rest: a dashed outline, so it reads apart from the numbered steps that act on it. */
 .kit-dg-node[data-plain] {
   grid-template-columns: minmax(0, 1fr);
   background: none;
-  box-shadow: inset 0 0 0 1px var(--line-strong);
+  box-shadow: none;
+  outline: 1px dashed var(--kit-dg-edge);
+  outline-offset: -1px;
 }
 .kit-dg-node b {
   display: block;
@@ -630,9 +653,10 @@
 .kit-ct-lane {
   display: flex;
   flex-direction: column;
-  padding: 10px;
+  padding: 12px;
   border-radius: var(--kit-dg-radius);
   background: var(--kit-dg-bg);
+  box-shadow: inset 0 0 0 1px var(--line);
 }
 .kit-ct-lane-h {
   margin: 0 2px 8px;
@@ -708,9 +732,10 @@
 .kit-pipe {
   position: relative;
   margin: 0;
-  padding: 12px;
+  padding: 14px;
   border-radius: var(--kit-dg-radius);
   background: var(--kit-dg-bg);
+  box-shadow: inset 0 0 0 1px var(--line);
   list-style: none;
 }
 .kit-pipe > li {
@@ -850,18 +875,33 @@
   background: var(--kit-card-bg);
   box-shadow: 0 0 0 1px var(--kit-card-line);
   transition:
-    box-shadow 180ms var(--kit-ease),
-    transform 180ms var(--kit-ease);
+    box-shadow 240ms var(--kit-ease),
+    transform 240ms var(--kit-ease);
+}
+.kit-card:hover,
+.kit-card:has(.kit-card-link:focus-visible) {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--k2, var(--line-strong)) var(--kit-card-edge), var(--line-strong)),
+    0 0 0 4px color-mix(in srgb, var(--kg, transparent) var(--kit-card-halo), transparent),
+    0 22px 48px -26px color-mix(in srgb, var(--kg, transparent) var(--kit-card-bloom), transparent);
 }
 .kit-card:hover {
-  box-shadow:
-    0 0 0 1px var(--kit-card-line-hover),
-    var(--kit-card-shadow-hover);
   transform: translateY(var(--kit-card-lift));
 }
 .kit-card:has(.kit-card-link:focus-visible) {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+/* The cover is a touch dimmer at rest and lights up with the card. Only where there is a pointer to do it. */
+@media (hover: hover) {
+  .kit-card .kit-card-cover {
+    filter: brightness(var(--kit-cover-rest));
+    transition: filter 240ms var(--kit-ease);
+  }
+  .kit-card:hover .kit-card-cover,
+  .kit-card:has(.kit-card-link:focus-visible) .kit-card-cover {
+    filter: none;
+  }
 }
 .kit-card-cover {
   flex: none;
@@ -874,17 +914,17 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  padding: 14px 16px 16px;
+  padding: 16px 18px 18px;
 }
 .kit-card-title {
   display: flex;
   align-items: flex-start;
-  gap: 9px;
+  gap: 10px;
   min-width: 0;
   margin: 0;
   color: var(--text);
   font: 600 16px/22px var(--sans);
-  letter-spacing: -0.01em;
+  letter-spacing: -0.012em;
 }
 .kit-card-title > .kit-ic {
   margin-top: 0;
@@ -922,9 +962,9 @@
 }
 .kit-card-receipts {
   display: grid;
-  gap: 6px;
+  gap: 7px;
   margin: 14px 0 0;
-  padding: 12px 0 0;
+  padding: 13px 0 0;
   border-top: 1px solid var(--line);
   list-style: none;
   color: var(--text-3);
@@ -941,8 +981,8 @@
 }
 .kit-card-receipts .fact-v {
   color: var(--text);
-  font-weight: 600;
-  font-size: 14px;
+  font: 500 13px/19px var(--mono);
+  letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
 }
 .kit-card-chips {
@@ -962,10 +1002,11 @@
 }
 .kit-atmo {
   --kit-atmo-color: var(--kg);
+  --kit-atmo-color-2: var(--kit-atmo-color);
   --_glow: color-mix(in srgb, var(--kit-atmo-color) calc(var(--kit-atmo-peak) * var(--kit-atmo-k)), transparent);
   --_glow-2: color-mix(
     in srgb,
-    var(--kit-atmo-color) calc(var(--kit-atmo-peak) * var(--kit-atmo-k) * 0.55),
+    var(--kit-atmo-color-2) calc(var(--kit-atmo-peak) * var(--kit-atmo-k) * 0.8),
     transparent
   );
   position: absolute;
@@ -974,26 +1015,52 @@
   height: var(--kit-atmo-h);
   overflow: hidden;
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(#000 45%, transparent);
-  mask-image: linear-gradient(#000 45%, transparent);
+  -webkit-mask-image: linear-gradient(#000 38%, transparent);
+  mask-image: linear-gradient(#000 38%, transparent);
 }
 .kit-atmo::before,
 .kit-atmo::after {
   content: "";
   position: absolute;
 }
-/* The light: two soft radial fields, the second smaller and fainter. */
+/*
+ * The light: two soft radial fields, the second smaller and fainter (and in
+ * the second hue when a page has one). The top layer is a fine monochrome
+ * grain; on a near-black page a low-alpha gradient bands without it.
+ */
 .kit-atmo::before {
-  inset: -12% -8%;
+  inset: 0 -8%;
   background:
-    radial-gradient(48% 78% at var(--kit-atmo-origin), var(--_glow), transparent 72%),
-    radial-gradient(30% 56% at var(--kit-atmo-origin-2), var(--_glow-2), transparent 70%);
+    var(--kit-atmo-grain) 0 0 / 160px 160px,
+    radial-gradient(50% 78% at var(--kit-atmo-origin), var(--_glow), transparent 72%),
+    radial-gradient(34% 62% at var(--kit-atmo-origin-2), var(--_glow-2), transparent 70%);
 }
-/* The texture, fading out away from the light. */
+/* A drifting light needs room to move without showing its edge. */
+.kit-atmo[data-drift]::before {
+  inset: -12% -8%;
+}
+/* The texture, lit only near the two lights. */
 .kit-atmo::after {
   inset: 0;
-  -webkit-mask-image: radial-gradient(85% 110% at var(--kit-atmo-origin), #000 15%, transparent 75%);
-  mask-image: radial-gradient(85% 110% at var(--kit-atmo-origin), #000 15%, transparent 75%);
+  -webkit-mask-image:
+    radial-gradient(70% 100% at var(--kit-atmo-origin), #000 10%, transparent 72%),
+    radial-gradient(44% 80% at var(--kit-atmo-origin-2), rgba(0, 0, 0, 0.7) 0%, transparent 70%);
+  mask-image:
+    radial-gradient(70% 100% at var(--kit-atmo-origin), #000 10%, transparent 72%),
+    radial-gradient(44% 80% at var(--kit-atmo-origin-2), rgba(0, 0, 0, 0.7) 0%, transparent 70%);
+}
+/* On a phone the lights are wider, and the second sits on the right edge and only tints it. */
+@media (max-width: 880px) {
+  .kit-atmo::before {
+    background:
+      var(--kit-atmo-grain) 0 0 / 160px 160px,
+      radial-gradient(80% 70% at var(--kit-atmo-origin), var(--_glow), transparent 72%),
+      radial-gradient(62% 52% at 100% 14%, var(--_glow-2), transparent 70%);
+  }
+  .kit-atmo::after {
+    -webkit-mask-image: radial-gradient(110% 100% at var(--kit-atmo-origin), #000 10%, transparent 74%);
+    mask-image: radial-gradient(110% 100% at var(--kit-atmo-origin), #000 10%, transparent 74%);
+  }
 }
 .kit-atmo[data-texture="grid"]::after {
   background:

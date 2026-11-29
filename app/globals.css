@@ -3,44 +3,50 @@
 
 /* ==========================================================================
    Tokens. The only place colours, radii, type and motion are defined.
-   Light is the default; dark applies from the system unless the reader has
-   chosen a theme (data-theme on <html>, set before paint in app/layout.tsx).
+
+   Night shift is dark-first: <html data-theme> is "dark" unless the reader
+   picked Light or System (set before paint in app/layout.tsx; lib/theme.ts).
+   Light is written first because it is the plain :root; dark applies for
+   data-theme="dark", and for "system" when the OS is dark.
+
+   There is no brand colour. The accent is the hue of the page that is open
+   (see "The page's hue" below), so colour always comes from the work.
    ========================================================================== */
 :root {
   --bg: #ffffff;
-  --bg-subtle: #f7f7f5;
-  --bg-inset: #f0f0ed;
+  --bg-subtle: #fafafa;
+  --bg-inset: #f3f3f4;
   --bg-raise: #ffffff;
-  --line: #e6e6e2;
-  --line-strong: #cdcdc7;
+  --line: #ebebed;
+  --line-strong: #d6d6da;
   /* Hairlines above are decoration. A control's own edge uses --line-ui (3:1 or better on every surface). */
-  --line-ui: #84878e;
+  --line-ui: #8a8a93;
   /* The marker on the selected row of a list (the palette). */
-  --sel: #16171a;
-  --text: #16171a;
-  --text-2: #54575e;
-  --text-3: #686b72;
-  --accent: #d2401f;
-  --accent-soft: #fcede8;
-  --accent-text: #b93618;
+  --sel: #111113;
+  --text: #111113;
+  --text-2: #52525a;
+  --text-3: #696971;
   --ok: #1b7a4b;
   --warn: #8f6200;
   --bad: #c0321f;
-  --shadow: 0 24px 64px -16px rgba(22, 23, 26, 0.28), 0 0 0 1px rgba(22, 23, 26, 0.08);
-  --shadow-tip: 0 6px 20px -6px rgba(22, 23, 26, 0.22), 0 0 0 1px rgba(22, 23, 26, 0.08);
+  --shadow: 0 24px 64px -16px rgba(17, 17, 19, 0.26), 0 0 0 1px rgba(17, 17, 19, 0.08);
+  --shadow-tip: 0 8px 24px -8px rgba(17, 17, 19, 0.2), 0 0 0 1px rgba(17, 17, 19, 0.08);
+  --rim: inset 0 1px 0 rgba(255, 255, 255, 0);
+  --bar-bg: color-mix(in srgb, var(--bg) 78%, transparent);
 
   --sans: var(--font-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: var(--font-mono), ui-monospace, "SF Mono", Menlo, monospace;
 
   --r-s: 4px;
-  --r-m: 6px;
-  --r-l: 10px;
+  --r-m: 7px;
+  --r-l: 12px;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --fast: 120ms ease-out;
+  --fast: 140ms ease-out;
 
   --side: 256px;
   --bar: 52px;
   --col: 680px;
+  --col-wide: 960px;
   --rail: 192px;
   --shell: 1360px;
 
@@ -49,50 +55,81 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0e0f11;
-    --bg-subtle: #131417;
-    --bg-inset: #1a1c20;
-    --bg-raise: #17181c;
-    --line: #25272c;
-    --line-strong: #383b42;
-    --line-ui: #6a6e78;
-    --sel: #ecedee;
-    --text: #ecedee;
-    --text-2: #a6a9b0;
-    --text-3: #878b93;
-    --accent: #ff6c47;
-    --accent-soft: #2a1812;
-    --accent-text: #ff8a6b;
+    --bg: #0a0a0b;
+    --bg-subtle: #0f0f11;
+    --bg-inset: #18181b;
+    --bg-raise: #121214;
+    --line: #1f1f23;
+    --line-strong: #2d2d33;
+    --line-ui: #6a6a72;
+    --sel: #ededef;
+    --text: #ededef;
+    --text-2: #a1a1a9;
+    --text-3: #85858d;
     --ok: #4cc38a;
     --warn: #e2ac40;
     --bad: #ff7b72;
-    --shadow: 0 24px 64px -16px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.07);
-    --shadow-tip: 0 6px 20px -6px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.09);
+    --shadow: 0 32px 80px -20px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.08);
+    --shadow-tip: 0 10px 28px -8px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.1);
+    /* A 1px light on the top edge of a raised surface. */
+    --rim: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    --bar-bg: color-mix(in srgb, var(--bg) 72%, transparent);
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0e0f11;
-  --bg-subtle: #131417;
-  --bg-inset: #1a1c20;
-  --bg-raise: #17181c;
-  --line: #25272c;
-  --line-strong: #383b42;
-  --line-ui: #6a6e78;
-  --sel: #ecedee;
-  --text: #ecedee;
-  --text-2: #a6a9b0;
-  --text-3: #878b93;
-  --accent: #ff6c47;
-  --accent-soft: #2a1812;
-  --accent-text: #ff8a6b;
+  --bg: #0a0a0b;
+  --bg-subtle: #0f0f11;
+  --bg-inset: #18181b;
+  --bg-raise: #121214;
+  --line: #1f1f23;
+  --line-strong: #2d2d33;
+  --line-ui: #6a6a72;
+  --sel: #ededef;
+  --text: #ededef;
+  --text-2: #a1a1a9;
+  --text-3: #85858d;
   --ok: #4cc38a;
   --warn: #e2ac40;
   --bad: #ff7b72;
-  --shadow: 0 24px 64px -16px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.07);
-  --shadow-tip: 0 6px 20px -6px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.09);
+  --shadow: 0 32px 80px -20px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --shadow-tip: 0 10px 28px -8px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.1);
+  /* A 1px light on the top edge of a raised surface. */
+  --rim: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --bar-bg: color-mix(in srgb, var(--bg) 72%, transparent);
   color-scheme: dark;
 }
+
+/* --------------------------------------------------------------------------
+   The page's hue. <Page hue> puts data-hue on .page-wrap; the window takes
+   that colour while the page is open: the accent (sidebar marker, focus
+   rings, link underlines), the line of light under the top bar, and the
+   atmosphere behind the header. The palettes are the kit's
+   (components/kit/kit.css): -glow is the light, -3 the ink, -chip the wash.
+   -------------------------------------------------------------------------- */
+:root {
+  --hue-glow: var(--kit-grey-glow);
+  --hue-glow-2: var(--hue-glow);
+  --hue-ink: var(--text);
+  --hue-soft: var(--bg-inset);
+  --accent: var(--hue-ink);
+  --accent-text: var(--hue-ink);
+  --accent-soft: var(--hue-soft);
+}
+:root:has(.page-wrap[data-hue="clay"]) { --hue-glow: var(--kit-clay-glow); --hue-ink: var(--kit-clay-3); --hue-soft: var(--kit-clay-chip); }
+:root:has(.page-wrap[data-hue="amber"]) { --hue-glow: var(--kit-amber-glow); --hue-ink: var(--kit-amber-3); --hue-soft: var(--kit-amber-chip); }
+:root:has(.page-wrap[data-hue="green"]) { --hue-glow: var(--kit-green-glow); --hue-ink: var(--kit-green-3); --hue-soft: var(--kit-green-chip); }
+:root:has(.page-wrap[data-hue="teal"]) { --hue-glow: var(--kit-teal-glow); --hue-ink: var(--kit-teal-3); --hue-soft: var(--kit-teal-chip); }
+:root:has(.page-wrap[data-hue="blue"]) { --hue-glow: var(--kit-blue-glow); --hue-ink: var(--kit-blue-3); --hue-soft: var(--kit-blue-chip); }
+:root:has(.page-wrap[data-hue="violet"]) { --hue-glow: var(--kit-violet-glow); --hue-ink: var(--kit-violet-3); --hue-soft: var(--kit-violet-chip); }
+:root:has(.page-wrap[data-hue="rose"]) { --hue-glow: var(--kit-rose-glow); --hue-ink: var(--kit-rose-3); --hue-soft: var(--kit-rose-chip); }
+:root:has(.page-wrap[data-hue2="clay"]) { --hue-glow-2: var(--kit-clay-glow); }
+:root:has(.page-wrap[data-hue2="amber"]) { --hue-glow-2: var(--kit-amber-glow); }
+:root:has(.page-wrap[data-hue2="green"]) { --hue-glow-2: var(--kit-green-glow); }
+:root:has(.page-wrap[data-hue2="teal"]) { --hue-glow-2: var(--kit-teal-glow); }
+:root:has(.page-wrap[data-hue2="blue"]) { --hue-glow-2: var(--kit-blue-glow); }
+:root:has(.page-wrap[data-hue2="violet"]) { --hue-glow-2: var(--kit-violet-glow); }
+:root:has(.page-wrap[data-hue2="rose"]) { --hue-glow-2: var(--kit-rose-glow); }
 
 /* ==========================================================================
    Base
@@ -118,7 +155,7 @@ body {
   border-radius: var(--r-s);
 }
 ::selection {
-  background: var(--accent-soft);
+  background: color-mix(in srgb, var(--accent) 26%, transparent);
   color: var(--text);
 }
 .mono {
@@ -161,11 +198,10 @@ kbd,
   display: inline-block;
   font: 500 11px/1 var(--mono);
   color: var(--text-3);
-  border: 1px solid var(--line);
-  border-bottom-width: 2px;
+  border: 1px solid var(--line-strong);
   border-radius: var(--r-s);
-  padding: 3px 5px 2px;
-  background: var(--bg);
+  padding: 3px 5px 3px;
+  background: var(--bg-inset);
 }
 
 /* ==========================================================================
@@ -177,7 +213,14 @@ kbd,
   grid-template-columns: calc(max(0px, (100vw - var(--shell)) / 2) + var(--side)) minmax(0, 1fr);
 }
 .side {
+  /* The hairline picks up the page's light where the atmosphere meets it. */
   border-right: 1px solid var(--line);
+  border-image: linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--hue-glow) 26%, var(--line)),
+      var(--line) 300px
+    )
+    1;
   background: var(--bg-subtle);
 }
 .side-inner {
@@ -189,28 +232,27 @@ kbd,
   margin-left: auto;
   display: flex;
   flex-direction: column;
-  padding: 20px 12px 12px;
+  padding: 16px 12px 12px;
 }
 .main {
   min-width: 0;
-  max-width: calc(var(--shell) - var(--side));
 }
 
 .ident {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 4px 8px 16px;
+  padding: 4px 8px 14px;
   border-radius: var(--r-m);
 }
 .ident img {
   width: 30px;
   height: 30px;
-  border-radius: 8px;
+  border-radius: 9px;
   flex: none;
   object-fit: cover;
   background: var(--bg-inset);
-  box-shadow: 0 0 0 1px var(--line);
+  box-shadow: 0 0 0 1px var(--line-strong);
 }
 .ident b {
   display: block;
@@ -232,14 +274,14 @@ kbd,
   gap: 8px;
   width: 100%;
   height: 34px;
-  padding: 0 8px 0 10px;
+  padding: 0 7px 0 10px;
   border: 1px solid var(--line-ui);
   border-radius: var(--r-m);
   background: var(--bg);
   color: var(--text-2);
   font-size: 13.5px;
   text-align: left;
-  transition: border-color var(--fast), color var(--fast);
+  transition: border-color var(--fast), color var(--fast), background var(--fast);
 }
 .search:hover {
   border-color: var(--text-3);
@@ -270,20 +312,19 @@ kbd,
 .nav {
   flex: 1;
   min-height: 0;
-  margin: 16px -12px 0;
+  margin: 14px -12px 0;
   padding: 0 12px 16px;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
 .nav > ul + ul {
-  margin-top: 14px;
+  margin-top: 12px;
 }
 .nav a {
   position: relative;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  gap: 9px;
   height: 30px;
   padding: 0 8px;
   border-radius: var(--r-m);
@@ -291,16 +332,42 @@ kbd,
   font-size: 13.5px;
   transition: background var(--fast), color var(--fast);
 }
+.nav-ic {
+  color: var(--text-3);
+  transition: color var(--fast), opacity var(--fast);
+}
+/* A project or entry keeps its own colour in the list, a little quieter until its row is in use. */
+.nav-ic-hue {
+  color: var(--kt);
+  opacity: 0.78;
+}
+.nav-l {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .nav a:hover {
-  background: var(--bg-inset);
+  background: color-mix(in srgb, var(--text) 5%, transparent);
   color: var(--text);
+}
+.nav a:hover .nav-ic,
+.nav a[aria-current="page"] .nav-ic,
+.nav a[data-section] .nav-ic {
+  color: var(--text);
+}
+.nav a:hover .nav-ic-hue,
+.nav a[aria-current="page"] .nav-ic-hue {
+  color: var(--kt);
+  opacity: 1;
 }
 .nav a[aria-current="page"] {
-  background: var(--bg);
+  background: color-mix(in srgb, var(--text) 7%, transparent);
   color: var(--text);
   font-weight: 550;
-  box-shadow: 0 0 0 1px var(--line);
 }
+/* The marker is the page's hue: the one place the sidebar carries colour. */
 .nav a[aria-current="page"]::before {
   content: "";
   position: absolute;
@@ -310,38 +377,22 @@ kbd,
   width: 2px;
   border-radius: 0 2px 2px 0;
   background: var(--accent);
+  box-shadow: 0 0 10px 0 color-mix(in srgb, var(--hue-glow) 55%, transparent);
 }
-/* In this section, but not this page: ink and weight, with a quiet marker. aria-current stays with the exact page. */
+/* In this section, but not this page: ink and weight only. aria-current stays with the exact page. */
 .nav a[data-section] {
   color: var(--text);
   font-weight: 550;
 }
-.nav a[data-section]::before {
-  content: "";
-  position: absolute;
-  left: -12px;
-  top: 11px;
-  bottom: 11px;
-  width: 2px;
-  border-radius: 0 2px 2px 0;
-  background: var(--text-3);
-}
 .nav .sub {
-  margin: 2px 0 2px 14px;
-  padding-left: 6px;
-  border-left: 1px solid var(--line);
+  margin: 1px 0 3px 24px;
 }
 .nav .sub a {
   height: 28px;
   font-size: 13px;
 }
 .nav .sub a[aria-current="page"]::before {
-  left: -33px;
-}
-.nav a > span:first-child {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  left: -36px;
 }
 .nav .count,
 .nav .ext {
@@ -360,6 +411,7 @@ kbd,
 }
 .act-h {
   display: flex;
+  align-items: center;
   justify-content: space-between;
   margin-bottom: 8px;
   font: 500 12px/16px var(--sans);
@@ -418,6 +470,7 @@ kbd,
 
 .theme {
   display: flex;
+  gap: 2px;
   margin-top: 12px;
   padding: 2px;
   border: 1px solid var(--line-ui);
@@ -425,9 +478,13 @@ kbd,
   background: var(--bg);
 }
 .theme button {
+  display: flex;
   flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
   height: 24px;
-  border-radius: 4px;
+  border-radius: 5px;
   font-size: 12px;
   color: var(--text-3);
   transition: background var(--fast), color var(--fast);
@@ -436,10 +493,11 @@ kbd,
   color: var(--text);
 }
 /* The pressed look is driven by <html data-theme>, so it is right before hydration. */
-:root:not([data-theme]) .theme button[data-value="system"],
+:root[data-theme="system"] .theme button[data-value="system"],
 :root[data-theme="light"] .theme button[data-value="light"],
 :root[data-theme="dark"] .theme button[data-value="dark"] {
   background: var(--bg-inset);
+  box-shadow: 0 0 0 1px var(--line-strong);
   color: var(--text);
   font-weight: 500;
 }
@@ -454,11 +512,45 @@ kbd,
   justify-content: space-between;
   gap: 16px;
   height: var(--bar);
-  padding: 0 48px 0 56px;
-  background: color-mix(in srgb, var(--bg) 86%, transparent);
-  -webkit-backdrop-filter: saturate(1.4) blur(12px);
-  backdrop-filter: saturate(1.4) blur(12px);
+  /* The links stop at the content's right edge on a wide window; the bar itself runs to the window's. */
+  padding: 0 max(48px, calc(100% - var(--shell) + var(--side) + 48px)) 0 56px;
+  /* Thin enough that the atmosphere shows through at the top of a page. */
+  background: var(--bar-bg);
+  -webkit-backdrop-filter: saturate(1.5) blur(14px);
+  backdrop-filter: saturate(1.5) blur(14px);
   border-bottom: 1px solid var(--line);
+}
+/*
+ * The horizon: a line of the page's light on the bar's lower edge, brightest
+ * above the two lights of the atmosphere. Where the browser can tie it to
+ * scrolling it dims as the header scrolls away; elsewhere it stays lit.
+ */
+.bar::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--hue-glow) 58%, transparent) 24%,
+    color-mix(in srgb, var(--hue-glow) 10%, transparent) 54%,
+    color-mix(in srgb, var(--hue-glow-2) 42%, transparent) 84%,
+    transparent
+  );
+  pointer-events: none;
+}
+@supports (animation-timeline: scroll()) {
+  .bar::after {
+    animation: horizon linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 40px 360px;
+  }
+}
+@keyframes horizon {
+  to {
+    opacity: 0.18;
+  }
 }
 .bar .ident {
   display: none;
@@ -484,27 +576,38 @@ kbd,
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.crumbs i {
-  font-style: normal;
-  color: var(--line-strong);
+.crumb-sep {
+  flex: none;
+  color: var(--text-3);
+  opacity: 0.7;
 }
 .bar-links {
   display: flex;
   flex: none;
-  gap: 20px;
+  gap: 4px;
+  margin-right: -10px;
   font-size: 13px;
   color: var(--text-2);
 }
 .bar-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: var(--r-m);
+  transition: color var(--fast), background var(--fast);
+}
+.bar-links a .kit-i {
+  color: var(--text-3);
   transition: color var(--fast);
 }
 .bar-links a:hover {
+  background: color-mix(in srgb, var(--text) 6%, transparent);
   color: var(--text);
 }
-.bar-links a span {
-  margin-left: 2px;
-  font-size: 11px;
-  color: var(--text-3);
+.bar-links a:hover .kit-i {
+  color: var(--text);
 }
 .mob {
   display: none;
@@ -519,7 +622,7 @@ kbd,
   transition: background var(--fast), color var(--fast);
 }
 .icon-btn:hover {
-  background: var(--bg-inset);
+  background: color-mix(in srgb, var(--text) 7%, transparent);
   color: var(--text);
 }
 
@@ -534,20 +637,31 @@ kbd,
   margin: 0;
   padding: 0;
   border: 0;
-  border-right: 1px solid var(--line);
+  border-right: 1px solid var(--line-strong);
   background: var(--bg-subtle);
   color: var(--text);
+  box-shadow: 24px 0 64px -24px rgba(0, 0, 0, 0.5);
+}
+/* The page's light, once more, at the top of the menu. */
+.drawer::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 220px;
+  background: radial-gradient(90% 100% at 20% 0%, color-mix(in srgb, var(--hue-glow) 9%, transparent), transparent 70%);
+  pointer-events: none;
 }
 .drawer[open] {
   animation: drawer-in 240ms var(--ease);
 }
 .drawer::backdrop {
-  background: color-mix(in srgb, var(--bg) 62%, transparent);
-  -webkit-backdrop-filter: blur(3px);
-  backdrop-filter: blur(3px);
+  background: color-mix(in srgb, var(--bg) 66%, transparent);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
   animation: fade 140ms ease-out;
 }
 .drawer .side-inner {
+  position: relative;
   width: 100%;
   height: 100%;
   padding-top: 12px;
@@ -609,7 +723,7 @@ kbd,
   transition: background var(--fast), color var(--fast);
 }
 .nav-tog:hover {
-  background: var(--bg-inset);
+  background: color-mix(in srgb, var(--text) 7%, transparent);
   color: var(--text);
 }
 .nav-tog svg {
@@ -624,6 +738,12 @@ kbd,
 .drawer .theme button {
   height: 36px;
   font-size: 13px;
+}
+.nav-drawer .sub {
+  margin-left: 26px;
+}
+.nav-drawer .sub a[aria-current="page"]::before {
+  left: -38px;
 }
 @keyframes drawer-in {
   from {
@@ -640,11 +760,39 @@ kbd,
 /* ==========================================================================
    Page grid: content column + right rail
    ========================================================================== */
+.page-wrap {
+  position: relative;
+  isolation: isolate;
+}
+/*
+ * The atmosphere starts behind the top bar and its two lights sit on the
+ * bar's lower edge, under the horizon line, so the bar is tinted from below
+ * and the header from above.
+ */
+.page-wrap > .kit-atmo {
+  top: calc(-1 * var(--bar));
+  --kit-atmo-origin: 24% var(--bar);
+  --kit-atmo-origin-2: 86% var(--bar);
+  /* The lights come up when a page opens, so moving between pages is a change of colour, not a cut. */
+  animation: lights-up 700ms ease-out both;
+}
+@keyframes lights-up {
+  from {
+    opacity: 0;
+  }
+}
 .page {
   display: grid;
   grid-template-columns: minmax(0, var(--col)) var(--rail);
   gap: 56px;
+  max-width: calc(var(--shell) - var(--side));
   padding: 56px 48px 0 56px;
+}
+.page[data-rail="none"] {
+  grid-template-columns: minmax(0, var(--col));
+}
+.page[data-wide] {
+  grid-template-columns: minmax(0, var(--col-wide));
 }
 .page-body {
   min-width: 0;
@@ -771,12 +919,17 @@ kbd,
   width: 3px;
   height: 3px;
   border-radius: 50%;
-  background: var(--line-strong);
+  background: var(--text-3);
+  opacity: 0.7;
+}
+/* The page's icon, on a tile in the page's hue (--kb and --kt come from .page-wrap). */
+.head-ic {
+  margin-right: 0;
 }
 .h1 {
   margin: 0;
-  font: 600 36px/1.14 var(--sans);
-  letter-spacing: -0.026em;
+  font: 600 40px/1.1 var(--sans);
+  letter-spacing: -0.032em;
   text-wrap: balance;
 }
 .h1 .soft {
@@ -784,7 +937,8 @@ kbd,
 }
 .h1-doc {
   font-size: 32px;
-  line-height: 1.18;
+  line-height: 1.16;
+  letter-spacing: -0.028em;
 }
 .lede {
   margin: 20px 0 0;
@@ -802,7 +956,7 @@ kbd,
   font-weight: 600;
 }
 .page-head .eyebrow {
-  margin-bottom: 16px;
+  margin-bottom: 18px;
 }
 
 .cta {
@@ -828,18 +982,22 @@ kbd,
   padding: 0 14px;
   border: 1px solid var(--line-ui);
   border-radius: var(--r-m);
-  background: var(--bg);
+  background: color-mix(in srgb, var(--bg) 60%, transparent);
   font-size: 14px;
   font-weight: 550;
   white-space: nowrap;
-  transition: background var(--fast), border-color var(--fast), transform var(--fast);
+  transition: background var(--fast), border-color var(--fast), transform var(--fast), box-shadow var(--fast);
 }
 .btn:hover {
-  background: var(--bg-subtle);
+  background: color-mix(in srgb, var(--text) 7%, transparent);
   border-color: var(--text-2);
 }
 .btn:active {
   transform: translateY(1px);
+}
+.btn .kit-i {
+  margin-left: -2px;
+  opacity: 0.8;
 }
 .btn-primary {
   background: var(--text);
@@ -847,7 +1005,7 @@ kbd,
   color: var(--bg);
 }
 .btn-primary:hover {
-  background: color-mix(in srgb, var(--text) 86%, var(--bg));
+  background: color-mix(in srgb, var(--text) 88%, var(--bg));
   border-color: transparent;
 }
 .btn .arr,
@@ -873,6 +1031,19 @@ kbd,
 .lnk:hover {
   color: var(--text);
   text-decoration-color: var(--accent);
+}
+/* A link to a project or an entry, with its own glyph in its own hue (WorkLink). */
+.wlink {
+  white-space: nowrap;
+}
+.wlink .kit-i {
+  display: inline-block;
+  margin-right: 5px;
+  vertical-align: -2px;
+  color: var(--kt);
+}
+.wlink:hover {
+  text-decoration-color: var(--kt);
 }
 
 /* ---------- section header ---------- */
@@ -963,6 +1134,7 @@ h3:hover .anc,
   height: 6px;
   border-radius: 50%;
   background: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent);
 }
 .log p {
   margin: 0;
@@ -1156,10 +1328,10 @@ h3:hover .anc,
   margin: 14px 0 0;
 }
 .tag {
-  padding: 4px 6px;
-  border: 1px solid var(--line);
+  padding: 4px 7px;
+  border: 1px solid var(--line-strong);
   border-radius: var(--r-s);
-  background: var(--bg);
+  background: var(--bg-subtle);
   font: 400 11.5px/1 var(--mono);
   letter-spacing: -0.01em;
   color: var(--text-2);
@@ -1254,9 +1426,9 @@ h3:hover .anc,
   z-index: 20;
   width: var(--tip-w, min(280px, 72vw));
   padding: 7px 10px 8px;
-  border-radius: var(--r-m);
+  border-radius: 8px;
   background: var(--bg-raise);
-  box-shadow: var(--shadow-tip);
+  box-shadow: var(--shadow-tip), var(--rim);
   font: 400 12px/17px var(--sans);
   letter-spacing: 0;
   color: var(--text-2);
@@ -1443,10 +1615,11 @@ h3:hover .anc,
   align-items: center;
   gap: 24px;
   margin-top: 20px;
-  padding: 24px;
+  padding: 20px 22px;
   border: 1px solid var(--line);
   border-radius: var(--r-l);
-  background: var(--bg-subtle);
+  background: var(--bg-raise);
+  box-shadow: var(--rim);
 }
 .contact p {
   margin: 0;
@@ -1456,8 +1629,7 @@ h3:hover .anc,
 .contact-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 16px;
-  margin-top: 8px;
+  gap: 4px 18px;
   font-size: 14px;
   color: var(--text-2);
 }
@@ -1466,6 +1638,7 @@ h3:hover .anc,
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 8px 20px;
+  max-width: calc(var(--shell) - var(--side) - 104px);
   margin: 96px 48px 0 56px;
   padding: 20px 0 28px;
   border-top: 1px solid var(--line);
@@ -1496,11 +1669,12 @@ h3:hover .anc,
   padding: 14px 16px;
   border: 1px solid var(--line);
   border-radius: var(--r-l);
+  background: var(--bg-raise);
   transition: border-color var(--fast), background var(--fast);
 }
 .pager a:hover {
   border-color: var(--line-strong);
-  background: var(--bg-subtle);
+  background: var(--bg-inset);
 }
 .pager small {
   display: block;
@@ -1609,36 +1783,168 @@ h3:hover .anc,
 /* ==========================================================================
    Home + About specifics
    ========================================================================== */
+.hero {
+  max-width: 720px;
+}
 .hello {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-bottom: 20px;
+  margin-bottom: 22px;
 }
 .hello img {
-  width: 48px;
-  height: 48px;
+  width: 44px;
+  height: 44px;
   flex: none;
   border-radius: 12px;
   object-fit: cover;
   background: var(--bg-inset);
-  box-shadow: 0 0 0 1px var(--line);
+  box-shadow: 0 0 0 1px var(--line-strong);
 }
 .hello b {
   display: block;
-  font-size: 16px;
-  line-height: 24px;
+  font-size: 15.5px;
+  line-height: 22px;
   font-weight: 600;
   letter-spacing: -0.012em;
 }
+/* "Open to internships.", beside the two buttons a recruiter came for. */
+.avail {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 0 auto;
+  font-size: 13.5px;
+  line-height: 20px;
+  color: var(--text-2);
+}
+.avail::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ok);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 18%, transparent);
+}
+
+/* The card grid under a section header. */
+.cards {
+  margin-top: 20px;
+  container-type: inline-size;
+}
+/* Where three cards fall two and one, the last takes the full row with a shallow band, so the grid has no hole. */
+@container (min-width: 544px) and (max-width: 823px) {
+  .cards .kit-cards > li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .cards .kit-cards > li:last-child:nth-child(odd) .kit-card {
+    --kit-cover-ratio: 5 / 1;
+  }
+}
+
+/* ---------- Home: research entries, each with its glyph in its hue ---------- */
+.entries {
+  border-bottom: 1px solid var(--line);
+}
+.entry {
+  position: relative;
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 0 16px;
+  padding: 20px 0;
+  border-top: 1px solid var(--line);
+}
+.entries > .entry:first-child {
+  border-top: 0;
+}
+.entry > .kit-ic {
+  margin-top: 1px;
+}
+.entry h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0;
+  font: 600 16px/24px var(--sans);
+  letter-spacing: -0.008em;
+}
+.entry h3 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.entry h3 a:focus-visible {
+  outline: none;
+}
+.entry:has(h3 a:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: var(--r-s);
+}
+.entry .go {
+  margin-left: auto;
+  flex: none;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-3);
+  transition: color var(--fast), transform 180ms var(--ease);
+}
+.entry:hover h3 a {
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.entry:hover .go {
+  color: var(--kt);
+  transform: translateX(2px);
+}
+.entry-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin: 2px 0 0;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--text-3);
+}
+.entry-meta i {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.6;
+}
+.entry-sum {
+  max-width: 68ch;
+  margin: 8px 0 0;
+  color: var(--text-2);
+  text-wrap: pretty;
+}
+
+/* ---------- Now: what I'm building, as three small cards under the title ---------- */
+.building {
+  --kit-card-min: 196px;
+  --kit-card-gap: 12px;
+  margin-top: 32px;
+}
+.building .kit-card-alias {
+  display: none;
+}
+.building .kit-card-summary {
+  font-size: 13.5px;
+  line-height: 20px;
+}
+
 .about-top {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 208px;
-  gap: 32px;
+  grid-template-columns: minmax(0, 1fr) 200px;
+  gap: 36px;
   align-items: start;
 }
 .portrait {
-  margin: 4px 0 0;
+  margin: 2px 0 0;
 }
 .portrait img {
   width: 100%;
@@ -1647,13 +1953,36 @@ h3:hover .anc,
   object-fit: cover;
   border-radius: var(--r-l);
   background: var(--bg-inset);
-  box-shadow: 0 0 0 1px var(--line);
+  box-shadow: 0 0 0 1px var(--line-strong), 0 24px 48px -28px rgba(0, 0, 0, 0.6);
 }
 .portrait figcaption {
   margin-top: 8px;
   font-size: 12.5px;
   line-height: 18px;
   color: var(--text-3);
+}
+
+/* ---------- 404 ---------- */
+.nf-url {
+  display: block;
+  font: 400 12.5px/20px var(--mono);
+  letter-spacing: -0.02em;
+  color: var(--text-3);
+  overflow-wrap: anywhere;
+}
+.nf-path {
+  display: inline-block;
+  max-width: 100%;
+  padding: 2px 6px;
+  border-radius: var(--r-s);
+  background: var(--bg-inset);
+  font: 400 0.86em/1.5 var(--mono);
+  letter-spacing: -0.02em;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.nf-near {
+  margin-top: 40px;
 }
 .download {
   display: flex;
@@ -1679,6 +2008,8 @@ h3:hover .anc,
   padding: 20px 20px 14px;
   border: 1px solid var(--line);
   border-radius: var(--r-l);
+  background: var(--bg-raise);
+  box-shadow: var(--rim);
 }
 .chart-bars {
   display: grid;
@@ -1711,6 +2042,7 @@ h3:hover .anc,
 }
 .chart-col.cur i {
   background: var(--accent);
+  box-shadow: 0 0 24px -4px color-mix(in srgb, var(--hue-glow) 60%, transparent);
 }
 .chart-col.cur .v {
   color: var(--text);
@@ -1801,11 +2133,27 @@ h3:hover .anc,
   margin: 14vh auto 0;
   padding: 0;
   border: 0;
-  border-radius: 12px;
+  border-radius: 14px;
   background: var(--bg-raise);
   color: var(--text);
   box-shadow: var(--shadow);
   overflow: hidden;
+}
+/* The page's light on the palette's top edge. */
+.kp::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 8%,
+    color-mix(in srgb, var(--hue-glow) 60%, transparent) 36%,
+    color-mix(in srgb, var(--hue-glow-2) 44%, transparent) 70%,
+    transparent 92%
+  );
+  pointer-events: none;
 }
 .kp[open] {
   display: flex;
@@ -1813,9 +2161,9 @@ h3:hover .anc,
   animation: pop 180ms var(--ease);
 }
 .kp::backdrop {
-  background: color-mix(in srgb, var(--bg) 62%, transparent);
-  -webkit-backdrop-filter: blur(3px);
-  backdrop-filter: blur(3px);
+  background: color-mix(in srgb, var(--bg) 66%, transparent);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
   animation: fade 140ms ease-out;
 }
 @keyframes pop {
@@ -1829,8 +2177,8 @@ h3:hover .anc,
   flex: none;
   align-items: center;
   gap: 10px;
-  height: 50px;
-  padding: 0 8px 0 14px;
+  height: 52px;
+  padding: 0 8px 0 16px;
   border-bottom: 1px solid var(--line);
   color: var(--text-3);
   transition: box-shadow var(--fast);
@@ -1868,14 +2216,13 @@ h3:hover .anc,
   transition: background var(--fast), color var(--fast);
 }
 .kp-x:hover {
-  background: var(--bg-inset);
+  background: color-mix(in srgb, var(--text) 7%, transparent);
   color: var(--text);
 }
 .kp-x-key {
   font: 500 11px/1 var(--mono);
   padding: 4px 6px 3px;
   border: 1px solid var(--line-ui);
-  border-bottom-width: 2px;
   border-radius: var(--r-s);
 }
 .kp-x-word {
@@ -1899,15 +2246,15 @@ h3:hover .anc,
   display: none;
 }
 .kp-g {
-  padding: 10px 8px 4px;
+  padding: 10px 10px 4px;
   font: 500 12px/16px var(--sans);
   color: var(--text-3);
 }
 .kp-i {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 10px;
-  padding: 8px;
+  padding: 8px 10px;
   border-radius: var(--r-m);
   font-size: 14px;
   line-height: 20px;
@@ -1939,16 +2286,30 @@ h3:hover .anc,
 }
 .kp-i .hint {
   flex: none;
+  margin-left: auto;
   font: 400 11.5px/1 var(--mono);
   color: var(--text-3);
 }
-.kp-i mark {
-  background: none;
-  color: var(--accent-text);
+.kp-ic {
+  flex: none;
+  color: var(--text-3);
 }
-/* The fill alone is about 1.04:1 on the dark surface, so the selected row also carries an ink marker. */
+.kp-ic-hue {
+  color: var(--kt);
+}
+.kp-i[aria-selected="true"] .kp-ic:not(.kp-ic-hue) {
+  color: var(--text);
+}
+/* A match is marked with a tint and an underline, so it shows on every hue, grey included. */
+.kp-i mark {
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--accent) 70%, transparent);
+  color: inherit;
+}
+/* The fill alone is low-contrast on the dark surface, so the selected row also carries an ink marker. */
 .kp-i[aria-selected="true"] {
-  background: var(--bg-inset);
+  background: color-mix(in srgb, var(--text) 8%, transparent);
   box-shadow: inset 2px 0 0 var(--sel);
 }
 .kp-i[aria-selected="true"] .hint {
@@ -2019,6 +2380,9 @@ h3:hover .anc,
   .page {
     grid-template-columns: minmax(0, var(--col));
   }
+  .page[data-wide] {
+    grid-template-columns: minmax(0, var(--col-wide));
+  }
   .rail {
     display: none;
   }
@@ -2059,7 +2423,13 @@ h3:hover .anc,
   }
   .page {
     display: block;
-    padding: 32px 16px 0;
+    padding: 28px 16px 0;
+  }
+  /* Text starts closer to the light on a phone, so the light is a touch lower (keeps --text-3 at 4.6:1). */
+  .page-wrap > .kit-atmo {
+    --kit-atmo-h: 380px;
+    --kit-atmo-origin: 18% var(--bar);
+    --kit-atmo-k: 0.88;
   }
   .page-body > section,
   .section {
@@ -2069,9 +2439,40 @@ h3:hover .anc,
     margin-top: 32px;
   }
   .h1 {
-    font-size: 28px;
-    line-height: 1.16;
-    letter-spacing: -0.022em;
+    font-size: 29px;
+    line-height: 1.13;
+    letter-spacing: -0.028em;
+  }
+  .hello {
+    margin-bottom: 18px;
+  }
+  .cta {
+    margin-top: 20px;
+  }
+  .avail {
+    flex-basis: 100%;
+    margin-left: 0;
+  }
+  .entry {
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: 0 12px;
+    padding: 18px 0;
+  }
+  .entry .go-l {
+    display: none;
+  }
+  /* On a phone the three cards are a short list: no cover bands, so the log below stays within reach. */
+  .building {
+    --kit-card-min: 100%;
+    --kit-card-gap: 8px;
+    margin-top: 24px;
+  }
+  .building .kit-card-cover {
+    display: none;
+  }
+  /* A shorter band, so a card's name is on the first screen of a phone. */
+  .kit-card {
+    --kit-cover-ratio: 3 / 1;
   }
   .h1-doc {
     font-size: 26px;
@@ -2144,7 +2545,8 @@ h3:hover .anc,
   }
   .contact {
     grid-template-columns: 1fr;
-    padding: 20px;
+    gap: 16px;
+    padding: 18px;
   }
   .foot {
     margin: 72px 16px 0;
@@ -2211,7 +2613,7 @@ h3:hover .anc,
     gap: 24px;
   }
   .portrait {
-    max-width: 200px;
+    max-width: 168px;
   }
   .chart {
     padding: 16px 12px 12px;

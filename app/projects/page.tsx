@@ -1,6 +1,7 @@
 import { IntentLink as Link } from "@/components/ui/IntentLink";
 import { projectHref, projects, type Project, type ProjectArea } from "@/content/projects";
 import { pageMetadata } from "@/lib/metadata";
+import { lookOfProject } from "@/lib/kit/looks";
 import { getExtra } from "@/components/projects/extras";
 import {
   Fact,
@@ -47,8 +48,13 @@ export default function Projects() {
   const rest = projects.filter((p) => !p.flagship);
   const open = projects.filter((p) => p.visibility === "public").length;
 
+  // The same light as Home: the two flagships' own hues.
+  const [hue, hue2] = flagships.map((p) => lookOfProject(p.slug).hue);
+
   return (
     <Page
+      hue={hue}
+      hue2={hue2}
       toc={toc}
       facts={{
         title: "In short",

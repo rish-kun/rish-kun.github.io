@@ -4,12 +4,13 @@ import { IntentLink as Link } from "@/components/ui/IntentLink";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { CloseIcon, MenuIcon, SearchIcon } from "@/components/ui/Icons";
+import { Icon, type KitIconName } from "@/components/kit/Icon";
 import { usePalette } from "@/components/palette/PaletteProvider";
 import { Ident, Sidebar, type SidebarData } from "./Sidebar";
 
 interface Props {
   titles: Record<string, string>;
-  links: { label: string; href: string; external?: boolean }[];
+  links: { label: string; href: string; icon?: KitIconName; external?: boolean }[];
   /** What the mobile drawer shows. It is rendered the first time the menu opens, not in the page HTML. */
   sidebar: SidebarData;
 }
@@ -67,7 +68,7 @@ export function TopBar({ titles, links, sidebar }: Props) {
           ) : (
             <span key={c.href} style={{ display: "contents" }}>
               <Link href={c.href}>{c.title}</Link>
-              <i aria-hidden="true">/</i>
+              <Icon name="chev" size={11} className="crumb-sep" />
             </span>
           ),
         )}
@@ -75,8 +76,8 @@ export function TopBar({ titles, links, sidebar }: Props) {
       <nav className="bar-links" aria-label="Profiles">
         {links.map((l) => (
           <a key={l.href} href={l.href} {...(l.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+            {l.icon && <Icon name={l.icon} size={14} />}
             {l.label}
-            {l.external && <span aria-hidden="true">↗</span>}
           </a>
         ))}
       </nav>

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Nearest } from "@/components/not-found/Nearest";
-import { Page } from "@/components/ui";
-import "@/components/projects/projects.css";
+import { HeadIcon, Page } from "@/components/ui";
 
 export const metadata: Metadata = {
   title: "Page not found",
@@ -11,9 +10,10 @@ export const metadata: Metadata = {
 
 export default function NotFound() {
   return (
-    <Page>
+    <Page hue="grey" glow={0.6}>
       <header className="page-head">
         <p className="eyebrow">
+          <HeadIcon icon="compass" />
           <span className="num">404</span>
           <i aria-hidden="true" />
           Page not found
