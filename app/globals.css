@@ -2520,10 +2520,6 @@ h3:hover .anc,
   .cta {
     margin-top: 18px;
   }
-  /* The text links and the availability line share the row under the buttons. */
-  .hero .cta .txt {
-    margin-right: auto;
-  }
   .avail {
     margin-left: 0;
   }
@@ -2734,6 +2730,17 @@ figure:target {
 }
 
 @media (max-width: 552px) {
+  /* A second part of an eyebrow that can't fit beside the first takes its own line, without the dot. */
+  .eyebrow:has(> .eb-sub) > i {
+    display: none;
+  }
+  .eyebrow > .eb-sub {
+    flex-basis: 100%;
+  }
+  /* Home on a phone: the text links and the availability line share the row under the buttons, one at each end. */
+  .hero .cta .txt {
+    margin-right: auto;
+  }
   .tbl[tabindex]::after {
     display: block;
   }

@@ -59,6 +59,9 @@
   letter-spacing: -0.02em;
   color: var(--text-2);
 }
+.pj-head .nw {
+  white-space: nowrap;
+}
 .pj-chips {
   margin-top: 20px;
 }

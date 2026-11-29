@@ -49,7 +49,7 @@ export default function About() {
             <>
               About me
               <i aria-hidden="true" />
-              {site.school}
+              <span className="eb-sub">{site.school}</span>
             </>
           }
           title="I work on backend services, the infrastructure around them, and AI agents held to rules and evals."

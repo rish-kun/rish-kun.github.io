@@ -41,6 +41,19 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   });
 }
 
+/** A hyphenated project name stays on one line inside its headline ("semantic-" / "cache" reads badly). */
+function headlineOf(headline: string, name: string) {
+  const at = name.includes("-") && !name.includes(" ") ? headline.indexOf(name) : -1;
+  if (at < 0) return headline;
+  return (
+    <>
+      {headline.slice(0, at)}
+      <span className="nw">{name}</span>
+      {headline.slice(at + name.length)}
+    </>
+  );
+}
+
 const bare = (href: string) => href.replace(/^https?:\/\//, "").replace(/\/$/, "");
 const isGitHub = (href: string) => href.startsWith("https://github.com/");
 
@@ -98,7 +111,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
               {p.command && <span className="cmd">{p.command}</span>}
             </>
           }
-          title={extra?.headline ?? p.name}
+          title={headlineOf(extra?.headline ?? p.name, p.name)}
           lede={extra?.lede ?? p.summary}
           toc={toc}
         >
