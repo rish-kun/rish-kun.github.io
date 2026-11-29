@@ -70,7 +70,7 @@ export const projects: Project[] = [
       "Parses local Claude Code session transcripts in a standalone Rust CLI (cctrack) and uploads token counts, model usage, speed, and session metadata (plus an optional 1–2 line session summary) to a Go API backed by Neon Postgres. Raw prompts, responses, and file contents never leave the machine.",
       "Authenticates users through Google OAuth restricted to configured Workspace domains or allowlisted emails. A Claude Code plugin (hooks and skill) gates session work on active login and uploads usage after every turn.",
       "Supports shared CLIProxyAPI account pools locally or over Tailscale, with per-device keys approved and revoked from the admin dashboard and instant token revocation.",
-      "Runs CI across all four components on every push and pull request (Go tests against Postgres 17, cargo test --locked, TypeScript/Vitest/Vite, and plugin tests), and publishes four macOS and Linux musl release binaries with SHA-256 checksums. Older CLIs receive 426 Upgrade Required and hold usage locally until updated.",
+      "Runs CI across all four components on every push to main and every pull request (Go tests against Postgres 17, cargo test --locked, TypeScript/Vitest/Vite, and plugin tests), and publishes four macOS and Linux musl release binaries with SHA-256 checksums. Older CLIs receive 426 Upgrade Required and hold usage locally until updated.",
     ],
     metrics: [
       {
@@ -80,7 +80,7 @@ export const projects: Project[] = [
       },
       {
         value: "4 components",
-        label: "tested in CI on every push and pull request",
+        label: "tested in CI on every push to main and every pull request",
         source: "claude-tracker · .github/workflows/ci.yml",
       },
       {
@@ -141,7 +141,7 @@ export const projects: Project[] = [
     name: "BITS fest backend",
     year: "2025–2026",
     summary:
-      "Production Django backend powering registration, payments, QR entry, notifications, and food ordering for BITS Pilani’s cultural and technical fests, Oasis and Apogee.",
+      "Production Django backend that powered registration, payments, QR entry, notifications, and food ordering for BITS Pilani’s cultural and technical fests, Oasis and Apogee.",
     short: "Registration, payments, QR entry and food ordering for Oasis and Apogee.",
     benefit: "Ran registration, payments, QR entry and food ordering for BITS Pilani’s two fests.",
     areas: ["Backend", "Infrastructure"],
@@ -249,7 +249,6 @@ export const projects: Project[] = [
     stack: ["Python", "FastAPI", "Next.js", "TypeScript", "PostgreSQL", "Cloud Run"],
     links: [
       { label: "GitHub", href: "https://github.com/rish-kun/contextcon" },
-      { label: "Live app", href: "https://dealproof-web-527967664479.asia-south1.run.app" },
     ],
   },
   {
