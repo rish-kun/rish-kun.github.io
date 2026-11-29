@@ -1,0 +1,1479 @@
+/* ==========================================================================
+   Research: the index and the long-form entry template.
+   Loaded by app/research/layout.tsx. Neutrals, radii, type and motion come
+   from the tokens in app/globals.css; the only colour is the entry's own hue,
+   read from the kit's palette (--k0…--k3, --kb, --kt), which <EntryCard> and
+   <Article> put on their root. Nothing is defined here. Classes are prefixed
+   `rs-` so they cannot collide with the shared sheet.
+
+   Motion: only the site's tokens. Hover fills arrive at once and fade; a
+   press sinks in 80ms and springs back; a note grows out of its number the
+   way a receipt does. Nothing here runs on scroll, and the global
+   prefers-reduced-motion rule removes all of it.
+   ========================================================================== */
+
+/* ---------- index: the entries as cards, two across like the flagships on the projects index ---------- */
+.rs-entries-wrap {
+  container-type: inline-size;
+}
+.rs-entries {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rs-entries > li {
+  display: flex;
+  min-width: 0;
+}
+/* An odd one out takes the full row, with a wider cover. */
+.rs-entries > li:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+.rs-entries > li:last-child:nth-child(odd) .kit-card-cover {
+  --kit-cover-ratio: 9 / 2;
+}
+.rs-entry .kit-card-body {
+  padding: 16px 18px 18px;
+}
+.rs-entry .kit-card-title {
+  font-size: 17px;
+  line-height: 22px;
+  letter-spacing: -0.014em;
+  text-wrap: balance;
+}
+.rs-entry .kit-card-summary {
+  font-size: 14.5px;
+  line-height: 22px;
+  text-wrap: pretty;
+}
+@container (max-width: 620px) {
+  .rs-entries {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .rs-entries > li .kit-card-cover,
+  .rs-entries > li:last-child:nth-child(odd) .kit-card-cover {
+    --kit-cover-ratio: 3 / 1;
+  }
+  .rs-entry .kit-card-body {
+    padding: 14px 16px 16px;
+  }
+}
+.rs-entry-foot {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 16px;
+}
+.rs-entry-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+.rs-entry-when {
+  font: 400 12px/22px var(--mono);
+  letter-spacing: -0.02em;
+  color: var(--text-3);
+}
+/* The related project: its own link, above the link that covers the card. */
+.rs-entry-rel {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  /* On its own line under the chips, so both cards read the same whatever the chips' width. */
+  font-size: 13px;
+  line-height: 22px;
+  color: var(--text-2);
+  transition: color var(--t-hover) ease-out;
+}
+/* A soft fill behind it that arrives at once and fades, like the rows and the bar links. It also widens the target. */
+.rs-entry-rel::before {
+  content: "";
+  position: absolute;
+  inset: -5px -8px;
+  z-index: -1;
+  border-radius: var(--r-m);
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  opacity: 0;
+  transition: opacity 180ms ease-out;
+}
+.rs-entry-rel:hover {
+  color: var(--text);
+}
+.rs-entry-rel:hover::before {
+  opacity: 1;
+  transition-duration: 0ms;
+}
+.rs-entry-rel:focus-visible {
+  outline-offset: 5px;
+}
+
+/* Year headings, once the index spans more than one year. */
+.rs-year + .rs-year {
+  margin-top: 48px;
+}
+.rs-year-h {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding-bottom: 16px;
+}
+.rs-year-h h2 {
+  margin: 0;
+  font: 600 19px/28px var(--sans);
+  letter-spacing: -0.016em;
+  color: var(--text);
+}
+.rs-count {
+  font: 400 12.5px/1 var(--mono);
+  letter-spacing: -0.02em;
+  color: var(--text-3);
+}
+/* The type filter, from six entries. */
+.rs-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 20px;
+}
+.rs-filter button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--line-ui);
+  border-radius: var(--r-m);
+  background: var(--bg-raise);
+  font: 500 13px/1 var(--sans);
+  color: var(--text-2);
+  cursor: pointer;
+  transition:
+    color var(--fast),
+    border-color var(--fast),
+    background var(--fast),
+    transform var(--t-move) var(--spring);
+}
+.rs-filter button:hover {
+  border-color: var(--text-2);
+  color: var(--text);
+}
+.rs-filter button:active {
+  transform: scale(0.97);
+  transition-duration: var(--fast), var(--fast), var(--fast), var(--t-press);
+}
+.rs-filter button[aria-pressed="true"] {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--bg);
+}
+.rs-filter button span {
+  font: 400 11.5px/1 var(--mono);
+  opacity: 0.7;
+}
+
+/* ---------- entry header ---------- */
+.rs-head .eyebrow .when {
+  font: 400 12px/20px var(--mono);
+  letter-spacing: -0.02em;
+}
+.rs-jump {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 18px;
+  margin: 20px 0 0;
+  font-size: 14.5px;
+  color: var(--text);
+}
+.rs-jump > span:first-child {
+  font-size: 13px;
+  color: var(--text-3);
+}
+/* The entry's cover, directly under the header, at a project cover's size. It plays once as the page arrives (data-play="load"). */
+.rs-cover {
+  --kit-cover-h: 176px;
+  margin-top: 32px;
+  border-radius: var(--r-l);
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+/* ---------- long-form body ---------- */
+/*
+ * Running text is set to a measure of about 78 characters; figures, tables,
+ * code and asides take the whole 680px column. One rhythm throughout: 16px
+ * between paragraphs, 32px around anything that is not a paragraph, 64px
+ * before a section.
+ */
+.rs {
+  /* The first section sits 52px under the cover, as on a project page. */
+  margin-top: 52px;
+  font-kerning: normal;
+}
+.rs > h2 {
+  margin-top: 64px;
+  scroll-margin-top: calc(var(--bar) + 20px);
+  text-wrap: balance;
+}
+.rs > h2:first-child {
+  margin-top: 0;
+}
+.rs > h3 {
+  scroll-margin-top: calc(var(--bar) + 20px);
+}
+.rs > h2 + p,
+.rs > h2 + ul,
+.rs > h2 + ol {
+  margin-top: 12px;
+}
+.rs > ul,
+.rs > ol {
+  margin-top: 12px;
+  padding-left: 22px;
+}
+.rs > ul > li,
+.rs > ol > li {
+  margin-top: 8px;
+  text-wrap: pretty;
+}
+.rs > ul > li:first-child,
+.rs > ol > li:first-child {
+  margin-top: 0;
+}
+.rs > ol > li::marker {
+  font-family: var(--mono);
+  font-size: 13px;
+  letter-spacing: -0.02em;
+}
+.rs > .note,
+.rs > .rs-code {
+  margin-top: 28px;
+}
+.rs > .note + p,
+.rs > figure + p,
+.rs > .rs-code + p {
+  margin-top: 28px;
+}
+/* A section that opens with a figure: the figure sits closer to its heading. */
+.rs > h2 + .rs-fig {
+  margin-top: 20px;
+}
+.rs .mono {
+  color: var(--text);
+}
+/* An aside reads as part of the text, a step down from it. */
+.rs > .note {
+  padding: 14px 18px 15px;
+}
+.rs > .note .note-title {
+  margin-bottom: 3px;
+}
+.rs > .note p {
+  max-width: 66ch;
+  text-wrap: pretty;
+}
+/* Lists that are part of a figure are not prose lists. */
+.rs ul.rs-swatches,
+.rs ul.rs-key,
+.rs ol.rs-flow,
+.rs ul.rs-outcomes,
+.rs ul.rs-bounds-key {
+  padding-left: 0;
+  list-style: none;
+}
+.rs ol.rs-flow,
+.rs ul.rs-outcomes {
+  margin: 0;
+}
+/* Inline code: a quieter chip than the shared one, so a sentence with three of them still reads as a sentence. */
+.rs p code,
+.rs li code {
+  padding: 1px 4px 2px;
+  font-size: 0.83em;
+  white-space: nowrap;
+}
+/* Figures and tables share one caption style. Charts and diagrams sit in a raised panel. */
+.rs-fig {
+  display: flex;
+  flex-direction: column;
+  margin: 32px 0 0;
+  scroll-margin-top: calc(var(--bar) + 20px);
+}
+.rs-fig > * {
+  min-width: 0;
+}
+/* The caption sits directly under what it describes; "Show the numbers" follows it. */
+.rs-fig figcaption {
+  order: 1;
+  max-width: 68ch;
+  margin-top: 12px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--text-3);
+  text-wrap: pretty;
+}
+.rs-fig figcaption b {
+  font-weight: 550;
+  color: var(--text-2);
+}
+.rs-fig figcaption code {
+  padding: 1px 4px;
+  font-size: 0.88em;
+}
+/* A container, so a chart lays itself out by the room it has, not by the window. */
+.rs-panel {
+  container-type: inline-size;
+  padding: 20px 20px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-l);
+  background: var(--bg-raise);
+}
+/* Positioned, so screen-reader-only text inside a scrolling table scrolls with it. */
+.rs-fig .tbl {
+  position: relative;
+}
+.rs-fig .tbl table {
+  font-size: 13.5px;
+}
+.rs-fig .tbl td,
+.rs-fig .tbl th {
+  line-height: 20px;
+}
+.rs-fig .tbl th[scope="row"] {
+  font-weight: 500;
+  white-space: nowrap;
+}
+.rs-fig .tbl th[scope="row"].wrap {
+  white-space: normal;
+}
+/* A right-aligned cell that holds words, not numbers. */
+.rs-fig .tbl td.t {
+  text-align: right;
+  white-space: nowrap;
+  color: var(--text);
+}
+/*
+ * A value that fails the bar: colour plus a mark, never colour alone. The
+ * mark hangs in the gutter after the number, so the digits in the column
+ * still line up with the rows that pass.
+ */
+.rs-miss {
+  position: relative;
+  color: var(--bad);
+  font-weight: 500;
+}
+.rs-miss::after {
+  content: "✕";
+  position: absolute;
+  left: 100%;
+  margin-left: 3px;
+  font-size: 0.78em;
+}
+.rs-best {
+  color: var(--text);
+  font-weight: 500;
+}
+/*
+ * Where a search result lands on a table, the figure is tinted and the tint
+ * fades (.landed and figure:target in the shared sheet). The pinned cells have
+ * their own background, so they take the same tint for the same time.
+ */
+.rs-fig:is(:target, .landed) .tbl[tabindex] tr > :first-child {
+  animation: rs-landed-cell var(--t-landed) linear 1;
+}
+@keyframes rs-landed-cell {
+  0%,
+  87% {
+    background-color: var(--accent-soft);
+    animation-timing-function: ease-out;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rs-fig:is(:target, .landed) .tbl[tabindex] tr > :first-child {
+    background-color: var(--accent-soft);
+  }
+}
+
+/* Details under a figure: the numbers behind a chart. */
+.rs-data {
+  order: 2;
+  margin-top: 6px;
+  font-size: 13px;
+}
+.rs-data summary {
+  position: relative;
+  z-index: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 28px;
+  border-radius: var(--r-s);
+  color: var(--text-2);
+  cursor: pointer;
+  list-style: none;
+  -webkit-user-select: none;
+  user-select: none;
+  transition: color var(--t-hover) ease-out;
+}
+/* A soft fill that arrives at once and fades, like the rows and the bar links. */
+.rs-data summary::after {
+  content: "";
+  position: absolute;
+  inset: 0 -8px;
+  z-index: -1;
+  border-radius: var(--r-m);
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  opacity: 0;
+  transition: opacity 180ms ease-out;
+}
+.rs-data summary:hover::after {
+  opacity: 1;
+  transition-duration: 0ms;
+}
+.rs-data summary::-webkit-details-marker {
+  display: none;
+}
+.rs-data summary::before {
+  content: "+";
+  width: 8px;
+  font-family: var(--mono);
+  text-align: center;
+  color: var(--text-3);
+}
+.rs-data[open] summary::before {
+  content: "−";
+}
+.rs-data summary:hover {
+  color: var(--text);
+}
+.rs-data .tbl {
+  margin-top: 4px;
+}
+
+/* ---------- code ---------- */
+.rs-code {
+  margin: 20px 0 0;
+  border: 1px solid var(--line);
+  border-radius: var(--r-l);
+  background: var(--bg-subtle);
+  overflow: hidden;
+}
+.rs-code-h {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 38px;
+  padding: 0 5px 0 14px;
+  border-bottom: 1px solid var(--line);
+  font: 400 12px/1 var(--mono);
+  letter-spacing: -0.02em;
+  color: var(--text-3);
+}
+/* The site's copy button, at the size the header gives it; its target still fills the header's height. */
+.rs-code-h .copy {
+  position: relative;
+  height: 28px;
+  min-height: 0;
+  font-family: var(--sans);
+  letter-spacing: 0;
+}
+.rs-code-h .copy::after {
+  content: "";
+  position: absolute;
+  inset: -5px -4px;
+}
+/*
+ * A block that scrolls sideways shows a soft edge on whichever side has more,
+ * the way a scrolling table does: the two "local" layers move with the text
+ * and cover the edge once that end is reached.
+ */
+.rs-code pre {
+  --cue: color-mix(in srgb, var(--text) 14%, transparent);
+  margin: 0;
+  padding: 14px 16px 15px;
+  overflow-x: auto;
+  background:
+    linear-gradient(to right, var(--bg-subtle) 40%, transparent) left center / 28px 100% no-repeat local,
+    linear-gradient(to left, var(--bg-subtle) 40%, transparent) right center / 28px 100% no-repeat local,
+    linear-gradient(to right, var(--cue), transparent) left center / 10px 100% no-repeat scroll,
+    linear-gradient(to left, var(--cue), transparent) right center / 10px 100% no-repeat scroll;
+  font: 400 13px/21px var(--mono);
+  letter-spacing: -0.02em;
+  color: var(--text);
+  tab-size: 2;
+}
+/* The inline-code chip from .prose does not belong on a whole block. */
+.rs-code pre code {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+}
+.rs-code pre:focus-visible {
+  outline-offset: -2px;
+  border-radius: 0 0 var(--r-l) var(--r-l);
+}
+.rs-code pre .c {
+  color: var(--text-3);
+}
+.rs-code pre .p {
+  color: var(--text-3);
+  -webkit-user-select: none;
+  user-select: none;
+}
+.rs-code pre .o {
+  color: var(--text-2);
+}
+
+/* ---------- notes: a numbered marker that opens beside the text, the way a receipt does ---------- */
+.rs-ref {
+  position: relative;
+  display: inline-block;
+  line-height: 0;
+  vertical-align: super;
+  margin-left: 1px;
+}
+.rs .rs-ref > a {
+  position: relative;
+  display: inline-block;
+  padding: 0 2px;
+  border-radius: 3px;
+  font: 500 11px/15px var(--mono);
+  color: var(--text-2);
+  text-decoration: none;
+  transition:
+    color var(--t-hover) ease-out,
+    background var(--t-hover) ease-out,
+    box-shadow var(--t-hover) ease-out;
+}
+/* A larger target than the numeral itself. */
+.rs-ref > a::after {
+  content: "";
+  position: absolute;
+  inset: -9px -7px;
+}
+/* While its note is open the number sits on a soft tint, so it is clear which number the note belongs to. */
+.rs .rs-ref > a:hover,
+.rs .rs-ref > a:focus-visible,
+.rs .rs-ref[data-open] > a {
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--text) 7%, transparent);
+  color: var(--text);
+}
+/* Where there is no hover, the tint is always there: the number reads as something to tap. */
+@media (hover: none) {
+  .rs .rs-ref > a {
+    background: color-mix(in srgb, var(--text) 7%, transparent);
+    color: var(--text);
+  }
+}
+.rs-tip {
+  /* Not rendered until shown, so a closed note can never widen the page. */
+  display: none;
+  position: absolute;
+  left: var(--tip-x, -8px);
+  bottom: calc(100% + 9px);
+  z-index: 20;
+  width: var(--tip-w, min(320px, 80vw));
+  padding: 9px 12px 10px;
+  border-radius: var(--r-m);
+  background: var(--bg-raise);
+  box-shadow: var(--shadow-tip);
+  font: 400 13px/20px var(--sans);
+  letter-spacing: 0;
+  color: var(--text-2);
+  text-align: left;
+  white-space: normal;
+  /* The note grows out of the number it belongs to. */
+  transform-origin: calc(var(--tip-x, -8px) * -1 + 10px) 100%;
+  transition:
+    opacity 110ms ease-out,
+    transform var(--t-enter) var(--spring);
+}
+/* Bridges the gap to the marker, so the pointer can move onto the note without it closing. */
+.rs-tip::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 11px;
+}
+.rs-ref[data-side="below"] .rs-tip {
+  top: calc(100% + 9px);
+  bottom: auto;
+  transform-origin: calc(var(--tip-x, -8px) * -1 + 10px) 0;
+}
+.rs-ref[data-side="below"] .rs-tip::after {
+  top: auto;
+  bottom: 100%;
+}
+.rs-tip > b {
+  display: block;
+  font: 500 11px/15px var(--sans);
+  color: var(--text-3);
+}
+.rs-tip code {
+  font-size: 0.86em;
+}
+.rs-ref[data-open] .rs-tip,
+.rs-ref:has(a:focus-visible) .rs-tip {
+  display: block;
+}
+@media (hover: hover) {
+  .rs-ref:hover .rs-tip {
+    display: block;
+  }
+}
+/* Escape hides the note even while the marker keeps focus or the pointer is still over it. */
+.rs-ref[data-dismissed] .rs-tip {
+  display: none !important;
+}
+.rs .rs-ref[data-dismissed] > a {
+  background: none;
+  box-shadow: none;
+}
+@starting-style {
+  .rs-ref .rs-tip {
+    opacity: 0;
+    transform: translateY(4px) scale(0.96);
+  }
+  .rs-ref[data-side="below"] .rs-tip {
+    transform: translateY(-4px) scale(0.96);
+  }
+}
+
+/* Inline pointer to a numbered source. */
+/* `a.` so it out-ranks the underline every link in .prose gets. */
+.rs a.rs-cite {
+  position: relative;
+  margin-left: 2px;
+  border-radius: 3px;
+  font: 400 11.5px/1 var(--mono);
+  letter-spacing: -0.02em;
+  color: var(--text-3);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color var(--t-hover) ease-out;
+}
+/* A larger target than the brackets themselves. */
+.rs a.rs-cite::after {
+  content: "";
+  position: absolute;
+  inset: -8px -5px;
+}
+.rs a.rs-cite:hover {
+  color: var(--text);
+}
+
+/* ---------- end matter: notes, sources ---------- */
+.rs-end {
+  margin-top: 64px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--text-2);
+}
+.rs-end + .rs-end {
+  margin-top: 32px;
+}
+.rs .rs-end h2 {
+  margin: 0 0 12px;
+  font: 600 14px/20px var(--sans);
+  letter-spacing: -0.006em;
+  color: var(--text);
+  scroll-margin-top: calc(var(--bar) + 20px);
+}
+/* The numbers hang in their own 28px column, so every note starts on one line. */
+.rs .rs-end ol {
+  margin: 0;
+  padding-left: 28px;
+  list-style: decimal;
+}
+.rs-end li {
+  max-width: 68ch;
+  margin-top: 10px;
+  padding-left: 0;
+  scroll-margin-top: calc(var(--bar) + 20px);
+  text-wrap: pretty;
+}
+.rs-end li:first-child {
+  margin-top: 0;
+}
+.rs-end li::marker {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-3);
+}
+.rs-end li code {
+  font-size: 0.86em;
+}
+/* The note or source a marker has just jumped to: the accent, because it is state. */
+.rs-end li:target {
+  color: var(--text);
+}
+.rs-end li:target::marker {
+  color: var(--accent-text);
+}
+.rs .rs-end a.rs-back {
+  position: relative;
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 3px;
+  border-radius: 3px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text-3);
+  text-decoration: none;
+  transition: color var(--t-hover) ease-out;
+}
+/* A larger target than the arrow itself. */
+.rs .rs-end a.rs-back::after {
+  content: "";
+  position: absolute;
+  inset: -6px -8px;
+}
+.rs .rs-end a.rs-back:hover {
+  color: var(--text);
+}
+.rs-src b {
+  font-weight: 550;
+  color: var(--text);
+}
+.rs-src li > span {
+  display: block;
+  margin-top: 1px;
+  color: var(--text-2);
+}
+
+/* ---------- the foot of an entry: its facts (where there is no rail), topics, links ---------- */
+/* The rail carries the entry's facts on wide screens; without a rail they close the page, as on a project page. */
+.rs-props {
+  margin-top: 40px;
+}
+.rs-props .props {
+  margin-top: 0;
+}
+.rs-props dd a {
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: text-decoration-color var(--fast);
+}
+.rs-props dd a:hover {
+  text-decoration-color: var(--accent);
+}
+@media (min-width: 1181px) {
+  .rs-props {
+    display: none;
+  }
+}
+.rs-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-top: 40px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.rs-props + .rs-foot {
+  margin-top: 20px;
+  padding-top: 0;
+  border-top: 0;
+}
+@media (min-width: 1181px) {
+  .rs-props + .rs-foot {
+    margin-top: 40px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+  }
+}
+.rs-foot .tags {
+  margin: 0;
+}
+.rs-foot-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-size: 13.5px;
+  color: var(--text-2);
+}
+/* The pager closes the entry; a little closer to the foot than the shared 48px, because the two belong together. */
+.rs-foot + .pager {
+  margin-top: 32px;
+}
+
+/* ---------- figure: stacked composition bar ---------- */
+.rs-stack {
+  display: flex;
+  gap: 2px;
+  height: 28px;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.rs-stack i {
+  display: block;
+  min-width: 2px;
+  background: var(--sw);
+}
+.rs-swatches {
+  display: grid;
+  grid-template-columns: repeat(5, auto);
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12.5px;
+  line-height: 17px;
+  color: var(--text-3);
+}
+.rs ul.rs-swatches {
+  margin: 16px 0 0;
+}
+.rs .rs-swatches li {
+  margin: 0;
+  padding: 0;
+}
+.rs-swatches b {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font: 500 15px/20px var(--mono);
+  letter-spacing: -0.04em;
+  color: var(--text);
+}
+.rs-swatches b::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--sw);
+}
+.rs-hatch {
+  --sw: repeating-linear-gradient(135deg, var(--text-3) 0 1.5px, transparent 1.5px 4px);
+}
+
+/* ---------- figure: bars against a bar to clear ---------- */
+.rs-gate {
+  display: grid;
+  gap: 12px;
+}
+.rs-gate-row,
+.rs-gate-ax {
+  display: grid;
+  grid-template-columns: 158px minmax(0, 1fr) 56px;
+  align-items: center;
+  gap: 12px;
+}
+.rs-gate-row > span {
+  font: 400 12px/18px var(--mono);
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+.rs-gate-row > span:last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+/* The track is tinted from the bar onwards: the part a model has to reach. */
+.rs-track {
+  position: relative;
+  height: 10px;
+  border-radius: 5px;
+  background: linear-gradient(to right, var(--bg-inset) var(--bar-at), var(--k1) 0);
+}
+.rs-track i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  min-width: 2px;
+  border-radius: 5px;
+  background: var(--k3);
+}
+.rs-track::after {
+  content: "";
+  position: absolute;
+  left: var(--bar-at);
+  top: -5px;
+  bottom: -5px;
+  width: 1.5px;
+  margin-left: -0.75px;
+  border-radius: 1px;
+  background: var(--text);
+}
+.rs-gate-ax {
+  margin-top: 10px;
+  font: 400 11px/14px var(--mono);
+  letter-spacing: -0.02em;
+  color: var(--text-3);
+}
+.rs-gate-ax > div {
+  position: relative;
+  height: 14px;
+}
+.rs-gate-ax > div span {
+  position: absolute;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.rs-gate-ax > div span.at {
+  color: var(--text);
+  font-weight: 500;
+}
+
+/* ---------- figure: threshold sweep, one small chart per model ---------- */
+.rs-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  font-size: 12.5px;
+  line-height: 18px;
+  color: var(--text-2);
+}
+.rs ul.rs-key {
+  margin: 0 0 16px;
+}
+.rs .rs-key li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+}
+.rs-key svg {
+  flex: none;
+}
+.rs-sweeps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+.rs-sweep h4 {
+  margin: 0 0 10px;
+  font: 500 12px/16px var(--mono);
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+/*
+ * One panel: the y labels, the plot, the x labels. The plot is an SVG
+ * stretched to its box with strokes that do not scale, and the labels are
+ * HTML, so the type holds one size at every width.
+ */
+.rs-plot {
+  --plot-h: 108px;
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  grid-template-rows: var(--plot-h) 20px;
+  font: 400 10.5px/12px var(--mono);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-3);
+}
+.rs-plot-y,
+.rs-plot-area,
+.rs-plot-x {
+  position: relative;
+}
+.rs-plot-x {
+  grid-column: 2;
+}
+.rs-plot-y span {
+  position: absolute;
+  right: 7px;
+  transform: translateY(50%);
+}
+.rs-plot-x span {
+  position: absolute;
+  top: 7px;
+  transform: translateX(-50%);
+}
+.rs-plot-x span.lo {
+  transform: none;
+}
+.rs-plot-x span.hi {
+  transform: translateX(-100%);
+}
+.rs-plot-area svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.rs-plot-area path {
+  vector-effect: non-scaling-stroke;
+}
+.rs-plot-area .grid,
+.rs-plot-area .base {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+.rs-plot-area .base {
+  stroke: var(--line-strong);
+}
+/* The entry's hue is what was recovered (as on its cover); the wrong answers are in ink, dashed. */
+.rs-plot-area .area,
+.rs-key .area {
+  fill: var(--k1);
+  stroke: none;
+}
+.rs-plot-area .hit,
+.rs-key .hit {
+  fill: none;
+  stroke: var(--k3);
+  stroke-width: 1.75;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.rs-plot-area .false,
+.rs-key .false {
+  fill: none;
+  stroke: var(--text-2);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+  stroke-linejoin: round;
+}
+.rs-key .frozen {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1;
+}
+/* The frozen threshold: a rule the height of the plot, its value beside the top of it. */
+.rs-plot-frozen {
+  position: absolute;
+  top: -4px;
+  bottom: 0;
+  width: 1px;
+  margin-left: -0.5px;
+  background: var(--text);
+}
+.rs-plot-frozen b {
+  position: absolute;
+  top: 0;
+  right: 5px;
+  font-style: normal;
+  font-weight: 500;
+  color: var(--text);
+}
+.rs-plot-dot {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  margin: 0 0 -3.5px -3.5px;
+  border-radius: 50%;
+  background: var(--k3);
+  box-shadow: 0 0 0 2px var(--bg-raise);
+}
+
+/* ---------- figure: a loop of steps that ends in a decision ---------- */
+.rs-flow-wrap {
+  --g: 24px;
+  --dg: var(--kit-dg-line, var(--line-ui));
+  container-type: inline-size;
+}
+.rs-flow {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--g);
+}
+.rs .rs-flow li {
+  position: relative;
+  margin: 0;
+  padding: 10px 12px 12px;
+  border-radius: 9px;
+  background: var(--bg-subtle);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--text-2);
+}
+.rs-flow .kit-dg-n {
+  display: grid;
+  margin-bottom: 8px;
+}
+/* The decision: its number is filled, like the gate on the entry's cover. */
+.rs-flow .gate .kit-dg-n {
+  background: var(--k3);
+  color: var(--k0);
+}
+.rs-flow li b {
+  display: block;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--text);
+}
+/* Connectors run from number to number. */
+.rs-flow li + li::before {
+  content: "";
+  position: absolute;
+  right: 100%;
+  top: 20px;
+  width: var(--g);
+  height: 1px;
+  background: var(--dg);
+}
+.rs-flow li + li::after {
+  content: "";
+  position: absolute;
+  right: calc(100% + 1px);
+  top: 20px;
+  width: 7px;
+  height: 7px;
+  margin-top: -3px;
+  border: solid var(--dg);
+  border-width: 1px 1px 0 0;
+  transform: rotate(45deg);
+}
+/* The fork: up from the middle of the last step, across, and down onto the middle of each outcome. */
+.rs-fork {
+  position: relative;
+  height: 24px;
+}
+.rs-fork i {
+  position: absolute;
+  background: var(--dg);
+}
+.rs-fork i:nth-child(1) {
+  right: calc((100% - 3 * var(--g)) / 8);
+  top: 0;
+  width: 1px;
+  height: 50%;
+}
+.rs-fork i:nth-child(2) {
+  left: calc((100% - var(--g)) / 4);
+  right: calc((100% - 3 * var(--g)) / 8);
+  top: 50%;
+  height: 1px;
+}
+.rs-fork i:nth-child(3) {
+  left: calc((100% - var(--g)) / 4);
+  right: calc((100% - var(--g)) / 4 - 1px);
+  top: 50%;
+  bottom: 0;
+  border: solid var(--dg);
+  border-width: 0 1px;
+  background: none;
+}
+.rs-fork i:nth-child(3)::before,
+.rs-fork i:nth-child(3)::after {
+  content: "";
+  position: absolute;
+  bottom: 1px;
+  width: 7px;
+  height: 7px;
+  border: solid var(--dg);
+  border-width: 0 1px 1px 0;
+  transform: rotate(45deg);
+}
+.rs-fork i:nth-child(3)::before {
+  left: -4px;
+}
+.rs-fork i:nth-child(3)::after {
+  right: -4px;
+}
+.rs-outcomes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--g);
+}
+.rs .rs-outcomes li {
+  margin: 0;
+  padding: 9px 12px 10px;
+  border-radius: 9px;
+  background: var(--k0);
+  box-shadow: inset 0 0 0 1px var(--k2);
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--text-2);
+}
+.rs-outcomes li b {
+  display: block;
+  font-weight: 600;
+  color: var(--k3);
+}
+/* Nothing changes: dashed and empty. Shape and words carry it, not the colour. */
+.rs .rs-outcomes li.dropped {
+  background: none;
+  box-shadow: none;
+  outline: 1px dashed var(--dg);
+  outline-offset: -1px;
+}
+.rs-outcomes li.dropped b {
+  color: var(--text);
+}
+@container (max-width: 520px) {
+  .rs-flow,
+  .rs-outcomes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rs-flow {
+    --g: 20px;
+    gap: 20px;
+  }
+  .rs .rs-flow li {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr);
+    gap: 0 10px;
+  }
+  .rs-flow .kit-dg-n {
+    grid-row: 1 / span 2;
+    margin: 0;
+  }
+  .rs-flow li b {
+    grid-column: 2;
+  }
+  .rs-flow li + li::before {
+    left: 21.5px;
+    right: auto;
+    top: -20px;
+    width: 1px;
+    height: 20px;
+  }
+  .rs-flow li + li::after {
+    left: 18px;
+    right: auto;
+    top: -6px;
+    margin-top: 0;
+    border-width: 0 1px 1px 0;
+  }
+  .rs-fork {
+    height: 20px;
+  }
+  .rs-fork i:nth-child(1) {
+    left: 21.5px;
+    right: auto;
+    height: 100%;
+  }
+  .rs-fork i:nth-child(1)::after {
+    content: "";
+    position: absolute;
+    left: -3.5px;
+    bottom: 1px;
+    width: 7px;
+    height: 7px;
+    border: solid var(--dg);
+    border-width: 0 1px 1px 0;
+    transform: rotate(45deg);
+  }
+  .rs-fork i:nth-child(2),
+  .rs-fork i:nth-child(3) {
+    display: none;
+  }
+  .rs-outcomes {
+    gap: 8px;
+  }
+}
+
+/* ---------- figure: nested trust boundaries ---------- */
+.rs-bounds {
+  --dg: var(--kit-dg-line, var(--line-ui));
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--text-2);
+}
+/* A process: a solid box. */
+.rs-box {
+  padding: 12px 14px 14px;
+  border-radius: 10px;
+  background: var(--bg-subtle);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+.rs-box > b {
+  display: block;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--text);
+}
+.rs-box > small {
+  display: block;
+  font-size: 12.5px;
+  line-height: 18px;
+  color: var(--text-2);
+}
+/* A sandbox: dashed, on the entry's wash. The words in it say so too. */
+.rs-box.sandbox {
+  border-radius: 8px;
+  background: var(--k0);
+  box-shadow: none;
+  outline: 1px dashed var(--k2);
+  outline-offset: -1px;
+}
+.rs-bounds-in {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 12px;
+  margin-top: 12px;
+}
+.rs-workers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+.rs-workers span {
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: var(--kit-sheet, var(--bg-raise));
+  outline: 1px dashed var(--k2);
+  outline-offset: -1px;
+  font: 400 11.5px/16px var(--mono);
+  letter-spacing: -0.02em;
+  color: var(--k3);
+  text-align: center;
+}
+.rs-wire {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0;
+  font: 400 11.5px/16px var(--mono);
+  letter-spacing: -0.02em;
+  color: var(--text-3);
+}
+.rs-wire::before,
+.rs-wire::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--dg);
+}
+.rs-broker {
+  padding: 9px 12px 10px;
+  border-radius: 8px;
+  background: var(--bg-raise);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.rs-broker b {
+  font-weight: 600;
+  color: var(--text);
+}
+/* What leaves the host: a short connector down from the box, then the words. */
+.rs-egress {
+  position: relative;
+  margin: 0 0 0 21px;
+  padding: 12px 0 0 16px;
+  border-left: 1px solid var(--dg);
+  color: var(--text-2);
+}
+.rs-egress::after {
+  content: "";
+  position: absolute;
+  left: -4px;
+  bottom: 1px;
+  width: 7px;
+  height: 7px;
+  border: solid var(--dg);
+  border-width: 0 1px 1px 0;
+  transform: rotate(45deg);
+}
+.rs-bounds-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  font-size: 12.5px;
+  line-height: 18px;
+  color: var(--text-3);
+}
+.rs ul.rs-bounds-key {
+  margin: 16px 0 0;
+}
+.rs .rs-bounds-key li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+}
+.rs-bounds-key i {
+  width: 18px;
+  height: 11px;
+  border-radius: 3px;
+  background: var(--bg-subtle);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+.rs-bounds-key i.dash {
+  background: var(--k0);
+  box-shadow: none;
+  outline: 1px dashed var(--k2);
+  outline-offset: -1px;
+}
+
+/* ==========================================================================
+   Responsive
+   ========================================================================== */
+/* Charts and diagrams in a narrow panel (a phone, or a narrow column). */
+@container (max-width: 520px) {
+  .rs-swatches {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    justify-content: stretch;
+  }
+  .rs-gate-row,
+  .rs-gate-ax {
+    grid-template-columns: minmax(0, 1fr) 56px;
+    gap: 4px 12px;
+  }
+  .rs-gate-row > span:first-child {
+    grid-column: 1 / -1;
+  }
+  .rs-gate-ax > span:first-child {
+    display: none;
+  }
+  .rs-sweeps {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .rs-plot {
+    --plot-h: 116px;
+  }
+  .rs-bounds-in {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 880px) {
+  .rs-cover {
+    --kit-cover-h: 120px;
+    --kit-cover-inset: 16px 16px;
+    margin-top: 24px;
+  }
+  .rs {
+    margin-top: 36px;
+  }
+  .rs > h2 {
+    margin-top: 52px;
+  }
+  .rs-fig {
+    margin-top: 28px;
+  }
+  .rs-end {
+    margin-top: 52px;
+  }
+  .rs-panel {
+    padding: 16px 14px 14px;
+  }
+  .rs-code pre {
+    padding: 12px 14px 13px;
+    font-size: 12.5px;
+    line-height: 20px;
+  }
+  .rs-foot {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

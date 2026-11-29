@@ -1,23 +1,3786 @@
 @tailwind base;
 @tailwind components;
+
+/* ==========================================================================
+   Tokens. The only place colours, radii, type and motion are defined.
+   Light is the default; dark applies from the system unless the reader has
+   chosen a theme (data-theme on <html>, set before paint in app/layout.tsx).
+   ========================================================================== */
+/*
+ * r10-motion. Cool neutrals in both themes, one vermilion accent used for
+ * state only, and colour that comes from the work (the mesh and the covers).
+ * Every duration and curve the site moves with is a token at the end of this block.
+ */
+:root {
+  --bg: #ffffff;
+  --bg-subtle: #f9f9fa;
+  --bg-inset: #f1f1f3;
+  --bg-raise: #ffffff;
+  /* The raised thumb of a segmented control, and the selected row's fill. */
+  --bg-thumb: #ffffff;
+  --line: #e9e9ec;
+  --line-strong: #d3d3d9;
+  /* Hairlines above are decoration. A control's own edge uses --line-ui (3:1 or better on every surface). */
+  --line-ui: #84868f;
+  /* The marker on the selected row of a list (the palette). */
+  --sel: #111216;
+  --text: #111216;
+  --text-2: #50535b;
+  --text-3: #64676f;
+  --accent: #d2401f;
+  --accent-soft: #fcede8;
+  --accent-text: #b93618;
+  --ok: #1b7a4b;
+  --warn: #8f6200;
+  --bad: #c0321f;
+  --shadow: 0 0 0 1px rgba(17, 18, 22, 0.07), 0 2px 4px rgba(17, 18, 22, 0.04), 0 12px 28px -8px rgba(17, 18, 22, 0.12),
+    0 36px 72px -20px rgba(17, 18, 22, 0.22);
+  --shadow-tip: 0 0 0 1px rgba(17, 18, 22, 0.08), 0 2px 4px rgba(17, 18, 22, 0.04), 0 10px 24px -8px rgba(17, 18, 22, 0.2);
+  --shadow-btn: 0 1px 1.5px rgba(17, 18, 22, 0.06);
+  --shadow-ink: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 1px 2px rgba(17, 18, 22, 0.24);
+  /* How strong the page's light and the pointer light may get. Capped so text over them stays AA. */
+  --mesh-a: 14%;
+  --spot-a: 8%;
+  /*
+   * The plain light, for a page with no hue of its own (the 404, a grey project): graphite by
+   * day, so the paper reads as pencil on a drafting sheet; a cool moonlight by night. Its wash is
+   * a share of --mesh-a (--plain-wash): a grey wash at full strength is a smudge, not a light.
+   */
+  --light-plain: #4d515c;
+  --plain-wash: 0.3;
+  /*
+   * The ink light, Home's: no hue at all. Graphite by day, so a lit line is a pencil line on
+   * white; a cool moonlight by night. It is darker than --light-plain and it shades its cells
+   * (pencil hatching, in the "Atmosphere" block), where the plain light fills none. --ink-wash
+   * and --ink-lines are its shares of --mesh-a and --grid-a.
+   */
+  --light-ink: #1f2228;
+  --ink-wash: 0.32;
+  --ink-lines: 1.06;
+  /*
+   * The graph paper under the light. One cell, cells per major line, and the origin: one pixel
+   * left of the column and the bar's lowest pixel row, so a line hugs the text's edge without
+   * touching it. --grid-a is a lit line's strength at the heart of the light, --grid-rest an unlit
+   * line's (of the text colour), --grid-minor a minor line's share of both, --grid-plain the plain
+   * light's share of --grid-a.
+   *
+   * --grid-fade: the paper is at full strength only on the bar's lower edge and in the empty band
+   * under it, where no page puts words. Behind the bar's words, where the light's heart is, it is
+   * a third; behind a page's eyebrow it is under half,
+   * so a lit line crossing a letter stays a hairline (--text-2 keeps 4.5:1 against the line itself
+   * in every hue), and it is gone by the second line of a headline, before any body text.
+   */
+  --grid: 23px;
+  --grid-major: 4;
+  --grid-x: 55px;
+  --grid-y: 51px;
+  --grid-a: 34%;
+  --grid-rest: 3%;
+  --grid-minor: 0.5;
+  --grid-plain: 0.7;
+  --hair: 1px;
+  --grid-fade: linear-gradient(
+    rgb(0 0 0 / 0.34) 38px,
+    #000 51px,
+    #000 75px,
+    rgb(0 0 0 / 0.42) 104px,
+    rgb(0 0 0 / 0.22) 150px,
+    rgb(0 0 0 / 0.08) 210px,
+    transparent 280px
+  );
+
+  --sans: var(--font-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: var(--font-mono), ui-monospace, "SF Mono", Menlo, monospace;
+
+  --r-s: 5px;
+  --r-m: 7px;
+  --r-l: 12px;
+
+  --side: 264px;
+  --bar: 52px;
+  --col: 680px;
+  --col-wide: 920px;
+  /* Running text: ledes, paragraphs and lists hold about 78 characters on every page. Panels, figures and tables take the column. */
+  --measure: 640px;
+  --rail: 184px;
+  /* Sidebar + 56 gutter + 920 of content + 48 gutter: on a wide window the bar's links, the rail, a wide page and the footer all end on one line. */
+  --shell: 1288px;
+  /*
+   * The gutter right of the content: 48px, except where the page is a few pixels short of the
+   * shell. There it gives up to 8px (40px when the page is 1016 wide, a 1280 window) so the
+   * column, the rail and the bar's links stay on the graph paper's major lines instead of the
+   * column shrinking by that much. Written in percent of the page (.main) rather than vw, so a
+   * classic scrollbar does not throw it off; used only in the padding and margin of .main's
+   * own children (.bar, .page, .foot), where a percentage is .main's width.
+   */
+  --gut-r: calc(48px - max(0px, 8px - max(100% - 1016px, 1016px - 100%)));
+
+  /*
+   * Motion. Interface motion is 240ms or less. --spring overshoots by about
+   * 8% and has settled by the end; --ease-out is for things that arrive,
+   * --ease-in for things that leave. prefers-reduced-motion removes all of it.
+   */
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
+  --spring: cubic-bezier(0.34, 1.36, 0.64, 1);
+  --t-press: 80ms;
+  --t-hover: 140ms;
+  --t-enter: 200ms;
+  --t-move: 240ms;
+  /* The pointer's light on the sidebar and on cards fades in and out on this. */
+  --t-spot: 200ms;
+  /* A search destination: tint held, then a 180ms fade (see .landed). */
+  --t-landed: 1400ms;
+  --fast: 120ms ease-out;
+
+  color-scheme: light;
+}
+/* A minor line is one device pixel wherever a device pixel is a whole fraction of a CSS pixel; a major line stays 1px. */
+@media (min-resolution: 2dppx) {
+  :root {
+    --hair: 0.5px;
+  }
+}
+@media (min-resolution: 3dppx) {
+  :root {
+    --hair: calc(1px / 3);
+  }
+}
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --spring: linear(
+      0, 0.086, 0.279, 0.502, 0.706, 0.868, 0.981, 1.048, 1.078, 1.083, 1.073, 1.055, 1.037, 1.021, 1.008, 1, 0.995,
+      0.993, 0.993, 0.994, 0.996, 0.997, 0.999, 1, 1
+    );
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b0c0e;
+    --bg-subtle: #0f1013;
+    --bg-inset: #181a1e;
+    --bg-raise: #121316;
+    --bg-thumb: #2a2d33;
+    --line: #1f2126;
+    --line-strong: #31343b;
+    --line-ui: #6c707a;
+    --sel: #ededef;
+    --text: #ededef;
+    --text-2: #a4a7ae;
+    --text-3: #868a93;
+    --accent: #ff6c47;
+    --accent-soft: #2a1812;
+    --accent-text: #ff8a6b;
+    --ok: #4cc38a;
+    --warn: #e2ac40;
+    --bad: #ff7b72;
+    --shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 16px 32px -8px rgba(0, 0, 0, 0.6), 0 40px 80px -20px rgba(0, 0, 0, 0.8);
+    --shadow-tip: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 10px 24px -8px rgba(0, 0, 0, 0.7);
+    --shadow-btn: 0 1px 1.5px rgba(0, 0, 0, 0.4);
+    --shadow-ink: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 1px 2px rgba(0, 0, 0, 0.5);
+    --mesh-a: 12%;
+    --spot-a: 10%;
+    --light-plain: #b4c0d6;
+    --plain-wash: 0.5;
+    --light-ink: #d3ddf0;
+    --ink-wash: 0.75;
+    --ink-lines: 0.97;
+    --grid-a: 32%;
+    --grid-rest: 3.5%;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0b0c0e;
+  --bg-subtle: #0f1013;
+  --bg-inset: #181a1e;
+  --bg-raise: #121316;
+  --bg-thumb: #2a2d33;
+  --line: #1f2126;
+  --line-strong: #31343b;
+  --line-ui: #6c707a;
+  --sel: #ededef;
+  --text: #ededef;
+  --text-2: #a4a7ae;
+  --text-3: #868a93;
+  --accent: #ff6c47;
+  --accent-soft: #2a1812;
+  --accent-text: #ff8a6b;
+  --ok: #4cc38a;
+  --warn: #e2ac40;
+  --bad: #ff7b72;
+  --shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 16px 32px -8px rgba(0, 0, 0, 0.6), 0 40px 80px -20px rgba(0, 0, 0, 0.8);
+  --shadow-tip: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 10px 24px -8px rgba(0, 0, 0, 0.7);
+  --shadow-btn: 0 1px 1.5px rgba(0, 0, 0, 0.4);
+  --shadow-ink: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 1px 2px rgba(0, 0, 0, 0.5);
+  --mesh-a: 12%;
+  --spot-a: 10%;
+  --light-plain: #b4c0d6;
+  --plain-wash: 0.5;
+  --light-ink: #d3ddf0;
+  --ink-wash: 0.75;
+  --ink-lines: 0.97;
+  --grid-a: 32%;
+  --grid-rest: 3.5%;
+  color-scheme: dark;
+}
+
+/* ==========================================================================
+   Base
+   ========================================================================== */
+html {
+  -webkit-text-size-adjust: 100%;
+  /* A classic scrollbar appearing on a longer page never moves the shell sideways. */
+  scrollbar-gutter: stable;
+  scroll-padding-top: calc(var(--bar) + 20px);
+  background: var(--bg);
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 15px/1.6 var(--sans);
+  font-feature-settings: "kern", "liga", "calt";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--r-s);
+}
+::selection {
+  background: var(--accent-soft);
+  color: var(--text);
+}
+.mono {
+  font-family: var(--mono);
+  font-size: 0.86em;
+  letter-spacing: -0.01em;
+}
+.num {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.skip {
+  position: absolute;
+  left: -999px;
+  top: 8px;
+  z-index: 60;
+  padding: 8px 12px;
+  border-radius: var(--r-m);
+  background: var(--text);
+  color: var(--bg);
+  font-size: 14px;
+}
+.skip:focus {
+  left: 8px;
+}
+main:focus {
+  outline: none;
+}
+kbd,
+.kbd {
+  display: inline-block;
+  font: 500 11px/1 var(--mono);
+  color: var(--text-3);
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: var(--r-s);
+  padding: 3px 5px 2px;
+  background: var(--bg);
+}
+
+/* ==========================================================================
+   Shell: sidebar + main. The sidebar column grows on wide screens so its
+   background always reaches the left edge of the window.
+   ========================================================================== */
+.shell {
+  display: grid;
+  grid-template-columns: calc(max(0px, (100vw - var(--shell)) / 2) + var(--side)) minmax(0, 1fr);
+}
+.side {
+  position: relative;
+  border-right: 1px solid var(--line);
+  background: var(--bg-subtle);
+}
+/*
+ * The pointer's light on the sidebar. components/motion/Pointer.tsx writes
+ * --mx/--my and marks the element once it has; without it (touch, reduced
+ * motion, no script) there is simply no light.
+ */
+.side::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    280px circle at var(--mx, 50%) var(--my, 0px),
+    color-mix(in srgb, var(--text) var(--spot-a), transparent),
+    transparent 72%
+  );
+  opacity: 0;
+  transition: opacity var(--t-spot) ease-out;
+}
+/* The same light on the sidebar's edge: the hairline beside the pointer picks it up, so the edge reads as a surface, not a rule. */
+.side::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: -1px;
+  bottom: 0;
+  width: 1px;
+  pointer-events: none;
+  background: radial-gradient(
+    180px circle at 50% var(--my, 0px),
+    color-mix(in srgb, var(--text) 26%, transparent),
+    transparent 100%
+  );
+  opacity: 0;
+  transition: opacity var(--t-spot) ease-out;
+}
+.side[data-lit]:hover::before,
+.side[data-lit]:hover::after {
+  opacity: 1;
+}
+.side-inner {
+  position: sticky;
+  top: 0;
+  width: var(--side);
+  height: 100vh;
+  height: 100dvh;
+  margin-left: auto;
+  display: flex;
+  flex-direction: column;
+  /* The name row is 40px in a 52px band: its centre line is the top bar's. */
+  padding: 6px 12px 12px;
+}
+/* A column as tall as the window, so the footer of a short page (the indexes, 404) rests at the bottom instead of mid-screen. */
+.main {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  max-width: calc(var(--shell) - var(--side));
+  /*
+   * On a window wider than the shell the page stops before the window does. Whatever would be cut
+   * along that edge (the atmosphere, the bar's rule) fades over this distance instead: 0px at the
+   * shell's width or less, 160px once there are 80px to spare.
+   */
+  --edge: clamp(0px, (100vw - var(--shell)) * 2, 160px);
+}
+.main > main {
+  flex: 1 0 auto;
+  min-width: 0;
+}
+
+.ident {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+  padding: 6px 8px;
+  border-radius: var(--r-m);
+  transition: background 160ms ease-out;
+}
+/* The name is the way home, so it answers like any other row of the sidebar. */
+.side .ident:hover {
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+  transition-duration: 0ms;
+}
+.side .ident:active {
+  background: color-mix(in srgb, var(--text) 9%, transparent);
+}
+.ident img {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  flex: none;
+  object-fit: cover;
+  background: var(--bg-inset);
+  box-shadow: 0 0 0 1px var(--line);
+}
+.ident b {
+  display: block;
+  font-weight: 600;
+  font-size: 13.5px;
+  line-height: 17px;
+  letter-spacing: -0.012em;
+}
+.ident span span {
+  display: block;
+  color: var(--text-3);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 32px;
+  padding: 0 6px 0 9px;
+  border: 1px solid var(--line-ui);
+  border-radius: var(--r-m);
+  background: var(--bg);
+  box-shadow: var(--shadow-btn);
+  color: var(--text-2);
+  font-size: 13.5px;
+  text-align: left;
+  transition:
+    border-color var(--fast),
+    color var(--fast),
+    transform var(--t-move) var(--spring);
+}
+.search:hover {
+  border-color: var(--text-2);
+  color: var(--text);
+}
+.search:active {
+  transform: scale(0.985);
+  transition-duration: var(--fast), var(--fast), var(--t-press);
+}
+/* ⌘K on Apple devices, Ctrl K elsewhere (data-os is set before paint); no key hints where there is no keyboard. */
+.k-other,
+:root[data-os="other"] .k-mac {
+  display: none;
+}
+:root[data-os="other"] .k-other {
+  display: inline;
+}
+@media (hover: none) and (pointer: coarse) {
+  .search kbd,
+  .kp-keys,
+  .kp-x-key {
+    display: none !important;
+  }
+}
+.search svg {
+  flex: none;
+  color: var(--text-3);
+}
+.search > span {
+  flex: 1;
+}
+
+/*
+ * The list scrolls when the window is short. Its last 20px always fade into
+ * the footer below (that is padding unless something has scrolled there), and
+ * the first 20px fade once the list has been scrolled, so a row never ends
+ * on a hard cut. The 4px of top padding is room for the first row's focus ring.
+ */
+@property --nav-fade {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+.nav {
+  flex: 1;
+  min-height: 0;
+  margin: 10px -12px 0;
+  padding: 4px 12px 20px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  -webkit-mask-image: linear-gradient(transparent, #000 var(--nav-fade), #000 calc(100% - 20px), transparent);
+  mask-image: linear-gradient(transparent, #000 var(--nav-fade), #000 calc(100% - 20px), transparent);
+}
+@supports (animation-timeline: scroll()) {
+  .nav {
+    animation: nav-fade linear both;
+    animation-timeline: scroll(self);
+    animation-range: 0 20px;
+  }
+}
+@keyframes nav-fade {
+  to {
+    --nav-fade: 20px;
+  }
+}
+.nav > ul + ul {
+  margin-top: 12px;
+}
+/* Hover arrives at once and leaves over 160ms, so a pointer running down the list leaves a short trail. */
+.nav a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: var(--r-m);
+  color: var(--text-2);
+  font-size: 13.5px;
+  transition:
+    background 160ms ease-out,
+    color 160ms ease-out;
+}
+.nav a:hover {
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+  color: var(--text);
+  transition-duration: 0ms;
+}
+.nav a:active {
+  background: color-mix(in srgb, var(--text) 9%, transparent);
+}
+.nav a > .kit-i {
+  color: var(--text-3);
+  transition: color 160ms ease-out;
+}
+.nav a:hover > .kit-i,
+.nav a[aria-current="page"] > .kit-i,
+.nav a[data-section] > .kit-i {
+  color: var(--text);
+  transition-duration: 0ms;
+}
+.nav a[aria-current="page"] {
+  color: var(--text);
+  font-weight: 550;
+}
+/*
+ * The current page's fill is its own element, so a navigation can carry it
+ * from the old row to the new one (see "View transitions" below). It is a
+ * tint, not a solid, so the label under it stays readable while it travels.
+ */
+.nav-pill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+  pointer-events: none;
+}
+.side .nav-pill {
+  view-transition-name: nav-active;
+}
+/* In this section, but not this page: ink and weight only. aria-current stays with the exact page. */
+.nav a[data-section] {
+  color: var(--text);
+  font-weight: 550;
+}
+.nav .sub {
+  margin: 2px 0 4px 15px;
+  padding-left: 6px;
+  border-left: 1px solid var(--line);
+}
+/* Tighter side padding than a top-level row: the current row is heavier, and the longest title has to fit in it. */
+.nav .sub a {
+  gap: 7px;
+  height: 28px;
+  padding: 0 5px 0 6px;
+  font-size: 13px;
+}
+/* A plain glyph takes the same 18px slot as a project's tile, so every label in a sub-list starts on one line. */
+.nav .sub a > .kit-i {
+  margin: 0 1.5px;
+}
+.nav-l {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nav .count,
+.nav .ext {
+  flex: none;
+  font: 400 11px/1 var(--mono);
+  color: var(--text-3);
+}
+/* On a tinted row the small grey would dip under AA, so it steps up one tone. */
+.nav a:hover .count,
+.nav a:hover .ext,
+.nav a[aria-current="page"] .count {
+  color: var(--text-2);
+}
+
+.side-foot {
+  border-top: 1px solid var(--line);
+  padding: 12px 8px 4px;
+}
+.act {
+  display: block;
+  border-radius: var(--r-m);
+}
+.act-h {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font: 500 12px/16px var(--sans);
+  color: var(--text-2);
+}
+.act-h .arr {
+  color: var(--text-3);
+  transition:
+    transform var(--t-enter) var(--spring),
+    color var(--fast);
+}
+.act:hover .act-h .arr {
+  color: var(--text);
+  transform: translateX(3px);
+}
+/*
+ * Heights are linear. The baseline is drawn separately, so a small month reads as "almost nothing", not as a bar.
+ * Each month is a full-height column, so even an empty one can be pointed at: the column under the pointer
+ * turns to ink and the line below the chart reads that month's count (Sidebar.tsx).
+ */
+.act-bars {
+  display: flex;
+  align-items: stretch;
+  height: 30px;
+  margin: 0 -1.5px;
+  border-bottom: 1px solid var(--line-strong);
+}
+.act-col {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  padding: 0 1.5px;
+  border-radius: 3px 3px 0 0;
+  transition: background var(--fast);
+}
+.act-col i {
+  width: 100%;
+  border-radius: 2px 2px 0 0;
+  background: var(--line-strong);
+  transition: background var(--fast);
+}
+.act-col[data-cur] i {
+  background: var(--accent);
+}
+.act:hover .act-col:not([data-cur]) i {
+  background: var(--text-3);
+}
+.act-col[data-hot] {
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+.act .act-col[data-hot]:not([data-cur]) i {
+  background: var(--text);
+}
+.act-ax {
+  display: flex;
+  gap: 3px;
+  margin-top: 4px;
+}
+.act-ax span {
+  flex: 1;
+  text-align: center;
+  font: 400 9.5px/1 var(--mono);
+  color: var(--text-3);
+  transition: color var(--fast);
+}
+.act-ax span[data-hot] {
+  color: var(--text);
+}
+.act p {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-3);
+  white-space: nowrap;
+}
+.act p b {
+  color: var(--text);
+  font: 500 11.5px/16px var(--mono);
+  letter-spacing: -0.02em;
+}
+
+/*
+ * A short window (a 13-inch laptop with the browser's bars showing): the list of pages comes first,
+ * so the commit chart steps aside before the list has to scroll. It is still on Now, one row up.
+ * 720px is where the list (446px today) stops fitting; the mobile drawer keeps the chart.
+ */
+@media (max-height: 720px) {
+  .side .act {
+    display: none;
+  }
+  .side .theme {
+    margin-top: 0;
+  }
+}
+
+/* Theme: three segments and a thumb that slides to the chosen one. */
+.theme {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 12px;
+  padding: 2px;
+  border: 1px solid var(--line-ui);
+  border-radius: var(--r-m);
+  background: var(--bg-inset);
+}
+.theme::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 2px;
+  width: calc((100% - 4px) / 3);
+  border-radius: 5px;
+  background: var(--bg-thumb);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--text) 9%, transparent),
+    var(--shadow-btn);
+  /* No overshoot: a spring carried the thumb past the end of its own track for a few frames. */
+  transition: transform var(--t-move) var(--ease-out);
+}
+:root[data-theme="light"] .theme::before {
+  transform: translateX(100%);
+}
+:root[data-theme="dark"] .theme::before {
+  transform: translateX(200%);
+}
+.theme button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 24px;
+  border-radius: 5px;
+  font-size: 12px;
+  color: var(--text-3);
+  transition: color var(--fast);
+}
+.theme button:hover {
+  color: var(--text);
+}
+/* The ring sits in the track's own 2px padding, inside the control's edge instead of across it. */
+.theme button:focus-visible {
+  outline-offset: 0;
+}
+.theme button:active .kit-i {
+  transform: scale(0.86);
+}
+.theme .kit-i {
+  transition: transform var(--t-enter) var(--spring);
+}
+/* The pressed look is driven by <html data-theme>, so it is right before hydration. */
+:root:not([data-theme]) .theme button[data-value="system"],
+:root[data-theme="light"] .theme button[data-value="light"],
+:root[data-theme="dark"] .theme button[data-value="dark"] {
+  color: var(--text);
+  font-weight: 500;
+}
+
+/* ---------- top bar ---------- */
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: var(--bar);
+  padding: 0 var(--gut-r) 0 56px;
+  /* 90%: enough of the page's colour comes through to read as frost, not enough for letters to smear at the bar's lower edge. */
+  background: color-mix(in srgb, var(--bg) 90%, transparent);
+  -webkit-backdrop-filter: saturate(1.6) blur(16px);
+  backdrop-filter: saturate(1.6) blur(16px);
+  border-bottom: 1px solid transparent;
+}
+/* The bar's rule, drawn in its border's place so that it can fade out before the page's edge on a wide window (--edge). */
+.bar::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--line) calc(100% - var(--edge)), transparent);
+  pointer-events: none;
+}
+/* At the top of a page the bar is clear, so the mesh runs under it unbroken; its frost and its rule arrive with the first scroll. */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .bar,
+    .bar::after {
+      animation: bar-rule linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 32px;
+    }
+    .bar::after {
+      animation-name: bar-line;
+    }
+  }
+}
+@keyframes bar-rule {
+  from {
+    background-color: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@keyframes bar-line {
+  from {
+    opacity: 0;
+  }
+}
+.bar .ident {
+  display: none;
+}
+.crumbs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--text-3);
+}
+.crumbs > .kit-i {
+  margin-right: -1px;
+  color: var(--text-3);
+}
+/*
+ * A parent in the trail answers the way the links on the right do: the same fill, arriving at once
+ * and fading out. It takes their colour too: at the top of a page the paper's lines run behind the
+ * bar, and --text-2 keeps 4.5:1 against a lit line where --text-3 does not.
+ */
+.crumbs a {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  margin: 0 -6px;
+  padding: 0 6px;
+  border-radius: var(--r-m);
+  color: var(--text-2);
+  white-space: nowrap;
+  transition:
+    background 160ms ease-out,
+    color 160ms ease-out;
+}
+.crumbs a:hover {
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+  color: var(--text);
+  transition-duration: 0ms;
+}
+.crumbs .here {
+  color: var(--text);
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.crumbs i {
+  font-style: normal;
+  color: var(--line-strong);
+}
+.bar-links {
+  display: flex;
+  flex: none;
+  gap: 4px;
+  margin-right: -8px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+.bar-links a {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: var(--r-m);
+  transition:
+    background 160ms ease-out,
+    color 160ms ease-out;
+}
+.bar-links a:hover {
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+  color: var(--text);
+  transition-duration: 0ms;
+}
+.bar-links a span {
+  margin-left: 3px;
+  font-size: 11px;
+  color: var(--text-3);
+}
+.mob {
+  display: none;
+}
+.icon-btn {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--r-m);
+  color: var(--text-2);
+  transition:
+    background 160ms ease-out,
+    color 160ms ease-out,
+    transform var(--t-move) var(--spring);
+}
+.icon-btn:hover {
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  color: var(--text);
+}
+.icon-btn:active {
+  transform: scale(0.92);
+  transition-duration: 0ms, 0ms, var(--t-press);
+}
+
+/* ---------- mobile drawer ---------- */
+.drawer {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: min(304px, 86vw);
+  height: 100%;
+  max-height: none;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-right: 1px solid var(--line);
+  background: var(--bg-subtle);
+  color: var(--text);
+  box-shadow: var(--shadow);
+  overscroll-behavior: contain;
+  /*
+   * It slides in from the edge it is attached to (240ms) and leaves faster (160ms), the whole
+   * panel moving as one piece. Browsers without discrete transitions just open and close it.
+   */
+  opacity: 0;
+  transform: translateX(-100%);
+  transition:
+    opacity 60ms linear 100ms,
+    transform 160ms var(--ease-in),
+    overlay 160ms allow-discrete,
+    display 160ms allow-discrete;
+}
+.drawer[open] {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 60ms linear,
+    transform var(--t-move) var(--ease-out),
+    overlay var(--t-move) allow-discrete,
+    display var(--t-move) allow-discrete;
+}
+@starting-style {
+  .drawer[open] {
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+}
+/* While the menu or search is open the page behind does not scroll. The gutter is reserved (see html), so nothing shifts. */
+html:has(dialog.drawer[open], dialog.kp[open]) {
+  overflow: hidden;
+}
+.drawer::backdrop,
+.kp::backdrop {
+  background: transparent;
+  -webkit-backdrop-filter: blur(0);
+  backdrop-filter: blur(0);
+  transition:
+    background 140ms ease-out,
+    backdrop-filter 140ms ease-out,
+    -webkit-backdrop-filter 140ms ease-out,
+    overlay 140ms allow-discrete,
+    display 140ms allow-discrete;
+}
+.drawer[open]::backdrop,
+.kp[open]::backdrop {
+  background: color-mix(in srgb, var(--bg) 60%, transparent);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  transition-duration: 200ms;
+}
+@starting-style {
+  .drawer[open]::backdrop,
+  .kp[open]::backdrop {
+    background: transparent;
+    -webkit-backdrop-filter: blur(0);
+    backdrop-filter: blur(0);
+  }
+}
+.drawer .side-inner {
+  position: static;
+  width: 100%;
+  height: 100%;
+  padding-top: 4px;
+}
+/* The same 52px band as the bar it opens from, so the photo and the name do not move when the menu opens. */
+.drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 44px;
+  margin: 0 -8px 8px 0;
+}
+.drawer-head .ident {
+  margin: 0;
+  padding: 0 4px;
+}
+.drawer-head .icon-btn {
+  width: 44px;
+  height: 44px;
+}
+/* Resume and email first: the two things a recruiter opens the menu for. */
+.drawer-pri {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.drawer-pri .btn,
+.drawer .search {
+  height: 44px;
+}
+.drawer .search {
+  font-size: 15px;
+}
+.nav-drawer > ul + ul {
+  margin-top: 0;
+}
+.nav-drawer a {
+  gap: 11px;
+  height: 44px;
+  font-size: 15px;
+}
+.nav-drawer .sub a {
+  gap: 11px;
+  height: 44px;
+  padding: 0 8px;
+  font-size: 14.5px;
+}
+.nav-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.nav-row > a {
+  flex: 1;
+  min-width: 0;
+}
+.nav-tog {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-m);
+  color: var(--text-2);
+  transition:
+    background 160ms ease-out,
+    color var(--fast);
+}
+.nav-tog:hover {
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  color: var(--text);
+}
+.nav-tog svg {
+  transition: transform var(--t-move) var(--spring);
+}
+.nav-tog[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.nav .sub[hidden] {
+  display: none;
+}
+.drawer .theme button {
+  height: 36px;
+  font-size: 13px;
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ==========================================================================
+   Page grid: content column + right rail
+   ========================================================================== */
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, var(--col)) var(--rail);
+  /* 680 + 56 + 184 is the 920 of a wide page, so both kinds of page share a right edge. */
+  gap: 56px;
+  padding: 52px var(--gut-r) 0 56px;
+}
+/* Home: one wider column and no rail, so the cards have room. */
+.page-wide {
+  grid-template-columns: minmax(0, var(--col-wide));
+}
+.page-body {
+  min-width: 0;
+}
+.page-body > section,
+.section {
+  margin-top: 80px;
+}
+/* The first section belongs to the heading above it, so it sits closer. */
+.page-body > section:first-of-type {
+  margin-top: 52px;
+}
+.rail-inner {
+  position: sticky;
+  top: calc(var(--bar) + 32px);
+  font-size: 13px;
+}
+.rail h2 {
+  margin: 0 0 8px;
+  font: 500 12px/16px var(--sans);
+  color: var(--text-2);
+}
+.toc {
+  position: relative;
+  margin: 0 0 28px;
+  border-left: 1px solid var(--line);
+}
+.toc a {
+  display: block;
+  margin-left: -1px;
+  padding: 4px 0 4px 12px;
+  border-left: 1px solid transparent;
+  color: var(--text-2);
+  line-height: 18px;
+  transition: color var(--t-hover) ease-out;
+}
+.toc a:hover {
+  color: var(--text);
+}
+.toc a[aria-current="true"] {
+  color: var(--text);
+  border-left-color: var(--accent);
+}
+/* Once the script has measured the list, one marker slides between the items instead of each item switching its own. */
+.toc[data-ready] a[aria-current="true"] {
+  border-left-color: transparent;
+}
+.toc[data-ready]::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  top: 0;
+  width: 1px;
+  height: var(--toc-h, 0);
+  background: var(--accent);
+  transform: translateY(var(--toc-y, 0));
+  transition:
+    transform var(--t-move) var(--ease-out),
+    height var(--t-move) var(--ease-out);
+}
+.toc .lvl-3 a {
+  padding-left: 24px;
+}
+.facts {
+  margin: 0;
+  border-top: 1px solid var(--line);
+}
+.facts > div {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+.facts dt {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-3);
+}
+.facts dd {
+  margin: 1px 0 0;
+  line-height: 19px;
+  color: var(--text);
+}
+
+/* Collapsible "On this page" for narrow screens. */
+.toc-m {
+  margin: 16px 0 0;
+  border: 1px solid var(--line);
+  border-radius: var(--r-l);
+  background: var(--bg-raise);
+  font-size: 14px;
+}
+.toc-m summary {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 14px;
+  color: var(--text-2);
+  cursor: pointer;
+  list-style: none;
+}
+.toc-m summary::-webkit-details-marker {
+  display: none;
+}
+.toc-m summary::after {
+  content: "+";
+  font-family: var(--mono);
+  color: var(--text-3);
+}
+.toc-m[open] summary::after {
+  content: "−";
+}
+.toc-m ol {
+  margin: 0;
+  padding: 4px 14px 12px;
+  color: var(--text-2);
+}
+.toc-m li {
+  padding: 3px 0;
+}
+.about-top + .toc-m {
+  margin-top: 24px;
+}
+@media (min-width: 1181px) {
+  .toc-m {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   Type
+   ========================================================================== */
+.eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin: 0;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--text-2);
+}
+.eyebrow b {
+  font-weight: 600;
+  color: var(--text);
+}
+.eyebrow i {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--line-strong);
+}
+.h1 {
+  margin: 0;
+  font: 600 36px/1.12 var(--sans);
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+/* Home's title: two lines on a wide column, breaking after the comma. */
+.h1-home {
+  max-width: 860px;
+  font-size: 40px;
+  line-height: 1.1;
+  letter-spacing: -0.034em;
+  text-wrap: pretty;
+}
+.h1 .soft {
+  color: var(--text-2);
+}
+.h1-doc {
+  font-size: 32px;
+  line-height: 1.18;
+}
+.lede {
+  max-width: var(--measure);
+  margin: 20px 0 0;
+  font-size: 17px;
+  line-height: 28px;
+  color: var(--text-2);
+  text-wrap: pretty;
+}
+.lede + .lede {
+  margin-top: 14px;
+}
+.lede strong,
+.prose strong {
+  color: var(--text);
+  font-weight: 600;
+}
+.page-head .eyebrow {
+  margin-bottom: 16px;
+}
+.eyebrow > .kit-i {
+  margin-right: -2px;
+  color: var(--text-3);
+}
+/* A project's or an entry's tile, and a chip, are 22px on a 20px line: they hang a pixel over each edge, so the title under them starts where it does on every other page. */
+.eyebrow > .kit-ic,
+.eyebrow-end {
+  margin-block: -1px;
+}
+.page-head .eyebrow > .kit-ic ~ b {
+  font-size: 14px;
+  letter-spacing: -0.006em;
+}
+.page-head .eyebrow:has(> .kit-ic) {
+  gap: 6px 9px;
+}
+/* What state the thing is in (Building now, Private, In progress), at the end of the eyebrow's line. */
+.eyebrow-end {
+  display: inline-flex;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  margin-top: 24px;
+}
+.cta .txt {
+  display: flex;
+  gap: 16px;
+  margin-left: 0;
+  font-size: 14px;
+  color: var(--text-2);
+}
+/* A press sinks at once (80ms) and the release springs back (240ms): quick to answer, short to settle. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--line-ui);
+  border-radius: var(--r-m);
+  background: var(--bg-raise);
+  box-shadow: var(--shadow-btn);
+  font-size: 14px;
+  font-weight: 550;
+  white-space: nowrap;
+  transition:
+    background var(--fast),
+    border-color var(--fast),
+    transform var(--t-move) var(--spring);
+}
+.btn:hover {
+  background: var(--bg-subtle);
+  border-color: var(--text-2);
+}
+.btn:active {
+  transform: scale(0.97);
+  transition-duration: var(--fast), var(--fast), var(--t-press);
+}
+.btn-primary {
+  background: var(--text);
+  border-color: var(--text);
+  box-shadow: var(--shadow-ink);
+  color: var(--bg);
+}
+.btn-primary:hover {
+  background: color-mix(in srgb, var(--text) 86%, var(--bg));
+  border-color: transparent;
+}
+/* On touch these answer with their own pressed state, so the browser's grey flash is not drawn over it. */
+.btn,
+.copy,
+.fact-v,
+.row h3 a {
+  -webkit-tap-highlight-color: transparent;
+}
+.btn .arr,
+.more .arr {
+  display: inline-block;
+  transition: transform var(--t-enter) var(--spring);
+}
+.btn:hover .arr,
+.more:hover .arr {
+  transform: translateX(3px);
+}
+.btn .kit-i {
+  margin: 0 -1px;
+}
+.btn-mono {
+  font: 500 13.5px/1 var(--mono);
+  letter-spacing: -0.02em;
+}
+.lnk {
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: text-decoration-color var(--fast), color var(--fast);
+}
+.lnk:hover {
+  color: var(--text);
+  text-decoration-color: var(--accent);
+}
+/* The ↗ of an external link is its own box, so the underline stops at the word; it leans out a pixel on hover. */
+.lnk .ext {
+  display: inline-block;
+  margin-left: 2px;
+  font-size: 0.8em;
+  color: var(--text-3);
+  transition:
+    color var(--fast),
+    transform var(--t-enter) var(--spring);
+}
+.lnk:hover .ext {
+  color: inherit;
+  transform: translate(1px, -1px);
+}
+
+/* ---------- section header ---------- */
+.sec-h {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.sec-h h2,
+.prose h2 {
+  margin: 0;
+  font: 600 19px/28px var(--sans);
+  letter-spacing: -0.016em;
+  color: var(--text);
+}
+/* Above a grid of cards the rule would be a second edge, so the heading stands alone. */
+.sec-h-bare {
+  padding-bottom: 16px;
+  border-bottom: 0;
+}
+.sec-h-bare + .contact,
+.sec-h-bare + .download {
+  margin-top: 0;
+}
+.anc {
+  margin-left: 8px;
+  font-weight: 400;
+  color: var(--text-3);
+  opacity: 0;
+  transition: opacity var(--fast);
+}
+h2:hover .anc,
+h3:hover .anc,
+.anc:focus-visible {
+  opacity: 1;
+}
+.more {
+  font-size: 13px;
+  color: var(--text-2);
+  white-space: nowrap;
+  transition: color var(--fast);
+}
+.more:hover {
+  color: var(--text);
+}
+.sec-note {
+  margin: 12px 0 0;
+  font-size: 14px;
+  color: var(--text-3);
+  text-wrap: pretty;
+}
+/* A small label over a block inside a section (the Now timeline). */
+.sub-h {
+  margin: 28px 0 0;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+  font: 500 12.5px/18px var(--sans);
+  color: var(--text-3);
+}
+.empty {
+  margin: 0;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--text-3);
+}
+
+/* ==========================================================================
+   Components
+   ========================================================================== */
+
+/* ---------- log (Now, experience timeline) ---------- */
+.log > li {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  gap: 0 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.log-when {
+  font: 400 12.5px/24px var(--mono);
+  letter-spacing: -0.02em;
+  color: var(--text-3);
+  white-space: nowrap;
+}
+.log-when.live {
+  display: inline-flex;
+  align-items: center;
+  align-self: start;
+  gap: 6px;
+  color: var(--accent-text);
+}
+.log-when.live::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.log p {
+  margin: 0;
+  line-height: 24px;
+  color: var(--text-2);
+  text-wrap: pretty;
+}
+.log p b {
+  font-weight: 600;
+  color: var(--text);
+}
+.log-wide > li {
+  grid-template-columns: 156px minmax(0, 1fr);
+  padding: 20px 0;
+}
+/*
+ * A role and where it was, on one line when they fit. When they do not, the
+ * place moves to the next line whole (never one stray word), and the dot
+ * between them, which sits in the place's left padding, falls in the
+ * heading's clipped left margin at the start of that line.
+ */
+.log h3 {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 0 0 -14px;
+  clip-path: inset(-4px -4px -4px 14px);
+  font: 600 16px/24px var(--sans);
+  letter-spacing: -0.008em;
+}
+.log h3 > * {
+  position: relative;
+  padding-left: 14px;
+}
+.log h3 b {
+  font-weight: inherit;
+}
+.log h3 span {
+  font-weight: 400;
+  color: var(--text-2);
+}
+.log h3 span::before {
+  content: "\00b7" / "";
+  position: absolute;
+  left: 0;
+  width: 14px;
+  text-align: center;
+}
+.log .ctx {
+  margin-top: 2px;
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--text-3);
+}
+.bullets {
+  margin: 10px 0 0;
+}
+.bullets li {
+  position: relative;
+  margin-top: 6px;
+  padding-left: 16px;
+  line-height: 24px;
+  color: var(--text-2);
+  text-wrap: pretty;
+}
+.bullets li::before {
+  content: "";
+  position: absolute;
+  left: 1px;
+  top: 11px;
+  width: 6px;
+  height: 1.5px;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--text-3) 64%, transparent);
+}
+
+/* ---------- rows (work, research) ---------- */
+.rows {
+  border-bottom: 1px solid var(--line);
+}
+.row {
+  position: relative;
+  padding: 20px 0;
+  border-top: 1px solid var(--line);
+}
+.rows > .row:first-child {
+  border-top: 0;
+}
+.row-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+}
+.row h3 {
+  margin: 0;
+  font: 600 16px/24px var(--sans);
+  letter-spacing: -0.008em;
+}
+.row-aside {
+  display: contents;
+}
+/* The title link covers the whole row; anything interactive inside sits above it. */
+.row h3 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.row h3 a:focus-visible {
+  outline: none;
+}
+.row .cmd {
+  font: 400 12.5px/1 var(--mono);
+  letter-spacing: -0.02em;
+  color: var(--text-3);
+}
+/* One cue at the end of the title line: the arrow. The row is the link, and its fill and this arrow say so without a word. */
+.row .go {
+  margin-left: auto;
+  font-size: 15px;
+  line-height: 24px;
+  color: var(--text-3);
+  transition:
+    color var(--fast),
+    transform var(--t-enter) var(--spring);
+}
+.row:hover .go {
+  color: var(--text);
+  transform: translateX(3px);
+}
+/* The whole row is the link, so the whole row answers: a soft fill that arrives at once and fades when the pointer leaves. */
+.row::before {
+  content: "";
+  position: absolute;
+  inset: 0 -12px;
+  z-index: -1;
+  border-radius: var(--r-l);
+  background: color-mix(in srgb, var(--text) 4%, transparent);
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+  pointer-events: none;
+}
+.row:hover::before {
+  opacity: 1;
+  transition-duration: 0ms;
+}
+.row:has(h3 a:active)::before {
+  opacity: 1;
+  transition-duration: 0ms;
+}
+/* Keyboard focus is the same shape as the hover: the fill, with the ring drawn on its edge. */
+.row:has(h3 a:focus-visible)::before {
+  opacity: 1;
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  transition-duration: 0ms;
+}
+.row > p {
+  max-width: 62ch;
+  margin: 6px 0 0;
+  color: var(--text-2);
+  text-wrap: pretty;
+}
+.row > .row-proof {
+  margin-top: 8px;
+  font-size: 13.5px;
+  line-height: 20px;
+  color: var(--text-3);
+}
+.row-proof .fact-v {
+  font: 500 13px/20px var(--mono);
+  letter-spacing: -0.03em;
+  color: var(--text);
+}
+.row > .meta-line {
+  margin-top: 10px;
+}
+.row .fact,
+.row .raise {
+  position: relative;
+  z-index: 1;
+}
+/* The receipt that is showing sits above the numbers after it. */
+.fact:hover,
+.fact:focus-within,
+.fact[data-open],
+.row .fact:hover,
+.row .fact:focus-within,
+.row .fact[data-open] {
+  z-index: 5;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 16px 0 0;
+  border: 1px solid var(--line);
+  border-radius: var(--r-l);
+  background: var(--bg-subtle);
+}
+.metrics > div {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 14px 11px;
+  border-left: 1px solid var(--line);
+}
+.metrics > div:first-child {
+  border-left: 0;
+}
+.metrics dt {
+  order: 2;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-3);
+}
+.metrics dd {
+  margin: 0 0 2px;
+  font: 500 17px/24px var(--mono);
+  letter-spacing: -0.04em;
+  color: var(--text);
+}
+.metrics[data-count="1"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.metrics[data-count="2"] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 14px 0 0;
+}
+/* A technology or a topic: outlined and mono, at the height of the kit's chips (22px) so the two sit level wherever they meet. */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 22px;
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-s);
+  background: var(--bg);
+  font: 400 11.5px/1 var(--mono);
+  letter-spacing: -0.01em;
+  color: var(--text-2);
+}
+/* Words that are not technology (interests): the same chip in the text face. */
+.tags-plain .tag {
+  padding: 0 8px;
+  font: 450 12px/1 var(--sans);
+  letter-spacing: 0;
+}
+.meta-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  font-size: 13px;
+  color: var(--text-3);
+}
+.meta-line time,
+.meta-line .when {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: -0.02em;
+}
+
+/* ---------- fact: a number that carries its source ---------- */
+.fact {
+  position: relative;
+  display: inline-block;
+}
+.fact-v {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  text-align: inherit;
+  text-decoration: underline dotted var(--text-3);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  cursor: help;
+  border-radius: 3px;
+  -webkit-user-select: text;
+  user-select: text;
+  transition:
+    text-decoration-color var(--fast),
+    background var(--t-hover) ease-out,
+    box-shadow var(--t-hover) ease-out;
+}
+/* While its receipt is open the number sits on a soft tint, so it is clear which number the receipt belongs to. */
+.fact:hover .fact-v,
+.fact-v:focus-visible,
+.fact[data-open] .fact-v {
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--text) 6%, transparent);
+}
+.fact[data-dismissed] .fact-v {
+  background: none;
+  box-shadow: none;
+}
+/* The keyboard ring hugs the number: with the usual offset it ran into the word after it. */
+.fact .fact-v:focus-visible {
+  outline-offset: 0;
+  box-shadow: none;
+}
+.fact:hover .fact-v,
+.fact-v:focus-visible,
+.fact[data-open] .fact-v {
+  text-decoration-color: var(--accent);
+}
+/* Where there is no hover the underline is heavier and dashed, so the number reads as something to tap. */
+@media (hover: none) {
+  .fact-v {
+    text-decoration-style: dashed;
+    text-decoration-color: var(--text-2);
+    text-decoration-thickness: 1.5px;
+  }
+}
+.fact-tip {
+  /* Not rendered until shown, so a closed receipt can never widen the page. */
+  display: none;
+  position: absolute;
+  left: var(--tip-x, -8px);
+  bottom: calc(100% + 8px);
+  z-index: 20;
+  width: var(--tip-w, min(280px, 72vw));
+  padding: 7px 10px 8px;
+  border-radius: var(--r-m);
+  background: var(--bg-raise);
+  box-shadow: var(--shadow-tip);
+  font: 400 12px/17px var(--sans);
+  letter-spacing: 0;
+  color: var(--text-2);
+  text-align: left;
+  white-space: normal;
+  cursor: auto;
+  -webkit-user-select: text;
+  user-select: text;
+  /* The receipt grows out of the number it belongs to. */
+  transform-origin: calc(var(--tip-x, -8px) * -1 + 16px) 100%;
+  transition:
+    opacity 110ms ease-out,
+    transform var(--t-enter) var(--spring);
+}
+/* Bridges the gap to the number, so the pointer can reach the link inside. */
+.fact-tip::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 10px;
+}
+.fact[data-side="below"] .fact-tip {
+  top: calc(100% + 8px);
+  bottom: auto;
+  transform-origin: calc(var(--tip-x, -8px) * -1 + 16px) 0;
+}
+.fact[data-side="below"] .fact-tip::after {
+  top: auto;
+  bottom: 100%;
+}
+.fact-tip b {
+  display: block;
+  font-weight: 500;
+  font-size: 11px;
+  line-height: 15px;
+  color: var(--text-3);
+}
+.fact-go {
+  display: block;
+  width: fit-content;
+  margin-top: 4px;
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.fact-go:hover {
+  text-decoration-color: var(--accent);
+}
+.fact[data-open] .fact-tip,
+.fact:has(.fact-v:focus-visible) .fact-tip,
+.fact:has(.fact-go:focus-visible) .fact-tip {
+  display: block;
+}
+@media (hover: hover) {
+  .fact:hover .fact-tip {
+    display: block;
+  }
+}
+/*
+ * Inside something that clips (a table that scrolls sideways) a receipt or a
+ * research note is placed against the window, so it is never cut off.
+ * useTip sets data-float and the three positions, and keeps them current
+ * while the page scrolls.
+ */
+:is(.fact, .rs-ref)[data-float] :is(.fact-tip, .rs-tip) {
+  position: fixed;
+  left: var(--tip-fx);
+  top: auto;
+  bottom: calc(100% - var(--tip-ft) + 8px);
+}
+:is(.fact, .rs-ref)[data-float][data-side="below"] :is(.fact-tip, .rs-tip) {
+  top: calc(var(--tip-fb) + 8px);
+  bottom: auto;
+}
+/* Escape hides the receipt even while the number keeps focus or the pointer is still over it. */
+.fact[data-dismissed] .fact-tip {
+  display: none !important;
+}
+@starting-style {
+  .fact .fact-tip {
+    opacity: 0;
+    transform: translateY(4px) scale(0.96);
+  }
+}
+
+/* ---------- properties strip ---------- */
+.props {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 28px 0 0;
+  border: 1px solid var(--line);
+  border-radius: var(--r-l);
+  background: var(--bg-raise);
+}
+.props > div {
+  min-width: 0;
+  padding: 10px 14px 11px;
+  border-left: 1px solid var(--line);
+}
+.props > div:first-child {
+  border-left: 0;
+}
+.props dt {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-3);
+}
+.props dd {
+  margin: 3px 0 0;
+  font-size: 13.5px;
+  line-height: 20px;
+  color: var(--text);
+}
+
+/* ---------- tables ---------- */
+.tbl {
+  margin: 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+/*
+ * A table that scrolls sideways shows a soft edge on the right while there
+ * are more columns that way; the "local" layer moves with the content and
+ * covers the edge once the end is reached. The left edge is the pinned
+ * first column's own (below).
+ */
+.tbl[tabindex] {
+  --cue: color-mix(in srgb, var(--text) 16%, transparent);
+  background:
+    linear-gradient(to left, var(--bg) 40%, transparent) right center / 28px 100% no-repeat local,
+    linear-gradient(to left, var(--cue), transparent) right center / 10px 100% no-repeat scroll;
+}
+/*
+ * A table that scrolls sideways keeps its first column in place, so a number
+ * three columns along still has its row's name beside it. A soft edge shows
+ * on that column once the rest has moved under it.
+ */
+.tbl[tabindex] tr > :first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--bg);
+}
+.tbl[tabindex] tr > :first-child::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: -1px;
+  left: 100%;
+  width: 12px;
+  background: linear-gradient(to right, color-mix(in srgb, var(--text) 12%, transparent), transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+/* Without a scroll timeline, or with reduced motion, the edge is a still hairline at the widths where a table scrolls. */
+@media (max-width: 880px) {
+  .tbl[tabindex] tr > :first-child::after {
+    width: 1px;
+    background: var(--line);
+    opacity: 1;
+  }
+}
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .tbl[tabindex] tr > :first-child::after {
+      width: 12px;
+      background: linear-gradient(to right, color-mix(in srgb, var(--text) 12%, transparent), transparent);
+      opacity: 0;
+      animation: tbl-edge linear both;
+      animation-timeline: scroll(nearest inline);
+      animation-range: 0 20px;
+    }
+  }
+}
+@keyframes tbl-edge {
+  to {
+    opacity: 1;
+  }
+}
+.tbl[tabindex]:focus-visible {
+  outline-offset: 4px;
+}
+.tbl table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 20px;
+}
+.tbl th {
+  padding: 10px 16px 9px 0;
+  border-bottom: 1px solid var(--line);
+  font-weight: 500;
+  font-size: 12.5px;
+  color: var(--text-3);
+  text-align: left;
+  white-space: nowrap;
+}
+.tbl td {
+  padding: 11px 16px 11px 0;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+  color: var(--text-2);
+}
+.tbl td:last-child,
+.tbl th:last-child {
+  padding-right: 0;
+}
+.tbl td.k,
+.tbl th[scope="row"] {
+  color: var(--text);
+  font-weight: 550;
+  font-size: 14px;
+  white-space: normal;
+  vertical-align: top;
+  padding: 11px 16px 11px 0;
+}
+.tbl td.r,
+.tbl th.r {
+  text-align: right;
+}
+.tbl td.r {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.tbl td small {
+  display: block;
+  font-size: 13px;
+  color: var(--text-3);
+}
+.tbl tbody tr {
+  transition: background 200ms ease-out;
+}
+.tbl-hover tbody tr:hover {
+  background: color-mix(in srgb, var(--text) 3.5%, transparent);
+  transition-duration: 0ms;
+}
+.tbl-flush thead th {
+  padding-top: 0;
+}
+
+/* ---------- contact + footer ---------- */
+.contact {
+  container: contact / inline-size;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-top: 20px;
+  padding: 12px 18px 12px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-l);
+  background: var(--bg-raise);
+}
+/* Beside the address the copy control is as tall as the address button. */
+.contact .copy {
+  width: 36px;
+  height: 36px;
+}
+/* The narrowest phones (360px): the address is set a touch tighter so its copy control still shares the line. */
+@container contact (max-width: 340px) {
+  .contact-mail {
+    gap: 6px 2px;
+  }
+  .contact-mail .btn {
+    gap: 6px;
+    padding: 0 9px;
+    font-size: 12.5px;
+  }
+}
+/* Touch sizes make every control 40px tall; the icon button stays square. */
+@media (max-width: 880px) {
+  .contact .copy {
+    min-width: 40px;
+  }
+}
+.contact-mail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  min-width: 0;
+}
+.contact-mail .btn {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.contact-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: 14px;
+  color: var(--text-2);
+}
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 20px;
+  margin: 96px var(--gut-r) 0 56px;
+  padding: 20px 0 28px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--text-3);
+}
+.foot nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+}
+.foot a {
+  transition: color var(--t-hover) ease-out;
+}
+.foot a:hover {
+  color: var(--text);
+}
+/* A link that leaves the site is marked here as it is in the top bar. Drawn in CSS: it is not part of the link's name. */
+.foot a[target="_blank"]::after {
+  content: "\2197" / "";
+  margin-left: 3px;
+  font-size: 11px;
+}
+
+/* ---------- pager ---------- */
+.pager {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 48px;
+}
+.pager a {
+  display: block;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-l);
+  background: var(--bg-raise);
+  transition:
+    border-color var(--fast),
+    background var(--fast),
+    transform var(--t-move) var(--spring);
+}
+.pager a:hover {
+  border-color: var(--line-strong);
+  background: var(--bg-subtle);
+}
+.pager a:active {
+  transform: scale(0.985);
+  transition-duration: var(--fast), var(--fast), var(--t-press);
+}
+.pager small {
+  display: block;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-3);
+}
+.pager b {
+  display: block;
+  margin-top: 2px;
+  font-size: 14.5px;
+  line-height: 21px;
+  font-weight: 550;
+}
+.pager .next {
+  grid-column: 2;
+  text-align: right;
+}
+
+/* ---------- prose + note (the base; research adds figures, code, footnotes) ---------- */
+.prose {
+  font-size: 16px;
+  line-height: 27px;
+  color: var(--text-2);
+}
+.prose > p {
+  margin: 16px 0 0;
+  text-wrap: pretty;
+}
+.prose > p,
+.prose > ul,
+.prose > ol {
+  max-width: var(--measure);
+}
+.prose > :first-child {
+  margin-top: 0;
+}
+.prose h2 {
+  margin-top: 56px;
+}
+.prose h3 {
+  margin: 32px 0 0;
+  font: 600 16px/24px var(--sans);
+  letter-spacing: -0.008em;
+  color: var(--text);
+}
+.prose h2 + p,
+.prose h3 + p {
+  margin-top: 10px;
+}
+.prose a:not(.anc) {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: text-decoration-color var(--fast);
+}
+.prose a:not(.anc):hover {
+  text-decoration-color: var(--accent);
+}
+.prose code {
+  padding: 2px 5px;
+  border-radius: var(--r-s);
+  background: var(--bg-inset);
+  font: 400 0.84em/1 var(--mono);
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+.prose ul,
+.prose ol {
+  margin: 12px 0 0;
+  padding-left: 20px;
+}
+.prose ul {
+  list-style: disc;
+}
+.prose ol {
+  list-style: decimal;
+}
+.prose li {
+  margin-top: 6px;
+  padding-left: 4px;
+}
+.prose li::marker {
+  color: var(--text-3);
+}
+/*
+ * An aside: a quiet panel. Its title takes the hue of the project or entry
+ * it sits in (--kt, set by a kh-* class on an ancestor) and plain ink
+ * anywhere else. The accent is kept for state, so it has no rule here.
+ */
+.note {
+  margin: 24px 0 0;
+  padding: 14px 18px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-l);
+  background: var(--bg-subtle);
+  font-size: 15px;
+  line-height: 25px;
+}
+.note-title {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 12.5px;
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--kt, var(--text));
+}
+.note p {
+  margin: 0;
+  color: var(--text);
+}
+
+/* ==========================================================================
+   Home + About specifics
+   ========================================================================== */
+.hello {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+/* Home's lede runs nearly as wide as the title above it and is balanced, so its last line is never two stray words. */
+@media (min-width: 881px) {
+  .hero .lede {
+    max-width: 730px;
+    text-wrap: balance;
+  }
+}
+.hello img {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 11px;
+  object-fit: cover;
+  background: var(--bg-inset);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 10%, transparent);
+}
+.hello b {
+  display: block;
+  font-size: 15px;
+  line-height: 21px;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+}
+.hello .eyebrow {
+  line-height: 19px;
+}
+/*
+ * About's header. The eyebrow and the title take the full measure; the
+ * portrait sits beside the lede and the buttons, its top on the lede's first
+ * line. The header's own box is dissolved so its children join this grid.
+ */
+.about-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 192px;
+  column-gap: 40px;
+  align-items: start;
+}
+.about-top > .page-head {
+  display: contents;
+}
+.about-top .eyebrow,
+.about-top .h1 {
+  grid-column: 1 / -1;
+}
+.about-top .lede,
+.about-top .cta {
+  grid-column: 1;
+}
+.about-top .portrait {
+  grid-column: 2;
+  grid-row: 3 / span 2;
+}
+.portrait {
+  margin: 26px 0 0;
+}
+/* A narrower column gets a smaller portrait; only a phone stacks it under the buttons. */
+@media (max-width: 1040px) {
+  .about-top {
+    grid-template-columns: minmax(0, 1fr) 160px;
+    column-gap: 28px;
+  }
+}
+@media (max-width: 640px) {
+  .about-top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .about-top .portrait {
+    grid-column: 1;
+    grid-row: auto;
+    max-width: 200px;
+    margin-top: 24px;
+  }
+}
+.portrait img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 22 / 25;
+  object-fit: cover;
+  border-radius: var(--r-l);
+  background: var(--bg-inset);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--text) 10%, transparent),
+    0 12px 28px -14px color-mix(in srgb, var(--text) 30%, transparent);
+}
+.portrait figcaption {
+  margin-top: 8px;
+  font-size: 12.5px;
+  line-height: 18px;
+  color: var(--text-3);
+}
+.download {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 20px;
+  padding: 12px 12px 12px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-l);
+  background: var(--bg-raise);
+}
+.download p {
+  margin: 0;
+  color: var(--text-2);
+}
+.download p b {
+  display: block;
+  font-weight: 550;
+  color: var(--text);
+}
+
+/* ---------- activity chart (/now/) ---------- */
+.chart {
+  margin: 20px 0 0;
+  padding: 20px 20px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-l);
+  background: var(--bg-raise);
+}
+.chart-bars {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  align-items: end;
+  gap: 10px;
+  height: 148px;
+}
+.chart-col {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: stretch;
+  height: 100%;
+  min-width: 0;
+}
+.chart-col .v {
+  margin-bottom: 6px;
+  font: 400 11.5px/14px var(--mono);
+  letter-spacing: -0.02em;
+  color: var(--text-3);
+  text-align: center;
+}
+.chart-col i {
+  display: block;
+  min-height: 2px;
+  border-radius: 3px 3px 0 0;
+  background: var(--line-strong);
+}
+.chart-col i {
+  transition: background 200ms ease-out;
+}
+.chart-col .v {
+  transition: color 200ms ease-out;
+}
+.chart-col:hover i {
+  background: var(--text-3);
+  transition-duration: 0ms;
+}
+.chart-col:hover .v {
+  color: var(--text);
+  transition-duration: 0ms;
+}
+.chart-col.cur i,
+.chart-col.cur:hover i {
+  background: var(--accent);
+}
+.chart-col.cur .v {
+  color: var(--text);
+}
+.chart-ax {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 10px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font: 400 11.5px/14px var(--mono);
+  color: var(--text-3);
+  text-align: center;
+}
+.history {
+  margin-top: 16px;
+  font-size: 13.5px;
+}
+.history summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-2);
+  cursor: pointer;
+  list-style: none;
+  border-radius: var(--r-s);
+  transition: color var(--fast);
+}
+.history summary::-webkit-details-marker {
+  display: none;
+}
+.history summary:hover {
+  color: var(--text);
+}
+.history summary::before {
+  content: "+";
+  font-family: var(--mono);
+  color: var(--text-3);
+}
+.history[open] summary::before {
+  content: "−";
+}
+.years {
+  display: flex;
+  gap: 6px;
+  margin-top: 16px;
+}
+.year {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.year-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 1px;
+  height: 72px;
+  border-bottom: 1px solid var(--line);
+}
+.year-bars i {
+  flex: 1;
+  min-height: 1px;
+  background: var(--line-strong);
+  border-radius: 1px 1px 0 0;
+}
+.year-bars i.recent {
+  background: var(--text-3);
+}
+.year-bars i.cur {
+  background: var(--accent);
+}
+.year span {
+  display: block;
+  margin-top: 6px;
+  font: 400 11px/14px var(--mono);
+  color: var(--text-3);
+}
+
+/* ==========================================================================
+   Command palette (⌘K)
+   ========================================================================== */
+.kp {
+  flex-direction: column;
+  width: calc(100% - 32px);
+  max-width: 600px;
+  /*
+   * Fits what is left of the screen when a phone keyboard is open: the
+   * palette sets --kp-vh/--kp-vt from visualViewport while it is open;
+   * 100dvh is the fallback without script or the API.
+   */
+  /* 560px holds the resting list (five pages, two projects, three actions) whole, so nothing is cut before a search. */
+  max-height: min(560px, calc(var(--kp-vh, 100dvh) - 13vh - 16px));
+  margin: calc(var(--kp-vt, 0px) + 13vh) auto 0;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: var(--bg-raise);
+  color: var(--text);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  /* Leaving: 100ms, no settle. Arriving (below): a 200ms spring from just under full size. */
+  opacity: 0;
+  transform: scale(0.985);
+  transition:
+    opacity 100ms var(--ease-in),
+    transform 100ms var(--ease-in),
+    overlay 100ms allow-discrete,
+    display 100ms allow-discrete;
+}
+.kp[open] {
+  display: flex;
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 120ms ease-out,
+    transform var(--t-enter) var(--spring),
+    overlay var(--t-enter) allow-discrete,
+    display var(--t-enter) allow-discrete;
+}
+@starting-style {
+  .kp[open] {
+    opacity: 0;
+    transform: translateY(6px) scale(0.97);
+  }
+}
+.kp-in {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  height: 52px;
+  padding: 0 8px 0 16px;
+  border-bottom: 1px solid var(--line);
+  color: var(--text-3);
+  transition: border-color var(--fast);
+}
+/*
+ * The field keeps focus while the list is used, so its focus cue is not a ring: the hairline
+ * under the row takes the accent, as the caret does. One pixel, so it reads as state, not as a stripe.
+ */
+.kp-in:has(input:focus) {
+  border-bottom-color: var(--accent);
+}
+.kp-in input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: none;
+  font: 400 16px/1 var(--sans);
+  letter-spacing: -0.006em;
+  color: var(--text);
+  caret-color: var(--accent);
+}
+.kp-in input::placeholder {
+  color: var(--text-3);
+}
+/* A focused field cannot show an ellipsis, so on a narrow phone the hint fades out instead of being cut mid-letter. */
+.kp-in input:placeholder-shown {
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+}
+.kp-in input::-webkit-search-cancel-button {
+  display: none;
+}
+.kp-x {
+  display: grid;
+  place-items: center;
+  flex: none;
+  min-width: 44px;
+  height: 36px;
+  padding: 0 8px;
+  border-radius: var(--r-m);
+  font-size: 13px;
+  color: var(--text-2);
+  transition:
+    background 160ms ease-out,
+    color var(--fast);
+}
+.kp-x:hover {
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  color: var(--text);
+}
+.kp-x-key {
+  font: 500 11px/1 var(--mono);
+  padding: 4px 6px 3px;
+  border: 1px solid var(--line-ui);
+  border-bottom-width: 2px;
+  border-radius: var(--r-s);
+}
+.kp-x-word {
+  display: none;
+}
+@media (hover: none) and (pointer: coarse) {
+  .kp-x-word {
+    display: inline;
+  }
+}
+.kp-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.kp-list {
+  position: relative;
+  padding: 4px 8px 8px;
+}
+.kp-list[hidden] {
+  display: none;
+}
+/*
+ * One highlight for the whole list. It slides to the selected row (110ms)
+ * instead of each row switching its own fill, so the eye can follow the
+ * arrow keys. The fill alone is about 1.1:1 on the dark surface, so it also
+ * carries an ink marker, set on the dialog's own edge: a straight mark on a
+ * straight edge, clear of the fill's rounded corner.
+ */
+.kp-hl {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 0;
+  height: var(--hl-h, 36px);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+  transform: translateY(var(--hl-y, 0));
+  transition:
+    transform 110ms var(--ease-out),
+    height 110ms var(--ease-out),
+    opacity 80ms ease-out;
+  pointer-events: none;
+}
+.kp-hl::before {
+  content: "";
+  position: absolute;
+  left: -8px;
+  top: 8px;
+  bottom: 8px;
+  width: 2px;
+  border-radius: 0 2px 2px 0;
+  background: var(--sel);
+}
+.kp-hl[data-instant] {
+  transition: none;
+}
+.kp-g {
+  padding: 12px 10px 4px;
+  font: 500 11.5px/16px var(--sans);
+  color: var(--text-3);
+}
+.kp-i {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 20px;
+  cursor: pointer;
+  scroll-margin: 6px;
+}
+/* The first row of a group brings its heading into view with it. */
+.kp-g + .kp-i {
+  scroll-margin-top: 38px;
+}
+.kp-i > .kit-ic,
+.kp-i > .kit-i {
+  flex: none;
+}
+.kp-i > .kit-i {
+  width: 22px;
+  color: var(--text-3);
+  transition: color var(--fast);
+}
+.kp-i[aria-selected="true"] > .kit-i {
+  color: var(--text);
+}
+.kp-i b {
+  font-weight: 550;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.kp-i[data-group="Numbers"] b {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+.kp-i .sub {
+  flex: 1 1 0;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--text-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.kp-i .hint {
+  flex: none;
+  font: 400 11.5px/1 var(--mono);
+  color: var(--text-3);
+}
+.kp-i mark {
+  background: none;
+  color: var(--accent-text);
+}
+.kp-i[aria-selected="true"] .hint {
+  color: var(--text-2);
+}
+.kp-i:active b {
+  opacity: 0.7;
+}
+.kp-empty {
+  margin: 0;
+  padding: 28px 16px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--text-2);
+}
+.kp-empty p {
+  margin: 0;
+}
+.kp-recover {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 16px;
+  margin-top: 14px !important;
+}
+.kp-f {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  min-height: 38px;
+  padding: 8px 16px;
+  border-top: 1px solid var(--line);
+  background: var(--bg-subtle);
+  font-size: 12px;
+  color: var(--text-3);
+}
+.kp-keys,
+.kp-keys span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.kp-keys {
+  gap: 16px;
+}
+.kp-status {
+  margin-left: auto;
+  color: var(--text-2);
+}
+.kp-status:empty {
+  display: none;
+}
+/* Touch: no key hints, so with nothing to report the footer has nothing in it and goes too. */
+@media (hover: none) and (pointer: coarse) {
+  .kp-f:has(.kp-status:empty) {
+    display: none;
+  }
+}
+/* Shown when the clipboard refuses: one tap or click selects the whole address. */
+.kp-copy {
+  margin-left: 6px;
+  padding: 1px 5px;
+  border-radius: var(--r-s);
+  background: var(--bg-inset);
+  font: 500 12px/18px var(--mono);
+  color: var(--text);
+  -webkit-user-select: all;
+  user-select: all;
+}
+
+/* ==========================================================================
+   Atmosphere: one light over graph paper, behind the top of every page. The
+   light is in one place on every page, above the top right of the content,
+   and has one hue: the page's own (a project's, an entry's, the site's
+   vermilion, Home's ink, or plain). The paper's lines take that hue where the light
+   falls. Two colours are never on the paper at once; going from page to
+   page, the light stays where it is and changes colour. It breathes in
+   place, transform-only, so it costs nothing on the main thread; under
+   prefers-reduced-motion it holds still and the paper stays.
+   ========================================================================== */
+.mesh {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: 480px;
+  overflow: hidden;
+  pointer-events: none;
+  /*
+   * Where the light is: its centre and its reach. The centre is tied to the shell, not the
+   * window: 196px in from the page's right edge until the shell is at full width, then fixed, so
+   * on a wide window the light stays over the content's top right instead of following the glass.
+   * There the page fades out over its last --edge, and the light steps in by part of that, so
+   * its heart is never under the fade.
+   */
+  --light-x: calc(min(100% - 196px, 820px) - var(--edge) * 0.6);
+  --light-y: 34px;
+  --light-w: max(118%, 900px);
+  --light-h: 720px;
+  /*
+   * Two fades, intersected. Downwards the light eases out (a straight ramp leaves a visible
+   * line where it ends). Sideways it only matters on a window wider than the shell: the light
+   * then fades over its last --edge (set on .main) instead of being cut along the column's edge.
+   */
+  --mesh-down: linear-gradient(
+    #000 12%,
+    rgb(0 0 0 / 0.86) 28%,
+    rgb(0 0 0 / 0.62) 44%,
+    rgb(0 0 0 / 0.36) 60%,
+    rgb(0 0 0 / 0.16) 76%,
+    rgb(0 0 0 / 0.04) 90%,
+    transparent
+  );
+  --mesh-side: linear-gradient(90deg, #000 calc(100% - var(--edge)), transparent);
+  -webkit-mask-image: var(--mesh-down), var(--mesh-side);
+  mask-image: var(--mesh-down), var(--mesh-side);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+/*
+ * The plain light barely washes the paper and lifts its lines a little less than a hue does. It
+ * fills no cells: a grey square reads as something still loading.
+ */
+.mesh[data-light="grey"] {
+  --mesh-a-k: var(--plain-wash);
+  --grid-a-k: var(--grid-plain);
+}
+.mesh[data-light="grey"] .mesh-grid {
+  --cells: none;
+}
+/*
+ * The ink light (Home): the same lamp in the same place, with no hue. Its wash is faint, as a
+ * grey wash at a hue's strength is a smudge, and its cells are hatched the way a cell is shaded
+ * in pencil: diagonal strokes 4px apart, firm in some and lighter in others. A flat grey square
+ * would read as a loading placeholder. The cells are the same nine squares a hue fills, seen
+ * through the same window, so a cell still shows only beside the lamp.
+ */
+.mesh[data-light="ink"] {
+  --mesh-a-k: var(--ink-wash);
+  --grid-a-k: var(--ink-lines);
+}
+.mesh[data-light="ink"] .mesh-grid {
+  --cells: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1104' height='460'%3E%3Cdefs%3E%3Cpattern id='h' width='4' height='4' patternUnits='userSpaceOnUse' patternTransform='rotate(-45)'%3E%3Crect width='4' height='1'/%3E%3C/pattern%3E%3C/defs%3E%3Cg fill='url(%23h)'%3E%3Crect x='116' y='1' width='22' height='22' fill-opacity='0.6'/%3E%3Crect x='231' y='24' width='22' height='22' fill-opacity='0.9'/%3E%3Crect x='392' y='24' width='22' height='22' fill-opacity='0.6'/%3E%3Crect x='507' y='1' width='22' height='22' fill-opacity='0.9'/%3E%3Crect x='576' y='24' width='22' height='22' fill-opacity='0.6'/%3E%3Crect x='691' y='1' width='22' height='22' fill-opacity='0.8'/%3E%3Crect x='760' y='24' width='22' height='22' fill-opacity='0.9'/%3E%3Crect x='829' y='1' width='22' height='22' fill-opacity='0.6'/%3E%3Crect x='921' y='1' width='22' height='22' fill-opacity='0.8'/%3E%3C/g%3E%3C/svg%3E");
+}
+/*
+ * The light: one ellipse, brightest at its centre, gone at its edge. A tight heart inside a long
+ * tail, so the paper beside the lamp is plainly lit and the far side of the page is only touched.
+ */
+.mesh i {
+  --a: calc(var(--mesh-a) * var(--mesh-a-k, 1));
+  position: absolute;
+  left: calc(var(--light-x) - var(--light-w) / 2);
+  top: calc(var(--light-y) - var(--light-h) / 2);
+  display: block;
+  width: var(--light-w);
+  height: var(--light-h);
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--light) var(--a), transparent),
+    color-mix(in srgb, var(--light) calc(var(--a) * 0.74), transparent) 18%,
+    color-mix(in srgb, var(--light) calc(var(--a) * 0.42), transparent) 40%,
+    color-mix(in srgb, var(--light) calc(var(--a) * 0.14), transparent) 68%,
+    color-mix(in srgb, var(--light) calc(var(--a) * 0.03), transparent) 88%,
+    transparent
+  );
+  will-change: transform;
+  animation: light 53s var(--ease-io) infinite alternate;
+}
+/* It breathes where it stands: under a tenth larger and a few pixels of sway, never a journey. */
+@keyframes light {
+  from {
+    transform: translate3d(-1.5%, -4px, 0) scale(0.97);
+  }
+  to {
+    transform: translate3d(1.5%, 8px, 0) scale(1.06);
+  }
+}
+/*
+ * Graph paper under the light. A second copy of the light, stronger, seen only through a mask of
+ * grid lines: a line inside the light takes its hue, a line outside it is a whisper of the text
+ * colour (--grid-rest). The light breathes under a mask that never moves, so nothing shimmers and
+ * nothing is repainted.
+ *
+ * The grid is the shell's own: one cell is 23px, a major line falls every 4 cells (92px), and the
+ * origin is the column's left edge and the bar's lower edge (--grid-x, --grid-y). 920 = 10 majors
+ * and 184 (the rail) = 2, so the column's left edge, the rail's left edge and the shared right edge
+ * all sit on major lines, and the first major row is the top bar's rule.
+ */
+.mesh-grid {
+  position: absolute;
+  inset: 0;
+  --g: var(--grid);
+  --gm: calc(var(--grid) * var(--grid-major));
+  --gp: var(--grid-x) var(--grid-y);
+  --minor: rgb(0 0 0 / var(--grid-minor));
+  --lines:
+    linear-gradient(90deg, #000 1px, transparent 0), linear-gradient(#000 1px, transparent 0),
+    linear-gradient(90deg, var(--minor) var(--hair), transparent 0), linear-gradient(var(--minor) var(--hair), transparent 0);
+  background-color: color-mix(in srgb, var(--text) var(--grid-rest), transparent);
+  /*
+   * The mask, top to bottom: the fade, the four sets of lines, then the cells seen through a
+   * window around the light. The window keeps a cell that is far from the lamp from showing as
+   * a smudge of the resting colour.
+   */
+  --window: radial-gradient(circle at var(--light-x) var(--light-y), #000 150px, transparent 300px);
+  -webkit-mask-image: var(--grid-fade), var(--lines), var(--window), var(--cells);
+  mask-image: var(--grid-fade), var(--lines), var(--window), var(--cells);
+  -webkit-mask-size: 100% 100%, var(--gm) var(--gm), var(--gm) var(--gm), var(--g) var(--g), var(--g) var(--g), 100% 100%, auto;
+  mask-size: 100% 100%, var(--gm) var(--gm), var(--gm) var(--gm), var(--g) var(--g), var(--g) var(--g), 100% 100%, auto;
+  -webkit-mask-position: 0 0, var(--gp), var(--gp), var(--gp), var(--gp), 0 0, var(--gp);
+  mask-position: 0 0, var(--gp), var(--gp), var(--gp), var(--gp), 0 0, var(--gp);
+  -webkit-mask-repeat: no-repeat, repeat, repeat, repeat, repeat, no-repeat, repeat;
+  mask-repeat: no-repeat, repeat, repeat, repeat, repeat, no-repeat, repeat;
+  -webkit-mask-composite: source-in, source-over, source-over, source-over, source-over, source-in, source-over;
+  mask-composite: intersect, add, add, add, add, intersect, add;
+  /*
+   * A few cells hold the light: squares in the two empty rows between the bar and a page's first
+   * line. They are laid along the whole band, but a cell is only as bright as the light over it,
+   * so the ones beside the lamp show, the next ones out are fainter, and the rest are not seen.
+   * On a narrower window the light sits further left and picks out a different few.
+   */
+  --cells: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1104' height='460'%3E%3Cg fill-opacity='0.3'%3E%3Crect x='116' y='1' width='22' height='22'/%3E%3Crect x='231' y='24' width='22' height='22'/%3E%3Crect x='392' y='24' width='22' height='22'/%3E%3Crect x='507' y='1' width='22' height='22'/%3E%3Crect x='576' y='24' width='22' height='22' fill-opacity='0.36'/%3E%3Crect x='691' y='1' width='22' height='22' fill-opacity='0.22'/%3E%3Crect x='760' y='24' width='22' height='22' fill-opacity='0.4'/%3E%3Crect x='829' y='1' width='22' height='22' fill-opacity='0.3'/%3E%3Crect x='921' y='1' width='22' height='22' fill-opacity='0.24'/%3E%3C/g%3E%3C/svg%3E");
+}
+/*
+ * A line catches the light further out than the paper shows a wash: the same heart, on a wider
+ * ellipse with a longer tail, so the whole sheet reads as paper under one lamp and the far side
+ * of it is still, faintly, in the page's hue.
+ */
+.mesh-grid i {
+  --a: calc(var(--grid-a) * var(--grid-a-k, 1));
+  --light-w: max(210%, 1500px);
+  --light-h: 1000px;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--light) var(--a), transparent),
+    color-mix(in srgb, var(--light) calc(var(--a) * 0.76), transparent) 10%,
+    color-mix(in srgb, var(--light) calc(var(--a) * 0.46), transparent) 23%,
+    color-mix(in srgb, var(--light) calc(var(--a) * 0.24), transparent) 40%,
+    color-mix(in srgb, var(--light) calc(var(--a) * 0.12), transparent) 62%,
+    color-mix(in srgb, var(--light) calc(var(--a) * 0.05), transparent) 84%,
+    transparent
+  );
+}
+/* A little grain, so the fades never band on a dark screen. */
+.mesh::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.07;
+}
+
+/* ==========================================================================
+   View transitions. A navigation fades the old page out (70ms) and brings
+   the new one up 6px (180ms); the shell does not move, the mesh cross-fades
+   in place, and the sidebar's current-page fill travels to its new row.
+   React's <ViewTransition> in components/ui/Page.tsx drives it; a browser
+   without the API just swaps the page.
+   ========================================================================== */
+::view-transition {
+  pointer-events: none;
+}
+/* The shell is identical on both sides of a navigation, so it is swapped, not faded. */
+:root:not([data-vt])::view-transition-old(root),
+::view-transition-old(.bar-hold) {
+  display: none;
+}
+:root:not([data-vt])::view-transition-new(root),
+::view-transition-new(.bar-hold),
+::view-transition-group(.bar-hold) {
+  animation: none;
+}
+/* The bar stays above a leaving page that had been scrolled under it. */
+::view-transition-group(.bar-hold) {
+  z-index: 10;
+}
+/* One after the other, so two pages of text are never legible at once: out in 70ms, in from 60ms to 240ms. */
+::view-transition-old(.page-out) {
+  animation: 70ms var(--ease-in) both vt-out;
+}
+::view-transition-new(.page-in) {
+  animation: 180ms var(--ease-out) 60ms both vt-in;
+}
+::view-transition-group(nav-active) {
+  animation-duration: 240ms;
+  animation-timing-function: var(--ease-out);
+}
+/* One light per page means one hue on screen at a time: the atmosphere swaps in a single frame
+   (no cross-fade blending two hues) while the content keeps its out-then-in transition. */
+:root:not([data-vt])::view-transition-old(.mesh-x) {
+  display: none;
+}
+:root:not([data-vt])::view-transition-new(.mesh-x),
+:root:not([data-vt])::view-transition-group(.mesh-x) {
+  animation: none;
+}
+/* A theme change is one 200ms cross-fade of everything (lib/theme.ts sets data-vt for its duration). */
+:root[data-vt="theme"]::view-transition-group(*),
+:root[data-vt="theme"]::view-transition-old(*),
+:root[data-vt="theme"]::view-transition-new(*) {
+  animation-duration: 200ms;
+  animation-timing-function: ease-out;
+}
+@keyframes vt-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes vt-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* ==========================================================================
+   Home
+   ========================================================================== */
+.avail {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 0 auto;
+  font-size: 13.5px;
+  line-height: 20px;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.avail i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ok);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 20%, transparent);
+}
+
+/* Selected work: three cards across, two with the third below at mid widths, one on a phone. Never an orphan. */
+.work-wrap {
+  container-type: inline-size;
+}
+.work {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.work > li {
+  display: flex;
+  min-width: 0;
+}
+@container (max-width: 800px) {
+  .work {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .work > li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .work > li:last-child:nth-child(odd) .kit-card-cover {
+    --kit-cover-ratio: 9 / 2;
+  }
+}
+/*
+ * Phones: the two flagships stay side by side, so both are on the first
+ * screen. A card this narrow carries its cover, its name, its line and one
+ * number; the alias, the second number and the area chips are on the
+ * project's own page.
+ */
+@container (max-width: 540px) {
+  .work {
+    gap: 10px;
+  }
+  .work .kit-card-cover {
+    --kit-cover-ratio: 9 / 4;
+  }
+  .work > li:last-child:nth-child(odd) .kit-card-cover {
+    --kit-cover-ratio: 4 / 1;
+  }
+  .work .kit-card-body {
+    padding: 11px 12px 12px;
+  }
+  .work .kit-card-title {
+    gap: 7px;
+    font-size: 15px;
+    line-height: 20px;
+  }
+  .work .kit-card-title > .kit-ic {
+    margin-top: -1px;
+  }
+  .work .kit-card-alias,
+  .work .kit-card-receipts > li:nth-child(n + 2),
+  .work .kit-card-chips > li:has(> .kit-chip-area) {
+    display: none;
+  }
+  .work .kit-card-summary {
+    margin-top: 6px;
+    font-size: 13px;
+    line-height: 19px;
+  }
+  .work .kit-card-receipts {
+    margin-top: 10px;
+    padding-top: 9px;
+    font-size: 12.5px;
+    line-height: 18px;
+  }
+  /* The number takes its own line, so the label under it wraps cleanly in a narrow card. */
+  .work .kit-card-receipts .fact {
+    display: block;
+    width: fit-content;
+    margin-bottom: 1px;
+  }
+  .work .kit-card-chips {
+    --kit-chips-top: 12px;
+  }
+}
+/* The narrowest phones (360px): a name as long as "semantic-cache" stays on one line, so both flagships' lines are on the first screen. */
+@container (max-width: 340px) {
+  .work .kit-card-cover {
+    --kit-cover-ratio: 5 / 2;
+  }
+  .work .kit-card-title {
+    gap: 6px;
+    font-size: 14px;
+    letter-spacing: -0.014em;
+  }
+  .work .kit-card-title > .kit-ic {
+    width: 20px;
+    height: 20px;
+    margin-top: 0;
+  }
+}
+
+/* A row can lead with its page icon: the icon takes a narrow first column and the row's lines sit beside it. */
+.row-icon {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  column-gap: 12px;
+}
+.row-icon > * {
+  grid-column: 2;
+}
+.row-icon > .row-ic {
+  grid-column: 1;
+  grid-row: 1 / span 6;
+  display: flex;
+  padding-top: 1px;
+}
+/* On a phone the icon leads the title only; the words under it take the full width. */
+@media (max-width: 560px) {
+  .row-icon {
+    column-gap: 10px;
+  }
+  .row-icon > .row-ic {
+    grid-row: 1;
+  }
+  .row-icon > :not(.row-ic, .row-top) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---------- copy button: the icon turns into a tick, with one short spring ---------- */
+/*
+ * One look everywhere: the icon alone, in a square. Its name is in the
+ * tooltip and the accessible label, and the tick is the confirmation.
+ */
+.copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--r-m);
+  color: var(--text-2);
+  transition:
+    background 160ms ease-out,
+    color var(--fast),
+    transform var(--t-move) var(--spring);
+}
+.copy:hover {
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  color: var(--text);
+}
+.copy:active {
+  transform: scale(0.95);
+  transition-duration: 0ms, 0ms, var(--t-press);
+}
+.copy-ic {
+  position: relative;
+  display: grid;
+  width: 14px;
+  height: 14px;
+}
+.copy-ic .kit-i {
+  grid-area: 1 / 1;
+  transition:
+    opacity 100ms ease-out,
+    transform var(--t-move) var(--spring);
+}
+.copy-ic .kit-i:last-child {
+  opacity: 0;
+  transform: scale(0.5) rotate(-12deg);
+  color: var(--ok);
+}
+.copy[data-state="done"] .kit-i:first-child {
+  opacity: 0;
+  transform: scale(0.5);
+}
+.copy[data-state="done"] .kit-i:last-child {
+  opacity: 1;
+  transform: none;
+}
+.copy[data-state="done"] {
+  color: var(--text);
+}
+/* The word is clipped, not removed: it is what a screen reader hears when the state changes. */
+.copy-w {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- 404 ---------- */
+.nf-url {
+  display: block;
+  font: 400 12.5px/20px var(--mono);
+  letter-spacing: -0.02em;
+  color: var(--text-3);
+  overflow-wrap: anywhere;
+}
+.nf-path {
+  display: inline-block;
+  max-width: 100%;
+  padding: 2px 6px;
+  border-radius: var(--r-s);
+  background: var(--bg-inset);
+  font: 400 0.86em/1.5 var(--mono);
+  letter-spacing: -0.02em;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.nf-near {
+  margin-top: 48px;
+}
+
+/* ==========================================================================
+   Responsive
+   ========================================================================== */
+@media (max-width: 1180px) {
+  .page {
+    grid-template-columns: minmax(0, var(--col));
+  }
+  .rail {
+    display: none;
+  }
+}
+/* A shorter window comes with this width (1024 by 768): the cards of a wide page start a little sooner, so Home shows both flagships' lines on the first screen. */
+@media (min-width: 881px) and (max-width: 1180px) {
+  .page-wide {
+    padding-top: 40px;
+  }
+  .page-wide .page-body > section:first-of-type {
+    margin-top: 40px;
+  }
+}
+@media (max-width: 880px) {
+  .shell {
+    display: block;
+  }
+  .shell > .side {
+    display: none;
+  }
+  .main {
+    max-width: none;
+  }
+  .bar {
+    padding: 0 4px 0 16px;
+  }
+  .bar .ident {
+    display: flex;
+    margin: 0;
+    padding: 0;
+    gap: 9px;
+  }
+  .mob .icon-btn {
+    width: 44px;
+    height: 44px;
+  }
+  .bar .ident img {
+    width: 28px;
+    height: 28px;
+  }
+  .bar .ident span span {
+    display: none;
+  }
+  .crumbs,
+  .bar-links {
+    display: none;
+  }
+  .mob {
+    display: flex;
+    align-items: center;
+  }
+  .page {
+    display: block;
+    padding: 28px 16px 0;
+  }
+  .page-body > section,
+  .section {
+    margin-top: 56px;
+  }
+  .page-body > section:first-of-type {
+    margin-top: 36px;
+  }
+  .h1 {
+    font-size: 28px;
+    line-height: 1.16;
+    letter-spacing: -0.024em;
+  }
+  .h1-home {
+    font-size: 29px;
+    line-height: 1.14;
+    letter-spacing: -0.028em;
+  }
+  .hello {
+    margin-bottom: 16px;
+  }
+  /* The bar above already carries the photo and the name here, so the greeting is text only. */
+  .hello img {
+    display: none;
+  }
+  /* A page title's eyebrow wraps here, so the separator dot would dangle at a line end. */
+  .page-head .eyebrow {
+    gap: 0 8px;
+  }
+  .page-head .eyebrow > i {
+    display: none;
+  }
+  /* The state follows the name, and wraps under it when the name is long. */
+  .eyebrow-end {
+    margin-left: 0;
+  }
+  /* Buttons on one line; the profile links and the availability line share the next. */
+  .cta .txt {
+    margin-top: 2px;
+  }
+  .mesh {
+    height: 400px;
+    /* The light stays in the top right corner, over the bar's buttons and the band under them. */
+    --light-x: calc(100% - 86px);
+    --light-w: max(150%, 640px);
+    --light-h: 620px;
+    /* The column starts 16px in here, and the first line of the page is closer to the bar: the lit cells keep to the one row under it, and the paper is at half by that line. */
+    --grid-x: 15px;
+    --grid-fade: linear-gradient(
+      rgb(0 0 0 / 0.34) 38px,
+      #000 51px,
+      #000 66px,
+      rgb(0 0 0 / 0.42) 79px,
+      rgb(0 0 0 / 0.24) 130px,
+      rgb(0 0 0 / 0.08) 200px,
+      transparent 270px
+    );
+  }
+  .mesh-grid {
+    --cells: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1104' height='460'%3E%3Cg fill-opacity='0.3'%3E%3Crect x='116' y='1' width='22' height='22'/%3E%3Crect x='254' y='1' width='22' height='22' fill-opacity='0.36'/%3E%3Crect x='438' y='1' width='22' height='22'/%3E%3Crect x='576' y='1' width='22' height='22'/%3E%3Crect x='714' y='1' width='22' height='22' fill-opacity='0.36'/%3E%3C/g%3E%3C/svg%3E");
+  }
+  .mesh[data-light="ink"] .mesh-grid {
+    --cells: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1104' height='460'%3E%3Cdefs%3E%3Cpattern id='h' width='4' height='4' patternUnits='userSpaceOnUse' patternTransform='rotate(-45)'%3E%3Crect width='4' height='1'/%3E%3C/pattern%3E%3C/defs%3E%3Cg fill='url(%23h)'%3E%3Crect x='116' y='1' width='22' height='22' fill-opacity='0.9'/%3E%3Crect x='254' y='1' width='22' height='22' fill-opacity='0.7'/%3E%3Crect x='438' y='1' width='22' height='22' fill-opacity='0.8'/%3E%3Crect x='576' y='1' width='22' height='22' fill-opacity='0.6'/%3E%3Crect x='714' y='1' width='22' height='22' fill-opacity='0.9'/%3E%3C/g%3E%3C/svg%3E");
+  }
+  .btn,
+  .copy {
+    min-height: 40px;
+  }
+  .row::before {
+    inset: 0 -8px;
+  }
+  .h1-doc {
+    font-size: 26px;
+  }
+  .lede {
+    font-size: 16px;
+    line-height: 26px;
+  }
+  /* The arrow stays at the end of the title's first line when the title wraps. */
+  .row-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 12px;
+  }
+  .row-aside {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 10px;
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .row .go {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .log > li,
+  .log-wide > li {
+    grid-template-columns: 1fr;
+    padding: 14px 0;
+  }
+  .log-wide > li {
+    padding: 18px 0;
+  }
+  .log-wide .log-when {
+    margin-bottom: 2px;
+  }
+  .metrics,
+  .metrics[data-count="2"] {
+    grid-template-columns: 1fr;
+  }
+  .metrics > div {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 12px;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .metrics > div:first-child {
+    border-top: 0;
+  }
+  .metrics dd {
+    order: 2;
+    margin: 0;
+    font-size: 14.5px;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .metrics dt {
+    order: 1;
+    font-size: 13px;
+    line-height: 20px;
+  }
+  .contact {
+    padding: 12px 14px 14px 12px;
+  }
+  .contact-links {
+    padding-left: 4px;
+  }
+  .download {
+    padding: 12px 12px 12px 14px;
+  }
+  .foot {
+    margin: 72px 16px 0;
+  }
+  /* The address takes its own line, so the three short links sit together under it. */
+  .foot nav a:first-child {
+    flex-basis: 100%;
+  }
+  .props {
+    grid-template-columns: 1fr 1fr;
+  }
+  .props > div:nth-child(odd) {
+    border-left: 0;
+  }
+  .props > div:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+  .pager {
+    grid-template-columns: 1fr;
+  }
+  .pager .next {
+    grid-column: auto;
+  }
+  .tbl table {
+    min-width: 520px;
+  }
+  /* Tables that stack instead of scrolling: first cell is the heading. */
+  .tbl-stack table {
+    min-width: 0;
+  }
+  /* Hidden visually, kept for assistive tech so each value keeps its column header. */
+  .tbl-stack thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .tbl-stack tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .tbl-stack td,
+  .tbl-stack th[scope="row"] {
+    padding: 0;
+    border: 0;
+  }
+  .tbl-stack tr > :nth-child(2) {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    font-size: 13.5px;
+  }
+  .tbl-stack tr > :nth-child(3) {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  /* The header row is not shown here, so a value that means little without its column's name carries it (data-label). */
+  .tbl-stack td[data-label]::before {
+    content: attr(data-label);
+    content: attr(data-label) / ""; /* decorative: the real header is announced */
+    margin-right: 8px;
+    font: 400 12px/1 var(--sans);
+    letter-spacing: 0;
+    color: var(--text-3);
+  }
+  .chart {
+    padding: 16px 12px 12px;
+  }
+  .chart-bars,
+  .chart-ax {
+    gap: 5px;
+  }
+  .chart-col .v {
+    font-size: 10px;
+    letter-spacing: -0.05em;
+  }
+  .years {
+    gap: 3px;
+  }
+  .kp {
+    max-height: calc(var(--kp-vh, 100dvh) - 24px);
+    margin-top: calc(var(--kp-vt, 0px) + 12px);
+  }
+  .kp-i {
+    min-height: 44px;
+  }
+}
+
+/*
+ * Where a search result for a number lands: the table row or figure is tinted
+ * and the tint fades. `.landed` is set by the palette (client-side navigation
+ * does not update :target); :target covers a pasted link.
+ */
+.landed,
+tr:target,
+figure:target {
+  animation: landed var(--t-landed) linear 1;
+}
+/* Held for 1220ms so the eye finds it, then a 180ms fade (the last 13%). */
+@keyframes landed {
+  0%,
+  87% {
+    background-color: var(--accent-soft);
+    box-shadow: 0 0 0 6px var(--accent-soft);
+    animation-timing-function: ease-out;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+  /* No fade: a steady tint while the palette's mark lasts, and on a pasted link for as long as it is the target. */
+  .landed,
+  tr:target,
+  figure:target {
+    background-color: var(--accent-soft);
+    box-shadow: 0 0 0 6px var(--accent-soft);
+  }
+  /* The drawer's and the palette's veil and blur are there at once and gone at once. */
+  .drawer::backdrop,
+  .kp::backdrop,
+  .drawer[open]::backdrop,
+  .kp[open]::backdrop {
+    transition: none !important;
+  }
+  /* The light holds still, so it gives up its own layer. */
+  .mesh i {
+    will-change: auto;
+  }
+  /* Pages swap without a transition, and the pointer's light is never drawn. */
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+  .side::before,
+  .side::after,
+  .kit-card::before,
+  .kit-card::after {
+    display: none !important;
+  }
+}
+
 @tailwind utilities;
 
-:root {
-  --font-playfair: "Playfair Display", Georgia, serif;
-  --bg: #faf8f4;
-}
-
-html,
-body {
+/*
+ * Keyboard path through a receipt. The site's Fact hides a closed receipt
+ * with display:none, so when Tab leaves the number the browser finds the
+ * source link already hidden and drops focus to <body>. A closed receipt is kept in the tree as a 1px clipped box instead: still
+ * focusable, never visible, never widening the page. Opening it (hover,
+ * focus, tap) hands back to the site's own styles.
+ */
+.fact:not([data-open]):not(:has(:focus-visible)) .fact-tip {
+  display: block;
+  left: 0;
+  bottom: 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
   overflow: hidden;
-  height: 100%;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(4px) scale(0.96);
+  transition: none;
+}
+@media (hover: hover) {
+  .fact:not([data-open]):hover .fact-tip {
+    left: var(--tip-x, -8px);
+    bottom: calc(100% + 8px);
+    width: var(--tip-w, min(280px, 72vw));
+    height: auto;
+    padding: 7px 10px 8px;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 110ms ease-out,
+      transform var(--t-enter) var(--spring);
+  }
+  .fact[data-side="below"]:not([data-open]):hover .fact-tip {
+    top: calc(100% + 8px);
+    bottom: auto;
+  }
 }
 
-* {
-  box-sizing: border-box;
+/* Clipboard refused: the exact payload in a field to copy by hand. */
+.copy-manual {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 8px;
+  font: 500 12px/16px var(--sans);
+  color: var(--text-2);
 }
-
-/* Smooth scrolling for subpages */
-.allow-scroll {
-  overflow-y: auto;
+.copy-manual input {
+  width: min(36ch, 60vw);
+  padding: 4px 8px;
+  border: 1px solid var(--line-ui);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 12px/16px var(--mono);
 }

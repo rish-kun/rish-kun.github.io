@@ -1,0 +1,661 @@
+/* ==========================================================================
+   Projects: the index and the eight project pages (r10-motion).
+   Everything here uses the tokens from app/globals.css and the kit's
+   palettes (--k0…--k3, --kb, --kt on an element with a hue class). No new
+   colours, and no motion beyond the tokens: hover fills arrive at once and
+   fade, and the page-top cover plays its one-shot through the kit.
+   Imported by app/projects/page.tsx and app/projects/[slug]/page.tsx.
+   ========================================================================== */
+
+/*
+ * A raised panel: the same surface and hairline as a project card.
+ * --pj-col is the label column that Numbers, Stack and every parts table
+ * share, so what they say starts on one line down the page.
+ */
+.pj-panel {
+  --pj-col: 152px;
+  --pj-pad: 16px;
+  border-radius: var(--r-l);
+  background: var(--bg-raise);
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+/* ---------- index: flagships ---------- */
+.pj-flag-wrap,
+.pj-more-wrap {
+  container-type: inline-size;
+}
+.pj-flag,
+.pj-more {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pj-flag {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.pj-more {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.pj-flag > li,
+.pj-more > li {
+  display: flex;
+  min-width: 0;
+}
+/* The two I point people at first get a little more room than the six below. */
+.pj-flag .kit-card-body {
+  padding: 16px 18px 18px;
+}
+.pj-flag .kit-card-title {
+  font-size: 17px;
+  line-height: 22px;
+  letter-spacing: -0.014em;
+}
+.pj-flag .kit-card-summary {
+  font-size: 14.5px;
+  line-height: 22px;
+}
+.pj-flag .kit-card-receipts {
+  gap: 7px;
+  font-size: 13.5px;
+  line-height: 20px;
+}
+@container (max-width: 620px) {
+  .pj-flag {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .pj-flag .kit-card-cover {
+    --kit-cover-ratio: 3 / 1;
+  }
+  .pj-flag .kit-card-body {
+    padding: 14px 16px 16px;
+  }
+}
+/* Six cards: three across, then two, then one. Never an orphan. */
+@container (max-width: 800px) {
+  .pj-more {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container (max-width: 540px) {
+  .pj-more {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .pj-more .kit-card-cover {
+    --kit-cover-ratio: 3 / 1;
+  }
+}
+
+/* ---------- project page: header ---------- */
+/* --text-2: the alias sits on the page's graph paper, and keeps 4.5:1 where a lit line crosses it. */
+.pj-head .cmd {
+  font: 400 12.5px/20px var(--mono);
+  letter-spacing: -0.02em;
+  color: var(--text-2);
+}
+.pj-head .btn .kit-i:first-child {
+  margin-left: -2px;
+}
+.pj-head .btn .kit-i:last-child {
+  margin-right: -3px;
+  opacity: 0.7;
+}
+
+/* The cover: what the project does, drawn in its hue. */
+.pj-cover {
+  --kit-cover-h: 176px;
+  margin-top: 32px;
+  border-radius: var(--r-l);
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+/* Decision record (flagships): constraint, choice, evidence. */
+.pj-dec {
+  margin: 16px 0 0;
+}
+.pj-dec h2 {
+  margin: 0;
+  padding: 11px 16px 10px;
+  border-bottom: 1px solid var(--line);
+  font: 500 12px/16px var(--sans);
+  color: var(--text-3);
+}
+.pj-dec dl {
+  margin: 0;
+}
+.pj-dec dl > div {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: 12px;
+  padding: 11px 16px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.pj-dec dt {
+  font: 500 12.5px/22px var(--sans);
+  color: var(--text-3);
+}
+.pj-dec dd {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 22px;
+  color: var(--text);
+  text-wrap: pretty;
+}
+.pj-dec-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 0;
+  padding: 10px 16px 11px;
+  font-size: 13.5px;
+  line-height: 20px;
+  color: var(--text-2);
+}
+
+/* Date, areas and source. The rail carries these on wide screens; without a rail they close the page. */
+.pj-props .props {
+  margin-top: 0;
+}
+@media (min-width: 1181px) {
+  .pj-props {
+    display: none;
+  }
+}
+.pj-rail-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+}
+
+/* ---------- project page: how it works ---------- */
+/* The kit diagram leads the section; its boxes sit on the card surface. */
+.pj-dg {
+  --kit-dg-node: var(--bg-raise);
+}
+.pj-after-dg {
+  margin-top: 28px;
+}
+
+/* Numbered steps. The numbers sit on the project's hue, like the ones in its diagram. */
+.pj-steps,
+.prose .pj-steps {
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+  counter-reset: step;
+}
+.prose > .pj-steps:first-child {
+  margin-top: 0;
+}
+/* Directly under the section's rule the list needs no rule of its own. */
+.mt-s4 > .pj-steps:first-child {
+  border-top: 0;
+}
+.pj-steps > li,
+.prose .pj-steps > li {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 0 12px;
+  margin: 0;
+  padding: 14px 0 15px;
+  border-bottom: 1px solid var(--line);
+  counter-increment: step;
+}
+.pj-steps > li::before {
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  border-radius: 6px;
+  background: var(--kb, var(--bg-inset));
+  font: 600 11.5px/1 var(--sans);
+  font-variant-numeric: tabular-nums;
+  color: var(--kt, var(--text-2));
+}
+.pj-steps b {
+  display: block;
+  font-size: 15px;
+  line-height: 24px;
+  font-weight: 600;
+  letter-spacing: -0.006em;
+  color: var(--text);
+}
+.pj-steps p {
+  margin: 2px 0 0;
+  font-size: 15px;
+  line-height: 24px;
+  color: var(--text-2);
+  text-wrap: pretty;
+}
+.pj-steps code,
+.pj-parts code {
+  padding: 2px 5px;
+  border-radius: var(--r-s);
+  background: var(--bg-inset);
+  font: 400 0.84em/1 var(--mono);
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+/* Code block. */
+.pj-code {
+  margin: 16px 0 0;
+  padding: 14px 16px;
+  overflow-x: auto;
+  border-radius: var(--r-l);
+  background: var(--bg-raise);
+  box-shadow: 0 0 0 1px var(--line);
+  font: 400 12.5px/21px var(--mono);
+  letter-spacing: -0.02em;
+  color: var(--text);
+  tab-size: 2;
+}
+.pj-code:focus-visible {
+  outline-offset: 3px;
+  border-radius: var(--r-l);
+}
+.prose .pj-code code {
+  padding: 0;
+  background: none;
+  font: inherit;
+}
+
+/* Figures. */
+.pj-fig {
+  margin: 24px 0 0;
+}
+.pj-fig figcaption {
+  margin-top: 10px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--text-3);
+  text-wrap: pretty;
+}
+.pj-fig figcaption b {
+  font-weight: 550;
+  color: var(--text-2);
+}
+.prose .pj-fig p {
+  margin: 0;
+}
+.prose .pj-fig + p,
+.prose .tbl + p,
+.prose .pj-steps + p,
+.prose .pj-code + p,
+.prose .pj-panel + p {
+  margin-top: 20px;
+}
+.prose .tbl {
+  margin-top: 16px;
+}
+.prose .tbl table {
+  font-size: 14px;
+}
+
+/* semantic-cache: how the vectors sit in memory. The block of floats is in the project's hue. */
+.pj-mem {
+  padding: 16px;
+  border-radius: var(--r-l);
+  background: var(--bg-raise);
+  box-shadow: 0 0 0 1px var(--line);
+}
+.pj-mem-row {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+}
+.pj-mem-row + .pj-mem-row {
+  margin-top: 8px;
+}
+.pj-mem-row > span {
+  font: 400 12px/16px var(--mono);
+  letter-spacing: -0.02em;
+  color: var(--text-2);
+}
+.pj-cells,
+.prose .pj-cells {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) 40px minmax(0, 1fr);
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  list-style: none;
+}
+.pj-cells > li,
+.prose .pj-cells > li {
+  margin: 0;
+  padding: 6px 4px;
+  border-left: 1px solid var(--line-strong);
+  font: 400 11.5px/16px var(--mono);
+  letter-spacing: -0.03em;
+  color: var(--text-2);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pj-cells > li:first-child {
+  border-left: 0;
+}
+.pj-cells > li.gap {
+  color: var(--text-3);
+}
+.pj-cells[data-tall] {
+  background: var(--k0, var(--bg-subtle));
+  box-shadow: inset 0 0 0 1px var(--k2, var(--line-strong));
+}
+.pj-cells[data-tall] > li,
+.prose .pj-cells[data-tall] > li {
+  padding: 13px 4px;
+  border-left-color: var(--k2, var(--line-strong));
+  color: var(--k3, var(--text));
+}
+.pj-scan {
+  position: relative;
+  height: 1px;
+  margin: 12px 0 0 64px;
+  background: var(--k3, var(--text-3));
+}
+.pj-scan::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: -3px;
+  width: 7px;
+  height: 7px;
+  border: solid var(--k3, var(--text-3));
+  border-width: 1px 1px 0 0;
+  transform: rotate(45deg);
+}
+.pj-scan-l,
+.prose .pj-fig .pj-scan-l {
+  margin: 6px 0 0 64px;
+  font: 400 11.5px/16px var(--mono);
+  letter-spacing: -0.02em;
+  color: var(--text-3);
+}
+
+/* ---------- parts (label + what it does), on a panel ---------- */
+.pj-parts {
+  container-type: inline-size;
+}
+.prose .pj-parts {
+  margin-top: 16px;
+}
+.prose > .pj-parts:first-child {
+  margin-top: 0;
+}
+.pj-parts table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.pj-parts th,
+.pj-parts td {
+  padding: 12px var(--pj-pad) 13px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14.5px;
+  line-height: 22px;
+  text-align: left;
+  vertical-align: top;
+}
+.pj-parts tr:last-child > * {
+  border-bottom: 0;
+}
+.pj-parts th[scope="row"] {
+  box-sizing: content-box;
+  width: var(--pj-col);
+  font-weight: 550;
+  color: var(--text);
+  text-wrap: balance;
+}
+.pj-parts td {
+  padding-left: 0;
+  color: var(--text-2);
+  text-wrap: pretty;
+}
+.pj-parts td small {
+  display: block;
+  margin-top: 1px;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--text-3);
+}
+@container (max-width: 520px) {
+  .pj-parts tr {
+    display: block;
+    padding: 12px var(--pj-pad) 13px;
+    border-bottom: 1px solid var(--line);
+  }
+  .pj-parts tr:last-child {
+    border-bottom: 0;
+  }
+  .pj-parts th,
+  .pj-parts td,
+  .pj-parts th[scope="row"] {
+    display: block;
+    width: auto;
+    padding: 0;
+    border: 0;
+  }
+  .pj-parts td {
+    margin-top: 2px;
+    font-size: 14px;
+  }
+}
+
+/* ---------- numbers: each value is a receipt ---------- */
+.pj-nums {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pj-nums > li {
+  display: grid;
+  grid-template-columns: var(--pj-col) minmax(0, 1fr);
+  gap: 0 var(--pj-pad);
+  align-items: baseline;
+  padding: 12px var(--pj-pad) 13px;
+  border-bottom: 1px solid var(--line);
+  scroll-margin-top: calc(var(--bar) + 24px);
+}
+.pj-nums > li:first-child {
+  border-radius: var(--r-l) var(--r-l) 0 0;
+}
+.pj-nums > li:last-child {
+  border-bottom: 0;
+  border-radius: 0 0 var(--r-l) var(--r-l);
+}
+.pj-nums > li:only-child {
+  border-radius: var(--r-l);
+}
+.pj-num {
+  font: 600 16px/24px var(--sans);
+  letter-spacing: -0.014em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  white-space: nowrap;
+}
+.pj-num-l {
+  font-size: 14.5px;
+  line-height: 22px;
+  color: var(--text-2);
+  text-wrap: pretty;
+}
+/*
+ * Where a search result or a pasted link to a number lands: the row is
+ * tinted and the tint fades. Inside the panel the tint stays within the
+ * row, so it replaces the site's `landed` animation, which spreads past it.
+ */
+.pj-nums > li.landed,
+.pj-nums > li:target {
+  box-shadow: none;
+  animation: pj-landed var(--t-landed, 1400ms) linear 1;
+}
+/* Same timing as the site's: held, then a 180ms fade. */
+@keyframes pj-landed {
+  0%,
+  87% {
+    background-color: var(--accent-soft);
+    animation-timing-function: ease-out;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pj-nums > li.landed,
+  .pj-nums > li:target {
+    background-color: var(--accent-soft);
+    box-shadow: none;
+  }
+}
+
+/* ---------- related research: the entry's chips, as on the research index ---------- */
+
+/* ---------- links: each row is the link ---------- */
+.pj-links {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--line);
+}
+.pj-links li {
+  border-top: 1px solid var(--line);
+}
+.pj-links li:first-child {
+  border-top: 0;
+}
+.pj-link {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 10px;
+  padding: 13px 0;
+  color: var(--text);
+}
+/* The same answer as a row in a list of pages: a soft fill that arrives at once and fades. */
+.pj-link::before {
+  content: "";
+  position: absolute;
+  inset: 0 -12px;
+  z-index: -1;
+  border-radius: var(--r-l);
+  background: color-mix(in srgb, var(--text) 4%, transparent);
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+  pointer-events: none;
+}
+.pj-link:hover::before {
+  opacity: 1;
+  transition-duration: 0ms;
+}
+.pj-link:active::before {
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+}
+.pj-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: var(--r-s);
+}
+.pj-link > .kit-i:first-child {
+  color: var(--text-3);
+}
+.pj-link b {
+  font-size: 15px;
+  line-height: 24px;
+  font-weight: 550;
+  letter-spacing: -0.006em;
+}
+.pj-link-url {
+  min-width: 0;
+  justify-self: end;
+  max-width: 100%;
+  font: 400 12.5px/20px var(--mono);
+  letter-spacing: -0.02em;
+  color: var(--text-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pj-link-go {
+  color: var(--text-3);
+  transition:
+    color var(--fast),
+    transform var(--t-enter) var(--spring);
+}
+.pj-link:hover .pj-link-go {
+  color: var(--text);
+  transform: translate(2px, -2px);
+}
+
+@media (max-width: 880px) {
+  .pj-flag,
+  .pj-more {
+    gap: 12px;
+  }
+  .pj-cover {
+    --kit-cover-h: 120px;
+    margin-top: 24px;
+  }
+  .pj-dec dl > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding: 10px 14px 11px;
+  }
+  .pj-dec dt {
+    line-height: 18px;
+  }
+  .pj-dec h2,
+  .pj-dec-links {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+  .pj-mem {
+    padding: 12px;
+  }
+  .pj-mem-row {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .pj-scan,
+  .pj-scan-l,
+  .prose .pj-fig .pj-scan-l {
+    margin-left: 0;
+  }
+  /* The address drops under the label; the arrow stays on the label's line. */
+  .pj-link {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    padding: 11px 0 12px;
+  }
+  .pj-link-url {
+    grid-area: 2 / 2 / auto / span 2;
+    justify-self: start;
+  }
+  .pj-link-go {
+    grid-area: 1 / 3;
+  }
+}
+
+/* Phones: a narrower label column, and a parts table stacks (its container query, above). */
+@media (max-width: 560px) {
+  .pj-panel {
+    --pj-col: 104px;
+    --pj-pad: 14px;
+  }
+  .pj-nums > li {
+    gap: 0 12px;
+    padding-top: 11px;
+    padding-bottom: 12px;
+  }
+  .pj-num {
+    font-size: 15px;
+  }
+}

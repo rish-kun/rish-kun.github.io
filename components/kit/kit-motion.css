@@ -1,0 +1,443 @@
+/* ==========================================================================
+   Kit motion (r10-motion). Imported by ProjectCard and Cover, after kit.css.
+
+   1. The pointer's light on a project card, in the project's own hue.
+      components/motion/Pointer.tsx writes --mx/--my on [data-spot] and marks
+      it [data-lit]; nothing is drawn for touch or reduced motion.
+   2. Each cover's one-shot. A drawing plays once, in under a second, when
+      its card is hovered or focused (or as data-play says on a standalone
+      cover), then rests. Every keyframe set starts and ends on the drawing
+      as it is at rest, so a still cover is unchanged and nothing jumps.
+
+   Reads the site's motion tokens (--spring, --ease-out, --ease-io) with
+   fallbacks, so the kit still works without them.
+   ========================================================================== */
+
+/* ---------- 1. the card ---------- */
+.kit-card[data-spot] {
+  isolation: isolate;
+  /* Where the light rests until the pointer has been seen: top centre. */
+  --mx: 50%;
+  --my: 0px;
+  --spot: var(--kg, var(--text-3));
+  transition:
+    box-shadow 200ms var(--kit-ease),
+    transform var(--t-move, 240ms) var(--spring, ease-out);
+}
+/* The card answers with light, not with a lift. */
+.kit-card[data-spot]:hover {
+  z-index: 2;
+  transform: none;
+}
+/*
+ * A card whose receipt is open (tap, click) or reached by keyboard sits above
+ * its neighbours, so a receipt wider than the card stays readable and its
+ * source link stays reachable over the next card in the row.
+ */
+.kit-card[data-spot]:has(.fact[data-open]),
+.kit-card[data-spot]:has(.fact :focus-visible) {
+  z-index: 4;
+}
+.kit-card[data-spot]:active {
+  transform: scale(0.992);
+  transition-duration: 200ms, var(--t-press, 80ms);
+}
+.kit-card[data-spot]::before,
+.kit-card[data-spot]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity var(--t-spot, 200ms) ease-out;
+  pointer-events: none;
+}
+/* The edge: a 1px ring that is only bright near the pointer. */
+.kit-card[data-spot]::before {
+  z-index: 3;
+  padding: 1px;
+  background: radial-gradient(
+    260px circle at var(--mx) var(--my),
+    color-mix(in srgb, var(--spot) 92%, transparent),
+    transparent 72%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+/* The surface: a wide, faint wash under the text (z-index -1 inside the card's own stacking context). */
+.kit-card[data-spot]::after {
+  z-index: -1;
+  background: radial-gradient(
+    420px circle at var(--mx) var(--my),
+    color-mix(in srgb, var(--spot) var(--spot-a, 7%), transparent),
+    transparent 68%
+  );
+}
+@media (hover: hover) and (pointer: fine) {
+  /*
+   * The card under the pointer is fully lit. In a group, the neighbours'
+   * edges catch a little of the same light. The neighbours' rule excludes
+   * the hovered card, so it can never out-rank the full-strength rule.
+   */
+  .kit-card[data-lit]:hover::before,
+  .kit-card[data-lit]:hover::after {
+    opacity: 1;
+  }
+  [data-spot-group]:hover .kit-card[data-lit]:not(:hover)::before {
+    opacity: 0.45;
+  }
+}
+/* A hairline where the cover meets the card body. */
+.kit-card-cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--text) 7%, transparent);
+  pointer-events: none;
+}
+
+/* ---------- 2. cover one-shots ---------- */
+/*
+ * A cover that should play gets the keyframe names as custom properties;
+ * each moving part reads its own with `none` as the fallback. The parts use
+ * the longhands: in the shorthand a resting `none` is read as the fill mode
+ * and the real fill-mode keyword becomes the animation's name. A card keeps
+ * them while Pointer.tsx marks it data-playing (the length of the longest
+ * one-shot), so a pointer passing through lets the drawing finish; after
+ * that, leaving drops the names and the next hover plays it again.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .kit-card[data-playing] .kit-cover,
+  .kit-card:hover .kit-cover,
+  .kit-card:has(.kit-card-link:focus-visible) .kit-cover,
+  .kit-cover[data-play="hover"]:hover,
+  .kit-cover[data-play="load"] {
+    --kp-dim: kit-dim;
+    --kp-lit: kit-lit;
+    --kp-pulse: kit-pulse;
+    --kp-packet: kit-packet;
+    --kp-grow: kit-grow;
+    --kp-unscan: kit-unscan;
+    --kp-head: kit-head;
+    --kp-ping: kit-ping;
+    --kp-beam: kit-beam;
+    --kp-blink: kit-blink;
+    --kp-spin: kit-spin;
+    --kp-sink: kit-sink;
+    --kp-rise: kit-rise;
+    --kp-back: kit-back;
+    --kp-pass: kit-pass;
+    --kp-wipe: kit-wipe;
+    --kp-dip: kit-dip;
+  }
+}
+
+.kit-cv :is(.m-node, .m-ring, .m-spin, .m-win, .m-pass, .m-bar) {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+.kit-cv .m-bar {
+  transform-origin: 50% 100%;
+}
+
+/* In order: everything dims, then each part comes back in its turn (--i). Rooms, waveform, ledger rows, loop steps. */
+.kit-cover .m-seq,
+.kit-loop li {
+  animation-name: var(--kp-dim, none), var(--kp-lit, none);
+  animation-duration: 140ms, 300ms;
+  animation-timing-function: ease-out, var(--ease-out, ease-out);
+  animation-delay: 0ms, calc(170ms + var(--i, 0) * 13ms);
+  animation-fill-mode: forwards;
+}
+@keyframes kit-dim {
+  to {
+    opacity: 0.22;
+  }
+}
+@keyframes kit-lit {
+  from {
+    opacity: 0.22;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* claude-tracker: one record runs the line, each stage answers as it passes, and the dashboard's bars come up. */
+.kit-cv .m-node,
+.kit-cv-glyph {
+  animation-name: var(--kp-pulse, none);
+  animation-duration: 420ms;
+  animation-timing-function: var(--ease-out, ease-out);
+  animation-delay: calc(60ms + var(--i, 0) * 95ms);
+  animation-fill-mode: both;
+}
+@keyframes kit-pulse {
+  40% {
+    transform: scale(1.09);
+  }
+}
+.kit-cv .m-packet {
+  opacity: 0;
+  animation-name: var(--kp-packet, none);
+  animation-duration: 560ms;
+  animation-timing-function: linear;
+  animation-delay: 40ms;
+  animation-fill-mode: both;
+}
+@keyframes kit-packet {
+  0% {
+    opacity: 0;
+    transform: translateX(206px);
+  }
+  10%,
+  90% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(522px);
+  }
+}
+.kit-cv .m-bar {
+  animation-name: var(--kp-grow, none);
+  animation-duration: 780ms;
+  animation-timing-function: var(--ease-out, ease-out);
+  animation-delay: calc(var(--i, 0) * 45ms);
+  animation-fill-mode: both;
+}
+@keyframes kit-grow {
+  12%,
+  54% {
+    transform: scaleY(0.3);
+  }
+}
+
+/* semantic-cache: the scan head steps across the last six cells again. */
+.kit-cv .m-unscan {
+  opacity: 0;
+  animation-name: var(--kp-unscan, none);
+  animation-duration: 540ms;
+  animation-timing-function: steps(6, end);
+  animation-fill-mode: both;
+}
+@keyframes kit-unscan {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 1;
+    transform: translateX(120px);
+  }
+}
+.kit-cv .m-head {
+  animation-name: var(--kp-head, none);
+  animation-duration: 540ms;
+  animation-timing-function: steps(6, end);
+  animation-fill-mode: both;
+}
+@keyframes kit-head {
+  from {
+    transform: translateX(-120px);
+  }
+}
+.kit-cv .m-ring {
+  animation-name: var(--kp-ping, none);
+  animation-duration: 380ms;
+  animation-timing-function: var(--ease-out, ease-out);
+  animation-delay: 560ms;
+  animation-fill-mode: both;
+}
+@keyframes kit-ping {
+  40% {
+    opacity: 1;
+    transform: scale(1.3);
+  }
+}
+
+/* BITS fest backend: the reader's line passes over the code, and the code answers. */
+.kit-cv .m-beam {
+  opacity: 0;
+  animation-name: var(--kp-beam, none);
+  animation-duration: 640ms;
+  animation-timing-function: var(--ease-io, ease-in-out);
+  animation-fill-mode: both;
+}
+@keyframes kit-beam {
+  0% {
+    opacity: 0;
+    transform: none;
+  }
+  14%,
+  82% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(120px);
+  }
+}
+.kit-cv .m-blink {
+  animation-name: var(--kp-blink, none);
+  animation-duration: 300ms;
+  animation-timing-function: ease-in-out;
+  animation-delay: 600ms;
+  animation-fill-mode: both;
+}
+@keyframes kit-blink {
+  50% {
+    opacity: 0.2;
+  }
+}
+
+/* Agent harness: the loop turns once, and the result that beats the noise band rises out of it. */
+.kit-cv .m-spin {
+  animation-name: var(--kp-spin, none);
+  animation-duration: 640ms;
+  animation-timing-function: var(--ease-io, ease-in-out);
+  animation-fill-mode: both;
+}
+@keyframes kit-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.kit-cv .m-win {
+  animation-name: var(--kp-sink, none), var(--kp-rise, none);
+  animation-duration: 160ms, 340ms;
+  animation-timing-function: ease-in, var(--spring, ease-out);
+  animation-delay: 0ms, 600ms;
+  animation-fill-mode: forwards;
+}
+@keyframes kit-sink {
+  to {
+    transform: translateY(36px);
+  }
+}
+@keyframes kit-rise {
+  from {
+    transform: translateY(36px);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* Openlane: the eligible listings come through the filter one at a time. */
+.kit-cv .m-pass {
+  animation-name: var(--kp-back, none), var(--kp-pass, none);
+  animation-duration: 150ms, 380ms;
+  animation-timing-function: ease-in, var(--ease-out, ease-out);
+  animation-delay: 0ms, calc(200ms + var(--i, 0) * 85ms);
+  animation-fill-mode: forwards;
+}
+@keyframes kit-back {
+  to {
+    opacity: 0;
+    transform: translateX(-60px);
+  }
+}
+@keyframes kit-pass {
+  from {
+    opacity: 0;
+    transform: translateX(-60px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Research: the sweep is drawn again from the low threshold to the high one, one plot after another. */
+.kit-sweep-plot svg {
+  animation-name: var(--kp-wipe, none);
+  animation-duration: 820ms;
+  animation-timing-function: var(--ease-out, ease-out);
+  animation-fill-mode: both;
+}
+.kit-sweep-plot:nth-child(2) svg {
+  animation-delay: 80ms;
+}
+.kit-sweep-plot:nth-child(3) svg {
+  animation-delay: 160ms;
+}
+@keyframes kit-wipe {
+  0% {
+    opacity: 1;
+    clip-path: inset(-6px);
+  }
+  14% {
+    opacity: 0;
+    clip-path: inset(-6px);
+  }
+  15% {
+    opacity: 1;
+    clip-path: inset(-6px 100% -6px -6px);
+  }
+  100% {
+    opacity: 1;
+    clip-path: inset(-6px);
+  }
+}
+/* Research: the steps of the loop light in order (the shared dim-then-return, slower), then the outcomes. */
+.kit-loop li {
+  animation-delay: 0ms, calc(170ms + var(--i, 0) * 90ms);
+}
+.kit-loop ol li:nth-child(2) {
+  --i: 1;
+}
+.kit-loop ol li:nth-child(3) {
+  --i: 2;
+}
+.kit-loop ol li:nth-child(4) {
+  --i: 3;
+}
+.kit-loop ol li:nth-child(5) {
+  --i: 4;
+}
+.kit-loop ol li:nth-child(6) {
+  --i: 5;
+}
+/* The outcomes follow the last step (four steps today; a longer loop only makes them overlap it slightly). */
+.kit-loop ul li {
+  --i: 4;
+}
+/* Research index: each sheet dips in turn. */
+.kit-sheet {
+  animation-name: var(--kp-dip, none);
+  animation-duration: 420ms;
+  animation-timing-function: var(--ease-out, ease-out);
+  animation-delay: calc(var(--i, 0) * 80ms);
+  animation-fill-mode: both;
+}
+.kit-sheet:nth-child(2) {
+  --i: 1;
+}
+.kit-sheet:nth-child(3) {
+  --i: 2;
+}
+.kit-sheet:nth-child(4) {
+  --i: 3;
+}
+.kit-sheet:nth-child(5) {
+  --i: 4;
+}
+@keyframes kit-dip {
+  35% {
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kit-card[data-spot],
+  .kit-card[data-spot]:active {
+    transform: none;
+    transition: none;
+  }
+}
