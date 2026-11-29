@@ -70,13 +70,17 @@
   );
 }
 @media (hover: hover) and (pointer: fine) {
-  /* In a group, the neighbours' edges catch a little of the light too. */
-  [data-spot-group]:hover .kit-card[data-lit]::before {
-    opacity: 0.45;
-  }
+  /*
+   * The card under the pointer is fully lit. In a group, the neighbours'
+   * edges catch a little of the same light. The neighbours' rule excludes
+   * the hovered card, so it can never out-rank the full-strength rule.
+   */
   .kit-card[data-lit]:hover::before,
   .kit-card[data-lit]:hover::after {
     opacity: 1;
+  }
+  [data-spot-group]:hover .kit-card[data-lit]:not(:hover)::before {
+    opacity: 0.45;
   }
 }
 /* A hairline where the cover meets the card body. */

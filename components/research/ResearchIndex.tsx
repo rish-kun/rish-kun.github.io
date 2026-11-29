@@ -7,7 +7,7 @@ import { IndexFilter } from "./IndexFilter";
 const FILTER_FROM = 6;
 
 /**
- * The list of entries, one full-width card per row. As soon as entries span
+ * The list of entries, as cards two across. As soon as entries span
  * more than one year they are grouped under year headings, and from six
  * entries a type filter appears. Until then nothing here needs a script: the
  * cards are rendered on the server and the filter is not loaded.

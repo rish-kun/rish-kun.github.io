@@ -84,41 +84,6 @@
   }
 }
 
-/* ---------- index: by area ---------- */
-/* The names start where the second column of cards starts. */
-.pj-areas .tbl th[scope="row"] {
-  width: 34%;
-  padding-top: 12px;
-  padding-bottom: 12px;
-}
-.pj-areas .tbl td {
-  padding-top: 9px;
-  padding-bottom: 9px;
-}
-.pj-area-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px 4px;
-  margin: 0 0 0 -6px;
-  padding: 0;
-  list-style: none;
-}
-.pj-area-list a {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 3px 9px 3px 6px;
-  border-radius: var(--r-m);
-  font-size: 14px;
-  line-height: 22px;
-  color: var(--text);
-  transition: background 180ms ease-out;
-}
-.pj-area-list a:hover {
-  background: color-mix(in srgb, var(--text) 6%, transparent);
-  transition-duration: 0ms;
-}
-
 /* ---------- project page: header ---------- */
 .pj-head .eyebrow {
   gap: 6px 9px;
@@ -196,19 +161,14 @@
   color: var(--text-2);
 }
 
-/* Date, areas and source. The rail carries these on wide screens. */
+/* Date, areas and source. The rail carries these on wide screens; without a rail they close the page. */
 .pj-props .props {
-  margin-top: 16px;
-  background: var(--bg-raise);
+  margin-top: 0;
 }
 @media (min-width: 1181px) {
   .pj-props {
     display: none;
   }
-}
-.pj-head .toc-m {
-  margin-top: 16px;
-  background: var(--bg-raise);
 }
 .pj-rail-links {
   display: flex;
@@ -598,22 +558,12 @@
   .pj-more {
     gap: 12px;
   }
-  .pj-areas .tbl th[scope="row"] {
-    width: auto;
-    padding: 0;
-  }
-  .pj-areas .tbl td {
-    padding: 8px 0 0;
-  }
-  .pj-area-list a {
-    padding: 6px 10px 6px 6px;
-  }
   /* The status follows the name, and wraps under it when the name is long. */
   .pj-state {
     margin-left: 0;
   }
   .pj-cover {
-    --kit-cover-h: 132px;
+    --kit-cover-h: 120px;
     margin-top: 24px;
   }
   .pj-dec dl > div {

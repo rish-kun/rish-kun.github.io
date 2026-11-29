@@ -5,7 +5,7 @@ export function Prose({ children, className = "" }: { children: ReactNode; class
   return <div className={`prose ${className}`.trim()}>{children}</div>;
 }
 
-/** Accent-ruled aside. One of the few places the accent appears. */
+/** An aside on a quiet panel. Its title takes the hue of the project or entry around it. */
 export function Note({ title, children }: { title?: string; children: ReactNode }) {
   return (
     <aside className="note">

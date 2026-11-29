@@ -9,12 +9,25 @@ interface Options {
   maxWidth: number;
 }
 
+/** True when something between the element and its column clips what overflows it. */
+function clipped(el: HTMLElement, within: string) {
+  const stop = el.closest(within);
+  for (let up = el.parentElement; up && up !== stop; up = up.parentElement) {
+    const style = getComputedStyle(up);
+    if (style.overflowX !== "visible" || style.overflowY !== "visible") return true;
+  }
+  return false;
+}
+
 /**
  * Shared behaviour for the small notes that open beside the text: the source
  * receipt on a number (Fact) and the numbered notes in research entries.
  *
  * - Placement is clamped to the text column and flips below near the top of
  *   the window, so a note never runs off a narrow screen.
+ * - Inside something that clips (a table that scrolls sideways) the note is
+ *   placed against the window instead (`data-float`), so it is never cut
+ *   off, and it follows the text while that is open and the page scrolls.
  * - A tap or click toggles it; a tap elsewhere closes it.
  * - Escape hides it wherever it came from (hover, focus or tap) and leaves
  *   focus where it was. It stays hidden until the pointer and focus have
@@ -44,6 +57,14 @@ export function useTip<T extends HTMLElement>({ within, maxWidth }: Options) {
     el.style.setProperty("--tip-x", `${Math.round(left - at.left)}px`);
     el.style.setProperty("--tip-w", `${Math.round(width)}px`);
     el.dataset.side = at.top < 220 ? "below" : "above";
+    if (clipped(el, within)) {
+      el.dataset.float = "";
+      el.style.setProperty("--tip-fx", `${Math.round(left)}px`);
+      el.style.setProperty("--tip-ft", `${Math.round(at.top)}px`);
+      el.style.setProperty("--tip-fb", `${Math.round(at.bottom)}px`);
+    } else {
+      delete el.dataset.float;
+    }
   }, [within, maxWidth]);
 
   const settle = useCallback(() => {
@@ -62,13 +83,19 @@ export function useTip<T extends HTMLElement>({ within, maxWidth }: Options) {
     const onDown = (e: PointerEvent) => {
       if (!ref.current?.contains(e.target as Node)) setOpen(false);
     };
+    // A floating note is placed against the window, so it has to be moved when anything scrolls.
+    const onScroll = () => {
+      if (ref.current?.dataset.float !== undefined) place();
+    };
     document.addEventListener("keydown", onKey);
     document.addEventListener("pointerdown", onDown);
+    document.addEventListener("scroll", onScroll, { capture: true, passive: true });
     return () => {
       document.removeEventListener("keydown", onKey);
       document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("scroll", onScroll, { capture: true });
     };
-  }, [armed, open]);
+  }, [armed, open, place]);
 
   const toggle = useCallback(() => {
     place();

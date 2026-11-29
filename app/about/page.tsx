@@ -40,19 +40,7 @@ const toc: TocItem[] = [
 export default function About() {
   return (
     // A page about me, not about one project: the atmosphere takes the site's own accent.
-    <Page
-      toc={toc}
-      mesh={["accent", "grey"]}
-      facts={{
-        title: "In short",
-        items: [
-          { label: "Focus", value: "Backend, infrastructure, AI agents" },
-          { label: "Degree", value: "B.E. Computer Science, BITS Pilani, 2024–2028" },
-          { label: "Based in", value: "Pilani, India" },
-          { label: "Resume", value: <TextLink href={site.resume}>One page, PDF</TextLink> },
-        ],
-      }}
-    >
+    <Page toc={toc} mesh={["accent", "grey"]}>
       <div className="about-top">
         <PageHeader
           icon="about"

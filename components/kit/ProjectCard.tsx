@@ -26,7 +26,7 @@ export function ProjectChips({ project: p, areas = true }: { project: Project; a
         ),
         ...(areas
           ? p.areas.map((a) => (
-              <Chip key={a} hue={areaHue[a]}>
+              <Chip key={a} hue={areaHue[a]} className="kit-chip-area">
                 {a}
               </Chip>
             ))
@@ -51,8 +51,14 @@ export interface ProjectCardProps {
   areas?: boolean;
   /** The cover band on top. Default true. */
   cover?: boolean;
-  /** Which line to use as the summary: the one-liner (default), the benefit line, or none. */
-  summary?: "short" | "benefit" | false;
+  /**
+   * Which line to use as the summary: the one-liner (default), the benefit
+   * line, the full summary, or none. "auto" is the one-liner when the card
+   * shows a receipt and the full summary when the project has no number to
+   * show, so a card without receipts says more in words instead of leaving
+   * a gap above its chips.
+   */
+  summary?: "short" | "benefit" | "full" | "auto" | false;
   /** Heading level of the name. Default h3. */
   as?: "h2" | "h3" | "h4";
   /** compact: smaller cover band, no receipts, no tags (each still overridable). */
@@ -86,7 +92,9 @@ export function ProjectCard({
 }: ProjectCardProps) {
   const look = lookOfProject(p.slug);
   const shown = p.metrics.slice(0, Math.max(0, receipts));
-  const line = summary === "benefit" ? (p.benefit ?? p.short) : summary === "short" ? p.short : null;
+  const kind = summary === "auto" ? (shown.length > 0 ? "short" : "full") : summary;
+  const line =
+    kind === "benefit" ? (p.benefit ?? p.short) : kind === "full" ? p.summary : kind === "short" ? p.short : null;
   return (
     <article className={`kit-card ${hueClass(look.hue)} ${className}`.trim()} data-variant={variant} data-spot>
       {cover && <ProjectCover slug={p.slug} className="kit-card-cover" />}

@@ -27,18 +27,20 @@ export function EntryCard({ entry: e, as: H = "h2" }: { entry: ResearchEntry; as
         </H>
         <p className="kit-card-summary">{e.abstract}</p>
         <div className="rs-entry-foot">
-          <Chips
-            label="Type and status"
-            items={[
-              <Chip key="type" hue={typeHue[e.type]}>
-                {typeLabel[e.type]}
-              </Chip>,
-              <Chip key="status" hue={status.hue === "grey" ? undefined : status.hue} mark={status.mark}>
-                {statusLabel[e.status]}
-              </Chip>,
-            ]}
-          />
-          <span className="rs-entry-when">{formatEntryDate(e)}</span>
+          <div className="rs-entry-meta">
+            <Chips
+              label="Type and status"
+              items={[
+                <Chip key="type" hue={typeHue[e.type]}>
+                  {typeLabel[e.type]}
+                </Chip>,
+                <Chip key="status" hue={status.hue === "grey" ? undefined : status.hue} mark={status.mark}>
+                  {statusLabel[e.status]}
+                </Chip>,
+              ]}
+            />
+            <span className="rs-entry-when">{formatEntryDate(e)}</span>
+          </div>
           {project && (
             <IntentLink href={projectHref(project.slug)} className="rs-entry-rel">
               <span className="sr-only">Project: </span>

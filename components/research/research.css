@@ -12,9 +12,13 @@
    prefers-reduced-motion rule removes all of it.
    ========================================================================== */
 
-/* ---------- index: one card per entry ---------- */
+/* ---------- index: the entries as cards, two across like the flagships on the projects index ---------- */
+.rs-entries-wrap {
+  container-type: inline-size;
+}
 .rs-entries {
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
   margin: 0;
   padding: 0;
@@ -24,25 +28,50 @@
   display: flex;
   min-width: 0;
 }
-.rs-entry .kit-card-cover {
-  --kit-cover-ratio: 4 / 1;
+/* An odd one out takes the full row, with a wider cover. */
+.rs-entries > li:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+.rs-entries > li:last-child:nth-child(odd) .kit-card-cover {
+  --kit-cover-ratio: 9 / 2;
 }
 .rs-entry .kit-card-body {
-  padding: 16px 20px 18px;
+  padding: 16px 18px 18px;
 }
-/* The card is as wide as the column, so the abstract is set at body size on a readable measure. */
+.rs-entry .kit-card-title {
+  font-size: 17px;
+  line-height: 22px;
+  letter-spacing: -0.014em;
+}
 .rs-entry .kit-card-summary {
-  max-width: 62ch;
-  font-size: 15px;
-  line-height: 24px;
+  font-size: 14.5px;
+  line-height: 22px;
+}
+@container (max-width: 620px) {
+  .rs-entries {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .rs-entries > li .kit-card-cover,
+  .rs-entries > li:last-child:nth-child(odd) .kit-card-cover {
+    --kit-cover-ratio: 3 / 1;
+  }
+  .rs-entry .kit-card-body {
+    padding: 14px 16px 16px;
+  }
 }
 .rs-entry-foot {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 16px;
+}
+.rs-entry-meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 12px;
-  margin-top: auto;
-  padding-top: 16px;
+  gap: 6px 12px;
 }
 .rs-entry-when {
   font: 400 12px/22px var(--mono);
@@ -56,7 +85,7 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  margin-left: auto;
+  /* On its own line under the chips, so both cards read the same whatever the chips' width. */
   font-size: 13px;
   line-height: 22px;
   color: var(--text-2);
@@ -167,6 +196,10 @@
   font-size: 13px;
   color: var(--text-3);
 }
+/* Under the cover, the way a project page's decision record is. */
+.rs-props .props {
+  margin-top: 16px;
+}
 .rs-props dd a {
   text-decoration: underline;
   text-decoration-color: var(--line-strong);
@@ -180,7 +213,7 @@
 /* The entry's cover, directly under the header. It plays once as the page arrives (data-play="load"). */
 .rs-cover {
   --kit-cover-h: 168px;
-  margin-top: 32px;
+  margin-top: 28px;
   border-radius: var(--r-l);
   box-shadow: 0 0 0 1px var(--line);
 }
@@ -221,18 +254,6 @@
 .rs li code {
   white-space: nowrap;
 }
-/* An aside: a quiet panel whose title is in the entry's hue. The accent stays for state. */
-.rs > .note {
-  margin-top: 24px;
-  padding: 14px 18px 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-l);
-  background: var(--bg-subtle);
-}
-.rs .note-title {
-  color: var(--kt);
-}
-
 /* Figures and tables share one caption style. Charts and diagrams sit in a raised panel. */
 .rs-fig {
   margin: 28px 0 0;
@@ -1145,31 +1166,8 @@
    Responsive
    ========================================================================== */
 @media (max-width: 880px) {
-  .rs-entries {
-    gap: 12px;
-  }
-  .rs-entry .kit-card-cover {
-    --kit-cover-ratio: 3 / 1;
-  }
-  .rs-entry .kit-card-body {
-    padding: 14px 16px 16px;
-  }
-  .rs-entry .kit-card-summary {
-    font-size: 14.5px;
-    line-height: 23px;
-  }
-  /* The project goes on its own line, so it never shares a row with a wrapped chip. */
-  .rs-entry-rel {
-    flex-basis: 100%;
-    margin-left: 0;
-  }
-  .rs-entry-rel::before {
-    right: auto;
-    width: calc(100% + 16px);
-    max-width: max-content;
-  }
   .rs-cover {
-    --kit-cover-h: 128px;
+    --kit-cover-h: 120px;
     --kit-cover-inset: 16px 16px;
     margin-top: 24px;
   }

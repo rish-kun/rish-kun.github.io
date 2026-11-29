@@ -12,15 +12,17 @@ export interface IndexItem {
 /** `data-spot-group`: the pointer's light on one card also catches the edges of its neighbours. */
 function Cards({ items, label }: { items: IndexItem[]; label: string }) {
   return (
-    <ul className="rs-entries" aria-label={label} data-spot-group>
-      {items.map((i) => (
-        <li key={i.slug}>{i.card}</li>
-      ))}
-    </ul>
+    <div className="rs-entries-wrap">
+      <ul className="rs-entries" aria-label={label} data-spot-group>
+        {items.map((i) => (
+          <li key={i.slug}>{i.card}</li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
-/** The cards, one per row, under year headings once there is more than one year. No hooks, so the server and the filter both use it. */
+/** The cards, two across, under year headings once there is more than one year. No hooks, so the server and the filter both use it. */
 export function EntryList({ items, grouped }: { items: IndexItem[]; grouped: boolean }) {
   if (!grouped) return <Cards items={items} label="Research entries" />;
   const years = new Map<number, IndexItem[]>();

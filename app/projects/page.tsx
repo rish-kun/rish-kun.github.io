@@ -1,8 +1,7 @@
-import { IntentLink as Link } from "@/components/ui/IntentLink";
-import { projectHref, projects, type ProjectArea } from "@/content/projects";
+import { projects } from "@/content/projects";
 import { pageMetadata } from "@/lib/metadata";
-import { Chip, PageIcon, ProjectCard, areaHue, lookOfProject } from "@/components/kit";
-import { Page, PageHeader, SectionHeader, Table } from "@/components/ui";
+import { ProjectCard } from "@/components/kit";
+import { Page, PageHeader, SectionHeader } from "@/components/ui";
 import "@/components/projects/projects.css";
 
 export const metadata = pageMetadata({
@@ -12,8 +11,6 @@ export const metadata = pageMetadata({
   path: "/projects/",
   image: "/projects/og.png",
 });
-
-const AREAS: ProjectArea[] = ["Backend", "Infrastructure", "AI agents", "Developer tools", "Apps"];
 
 export default function Projects() {
   const flagships = projects.filter((p) => p.flagship);
@@ -43,52 +40,10 @@ export default function Projects() {
           <ul className="pj-more" aria-label="More projects" data-spot-group>
             {rest.map((p) => (
               <li key={p.slug}>
-                <ProjectCard project={p} receipts={1} />
+                <ProjectCard project={p} receipts={1} summary="auto" />
               </li>
             ))}
           </ul>
-        </div>
-      </section>
-
-      <section aria-labelledby="by-area">
-        <SectionHeader id="by-area" title="By area" />
-        <div className="pj-areas">
-          <Table stack label="Projects by area">
-            <thead className="sr-only">
-              <tr>
-                <th scope="col">Area</th>
-                <th scope="col">Projects</th>
-              </tr>
-            </thead>
-            <tbody>
-              {AREAS.map((area) => {
-                const inArea = projects.filter((p) => p.areas.includes(area));
-                if (!inArea.length) return null;
-                return (
-                  <tr key={area}>
-                    <th scope="row">
-                      <Chip hue={areaHue[area]}>{area}</Chip>
-                    </th>
-                    <td>
-                      <ul className="pj-area-list">
-                        {inArea.map((p) => {
-                          const look = lookOfProject(p.slug);
-                          return (
-                            <li key={p.slug}>
-                              <Link href={projectHref(p.slug)}>
-                                <PageIcon icon={look.icon} hue={look.hue} size="sm" />
-                                {p.name}
-                              </Link>
-                            </li>
-                          );
-                        })}
-                      </ul>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </Table>
         </div>
       </section>
     </Page>

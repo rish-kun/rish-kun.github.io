@@ -1,4 +1,4 @@
-import { research, statusLabel, typeLabel } from "@/content/research";
+import { research } from "@/content/research";
 import { pageMetadata } from "@/lib/metadata";
 import { Page, PageHeader } from "@/components/ui";
 import { ResearchIndex } from "@/components/research/ResearchIndex";
@@ -11,34 +11,9 @@ export const metadata = pageMetadata({
 });
 
 export default function Research() {
-  const types = [...new Set(research.map((e) => e.type))];
-  const statuses = [...new Set(research.map((e) => e.status))];
-  const tally = <T extends string>(keys: T[], pick: (k: T) => number, label: Record<T, string>) =>
-    keys.map((k) => `${label[k]} ${pick(k)}`).join(", ");
-
   return (
     // The atmosphere takes the hues of the two entries: the caching study (teal) and the harness notes (violet).
-    <Page
-      mesh={["teal", "violet"]}
-      facts={
-        research.length
-          ? {
-              title: "Index",
-              items: [
-                { label: "Entries", value: String(research.length) },
-                {
-                  label: "By type",
-                  value: tally(types, (t) => research.filter((e) => e.type === t).length, typeLabel),
-                },
-                {
-                  label: "By status",
-                  value: tally(statuses, (s) => research.filter((e) => e.status === s).length, statusLabel),
-                },
-              ],
-            }
-          : undefined
-      }
-    >
+    <Page wide mesh={["teal", "violet"]}>
       <PageHeader icon="research" eyebrow="Research" title="Studies and working notes on the systems I’m building." />
 
       {/* The cards carry their own titles, so the list needs no heading of its own. */}

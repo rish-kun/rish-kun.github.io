@@ -259,11 +259,20 @@ kbd,
   flex-direction: column;
   padding: 18px 12px 12px;
 }
+/* A column as tall as the window, so the footer of a short page (the indexes, 404) rests at the bottom instead of mid-screen. */
 .main {
   position: relative;
   isolation: isolate;
+  display: flex;
+  flex-direction: column;
   min-width: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
   max-width: calc(var(--shell) - var(--side));
+}
+.main > main {
+  flex: 1 0 auto;
+  min-width: 0;
 }
 
 .ident {
@@ -420,10 +429,16 @@ kbd,
   padding-left: 6px;
   border-left: 1px solid var(--line);
 }
+/* Tighter side padding than a top-level row: the current row is heavier, and the longest title has to fit in it. */
 .nav .sub a {
-  gap: 8px;
+  gap: 7px;
   height: 28px;
+  padding: 0 5px 0 6px;
   font-size: 13px;
+}
+/* A plain glyph takes the same 18px slot as a project's tile, so every label in a sub-list starts on one line. */
+.nav .sub a > .kit-i {
+  margin: 0 1.5px;
 }
 .nav-l {
   flex: 1;
@@ -807,7 +822,9 @@ kbd,
   font-size: 15px;
 }
 .nav-drawer .sub a {
+  gap: 11px;
   height: 44px;
+  padding: 0 8px;
   font-size: 14.5px;
 }
 .nav-row {
@@ -950,10 +967,10 @@ kbd,
 
 /* Collapsible "On this page" for narrow screens. */
 .toc-m {
-  margin: 24px 0 0;
+  margin: 16px 0 0;
   border: 1px solid var(--line);
   border-radius: var(--r-l);
-  background: var(--bg-subtle);
+  background: var(--bg-raise);
   font-size: 14px;
 }
 .toc-m summary {
@@ -1616,6 +1633,22 @@ h3:hover .anc,
     display: block;
   }
 }
+/*
+ * Inside something that clips (a table that scrolls sideways) a receipt or a
+ * research note is placed against the window, so it is never cut off.
+ * useTip sets data-float and the three positions, and keeps them current
+ * while the page scrolls.
+ */
+:is(.fact, .rs-ref)[data-float] :is(.fact-tip, .rs-tip) {
+  position: fixed;
+  left: var(--tip-fx);
+  top: auto;
+  bottom: calc(100% - var(--tip-ft) + 8px);
+}
+:is(.fact, .rs-ref)[data-float][data-side="below"] :is(.fact-tip, .rs-tip) {
+  top: calc(var(--tip-fb) + 8px);
+  bottom: auto;
+}
 /* Escape hides the receipt even while the number keeps focus or the pointer is still over it. */
 .fact[data-dismissed] .fact-tip {
   display: none !important;
@@ -1634,7 +1667,7 @@ h3:hover .anc,
   margin: 28px 0 0;
   border: 1px solid var(--line);
   border-radius: var(--r-l);
-  background: var(--bg-subtle);
+  background: var(--bg-raise);
 }
 .props > div {
   min-width: 0;
@@ -1901,12 +1934,16 @@ h3:hover .anc,
 .prose li::marker {
   color: var(--text-3);
 }
+/*
+ * An aside: a quiet panel. Its title takes the hue of the project or entry
+ * it sits in (--kt, set by a kh-* class on an ancestor) and plain ink
+ * anywhere else. The accent is kept for state, so it has no rule here.
+ */
 .note {
   margin: 24px 0 0;
-  padding: 14px 16px 15px;
+  padding: 14px 18px 16px;
   border: 1px solid var(--line);
-  border-left: 2px solid var(--accent);
-  border-radius: 0 var(--r-l) var(--r-l) 0;
+  border-radius: var(--r-l);
   background: var(--bg-subtle);
   font-size: 15px;
   line-height: 25px;
@@ -1917,7 +1954,7 @@ h3:hover .anc,
   font-size: 12.5px;
   line-height: 18px;
   font-weight: 600;
-  color: var(--accent-text);
+  color: var(--kt, var(--text));
 }
 .note p {
   margin: 0;
@@ -2605,17 +2642,57 @@ h3:hover .anc,
     --kit-cover-ratio: 9 / 2;
   }
 }
+/*
+ * Phones: the two flagships stay side by side, so both are on the first
+ * screen. A card this narrow carries its cover, its name, its line and one
+ * number; the alias, the second number and the area chips are on the
+ * project's own page.
+ */
 @container (max-width: 540px) {
   .work {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
+    gap: 10px;
   }
-  .work > li:last-child:nth-child(odd) {
-    grid-column: auto;
+  .work .kit-card-cover {
+    --kit-cover-ratio: 9 / 4;
   }
-  .work > li .kit-card-cover,
   .work > li:last-child:nth-child(odd) .kit-card-cover {
-    --kit-cover-ratio: 3 / 1;
+    --kit-cover-ratio: 4 / 1;
+  }
+  .work .kit-card-body {
+    padding: 11px 12px 12px;
+  }
+  .work .kit-card-title {
+    gap: 7px;
+    font-size: 15px;
+    line-height: 20px;
+  }
+  .work .kit-card-title > .kit-ic {
+    margin-top: -1px;
+  }
+  .work .kit-card-alias,
+  .work .kit-card-receipts > li:nth-child(n + 2),
+  .work .kit-card-chips > li:has(> .kit-chip-area) {
+    display: none;
+  }
+  .work .kit-card-summary {
+    margin-top: 6px;
+    font-size: 13px;
+    line-height: 19px;
+  }
+  .work .kit-card-receipts {
+    margin-top: 10px;
+    padding-top: 9px;
+    font-size: 12.5px;
+    line-height: 18px;
+  }
+  /* The number takes its own line, so the label under it wraps cleanly in a narrow card. */
+  .work .kit-card-receipts .fact {
+    display: block;
+    width: fit-content;
+    margin-bottom: 1px;
+  }
+  .work .kit-card-chips {
+    padding-top: 12px;
   }
 }
 

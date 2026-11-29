@@ -4,7 +4,17 @@ import { getProject, projectHref } from "@/content/projects";
 import { formatEntryDate, getResearch, research, researchHref, statusLabel, typeLabel } from "@/content/research";
 import { bodies } from "@/content/research/bodies";
 import { pageMetadata } from "@/lib/metadata";
-import { Page, PageHeader, Pager, Properties, StatusBadge, Tags, TextLink, type TocItem } from "@/components/ui";
+import {
+  Page,
+  PageHeader,
+  Pager,
+  Properties,
+  StatusBadge,
+  Tags,
+  TextLink,
+  TocMobile,
+  type TocItem,
+} from "@/components/ui";
 import { ResearchCover, lookOfResearch } from "@/components/kit";
 import { statusTone } from "@/components/research";
 
@@ -101,7 +111,6 @@ export default async function ResearchEntryPage({ params }: Props) {
           }
           title={entry.title}
           lede={entry.abstract}
-          toc={toc}
         >
           {jump.length > 0 && (
             <p className="rs-jump">
@@ -118,16 +127,18 @@ export default async function ResearchEntryPage({ params }: Props) {
               ))}
             </p>
           )}
-          {properties && properties.length > 0 && (
-            <div className="rs-props">
-              <Properties items={properties.slice(0, 4)} />
-            </div>
-          )}
         </PageHeader>
-      </div>
 
-      {/* The entry's drawing, once, as the page arrives. */}
-      <ResearchCover slug={entry.slug} title={entry.title} play="load" className="rs-cover" />
+        {/* The entry's drawing, once, as the page arrives. The same order as a project page: title, cover, facts. */}
+        <ResearchCover slug={entry.slug} title={entry.title} play="load" className="rs-cover" />
+
+        {properties && properties.length > 0 && (
+          <div className="rs-props">
+            <Properties items={properties.slice(0, 4)} />
+          </div>
+        )}
+        <TocMobile items={toc} />
+      </div>
 
       <Body />
 

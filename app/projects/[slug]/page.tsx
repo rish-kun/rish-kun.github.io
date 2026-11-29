@@ -165,17 +165,6 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
 
         {extra?.decision && <Decision record={extra.decision} />}
 
-        {/* The rail shows these facts on wide screens, so this strip is for narrow ones. */}
-        <div className="pj-props">
-          <Properties
-            items={[
-              { label: "When", value: <span className="num">{when}</span> },
-              { label: "Areas", value: p.areas.join(", ") },
-              extra?.context ?? { label: "Kind", value: p.short },
-              { label: "Source", value: isPrivate ? "Private" : "Public" },
-            ]}
-          />
-        </div>
         <TocMobile items={toc} />
       </div>
 
@@ -278,6 +267,21 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           </Rows>
         </section>
       )}
+
+      {/*
+        The rail shows these facts on wide screens. Where there is no rail they close the page,
+        so a phone reaches the first section without a strip of metadata in the way.
+      */}
+      <section className="pj-props" aria-label="Project details">
+        <Properties
+          items={[
+            { label: "When", value: <span className="num">{when}</span> },
+            { label: "Areas", value: p.areas.join(", ") },
+            extra?.context ?? { label: "Kind", value: p.short },
+            { label: "Source", value: isPrivate ? "Private" : "Public" },
+          ]}
+        />
+      </section>
 
       <Pager
         prev={prev && { href: projectHref(prev.slug), title: prev.name }}
