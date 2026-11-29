@@ -9,8 +9,14 @@ import { useEffect } from "react";
  * and CSS draws a soft light there. Inside a `[data-spot-group]` every member
  * is updated, so the edge of a neighbouring card catches the light too.
  *
+ * The same frame lights the paper at the top of the page: the pointer's
+ * position inside `.mesh` goes to --mx/--my on it wherever the pointer is in
+ * the window, so the light can reach the paper from the sidebar or from the
+ * text below. Nothing is written once the paper has scrolled out of sight.
+ *
  * Nothing runs for touch input or under prefers-reduced-motion; the elements
- * then keep their plain hover styles. Renders nothing.
+ * then keep their plain hover styles, and the paper its still light.
+ * Renders nothing.
  *
  * It also lets a card's cover finish its one-shot: when a card is entered or
  * focused it is marked `data-playing` for as long as the longest one-shot
@@ -29,6 +35,13 @@ export function Pointer() {
 
     const paint = () => {
       frame = 0;
+      const paper = document.querySelector<HTMLElement>(".mesh");
+      const sheet = paper?.getBoundingClientRect();
+      if (paper && sheet && sheet.bottom > 0) {
+        paper.style.setProperty("--mx", `${Math.round(x - sheet.left)}px`);
+        paper.style.setProperty("--my", `${Math.round(y - sheet.top)}px`);
+        paper.dataset.lit = "";
+      }
       if (!over?.isConnected) return;
       const group = over.closest("[data-spot-group]");
       const targets = group ? group.querySelectorAll<HTMLElement>("[data-spot]") : [over as HTMLElement];
@@ -43,8 +56,7 @@ export function Pointer() {
     const onMove = (e: PointerEvent) => {
       if (e.pointerType !== "mouse" && e.pointerType !== "pen") return;
       const el = (e.target as Element | null)?.closest?.("[data-spot], [data-spot-group]") ?? null;
-      if (!el) return;
-      over = el.matches("[data-spot]") ? el : el.querySelector("[data-spot]");
+      over = !el ? null : el.matches("[data-spot]") ? el : el.querySelector("[data-spot]");
       x = e.clientX;
       y = e.clientY;
       if (!frame) frame = requestAnimationFrame(paint);
