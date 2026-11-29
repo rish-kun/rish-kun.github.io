@@ -35,7 +35,7 @@ export const trackerFlow = {
   server: {
     title: "Deployed once",
     nodes: [
-      { n: 4, title: "Go API", detail: "/api/*, Google sign-in from allowed domains only", mono: "/api/*" },
+      { n: 4, title: "Go API", detail: "/api/*, Google sign-in from allowed domains or emails only", mono: "/api/*" },
       { title: "Neon Postgres", detail: "Usage per response and per session" },
       { n: 5, title: "React dashboard", detail: "Your usage; admins see everyone’s and can revoke a token" },
     ] as FlowNode[],

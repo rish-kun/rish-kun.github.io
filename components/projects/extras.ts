@@ -56,7 +56,7 @@ export const extras: Record<string, ProjectExtra> = {
     decision: {
       constraint:
         "The team needs usage per person, but the transcripts that hold it also hold everyone’s prompts and code.",
-      choice: "Parse the transcripts on each machine in the Rust CLI, and send the Go API usage counts and session metadata only.",
+      choice: "Parse the transcripts on each machine in the Rust CLI, and send the Go API usage counts and session metadata, plus an optional 1–2 line summary.",
       evidence:
         "The upload is token counts, model, speed and session metadata, plus an optional 1–2 line summary. Raw prompts, responses and file contents never leave the machine.",
       links: [
@@ -78,7 +78,7 @@ export const extras: Record<string, ProjectExtra> = {
       {
         value: "2 s",
         label: "limit on the online login check at the start of a session",
-        source: "claude-tracker · docs/setup.md, §3",
+        source: "claude-tracker · apps/cli/src/hook.rs, lines 300–301",
       },
     ],
     stack: [
@@ -168,12 +168,12 @@ export const extras: Record<string, ProjectExtra> = {
       {
         value: "48 kHz",
         label: "mono LPCM, written to a CAF file as it is captured",
-        source: "hushnote · README.md, “Capture”",
+        source: "hushnote · README.md, “Capture — AudioPipeline/”",
       },
       {
         value: "2 passes",
         label: "of WhisperKit: live while recording, then the whole file after Stop",
-        source: "hushnote · README.md, “Speech”",
+        source: "hushnote · README.md, “Speech — SpeechPipeline/”",
       },
     ],
   },

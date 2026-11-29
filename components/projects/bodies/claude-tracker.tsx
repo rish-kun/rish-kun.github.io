@@ -51,7 +51,7 @@ function Diagram() {
         <div className="pj-lane">
           <p className="pj-lane-h">Deployed once</p>
           <Node n={4} title="Go API">
-            <span className="m">/api/*</span>, Google sign-in from allowed domains only
+            <span className="m">/api/*</span>, Google sign-in from allowed domains or emails only
           </Node>
           <Join>stores</Join>
           <Node title="Neon Postgres">Usage per response and per session</Node>
@@ -143,7 +143,7 @@ export function How() {
 
       <h3 id="tests">Tests</h3>
       <p>
-        CI runs all four components on every push and pull request: Go tests against Postgres 17,{" "}
+        CI runs all four components on every push to main and every pull request: Go tests against Postgres 17,{" "}
         <code>cargo test --locked</code> for the CLI, TypeScript, Vitest and a Vite build for the dashboard, and the
         plugin’s own tests.
       </p>
