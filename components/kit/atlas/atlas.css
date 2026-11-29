@@ -143,7 +143,7 @@
   font-weight: 600;
 }
 /* Lettered on a line: the field's own colour behind the words, so the line stops for them. */
-.atlas-svg :is(.a-it, .a-zn) {
+.atlas-svg :is(.a-it, .a-zn, .a-hl) {
   paint-order: stroke fill;
   stroke: var(--k0);
   stroke-width: 9px;
@@ -222,14 +222,14 @@
   fill: color-mix(in srgb, var(--text) calc(var(--lit, 0) * 100%), var(--text-2));
 }
 
-/* ---------- the control: three radios as one segmented control ---------- */
+/* ---------- the control: three radios as one segmented control, over the drawing ---------- */
 .atlas-ctl {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px 16px;
-  margin-top: 12px;
+  margin-bottom: 10px;
 }
 .atlas-q {
   color: var(--text-2);
@@ -238,41 +238,35 @@
 .atlas-seg {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  min-width: min(100%, 300px);
+  grid-template-columns: repeat(3, auto);
   padding: 2px;
   border: 1px solid var(--line-ui);
   border-radius: var(--r-m);
   background: var(--bg-inset);
 }
-/* The thumb slides to the checked segment. */
-.atlas-seg::before {
-  content: "";
+/* Stages of one flow, not alternatives: a chevron between each and the next. */
+.atlas-ctl[data-kind="stages"] .atlas-seg {
+  column-gap: 14px;
+}
+.atlas-ctl[data-kind="stages"] .atlas-opt + .atlas-opt::before {
+  content: "›";
+  content: "›" / "";
   position: absolute;
-  top: 2px;
-  bottom: 2px;
-  left: 2px;
-  width: calc((100% - 4px) / 3);
-  border-radius: 5px;
-  background: var(--bg-thumb);
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--text) 9%, transparent),
-    var(--shadow-btn);
-  transition: transform var(--t-move, 240ms) var(--ease-out, ease-out);
-}
-.atlas-seg:has(.atlas-opt:nth-child(2) > :checked)::before {
-  transform: translateX(100%);
-}
-.atlas-seg:has(.atlas-opt:nth-child(3) > :checked)::before {
-  transform: translateX(200%);
+  left: -11px;
+  top: 50%;
+  color: var(--text-3);
+  font: 500 15px/1 var(--sans);
+  transform: translateY(-55%);
+  pointer-events: none;
 }
 .atlas-opt {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 7px;
   height: 28px;
-  padding: 0 12px;
+  padding: 0 12px 0 10px;
   border-radius: 5px;
   color: var(--text-2);
   font: 500 13px/1 var(--sans);
@@ -284,9 +278,30 @@
 .atlas-opt:hover {
   color: var(--text);
 }
+/* The picked segment: lifted, in full ink, with a filled radio mark. */
 .atlas-opt:has(:checked) {
+  background: var(--bg-thumb);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--text) 9%, transparent),
+    var(--shadow-btn);
   color: var(--text);
   font-weight: 550;
+}
+/*
+ * The radio mark. Drawn with a border, not a fill, so forced colours keep it.
+ * Unpicked: a thin ring in --text-2. Picked: the ring thickens to a dot in
+ * --text, many times past 3:1 on the thumb in both themes.
+ */
+.atlas-mk {
+  flex: none;
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid var(--text-2);
+  border-radius: 50%;
+}
+.atlas-opt:has(:checked) .atlas-mk {
+  border: 4px solid var(--text);
 }
 .atlas-opt:has(:focus-visible) {
   outline: 2px solid var(--accent);
@@ -302,16 +317,17 @@
   opacity: 0;
   cursor: pointer;
 }
-@supports not selector(:has(*)) {
-  .atlas-seg::before {
-    display: none;
+@media (forced-colors: active) {
+  .atlas-opt:has(:checked) {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
   }
-  .atlas-in {
-    position: static;
-    width: auto;
-    height: auto;
-    margin-right: 6px;
-    opacity: 1;
+  .atlas-opt:has(:checked) .atlas-mk {
+    border-color: Highlight;
+  }
+  .atlas-opt:has(:focus-visible) {
+    outline: 3px solid CanvasText;
+    outline-offset: 1px;
   }
 }
 @media (hover: none) and (pointer: coarse) {
@@ -324,8 +340,18 @@
     width: 100%;
   }
   .atlas-opt {
+    gap: 6px;
     height: 40px;
     padding: 0 6px;
+  }
+  .atlas-ctl[data-kind="stages"] .atlas-seg {
+    column-gap: 10px;
+  }
+  .atlas-ctl[data-kind="stages"] .atlas-opt {
+    padding: 0 4px;
+  }
+  .atlas-ctl[data-kind="stages"] .atlas-opt + .atlas-opt::before {
+    left: -8px;
   }
 }
 
@@ -334,16 +360,22 @@
   display: grid;
   margin-top: 10px;
 }
-.atlas-reads > p {
+.atlas-reads > div {
   grid-area: 1 / 1;
   max-width: 640px;
+  visibility: hidden;
+  opacity: 0;
+}
+.atlas-reads p {
   margin: 0;
   color: var(--text-2);
   font-size: 14px;
   line-height: 21px;
   text-wrap: pretty;
-  visibility: hidden;
-  opacity: 0;
+}
+/* The route's name is on its radio; it is only lettered here when the sentences are listed (no :has(), below). */
+.atlas-rn {
+  display: none;
 }
 .atlas:has(.atlas-in[value="a"]:checked) .atlas-reads > [data-k="a"],
 .atlas:has(.atlas-in[value="b"]:checked) .atlas-reads > [data-k="b"],
@@ -352,11 +384,84 @@
   opacity: 1;
   transition: opacity 200ms ease-out;
 }
+
+/* ---------- Read the flow: the drawing in words ---------- */
+.atlas-flow {
+  margin-top: 8px;
+  color: var(--text-2);
+  font-size: 13.5px;
+  line-height: 20px;
+}
+.atlas-flow > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  color: var(--text);
+  font-weight: 550;
+  cursor: pointer;
+  list-style: none;
+}
+.atlas-flow > summary::-webkit-details-marker {
+  display: none;
+}
+.atlas-flow > summary::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin: 0 3px 0 1px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(-45deg);
+  transition: transform var(--fast, 120ms ease-out);
+}
+.atlas-flow[open] > summary::before {
+  transform: rotate(45deg);
+}
+.atlas-flow > summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.atlas-flow ol {
+  display: grid;
+  gap: 6px;
+  max-width: 680px;
+  margin: 6px 0 2px;
+  padding-left: 20px;
+}
+.atlas-flow li {
+  padding-left: 2px;
+  text-wrap: pretty;
+}
+.atlas-flow li b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/*
+ * A browser without :has(): the control could be picked but would not move
+ * the drawing or the sentence, so it is not shown. The drawing is a still of
+ * the opening route, and all three sentences are listed under it, each with
+ * its name.
+ */
 @supports not selector(:has(*)) {
-  .atlas[data-initial="a"] .atlas-reads > [data-k="a"],
-  .atlas[data-initial="b"] .atlas-reads > [data-k="b"],
-  .atlas[data-initial="c"] .atlas-reads > [data-k="c"] {
+  .atlas-ctl {
+    display: none;
+  }
+  .atlas-reads {
+    gap: 8px;
+  }
+  .atlas-reads > div {
+    grid-area: auto;
     visibility: visible;
     opacity: 1;
+  }
+  .atlas-rn {
+    display: block;
+    color: var(--text);
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 20px;
   }
 }

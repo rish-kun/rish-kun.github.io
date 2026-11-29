@@ -6,16 +6,17 @@ import { Api, Cli, Dashboard, Database, Lock, Sheet, Station, Terminal, Title, W
  * claude-tracker's data flow, drawn. The top box is a developer's machine:
  * Claude Code with the plugin writes transcripts, and cctrack parses them
  * there. One wire leaves the box, carrying the four things that are
- * uploaded. The bottom box is deployed once: the API, Postgres, and the
- * dashboard that reads it.
+ * uploaded. The bottom box is deployed once: the API stores usage in
+ * Postgres and serves it to the dashboard, which reads it only through the
+ * API (apps/web/src/api/hooks.ts).
  *
- * Routes: a = on the machine, b = on the wire, c = on the server.
+ * Stages of the one flow: a = local, b = the upload, c = the API and dashboard.
  * Every word is from `trackerFlow` (lib/kit/flagships.ts).
  */
 const [PLUGIN, TRANSCRIPTS, CCTRACK] = F.local.nodes;
 const [API, POSTGRES, DASHBOARD] = F.server.nodes;
 const [WRITES, PARSED] = F.local.joins;
-const [STORES, READ] = F.server.joins;
+const [STORES, SERVES] = F.server.joins;
 const ITEMS = F.wire.items;
 
 /** cctrack is on both the machine's route and the wire's, and the API on the wire's and the server's. */
@@ -66,9 +67,9 @@ export function TrackerWide() {
   const W = 188; // the wire
   const B = 294; // the server's line
   return (
-    <svg className="atlas-svg atlas-wide" viewBox="0 0 640 340" aria-hidden="true" focusable="false">
+    <svg className="atlas-svg atlas-wide" viewBox="0 0 640 366" aria-hidden="true" focusable="false">
       <Zone x={8} y={16} w={624} h={128} on="a" name={F.local.title} inset={50} />
-      <Zone x={8} y={232} w={624} h={100} on="c" name={F.server.title} inset={50} />
+      <Zone x={8} y={232} w={624} h={126} on="c" name={F.server.title} inset={50} />
 
       <Wire d={`M129 ${T}H279`} on="a" at={{ a: 1 }} head={[280, T, 0]} />
       <Wire d={`M318 ${T}H470`} on="a" at={{ a: 3 }} head={[471, T, 0]} />
@@ -80,7 +81,8 @@ export function TrackerWide() {
         slow={760}
       />
       <Wire d={`M128 ${B}H274`} on="c" at={{ c: 1 }} head={[275, B, 0]} />
-      <Wire d={`M324 ${B}H464`} on="c" at={{ c: 3 }} head={[465, B, 0]} />
+      {/* The API serves usage to the dashboard along the bottom, past Postgres: the dashboard never reads the database itself. */}
+      <Wire d={`M104 317V330a10 10 0 0 0 10 10H486a10 10 0 0 0 10-10V321`} on="c" at={{ c: 3 }} head={[496, 320, -90]} slow={520} />
 
       <text className="a-eg" x="204" y={T - 8} textAnchor="middle">
         {WRITES}
@@ -91,8 +93,8 @@ export function TrackerWide() {
       <text className="a-eg" x="201" y={B - 8} textAnchor="middle">
         {STORES}
       </text>
-      <text className="a-eg" x="394" y={B - 8} textAnchor="middle">
-        {READ}
+      <text className="a-eg a-hl" x="300" y="344" textAnchor="middle">
+        {SERVES}
       </text>
 
       {/* What crosses, lettered on the wire in reading order; the ink reaches the last one first. */}
@@ -138,7 +140,7 @@ export function TrackerWide() {
       <Station x={300} y={B} on="c" at={{ c: 2 }} text={<Title x={300} y={260}>{POSTGRES.title}</Title>}>
         <Database />
       </Station>
-      <Station x={496} y={B} on="c" at={{ c: 4 }} text={<Title x={496} y={260} n={DASHBOARD.n}>{DASHBOARD.title}</Title>}>
+      <Station x={496} y={B} on="c" at={{ c: 15 }} text={<Title x={496} y={260} n={DASHBOARD.n}>{DASHBOARD.title}</Title>}>
         <Dashboard />
       </Station>
     </svg>
@@ -156,8 +158,10 @@ export function TrackerTall() {
       <Wire d={`M${X} 82V101`} on="a" at={{ a: 1 }} head={[X, 102, 90]} />
       <Wire d={`M${X} 147V167`} on="a" at={{ a: 3 }} head={[X, 168, 90]} />
       <Wire d={`M${X} 216V400`} on="b" at={{ b: 1 }} head={[X, 401, 90]} slow={620} />
-      <Wire d={`M${X} 450V470`} on="c" at={{ c: 1 }} head={[X, 471, 90]} />
-      <Wire d={`M${X} 525V543`} on="c" at={{ c: 3 }} head={[X, 544, 90]} />
+      {/* Out of the API, one arm stores usage in Postgres, and the line carries on down to the dashboard, which it serves. */}
+      <Wire d={`M${X} 449V478`} on="c" at={{ c: 1 }} />
+      <Wire d={`M${X} 478H228`} on="c" at={{ c: 2 }} head={[229, 478, 0]} slow={320} />
+      <Wire d={`M${X} 478V543`} on="c" at={{ c: 2 }} head={[X, 544, 90]} />
 
       <text className="a-eg" x={X + 9} y="95">
         {WRITES}
@@ -165,11 +169,11 @@ export function TrackerTall() {
       <text className="a-eg" x={X + 9} y="161">
         {PARSED}
       </text>
-      <text className="a-eg" x={X + 9} y="464">
+      <text className="a-eg" x="140" y="470" textAnchor="middle">
         {STORES}
       </text>
-      <text className="a-eg" x={X + 9} y="538">
-        {READ}
+      <text className="a-eg" x={X + 9} y="516">
+        {SERVES}
       </text>
 
       <g {...route("b", { b: 1 })}>
@@ -206,10 +210,10 @@ export function TrackerTall() {
       <Station x={X} y={426} on="bc" at={{ b: 19, c: 0 }} text={<Title x={TX} y={430} n={API.n} anchor="start">{API.title}</Title>}>
         <Api />
       </Station>
-      <Station x={X} y={498} on="c" at={{ c: 2 }} text={<Title x={TX} y={502} anchor="start">{POSTGRES.title}</Title>}>
+      <Station x={258} y={478} on="c" at={{ c: 4 }} text={<Title x={258} y={526}>{POSTGRES.title}</Title>}>
         <Database />
       </Station>
-      <Station x={X} y={570} on="c" at={{ c: 4 }} text={<Title x={TX + 6} y={574} n={DASHBOARD.n} anchor="start">{DASHBOARD.title}</Title>}>
+      <Station x={X} y={570} on="c" at={{ c: 6 }} text={<Title x={TX + 6} y={574} n={DASHBOARD.n} anchor="start">{DASHBOARD.title}</Title>}>
         <Dashboard />
       </Station>
     </svg>

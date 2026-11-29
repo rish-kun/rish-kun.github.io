@@ -21,16 +21,22 @@ const DRAWINGS: Record<string, Drawing> = {
 
 /**
  * A plate of the atlas: a flagship's mechanism, drawn in its hue, with a
- * control that picks one of three routes through it.
+ * control that picks one of three routes (or, for a flow, one of three
+ * consecutive stages) through it.
  *
- * - The drawing is decoration to a screen reader. What it shows is in the
- *   ordered list after it (every step, in words) and in the sentence under
- *   the control, which is tied to its radio button.
- * - The control is three native radio buttons: Tab reaches the group, the
- *   arrow keys move through it, a tap picks one.
+ * - The control comes first, so the plate's choices are in view as soon as
+ *   the plate is. It is three native radio buttons: Tab reaches the group,
+ *   the arrow keys move through it, a tap picks one. Each radio is described
+ *   by its sentence under the drawing.
+ * - The drawing is decoration to a screen reader. "Read the flow", after the
+ *   sentences, is the whole drawing in words: every station, every
+ *   connection and every condition.
  * - Nothing plays by itself. Picking a route inks it in, in under a second,
  *   with CSS transitions only; under prefers-reduced-motion the route is
  *   simply lit. No script draws anything.
+ * - Without :has() the control cannot drive the drawing, so it is not shown:
+ *   the drawing is a still of the opening route and every sentence is listed
+ *   under it with its name (atlas.css).
  * - Two drawings are rendered, wide and tall; the plate shows the one that
  *   suits its own width (a container query), so lettering stays legible on
  *   a phone and nothing shifts.
@@ -46,24 +52,38 @@ export function Atlas({ slug, className = "" }: { slug: string; className?: stri
       className={`atlas ${hueClass(lookOfProject(slug).hue)} ${className}`.trim()}
       aria-label={plate.label}
       data-initial={plate.initial}
+      data-kind={plate.kind}
     >
+      <AtlasControl
+        name={uid}
+        legend={plate.legend}
+        kind={plate.kind}
+        routes={plate.routes.map(({ key, name }) => ({ key, name }))}
+        initial={plate.initial}
+        skip={drawing.skip}
+      />
       <div className="atlas-stage">
         <Wide uid={uid} />
         <Tall uid={uid} />
       </div>
-      <ol className="sr-only" aria-label={`${plate.label}, step by step`}>
-        {plate.steps.map((s) => (
-          <li key={s}>{s}</li>
-        ))}
-      </ol>
-      <AtlasControl name={uid} legend={plate.legend} routes={plate.routes.map(({ key, name }) => ({ key, name }))} initial={plate.initial} skip={drawing.skip} />
       <div className="atlas-reads">
         {plate.routes.map((r) => (
-          <p key={r.key} id={`${uid}-${r.key}`} data-k={r.key}>
-            {r.readout}
-          </p>
+          <div key={r.key} data-k={r.key}>
+            <b className="atlas-rn">{r.name}</b>
+            <p id={`${uid}-${r.key}`}>{r.readout}</p>
+          </div>
         ))}
       </div>
+      <details className="atlas-flow">
+        <summary>Read the flow</summary>
+        <ol>
+          {plate.flow.map((s) => (
+            <li key={s.title}>
+              <b>{s.title}</b> {s.text}
+            </li>
+          ))}
+        </ol>
+      </details>
     </figure>
   );
 }

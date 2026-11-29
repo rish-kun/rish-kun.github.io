@@ -56,7 +56,17 @@ export function TrackerFlow({ hue, caption, className }: { hue?: Hue; caption?: 
           </ul>
         </div>
 
-        <Lane title={F.server.title} nodes={F.server.nodes} joins={F.server.joins} />
+        {/* The API stores usage in Postgres (a branch off it) and serves it to the dashboard (the line carries on past the branch). */}
+        <div className="kit-ct-lane">
+          <p className="kit-ct-lane-h">{F.server.title}</p>
+          <Node node={F.server.nodes[0]} />
+          <div className="kit-ct-branch">
+            <span className="kit-ct-branch-v">{F.server.joins[0]}</span>
+            <Node node={F.server.nodes[1]} />
+          </div>
+          <Join>{F.server.joins[1]}</Join>
+          <Node node={F.server.nodes[2]} />
+        </div>
       </div>
     </DiagramFigure>
   );

@@ -664,6 +664,40 @@
   color: var(--text-2);
   font: 550 13px/21px var(--sans);
 }
+/* The API's branch to Postgres: the lane's line runs on past it to the dashboard, and a short arm with an arrowhead reaches the store. */
+.kit-ct-branch {
+  position: relative;
+  margin-left: 21px;
+  padding: 8px 0 8px 28px;
+  border-left: 1px solid var(--kit-dg-line);
+}
+.kit-ct-branch-v {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--text-3);
+  font-size: 12px;
+  line-height: 18px;
+}
+.kit-ct-branch::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 49px;
+  width: 26px;
+  height: 1px;
+  background: var(--kit-dg-line);
+}
+.kit-ct-branch::after {
+  content: "";
+  position: absolute;
+  left: 20px;
+  top: 46px;
+  width: 7px;
+  height: 7px;
+  border: solid var(--kit-dg-line);
+  border-width: 1px 1px 0 0;
+  transform: rotate(45deg);
+}
 .kit-ct-keep {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);

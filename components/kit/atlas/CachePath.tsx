@@ -48,9 +48,12 @@ export function CacheWide({ uid }: { uid: string }) {
       <text className="a-eg" x="183" y="84" textAnchor="middle">
         {S[1].via}
       </text>
-      <text className="a-eg" x="520" y="108" textAnchor="middle">
-        <tspan x="520">below</tspan>
-        <tspan x="520" dy="12">
+      <text className="a-eg" x="518" y="108" textAnchor="middle">
+        <tspan x="518">no match</tspan>
+        <tspan x="518" dy="12">
+          meets the
+        </tspan>
+        <tspan x="518" dy="12">
           threshold
         </tspan>
       </text>
@@ -181,15 +184,18 @@ export function CacheTall({ uid }: { uid: string }) {
   return (
     <svg className="atlas-svg atlas-tall" viewBox="0 0 320 534" aria-hidden="true" focusable="false">
       <Wire d={`M${X} 57V74`} on="abc" at={{ a: 0, b: 0, c: 0 }} head={[X, 75, 90]} />
-      <Wire d={`M${X} 119V165`} on="bc" at={{ b: 2, c: 2 }} head={[X, 166, 90]} />
+      {/* The line is split where a way out leaves it, so each route's ink runs unbroken from its box to its return. */}
+      <Wire d={`M${X} 119V138`} on="abc" at={{ a: 2, b: 2, c: 2 }} />
+      <Wire d={`M${X} 138V165`} on="bc" at={{ b: 2, c: 2 }} head={[X, 166, 90]} />
       <Wire d={`M${X} 209V231`} on="bc" at={{ b: 4, c: 4 }} head={[X, 232, 90]} />
       <Wire d={`M${X} 307V327`} on="bc" at={{ b: SCANNED, c: SCANNED }} head={[X, 328, 90]} />
-      <Wire d={`M${X} 371V417`} on="c" at={{ c: SCANNED + 2 }} head={[X, 418, 90]} />
+      <Wire d={`M${X} 371V390`} on="bc" at={{ b: SCANNED + 2, c: SCANNED + 2 }} />
+      <Wire d={`M${X} 390V417`} on="c" at={{ c: SCANNED + 2 }} head={[X, 418, 90]} />
       <Wire d={`M${X} 465V481`} on="c" at={{ c: SCANNED + 4 }} head={[X, 482, 90]} />
 
       {/* The ways out run across to the line back, which climbs to the response. */}
-      <Wire d={`M${X} 138H${R}`} on="a" at={{ a: 2 }} slow={340} />
-      <Wire d={`M${X} 390H${R}`} on="b" at={{ b: SCANNED + 2 }} slow={340} />
+      <Wire d={`M${X} 138H${R}`} on="a" at={{ a: 3 }} slow={340} />
+      <Wire d={`M${X} 390H${R}`} on="b" at={{ b: SCANNED + 3 }} slow={340} />
       <Wire d={`M73 504H${R}`} on="c" at={{ c: SCANNED + 6 }} slow={340} />
       <Wire d={`M${R} 504V390`} on="c" at={{ c: SCANNED + 8 }} />
       <Wire d={`M${R} 390V138`} on="bc" at={{ b: SCANNED + 4, c: SCANNED + 9 }} slow={340} />

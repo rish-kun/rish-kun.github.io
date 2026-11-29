@@ -39,7 +39,8 @@ export const trackerFlow = {
       { title: "Neon Postgres", detail: "Usage per response and per session" },
       { n: 5, title: "React dashboard", detail: "Your usage; admins see the whole team and can revoke tokens" },
     ] as FlowNode[],
-    joins: ["stores", "read by"],
+    /** The API stores usage in Postgres, and the dashboard reads it through the API (apps/web/src/api/hooks.ts). */
+    joins: ["stores", "serves usage to"],
   },
 };
 
@@ -83,7 +84,7 @@ export const cachePipeline: { label: string; stages: PipelineStage[] } = {
     },
     {
       n: 5,
-      via: "below threshold",
+      via: "no match meets the threshold",
       title: "Call the LLM",
       detail: "API keys rotate round-robin and switch immediately on HTTP 429",
     },
