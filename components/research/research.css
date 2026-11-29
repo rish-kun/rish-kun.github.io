@@ -7,28 +7,9 @@
    cannot collide with the shared sheet.
    ========================================================================== */
 
-/* ---------- index: the shelf, then the entries as cards ---------- */
-.page-body .rs-shelf {
-  --bp-sheet-pad: 0px;
-  margin-top: 28px;
-}
-.rs-shelf .bp-sheet-body {
-  overflow: hidden;
-}
-/* The cover runs to the sheet's edge, so the registration marks sit on it. */
-.rs-shelf .bp-sheet-body::before {
-  z-index: 1;
-}
-/* The band is the sheet's own paper, so the entries' sheets stand on a drafting grid. */
-.rs-shelf .kit-cover {
-  --kit-cover-h: 156px;
-  background:
-    linear-gradient(var(--grid-minor) 1px, transparent 1px) 0 -1px / var(--grid) var(--grid),
-    linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px) -1px 0 / var(--grid) var(--grid),
-    var(--bg);
-}
+/* ---------- index: the entries as cards, each under its own drawing ---------- */
 .page-body > section.rs-entries:first-of-type {
-  margin-top: 16px;
+  margin-top: 32px;
 }
 /* Two across wherever two fit; one on phones. */
 .rs-entries .bp-rcards {
@@ -119,10 +100,6 @@
   --kit-cover-inset: 6px 12px 2px;
   background: none;
 }
-.rs-lead:has(.kit-loop) .kit-cover {
-  --kit-cover-h: 104px;
-  --kit-cover-inset: 0px;
-}
 .rs-jump {
   display: flex;
   flex-wrap: wrap;
@@ -173,15 +150,15 @@
   color: var(--text);
 }
 
-/* Lists that are part of a figure are not prose lists. */
+/* Lists that are part of a figure are not prose lists. (.rs-entry, not .rs: a diagram can also be the entry's lead figure, above the body.) */
 .rs ul.rs-swatches,
 .rs ul.rs-key,
-.rs ol.rs-flow,
-.rs ul.rs-outcomes {
+.rs-entry ol.rs-flow,
+.rs-entry ul.rs-outcomes {
   padding-left: 0;
   list-style: none;
 }
-.rs ol.rs-flow {
+.rs-entry ol.rs-flow {
   margin: 0;
 }
 .rs p code,
@@ -195,7 +172,8 @@
   scroll-margin-top: calc(var(--bar) + 20px);
 }
 /* A sheet answers to its own width, so a figure folds the same way in the column and on a phone. */
-.rs-fig .bp-sheet-body {
+.rs-fig .bp-sheet-body,
+.rs-lead .bp-sheet-body {
   container: rs-sheet / inline-size;
 }
 .rs-fig .bp-sheet-cap,
@@ -777,8 +755,8 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--rs-gap);
 }
-.rs .rs-flow li,
-.rs .rs-outcomes li {
+.rs-entry .rs-flow li,
+.rs-entry .rs-outcomes li {
   position: relative;
   margin: 0;
   border-radius: 7px;
@@ -787,7 +765,7 @@
   color: var(--text-2);
   text-wrap: pretty;
 }
-.rs .rs-flow li {
+.rs-entry .rs-flow li {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-content: start;
@@ -844,7 +822,7 @@
   transform: rotate(45deg);
 }
 /* The decision is the one emphasised box, as on the cover. */
-.rs .rs-flow li.gate {
+.rs-entry .rs-flow li.gate {
   background: var(--k0);
   box-shadow:
     0 0 0 1px var(--k2),
@@ -862,7 +840,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--rs-gap);
 }
-.rs ul.rs-outcomes {
+.rs-entry ul.rs-outcomes {
   margin: calc(var(--rs-drop) * 2) 0 0 calc(50% + var(--rs-gap) / 2);
 }
 .rs-outcomes::before,
@@ -904,17 +882,17 @@
   border-width: 0 1px 1px 0;
   transform: rotate(45deg);
 }
-.rs .rs-outcomes li {
+.rs-entry .rs-outcomes li {
   padding: 8px 12px 10px;
 }
-.rs .rs-outcomes li.kept {
+.rs-entry .rs-outcomes li.kept {
   background: var(--k0);
   box-shadow: inset 0 0 0 1px var(--k2);
 }
 .rs-outcomes li.kept b {
   color: var(--k3);
 }
-.rs .rs-outcomes li.dropped {
+.rs-entry .rs-outcomes li.dropped {
   background: var(--kit-dg-node, var(--bg));
   outline: 1px dashed var(--rs-wire);
   outline-offset: -1px;
@@ -1080,7 +1058,7 @@
     top: -6px;
     border-width: 0 1px 1px 0;
   }
-  .rs ul.rs-outcomes {
+  .rs-entry ul.rs-outcomes {
     --rs-gap: 12px;
     margin-left: 0;
   }
@@ -1121,14 +1099,8 @@
   }
 }
 @media (max-width: 560px) {
-  .rs-shelf .kit-cover {
-    --kit-cover-h: 124px;
-  }
   .rs-lead .kit-cover {
     --kit-cover-h: 132px;
     --kit-cover-inset: 2px 4px 0;
-  }
-  .rs-lead:has(.kit-loop) .kit-cover {
-    --kit-cover-h: 84px;
   }
 }

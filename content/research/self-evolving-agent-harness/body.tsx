@@ -26,8 +26,29 @@ export const properties: EntryProperty[] = [
   },
 ];
 
-/** Fig. 1, under the title: the entry's cover drawing (the loop in lib/kit/research.ts). */
-export const lead: EntryLead = { caption: "One iteration of the harness." };
+/**
+ * Fig. 1, under the title: one iteration, with what each step does. The
+ * entry's cover (the loop in lib/kit/research.ts) is these four steps as
+ * pills, so the page shows the full drawing once and the cards keep the cover.
+ */
+export const lead: EntryLead = {
+  caption: "One iteration of the harness.",
+  figure: (
+    <Flow
+      label="One iteration of the harness"
+      steps={[
+        { title: "Read", text: "The proposer reads the results of past runs." },
+        { title: "Propose", text: "It proposes one change." },
+        { title: "Run", text: "The change runs on paired tasks: same task, same seed." },
+        { title: "Gate", text: "Does it beat the measured noise?" },
+      ]}
+      outcomes={[
+        { title: "Yes: keep it", text: "The change stays.", kept: true },
+        { title: "No: drop it", text: "The agent stays as it was.", kept: false },
+      ]}
+    />
+  ),
+};
 
 const notes: ReactNode[] = [
   <>Paired means the same task and the same seed on both sides of the comparison.</>,
@@ -61,21 +82,6 @@ export default function Body() {
       </p>
 
       <S id="loop" />
-      <Figure n={2} caption="The same iteration, with what each step does.">
-        <Flow
-          label="One iteration of the harness"
-          steps={[
-            { title: "Read", text: "The proposer reads the results of past runs." },
-            { title: "Propose", text: "It proposes one change." },
-            { title: "Run", text: "The change runs on paired tasks: same task, same seed." },
-            { title: "Gate", text: "Does it beat the measured noise?" },
-          ]}
-          outcomes={[
-            { title: "Yes: keep it", text: "The change stays.", kept: true },
-            { title: "No: drop it", text: "The agent stays as it was.", kept: false },
-          ]}
-        />
-      </Figure>
       <p>The proposer changes one thing, so a measured difference belongs to that change.</p>
       <p>The two parts of the agent change at very different rates:</p>
       <Figure kind="Table" n={1} caption="What the search is allowed to change, and when.">
@@ -170,7 +176,7 @@ export default function Body() {
         Trust is separated across three boundaries: a host CLI process, a core in its own sandbox, and one sandboxed
         worker per task.
       </p>
-      <Figure n={3} caption="Three trust boundaries.">
+      <Figure n={2} caption="Three trust boundaries.">
         <div
           className="rs-bounds"
           role="img"

@@ -1,8 +1,6 @@
 import { research, typeLabel, type ResearchEntry, type ResearchType } from "@/content/research";
 import { pageMetadata } from "@/lib/metadata";
 import { ResearchCard, ResearchCardGrid } from "@/components/blueprint/ResearchCard";
-import { Sheet } from "@/components/blueprint/Sheet";
-import { ResearchShelfCover } from "@/components/kit/covers/ResearchCovers";
 import { Page, PageHeader } from "@/components/ui";
 import { ResearchFilter } from "@/components/research/ResearchFilter";
 
@@ -17,8 +15,8 @@ export const metadata = pageMetadata({
 const FILTER_FROM = 6;
 
 /**
- * The index: the shelf (one sheet per entry), then the entries as cards.
- * Entries are grouped under year headings as soon as they span more than
+ * The index: the entries as cards, each under its own drawing. Entries
+ * are grouped under year headings as soon as they span more than
  * one year, and from six entries a one-row type filter appears. Until
  * then the page ships no script of its own.
  */
@@ -66,23 +64,18 @@ export default function Research() {
       {research.length === 0 ? (
         <p className="empty">Nothing published yet. Studies and working notes will be listed here.</p>
       ) : (
-        <>
-          <Sheet plain className="rs-shelf">
-            <ResearchShelfCover />
-          </Sheet>
-          <section className="rs-entries" aria-label="Entries">
-            {filter ? (
-              <ResearchFilter
-                total={research.length}
-                types={[...types].map(([type, count]) => ({ type, label: typeLabel[type], count }))}
-              >
-                {list}
-              </ResearchFilter>
-            ) : (
-              list
-            )}
-          </section>
-        </>
+        <section className="rs-entries" aria-label="Entries">
+          {filter ? (
+            <ResearchFilter
+              total={research.length}
+              types={[...types].map(([type, count]) => ({ type, label: typeLabel[type], count }))}
+            >
+              {list}
+            </ResearchFilter>
+          ) : (
+            list
+          )}
+        </section>
       )}
     </Page>
   );

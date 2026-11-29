@@ -21,12 +21,16 @@ export interface EntryProperty {
 }
 
 /**
- * The figure an entry leads with, under its title: the entry's cover
- * drawing on a sheet, as Fig. 1. Figures in the body count on from 2.
+ * The figure an entry leads with, under its title, as Fig. 1: the entry's
+ * cover drawing on a sheet, or `figure` when the entry has a fuller drawing
+ * of the same thing (then the cover stays on the cards, and the drawing
+ * appears once on the page). Figures in the body count on from 2.
  */
 export interface EntryLead {
   /** One line: what the drawing shows. */
   caption: ReactNode;
+  /** Shown instead of the cover. */
+  figure?: ReactNode;
 }
 
 export interface EntryBody {

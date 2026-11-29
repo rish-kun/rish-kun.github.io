@@ -14,7 +14,8 @@ import { Page, PageHeader, Pager, Properties, SectionHeader, Tags, TextLink, typ
 /*
  * The entry template. Everything around the text comes from the entry's
  * meta.ts; the text itself is content/research/<slug>/body.tsx. The entry
- * leads with its figure: the cover drawing on a sheet, as Fig. 1.
+ * leads with its figure on a sheet, as Fig. 1: its cover drawing, or the
+ * fuller diagram of the same thing when its body has one.
  */
 
 /** A static export cannot have a dynamic route with no pages, so an empty index still emits one path that 404s. */
@@ -85,7 +86,7 @@ export default async function ResearchEntryPage({ params }: Props) {
           >
             {lead && (
               <Sheet className="rs-lead" hue={look.hue} no="Fig. 1" caption={lead.caption} id="figure-1">
-                <ResearchCover slug={entry.slug} title={entry.title} />
+                {lead.figure ?? <ResearchCover slug={entry.slug} title={entry.title} />}
               </Sheet>
             )}
             {jump.length > 0 && (
