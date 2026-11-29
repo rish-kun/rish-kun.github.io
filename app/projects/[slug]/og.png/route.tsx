@@ -1,4 +1,5 @@
 import { getProject, projectHref, projects } from "@/content/projects";
+import { lookOfProject } from "@/lib/kit/looks";
 import { ogImage } from "@/lib/og";
 
 export const dynamic = "force-static";
@@ -8,7 +9,7 @@ export function generateStaticParams() {
   return projects.map((p) => ({ slug: p.slug }));
 }
 
-/** /projects/<slug>/og.png: the project's name, one line, and up to three sourced numbers. */
+/** /projects/<slug>/og.png: the project's icon on its hue, its name and one line, and up to three sourced numbers. */
 export async function GET(_: Request, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const p = getProject(slug);
@@ -18,5 +19,6 @@ export async function GET(_: Request, { params }: { params: Promise<{ slug: stri
     title: `${p.name}: ${p.short}`,
     path: projectHref(p.slug),
     cells: p.metrics,
+    tile: lookOfProject(p.slug),
   });
 }

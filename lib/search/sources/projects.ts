@@ -1,5 +1,5 @@
 import { projects, projectHref } from "@/content/projects";
-import { SECTION, allNumbers, getExtra, numberId } from "@/components/projects/extras";
+import { FIGURE_ID, SECTION, allNumbers, getExtra, numberId, stackOf } from "@/components/projects/extras";
 import type { SearchItem } from "../types";
 
 /**
@@ -22,21 +22,24 @@ export function projectItems(): SearchItem[] {
       subtitle: p.short,
       hint,
       href,
-      keywords: [p.command, p.summary, extra?.headline, extra?.flow?.join(" "), p.stack.join(" "), p.areas.join(" ")]
+      keywords: [p.command, p.summary, extra?.headline, extra?.flow?.join(" "), stackOf(p).join(" "), p.areas.join(" ")]
         .filter(Boolean)
         .join(" "),
       suggested: p.flagship,
     });
 
-    items.push({
-      id: `project-${p.slug}-how`,
-      group: "Projects",
-      title: `How ${p.name} works`,
-      subtitle: extra?.flow?.join(" → ") ?? p.areas.join(", "),
-      hint,
-      href: `${href}#${SECTION.how.id}`,
-      keywords: `${p.command ?? ""} architecture design diagram ${(extra?.stack ?? []).map((s) => `${s.layer} ${s.tools}`).join(" ")}`,
-    });
+    // A flagship opens on its system diagram, so "how it works" lands there; the others land on the section.
+    if (!extra?.noHow) {
+      items.push({
+        id: `project-${p.slug}-how`,
+        group: "Projects",
+        title: `How ${p.name} works`,
+        subtitle: extra?.flow?.join(" → ") ?? p.areas.join(", "),
+        hint,
+        href: `${href}#${p.flagship ? FIGURE_ID : SECTION.how.id}`,
+        keywords: `${p.command ?? ""} architecture design diagram ${(extra?.stack ?? []).map((s) => `${s.layer} ${s.tools}`).join(" ")}`,
+      });
+    }
 
     allNumbers(p).forEach((m, i) => {
       items.push({

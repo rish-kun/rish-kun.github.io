@@ -1,9 +1,10 @@
 /**
- * The words inside the two flagship diagrams, as data. Copied verbatim from
- * the diagrams on the project pages (components/projects/bodies/
- * claude-tracker.tsx and semantic-cache.tsx), which take them from the
- * public READMEs. If those pages change, change this file to match: a
- * diagram never says something the page doesn't.
+ * The words inside the two flagship diagrams, as data, taken from the
+ * public READMEs. Each project page leads with its diagram (components/
+ * projects/figures.tsx) and the numbered steps under "How it works"
+ * (components/projects/bodies/) follow the same numbers. If a page's text
+ * changes, change this file to match: a diagram never says something the
+ * page doesn't.
  */
 
 export interface FlowNode {

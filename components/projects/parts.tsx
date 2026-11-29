@@ -1,11 +1,15 @@
 import type { ReactNode } from "react";
 import { Table, TextLink } from "@/components/ui";
+import { hueClass, type Hue } from "@/lib/kit/looks";
 import type { DecisionRecord } from "./extras";
 
-/** Numbered steps on hairlines. Numbers line up with the ones in a diagram. */
-export function Steps({ children, label }: { children: ReactNode; label: string }) {
+/**
+ * Numbered steps on hairlines. With a `hue` the numbers are drawn like the
+ * step numbers in that project's diagram, so step 3 here is box 3 up there.
+ */
+export function Steps({ children, label, hue }: { children: ReactNode; label: string; hue?: Hue }) {
   return (
-    <ol className="pj-steps" aria-label={label}>
+    <ol className={`pj-steps ${hue ? hueClass(hue) : ""}`.trim()} data-keyed={hue ? "" : undefined} aria-label={label}>
       {children}
     </ol>
   );
@@ -20,39 +24,6 @@ export function Step({ title, children }: { title: string; children: ReactNode }
       </div>
     </li>
   );
-}
-
-/** A figure, with an optional caption. `label` names it for screen readers. */
-export function Figure({ children, caption, label }: { children: ReactNode; caption?: ReactNode; label: string }) {
-  return (
-    <figure className="pj-fig" aria-label={label}>
-      {children}
-      {caption && <figcaption>{caption}</figcaption>}
-    </figure>
-  );
-}
-
-/** A box in a diagram. `n` ties it to a numbered step below. */
-export function Node({ n, title, children }: { n?: number; title: ReactNode; children?: ReactNode }) {
-  return (
-    <div className="pj-node" data-plain={n ? undefined : ""}>
-      {n && (
-        <span className="pj-n">
-          <span className="sr-only">Step </span>
-          {n}
-        </span>
-      )}
-      <div>
-        <b>{title}</b>
-        {children && <span className="d">{children}</span>}
-      </div>
-    </div>
-  );
-}
-
-/** The connector between two stacked nodes, with a verb beside it. */
-export function Join({ children }: { children: ReactNode }) {
-  return <div className="pj-join">{children}</div>;
 }
 
 export function Code({ children }: { children: string }) {
