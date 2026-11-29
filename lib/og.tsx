@@ -166,10 +166,10 @@ function Light({ hue, x, y, r, k = 1 }: { hue: Hue; x: number; y: number; r: num
   );
 }
 
-/* The image's padding. The renderer places an absolutely positioned child from the padding's inner corner, not the image's. */
+/* The image's padding. The renderer places an absolutely positioned child with offsets from the padding's inner corner. */
 const PAD = { x: 64, y: 56 };
 
-/* The three lights of an image: where each is (from that corner), how far it reaches, how strong it is. */
+/* The three lights of an image: where each is in the image, how far it reaches, how strong it is. */
 const LIGHTS = [
   { x: 250, y: 30, r: 540, k: 1 },
   { x: 730, y: -40, r: 560, k: 1 },
@@ -181,21 +181,26 @@ const falloff = (t: number) =>
   t >= 1 ? 0 : t >= 0.72 ? (0.16 * (1 - t)) / 0.28 : t >= 0.4 ? 0.56 - (0.4 * (t - 0.4)) / 0.32 : 1 - (0.44 * t) / 0.4;
 
 /**
- * The site's registration marks (`.mesh-marks` in globals.css), at an image's
- * scale: a row of "+" marks in the clear band above the name and a column down
- * each gutter, never under the type. As on the pages, a mark is the colour of
- * the light it lies in (half the light's hue at its heart) over a whisper of ink.
+ * The site's registration marks (`.mesh-marks` in globals.css) at twice their
+ * size, in the same staggered field: one "+" to a cell in every other cell,
+ * the next row shifted by one cell. As on the pages, type has right of way:
+ * the field is the row above the name, the row beside it, and a few marks
+ * down each gutter, never under the type. A mark is the colour of the light
+ * it lies in (half the light's hue at its heart) over a whisper of ink.
  */
 function Marks({ hues }: { hues: Hue[] }) {
-  const ARM = 6;
+  const ARM = 8;
   const W = 2;
-  const PITCH = (OG_SIZE.width - 64) / 12;
+  /* 21 columns, from the middle of one gutter to the middle of the other; rows a cell apart, the first in the band above the name. */
+  const COLS = 20;
+  const cx = (i: number) => Math.round(PAD.x / 2 + (i * (OG_SIZE.width - PAD.x)) / COLS);
+  const cy = (j: number) => PAD.y / 2 + j * PAD.y;
+  /* The name and its line end near x = 365; the cell after them stays clear, as it does after a short line on a page. */
+  const BESIDE_NAME = 9;
   const at: { x: number; y: number }[] = [];
-  for (let i = 0; i <= 12; i++) at.push({ x: Math.round(32 + i * PITCH), y: 28 });
-  for (let j = 1; j <= 3; j++) {
-    const y = Math.round(28 + j * PITCH);
-    at.push({ x: 32, y }, { x: OG_SIZE.width - 32, y });
-  }
+  for (let i = 0; i <= COLS; i += 2) at.push({ x: cx(i), y: cy(0) });
+  for (let i = BESIDE_NAME; i <= COLS; i += 2) at.push({ x: cx(i), y: cy(1) });
+  for (const j of [2, 4]) at.push({ x: cx(0), y: cy(j) }, { x: cx(COLS), y: cy(j) });
   const ink = parseInt(INK.slice(1), 16);
   return (
     <>
@@ -205,13 +210,13 @@ function Marks({ hues }: { hues: Hue[] }) {
         let rgb = [ink >> 16, (ink >> 8) & 255, ink & 255];
         LIGHTS.forEach((light, i) => {
           const n = parseInt(PALETTE[hues[i]].glow.slice(1), 16);
-          const la = 0.5 * light.k * falloff(Math.hypot(x - PAD.x - light.x, y - PAD.y - light.y) / light.r);
+          const la = 0.5 * light.k * falloff(Math.hypot(x - light.x, y - light.y) / light.r);
           const out = la + a * (1 - la);
           rgb = [n >> 16, (n >> 8) & 255, n & 255].map((c, ch) => (c * la + rgb[ch] * a * (1 - la)) / out);
           a = out;
         });
-        // The columns thin out down the image, as the field does down a page.
-        const fade = y <= 28 ? 1 : Math.max(0, 1 - (y - 28) / 330);
+        // The gutters thin out down the image, as the field does down a page.
+        const fade = y <= cy(1) ? 1 : Math.max(0, 1 - (y - cy(1)) / 260);
         const background = `rgba(${rgb.map(Math.round).join(", ")}, ${(a * fade).toFixed(3)})`;
         // Three bars, so the centre is not painted twice: the upright, then the two arms beside it.
         const left = x - PAD.x - W / 2;

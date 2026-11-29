@@ -43,12 +43,11 @@
   --spot-a: 8%;
   /*
    * Registration marks (see "Atmosphere"). --mark-a: how much of a light's hue a mark takes at the
-   * heart of that light. --mark-rest: the ink a mark keeps where no light reaches. --mark-ghost:
-   * how much of that is left of a mark that lies under the text column.
+   * heart of that light. --mark-rest: the ink a mark keeps where no light reaches. No mark lies
+   * under text, so neither is bound by a text contrast.
    */
   --mark-a: 50%;
   --mark-rest: 7%;
-  --mark-ghost: 0.36;
 
   --sans: var(--font-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: var(--font-mono), ui-monospace, "SF Mono", Menlo, monospace;
@@ -126,7 +125,6 @@
     --spot-a: 10%;
     --mark-a: 46%;
     --mark-rest: 9%;
-    --mark-ghost: 0.22;
     color-scheme: dark;
   }
 }
@@ -157,7 +155,6 @@
   --spot-a: 10%;
   --mark-a: 46%;
   --mark-rest: 9%;
-  --mark-ghost: 0.22;
   color-scheme: dark;
 }
 
@@ -2815,18 +2812,47 @@ h3:hover .anc,
 }
 
 /* ==========================================================================
-   Atmosphere: a slow three-light mesh behind the top of every page. Each
-   light takes a hue that means something on that page (on Home, the three
-   things I'm building). Transform-only, so it costs nothing on the main
-   thread; it holds still under prefers-reduced-motion.
+   Atmosphere: a slow three-light mesh behind the top of every page, and under
+   it a field of registration marks that the light colours. Each light takes a
+   hue that means something on that page (on Home, the three things I'm
+   building). Three layers, bottom to top: the marks, blank patches that clear
+   them under every block of text, the light. Transform-only, so it costs
+   nothing on the main thread; it holds still under prefers-reduced-motion.
    ========================================================================== */
+/*
+ * The wrapper is not positioned, so its layers are placed in .main: that is what lets a patch be
+ * tied to a block of text further down the page (an anchor has to sit inside the box its patch is
+ * positioned in). It has the field's own height, taken back by its margin, so it moves no layout
+ * and still has a box for the page-to-page transition to cross-fade.
+ */
 .mesh {
+  --mesh-h: 480px;
+  height: var(--mesh-h);
+  margin-bottom: calc(var(--mesh-h) * -1);
+  pointer-events: none;
+  /*
+   * The field's cells are 28px. --mark-bx and --mark-by are where one cell starts, measured from
+   * .main's corner; the marks and the patches both count from there. Beside the sidebar the cells
+   * start on .main's left edge, so the 56px gutter is two cells and the text column starts on a
+   * cell's edge; the first row of cells starts 4px above the bar's lower edge, so two rows of
+   * marks (y = 62 and 90) lie between the bar and the page's first line (104).
+   */
+  --mark-bx: 0px;
+  --mark-by: 48px;
+  /* For a browser without anchor positioning: how far below --mark-by no text can be, and how wide the gutter is. */
+  --mark-band: 56px;
+  --mark-gutter: 56px;
+  --mark-fade-l: 0px;
+}
+.mesh > b {
   position: absolute;
   inset: 0 0 auto;
-  z-index: -1;
-  height: 480px;
+  height: var(--mesh-h);
   overflow: hidden;
   pointer-events: none;
+}
+.mesh-field {
+  z-index: -1;
   /*
    * Two fades, intersected. Downwards the light eases out (a straight ramp leaves a visible
    * line where it ends). Sideways it only matters on a window wider than the shell: the light
@@ -2910,66 +2936,211 @@ h3:hover .anc,
   }
 }
 /*
- * Registration marks. A field of small "+" marks, 56px apart, each 9px across with 1px arms, lies
- * under the lights. It is not drawn in a colour: the marks are a mask cut into a second copy of
- * the same three lights (same places, same drift, --mark-a instead of --mesh-a), so a mark is
- * always the colour of the light that is passing over it, and a whisper of ink (--mark-rest)
- * where there is none. The field itself never moves.
- *
- * A "+" is the size of a letter, so a lit one behind small text reads as a stray character. The
- * marks are therefore at full strength only where the layout itself guarantees there is no text:
- * the band between the bar and the page's first line, and the page's two gutters. Under the text
- * column they drop to a ghost (--mark-ghost of their strength): still a field, never a glyph.
+ * Registration marks. Small "+" marks, 9px across with 1px arms, one to a 28px cell in every
+ * other cell: 56px apart along a row, the next row 28px down and shifted by half. The field is
+ * not drawn in a colour: the marks are a mask cut into a second copy of the same three lights
+ * (same places, same drift, --mark-a instead of --mesh-a), so a mark is always the colour of the
+ * light that is passing over it, and a whisper of ink (--mark-rest) where there is none. The
+ * field itself never moves.
  *
  * Everything is in whole pixels (the tile, its offset, the arms), so the marks are sharp at 1x
- * and at 2x. The field is registered to the shell: its first row lies midway between the bar's
- * edge and the first line (y = 76) and, beside the sidebar, its first column runs down the middle
- * of the page's gutter (x = 28). Without the sidebar it is centred on the window instead.
+ * and at 2x. Nothing is drawn above the first row of cells, which starts under the bar.
  */
 .mesh-marks {
-  position: absolute;
-  inset: 0;
+  z-index: -3;
   --mesh-a: var(--mark-a);
-  --mark-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cpath d='M28 24h1v9h-1zM24 28h9v1h-9z'/%3E%3C/svg%3E");
-  /* Where the first column and the first row are, where the clear band ends, and how wide the gutters are. */
-  --mark-x: 0px;
-  --mark-y: 76px;
-  --mark-band: 92px;
-  --mark-gl: 56px;
-  --mark-gr: 48px;
+  /* Two marks to a 56px tile: one in its first cell, one in the cell diagonally below. */
+  --mark-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cpath d='M14 10h1v9h-1zM10 14h9v1h-9zM42 38h1v9h-1zM38 42h9v1h-9z'/%3E%3C/svg%3E");
   background: color-mix(in srgb, var(--text) var(--mark-rest), transparent);
-  /* Nothing above the first row, then the field thins out faster than the light does. */
+  /* Nothing above the first row of cells, then the field thins out a little faster than the light does. */
   --mark-down: linear-gradient(
-    transparent calc(var(--mark-y) - 28px),
-    #000 calc(var(--mark-y) - 28px),
-    #000 34%,
-    rgb(0 0 0 / 0.5) 58%,
-    transparent 86%
+    transparent var(--mark-by),
+    #000 var(--mark-by),
+    #000 112px,
+    rgb(0 0 0 / 0.78) 176px,
+    rgb(0 0 0 / 0.46) 248px,
+    rgb(0 0 0 / 0.18) 320px,
+    transparent 388px
   );
-  /* No mark is ever cut by the window's side: the field fades over its last few pixels. */
-  --mark-side: linear-gradient(90deg, transparent 4px, #000 20px, #000 calc(100% - 20px), transparent calc(100% - 4px));
-  --mark-ghosted: rgb(0 0 0 / var(--mark-ghost));
   /*
-   * Seven layers, read from the last: the ghost everywhere, plus the right gutter, the left
-   * gutter and the clear band at full strength; that sum is then cut by the downward fade, the
-   * side fade and, last, the tile of marks.
+   * No mark is cut by the window's side or, on a wide window, by the end of the page: the field fades out first.
+   * Beside the sidebar the left edge is a cell's edge, so it needs no fade (--mark-fade-l is 0px there).
    */
-  --mark-mask:
-    var(--mark-tile), var(--mark-side), var(--mark-down),
-    linear-gradient(#000 var(--mark-band), transparent calc(var(--mark-band) + 8px)),
-    linear-gradient(90deg, #000 var(--mark-gl), transparent var(--mark-gl)),
-    linear-gradient(270deg, #000 var(--mark-gr), transparent var(--mark-gr)),
-    linear-gradient(var(--mark-ghosted), var(--mark-ghosted));
-  -webkit-mask-image: var(--mark-mask);
-  mask-image: var(--mark-mask);
-  -webkit-mask-size: 56px 56px, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
-  mask-size: 56px 56px, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
-  -webkit-mask-position: var(--mark-x) calc(var(--mark-y) - 28px), 0 0, 0 0, 0 0, 0 0, 0 0, 0 0;
-  mask-position: var(--mark-x) calc(var(--mark-y) - 28px), 0 0, 0 0, 0 0, 0 0, 0 0, 0 0;
-  -webkit-mask-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
-  mask-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
-  -webkit-mask-composite: source-in, source-in, source-in, source-over, source-over, source-over;
-  mask-composite: intersect, intersect, intersect, add, add, add;
+  --mark-side: linear-gradient(
+    90deg,
+    transparent calc(var(--mark-fade-l) * 0.2),
+    #000 var(--mark-fade-l),
+    #000 calc(100% - max(20px, var(--edge))),
+    transparent calc(100% - 4px)
+  );
+  /*
+   * Without anchor positioning the patches cannot follow the text, so the marks are kept to where
+   * the layout itself has no text: the two rows between the bar and the first line, and the left
+   * gutter. That zone is the last layer; the tile, the side fade and the downward fade cut it.
+   */
+  --mark-zone:
+    linear-gradient(#000 calc(var(--mark-by) + var(--mark-band)), transparent calc(var(--mark-by) + var(--mark-band))),
+    linear-gradient(90deg, #000 var(--mark-gutter), transparent var(--mark-gutter));
+  -webkit-mask-image: var(--mark-tile), var(--mark-side), var(--mark-down), var(--mark-zone);
+  mask-image: var(--mark-tile), var(--mark-side), var(--mark-down), var(--mark-zone);
+  -webkit-mask-size: 56px 56px, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+  mask-size: 56px 56px, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+  -webkit-mask-position: var(--mark-bx) var(--mark-by), 0 0, 0 0, 0 0, 0 0;
+  mask-position: var(--mark-bx) var(--mark-by), 0 0, 0 0, 0 0, 0 0;
+  -webkit-mask-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+  mask-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+  -webkit-mask-composite: source-in, source-in, source-in, source-over;
+  mask-composite: intersect, intersect, intersect, add;
+}
+/*
+ * A phone's header is text from edge to edge, so the field there is the one row of cells between
+ * the bar and the first line. One mark to every cell in that row, not every other: a strip that
+ * steps through the page's hues, like the colour bar along the edge of a press sheet.
+ */
+@media (max-width: 640px) {
+  .mesh-marks {
+    --mark-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cpath d='M14 10h1v9h-1zM10 14h9v1h-9zM42 10h1v9h-1zM38 14h9v1h-9z'/%3E%3C/svg%3E");
+  }
+}
+/*
+ * Type has right of way. Each patch is a blank piece of the page lying over the marks and under
+ * the light. It is tied to one block of text and grows outwards to the edges of the field's
+ * cells, so a mark is either whole or not there, and is never nearer to a line of text than half
+ * a cell. --clear-in lets a block's own leading overlap a cell by a few pixels without clearing
+ * it (--clear-left is the same thing at a block's left edge); --clear-out keeps a clear cell's
+ * width after the end of a short line, so a mark never reads as the line's last character;
+ * --clear-down closes the gap to the next line of the same header, so no row of marks runs
+ * between two of its lines.
+ */
+.mesh > s {
+  display: none;
+  position: absolute;
+  z-index: -2;
+  background: var(--bg);
+  pointer-events: none;
+  --clear-in: 4px;
+  --clear-left: var(--clear-in);
+  --clear-out: 20px;
+  --clear-down: 12px;
+}
+.mesh > s:nth-of-type(1) {
+  --clear: --clear-1;
+}
+.mesh > s:nth-of-type(2) {
+  --clear: --clear-2;
+}
+.mesh > s:nth-of-type(3) {
+  --clear: --clear-3;
+}
+.mesh > s:nth-of-type(4) {
+  --clear: --clear-4;
+}
+.mesh > s:nth-of-type(5) {
+  --clear: --clear-5;
+}
+.mesh > s:nth-of-type(6) {
+  --clear: --clear-6;
+}
+@supports (bottom: calc(100% - round(up, 100% - anchor(--a bottom), 28px))) {
+  /* The patches do the clearing, so the field runs wherever the fades allow. */
+  .mesh-marks {
+    --mark-zone: linear-gradient(#000, #000);
+  }
+  /* A patch stops at .main's own edges: the last cell may run past them, and nothing may widen the page. */
+  .mesh > s {
+    display: block;
+    top: calc(round(down, anchor(var(--clear) top) + var(--clear-in) - var(--mark-by), 28px) + var(--mark-by));
+    left: max(
+      0px,
+      round(down, anchor(var(--clear) left) + var(--clear-left) - var(--mark-bx), 28px) + var(--mark-bx)
+    );
+    right: max(
+      0px,
+      100% - var(--mark-bx) - round(up, 100% - anchor(var(--clear) right) + var(--clear-out) - var(--mark-bx), 28px)
+    );
+    bottom: calc(
+      100% - var(--mark-by) - round(up, 100% - anchor(var(--clear) bottom) + var(--clear-down) - var(--mark-by), 28px)
+    );
+  }
+  /* Under the header's last line the column is clear, across its width and down past the end of the field. */
+  .mesh > s:nth-of-type(7) {
+    top: calc(round(down, anchor(--clear-last bottom) - var(--mark-by), 28px) + var(--mark-by));
+    left: max(0px, round(down, anchor(--clear-body left) + var(--clear-left) - var(--mark-bx), 28px) + var(--mark-bx));
+    right: max(0px, 100% - var(--mark-bx) - round(up, 100% - anchor(--clear-body right) - var(--mark-bx), 28px));
+    bottom: auto;
+    height: 560px;
+  }
+  /* The rail, from its first line down. */
+  .mesh > s:nth-of-type(8) {
+    --clear: --clear-rail;
+    --clear-out: 0px;
+    bottom: auto;
+    height: 560px;
+  }
+  /* Whatever stands right after the header and may sit beside its lines (About's portrait): its own box and a little air. */
+  .mesh > s:nth-of-type(9) {
+    --clear: --clear-next;
+    --clear-in: -8px;
+    --clear-out: 8px;
+    --clear-down: 8px;
+  }
+  /* The blocks: each line of a page's header (the last one also marks where the header ends), the column, the rail. */
+  :is(.hero, .page-head) > :nth-child(1) {
+    anchor-name: --clear-1;
+  }
+  :is(.hero, .page-head) > :nth-child(2) {
+    anchor-name: --clear-2;
+  }
+  :is(.hero, .page-head) > :nth-child(3) {
+    anchor-name: --clear-3;
+  }
+  :is(.hero, .page-head) > :nth-child(4) {
+    anchor-name: --clear-4;
+  }
+  :is(.hero, .page-head) > :nth-child(5) {
+    anchor-name: --clear-5;
+  }
+  :is(.hero, .page-head) > :nth-child(6) {
+    anchor-name: --clear-6;
+  }
+  :is(.hero, .page-head) > :nth-child(1):last-child {
+    anchor-name: --clear-1, --clear-last;
+  }
+  :is(.hero, .page-head) > :nth-child(2):last-child {
+    anchor-name: --clear-2, --clear-last;
+  }
+  :is(.hero, .page-head) > :nth-child(3):last-child {
+    anchor-name: --clear-3, --clear-last;
+  }
+  :is(.hero, .page-head) > :nth-child(4):last-child {
+    anchor-name: --clear-4, --clear-last;
+  }
+  :is(.hero, .page-head) > :nth-child(5):last-child {
+    anchor-name: --clear-5, --clear-last;
+  }
+  :is(.hero, .page-head) > :nth-child(6):last-child {
+    anchor-name: --clear-6, --clear-last;
+  }
+  :is(.hero, .page-head) + * {
+    anchor-name: --clear-next;
+  }
+  .page-body {
+    anchor-name: --clear-body;
+  }
+  .rail {
+    anchor-name: --clear-rail;
+  }
+  /*
+   * A short line gives the cells beside it back to the field: these boxes end where their text does. Not on a
+   * phone, where the room left beside a line holds one or two stray marks at most.
+   */
+  @media (min-width: 641px) {
+    .hello,
+    :is(.hero, .page-head) > .h1,
+    .page-head > .eyebrow:not(:has(.eyebrow-end)) {
+      width: fit-content;
+    }
+  }
 }
 /*
  * The same mark, once more per page: the one drawing on a project's or an entry's page is
@@ -3003,7 +3174,7 @@ h3:hover .anc,
   background-repeat: no-repeat;
 }
 /* A little grain, so the fades never band on a dark screen. */
-.mesh::after {
+.mesh-field::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -3030,6 +3201,15 @@ h3:hover .anc,
 ::view-transition-new(.bar-hold),
 ::view-transition-group(.bar-hold) {
   animation: none;
+}
+/*
+ * During a navigation the bar is drawn from a snapshot. A backdrop filter there has nothing behind it to
+ * filter (even the idle one the bar has at the top of a page) and paints a pale strip across the light
+ * instead, so it is off for those 240ms. Not for a theme change, which snapshots the page whole.
+ */
+:root:active-view-transition:not([data-vt]) .bar {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
 }
 /* The bar stays above a leaving page that had been scrolled under it. */
 ::view-transition-group(.bar-hold) {
@@ -3311,18 +3491,14 @@ h3:hover .anc,
     display: none;
   }
 }
-/* A shorter window comes with this width (1024 by 768): the cards of a wide page start a little sooner, so Home shows both flagships' lines on the first screen. */
+/*
+ * A shorter window comes with this width (1024 by 768): the cards of a wide page start a little sooner, so Home shows
+ * both flagships' lines on the first screen. The page's first line stays where it is on every other width, 52px under
+ * the bar, so the two rows of marks above it always have the same room.
+ */
 @media (min-width: 881px) and (max-width: 1180px) {
-  .page-wide {
-    padding-top: 40px;
-  }
   .page-wide .page-body > section:first-of-type {
     margin-top: 40px;
-  }
-  /* The row of marks moves up with the page, to stay midway between the bar and its first line. */
-  .mesh:has(+ .page-wide) .mesh-marks {
-    --mark-y: 72px;
-    --mark-band: 84px;
   }
 }
 @media (max-width: 880px) {
@@ -3336,16 +3512,20 @@ h3:hover .anc,
     max-width: none;
   }
   /*
-   * No sidebar: the marks are centred on the window, one column on its centre line (whole pixels at any
-   * width), and the gutters are too narrow to hold a column, so only the band is clear.
+   * No sidebar: the field is centred on the window (a cell's edge on its centre line, in whole pixels at any
+   * width), and the 16px gutters cannot hold a mark.
    */
-  .mesh-marks {
-    --mark-gl: 0px;
-    --mark-gr: 0px;
+  .mesh {
+    --mark-gutter: 0px;
+    --mark-fade-l: 20px;
+  }
+  /* The cell that holds a block's left edge is cleared together with the one before it: no mark stands in the gutter beside text. */
+  .mesh > s {
+    --clear-left: -12px;
   }
   @supports (width: round(down, 1px, 1px)) {
-    .mesh-marks {
-      --mark-x: round(down, 50%, 1px);
+    .mesh {
+      --mark-bx: round(down, 50%, 1px);
     }
   }
   .bar {
@@ -3419,13 +3599,11 @@ h3:hover .anc,
   .cta .txt {
     margin-top: 2px;
   }
+  /* A shorter field, and the page starts 28px under the bar here: one row of cells, from the bar's edge to the first line. */
   .mesh {
-    height: 400px;
-  }
-  /* The page starts 28px under the bar here, so the row of marks sits closer to it. */
-  .mesh-marks {
-    --mark-y: 64px;
-    --mark-band: 70px;
+    --mesh-h: 400px;
+    --mark-by: 52px;
+    --mark-band: 28px;
   }
   .btn,
   .copy {
