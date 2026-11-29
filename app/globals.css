@@ -3580,8 +3580,14 @@ h3:hover .anc,
   .tbl-stack table {
     min-width: 0;
   }
+  /* Hidden visually, kept for assistive tech so each value keeps its column header. */
   .tbl-stack thead {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   .tbl-stack tr {
     display: grid;
@@ -3607,6 +3613,7 @@ h3:hover .anc,
   /* The header row is not shown here, so a value that means little without its column's name carries it (data-label). */
   .tbl-stack td[data-label]::before {
     content: attr(data-label);
+    content: attr(data-label) / ""; /* decorative: the real header is announced */
     margin-right: 8px;
     font: 400 12px/1 var(--sans);
     letter-spacing: 0;
