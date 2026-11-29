@@ -1974,6 +1974,10 @@ h3:hover .anc,
   --kit-card-gap: 12px;
   margin-top: 32px;
 }
+/* A taller band than the compact card's default, so each drawing still reads at a third of the column. */
+.building .kit-card[data-variant="compact"] .kit-card-cover {
+  --kit-cover-ratio: 3 / 1;
+}
 .building .kit-card-alias {
   display: none;
 }

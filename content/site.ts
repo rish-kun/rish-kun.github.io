@@ -11,12 +11,7 @@ export const site = {
   /** Short role line under my name in the sidebar. */
   focus: "Backend, infra, AI agents",
   school: "Computer science at BITS Pilani, class of 2028",
-  /*
-   * TODO(owner): availability. The site does not say whether I am open to
-   * internships or roles. If you want that stated, set this to a short
-   * line (e.g. "Open to summer 2027 internships") and it will show next to
-   * the contact buttons on Home. Leave it null until you confirm.
-   */
+  /** The short line beside the contact buttons on Home. `null` says nothing. */
   availability: "Open to internships." as string | null,
   email: "mail.rishit.verma@gmail.com",
   github: { handle: "rish-kun", href: "https://github.com/rish-kun" },

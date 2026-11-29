@@ -1,6 +1,6 @@
 # Adding content
 
-Everything on the site is read from typed files in `content/`. Adding a project, a research entry or a role is a one-file change; the sidebar, Home, the index pages and ⌘K search pick it up at the next build.
+Everything on the site is read from typed files in `content/`. Adding a project, a research entry or a role is a one-file change; the sidebar, Home, the index pages and ⌘K search pick it up at the next build. How a thing looks (its glyph, hue and cover drawing) lives apart from the facts, in `lib/kit/looks.ts` and `components/kit/covers/`.
 
 Two rules apply to every file:
 
@@ -32,16 +32,24 @@ Edit `content/projects.ts` and append an object to `projects`:
 
 Optional flags: `flagship` (one of the two I point people at first), `pinned` (listed in the sidebar), `featured` (shown in "Selected work" on Home), `research` (slugs of related research entries).
 
-A `featured` or `flagship` project should also have `benefit`: one plain sentence on what it does for the people using it. Home and the top of `/projects/` show that line with one number from `metrics` beside it (`proof` is the index of the number to use; the first by default).
+A `flagship` project should also have `benefit`: one plain sentence on what it does for the people using it. The flagship cards on `/projects/` use that line; every other card uses `short`. (`proof` is still in the type but nothing renders it.)
 
-That one object is enough. The project gets a row on `/projects/`, its own page at `/projects/my-project/` (summary, `details` as "How it works", a sourced "Numbers" table, stack, links, related research, previous and next), a share image at `/projects/my-project/og.png`, a line in the sitemap, and entries in ⌘K for the project, its "How it works" section and each number.
+That one object is enough. The project gets:
+
+- a card on `/projects/`: under "Flagships" with three numbers if it is a flagship, otherwise under "More work" with its first number, and a link under each of its areas in "By area";
+- a card in "Selected work" on Home if it is `featured` (the first three `metrics`, each opening its source);
+- its own page at `/projects/my-project/` (summary, `details` as "How it works", a sourced "Numbers" table, stack, links, related research, previous and next), a share image at `/projects/my-project/og.png`, a line in the sitemap, and entries in ⌘K for the project, its "How it works" section and each number.
+
+A card's status chip is not a field: it says "Building now" when the "Building" row of `content/now.ts` names the project, and the project's `year` otherwise (`lib/kit/status.ts`). The projects that row names are also the three small cards at the top of `/now/`.
+
+**How it looks.** Add one line to `projectLook` in `lib/kit/looks.ts` to give the project a glyph and one of the eight hues; without it the project gets the file glyph in grey. That hue tints the page's header light, the card's hover edge, the sidebar marker and the ⌘K result. To give it a cover drawing, add one to `DRAWINGS` (and a line to `coverCaption`) in `components/kit/covers/ProjectCover.tsx`; without one the cover is the glyph on a dotted band.
 
 To make the page richer, there are two optional files in `components/projects/`:
 
-- **`extras.ts`**: add an entry under the slug for the page headline (first person, present tense if the work is current), a first-person lede, the third cell of the properties strip (`context`), a sourced month range (`when`), the one-line `flow` shown on the index, more sourced `numbers`, and a `stack` table that replaces the tags. Use `noNumbers` to say why a project has no numbers. A flagship can also have a `decision` record (constraint, choice, evidence, and links to where the evidence can be checked); it is shown under the title, and every line of it has to be backed by the page or by one of those links.
-- **`bodies/`**: export `Overview` and `How` components for the project and register them in `bodies/index.ts`. They replace the summary and `details` on the page. `parts.tsx` has the building blocks (`Steps`, `Parts`, `Figure`, `Node`, `Join`, `Code`); the two flagship files show how the diagrams are built from them.
+- **`extras.ts`**: add an entry under the slug for the page headline (first person, present tense if the work is current), a first-person lede, a sourced month range (`when`), the fact shown beside it (`context`, for example "Built for"; both sit in the right rail, and in a strip under the header on narrow screens), the `flow` used as the project's ⌘K subtitle, more sourced `numbers`, and a `stack` table that replaces the tags. Use `noNumbers` to say why a project has no numbers, and `without: ["stack"]` or `["how"]` to leave a section out. A flagship can also have a `decision` record (constraint, choice, evidence, and links to where the evidence can be checked); it is shown under the title in place of the cover, and every line of it has to be backed by the page or by one of those links.
+- **`bodies/`**: export `Overview` and `How` components for the project and register them in `bodies/index.ts`. They replace the summary and `details` on the page; leave `Overview` out and the page has no "What it is". `parts.tsx` has the building blocks (`Steps` and `Step`, `Parts`, `Figure`, `Code`). The two flagship diagrams are kit components (`TrackerFlow` and `CachePipeline` in `components/kit/diagrams/`); their words are data in `lib/kit/flagships.ts`, and a new diagram can be built from `DiagramFigure`, `DiagramNode` and `DiagramJoin`.
 
-A private project needs nothing extra: with `visibility: "private"` and an empty `links`, the page shows a Private badge and no link anywhere.
+A private project needs nothing extra: with `visibility: "private"` and an empty `links`, its cards and page show a Private chip and no link anywhere.
 
 ## Add a research entry
 
@@ -103,7 +111,7 @@ What the kit gives you:
 | `Cite` + `Sources` | `[1]` in the text, pointing at the numbered source list. A source without `href` is listed as private. |
 | `Fact`, `Note` (from `@/components/ui`) | A number that opens its source on hover, focus or tap (public sources are linked; see `lib/sources.ts`); an accent-ruled aside. |
 | `StackBar`, `GateBars`, `SweepCharts` | Charts in HTML, CSS and SVG: parts of a whole, bars against a bar to clear, and lines across a sweep. |
-| `Flow`, `Box` | A row of numbered steps; nested process and sandbox boxes. |
+| `Flow`, `Box` | Steps as pills joined by arrows, with the outcomes hanging off the last one (the decision); nested outlines, solid for a process and dashed for a sandbox. |
 | `DataDetails` | "Show the numbers" under a chart. |
 
 Three more optional files sit next to an entry:
@@ -113,9 +121,11 @@ Three more optional files sit next to an entry:
 - `content/research/numbers.ts`: results worth finding by value in ⌘K. Add a list under the entry's slug; each needs the id of the section it appears in, and a source. Add `target` (for example `"table-2"`) and search lands on that table or figure instead of the section heading.
 - `jump` in `meta.ts`: up to two section ids that are linked beside the abstract (for example `["results", "reproduce"]`).
 
-The words used for types and statuses are explained on the Research page from `content/research/labels.ts`.
+The words for types and statuses are `typeLabel` and `statusLabel` in `content/research/schema.ts`; their chip colours are `typeHue` and `statusLook` in `lib/kit/looks.ts`. (`content/research/labels.ts` holds a sentence on what each one means; nothing renders it.)
 
-How the index grows: one or two entries are plain rows. From six entries a filter by type appears. Once entries span more than one year they are grouped under year headings. With zero entries the Research page shows one line of text, the Home section is left out, and the sidebar group collapses to a single link.
+**How it looks.** Add one line to `researchLook` in `lib/kit/looks.ts` for the entry's glyph and hue. Its cover on the index is chosen in `ResearchCover` (`components/kit/covers/ResearchCovers.tsx`); an entry without a drawing gets the glyph and title on a plain band.
+
+How the index grows: every entry is a card, two across (one per row on a phone): its cover, title and year, the abstract, its project and `jump` links, and type and status chips. From six entries a filter by type appears. Once entries span more than one year they are grouped under year headings. Home lists the three newest as rows under "Latest research". With zero entries the Research page shows one line of text, the Home section is left out, and the sidebar group collapses to a single link.
 
 ## Add a role
 
@@ -123,12 +133,12 @@ Edit `content/experience.ts` and append to `experience`. `start` and `end` are `
 
 ## Update "Now"
 
-Edit `content/now.ts`. `standing` is what I'm doing at the moment (Home and the top of `/now/`); `log` is the dated record below it. Use "Now" or "Ongoing" as the label when there is no sourced month. Give `live: true` to one row only.
+Edit `content/now.ts`. `standing` is what I'm doing at the moment (the top of `/now/`); `log` is the dated record below it. Use "Now" or "Ongoing" as the label when there is no sourced month. Give `live: true` to one row only. The row labelled "Building" decides which projects carry the "Building now" chip, so name them there exactly as in `content/projects.ts`.
 
 ## Skills, education, contact
 
 - `content/about.ts`: skills by area, education, and the "outside tech" list.
-- `content/site.ts`: name, positioning line, email, GitHub, LinkedIn, resume path, and the "Built for" strip. It also holds `availability`, which is `null` on purpose: set it to a short line only once you want the site to say you are open to roles.
+- `content/site.ts`: name, positioning line, the sidebar's role line (`focus`), the school line, email, GitHub, LinkedIn and resume path. It also holds `availability`, the short line beside the contact buttons on Home ("Open to internships."); set it to `null` to say nothing.
 
 ## Commit data
 
