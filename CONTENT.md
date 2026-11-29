@@ -30,15 +30,20 @@ Edit `content/projects.ts` and append an object to `projects`:
 }
 ```
 
-Optional flags: `flagship` (one of the two I point people at first), `pinned` (listed in the sidebar), `featured` (shown in "Selected work" on Home), `research` (slugs of related research entries).
+Optional flags: `flagship` (one of the two I point people at first), `pinned` (listed in the sidebar), `featured` (shown in "Selected work" on Home), `lead` (the one featured project Home tells as a story; it needs a decision record, see below), `research` (slugs of related research entries).
 
-A `featured` or `flagship` project should also have `benefit`: one plain sentence on what it does for the people using it. Home and the top of `/projects/` show that line with one number from `metrics` beside it (`proof` is the index of the number to use; the first by default).
+A `featured` or `flagship` project should also have `benefit`: one plain sentence on what it does for the people using it. It is the line a listing falls back to when the project has no `tension` line (see `extras.ts` below).
+
+`/projects/` has three groups: the flagships, the campus systems (the slugs in `CAMPUS` at the top of `app/projects/page.tsx`), and everything else under "More work".
 
 That one object is enough. The project gets a row on `/projects/`, its own page at `/projects/my-project/` (summary, `details` as "How it works", a sourced "Numbers" table, stack, links, related research, previous and next), a share image at `/projects/my-project/og.png`, a line in the sitemap, and entries in ⌘K for the project, its "How it works" section and each number.
 
 To make the page richer, there are two optional files in `components/projects/`:
 
-- **`extras.ts`**: add an entry under the slug for the page headline (first person, present tense if the work is current), a first-person lede, the third cell of the properties strip (`context`), a sourced month range (`when`), the one-line `flow` shown on the index, more sourced `numbers`, and a `stack` table that replaces the tags. Use `noNumbers` to say why a project has no numbers. A flagship can also have a `decision` record (constraint, choice, evidence, and links to where the evidence can be checked); it is shown under the title, and every line of it has to be backed by the page or by one of those links.
+- **`extras.ts`**: add an entry under the slug for the page headline (first person, present tense if the work is current), a first-person lede, the third cell of the properties strip (`context`), a sourced month range (`when`), the one-line `flow` used by search, more sourced `numbers`, and a `stack` table that replaces the tags. Use `noNumbers` to say why a project has no numbers. Two more fields are what a listing leads with:
+  - **`tension`**: one sentence saying what the project is, the constraint or choice it turns on, and the result. Home and `/projects/` show it instead of `benefit` or `short`.
+  - **`decision`**: a decision record (`title`, `constraint`, `choice`, `evidence`, and `links` to where the evidence can be checked). It is shown under the title of the project's page, listed on About, findable in ⌘K, and told in full on Home for the `lead` project. Add one only where every line is backed by the page or by one of its links. "None yet" is a valid `evidence` line.
+  - In both, a number in braces (`"takes {~10.9 ms}"`) is shown as a receipt. It must be the exact `value` of one of the project's sourced numbers (`metrics` or `numbers`), and the build fails if it is not.
 - **`bodies/`**: export `Overview` and `How` components for the project and register them in `bodies/index.ts`. They replace the summary and `details` on the page. `parts.tsx` has the building blocks (`Steps`, `Parts`, `Figure`, `Node`, `Join`, `Code`); the two flagship files show how the diagrams are built from them.
 
 A private project needs nothing extra: with `visibility: "private"` and an empty `links`, the page shows a Private badge and no link anywhere.
