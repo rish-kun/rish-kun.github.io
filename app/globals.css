@@ -295,6 +295,12 @@ kbd,
   min-height: 100vh;
   min-height: 100dvh;
   max-width: calc(var(--shell) - var(--side));
+  /*
+   * On a window wider than the shell the page stops before the window does. Whatever would be cut
+   * along that edge (the atmosphere, the bar's rule) fades over this distance instead: 0px at the
+   * shell's width or less, 160px once there are 80px to spare.
+   */
+  --edge: clamp(0px, (100vw - var(--shell)) * 2, 160px);
 }
 .main > main {
   flex: 1 0 auto;
@@ -649,7 +655,8 @@ kbd,
   box-shadow:
     0 0 0 1px color-mix(in srgb, var(--text) 9%, transparent),
     var(--shadow-btn);
-  transition: transform var(--t-move) var(--spring);
+  /* No overshoot: a spring carried the thumb past the end of its own track for a few frames. */
+  transition: transform var(--t-move) var(--ease-out);
 }
 :root[data-theme="light"] .theme::before {
   transform: translateX(100%);
@@ -704,24 +711,41 @@ kbd,
   background: color-mix(in srgb, var(--bg) 84%, transparent);
   -webkit-backdrop-filter: saturate(1.6) blur(16px);
   backdrop-filter: saturate(1.6) blur(16px);
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid transparent;
+}
+/* The bar's rule, drawn in its border's place so that it can fade out before the page's edge on a wide window (--edge). */
+.bar::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--line) calc(100% - var(--edge)), transparent);
+  pointer-events: none;
 }
 /* At the top of a page the bar is clear, so the mesh runs under it unbroken; its frost and its rule arrive with the first scroll. */
 @supports (animation-timeline: scroll()) {
   @media (prefers-reduced-motion: no-preference) {
-    .bar {
+    .bar,
+    .bar::after {
       animation: bar-rule linear both;
       animation-timeline: scroll(root);
       animation-range: 0 32px;
+    }
+    .bar::after {
+      animation-name: bar-line;
     }
   }
 }
 @keyframes bar-rule {
   from {
-    border-bottom-color: transparent;
     background-color: transparent;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
+  }
+}
+@keyframes bar-line {
+  from {
+    opacity: 0;
   }
 }
 .bar .ident {
@@ -739,12 +763,23 @@ kbd,
   margin-right: -1px;
   color: var(--text-3);
 }
+/* A parent in the trail answers the way the links on the right do: the same fill, arriving at once and fading out. */
 .crumbs a {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  margin: 0 -6px;
+  padding: 0 6px;
+  border-radius: var(--r-m);
   white-space: nowrap;
-  transition: color var(--fast);
+  transition:
+    background 160ms ease-out,
+    color 160ms ease-out;
 }
 .crumbs a:hover {
+  background: color-mix(in srgb, var(--text) 5%, transparent);
   color: var(--text);
+  transition-duration: 0ms;
 }
 .crumbs .here {
   color: var(--text);
@@ -1936,6 +1971,12 @@ h3:hover .anc,
 .foot a:hover {
   color: var(--text);
 }
+/* A link that leaves the site is marked here as it is in the top bar. Drawn in CSS: it is not part of the link's name. */
+.foot a[target="_blank"]::after {
+  content: "\2197" / "";
+  margin-left: 3px;
+  font-size: 11px;
+}
 
 /* ---------- pager ---------- */
 .pager {
@@ -2291,7 +2332,8 @@ h3:hover .anc,
    * palette sets --kp-vh/--kp-vt from visualViewport while it is open;
    * 100dvh is the fallback without script or the API.
    */
-  max-height: min(540px, calc(var(--kp-vh, 100dvh) - 13vh - 16px));
+  /* 560px holds the resting list (five pages, two projects, three actions) whole, so nothing is cut before a search. */
+  max-height: min(560px, calc(var(--kp-vh, 100dvh) - 13vh - 16px));
   margin: calc(var(--kp-vt, 0px) + 13vh) auto 0;
   padding: 0;
   border: 0;
@@ -2600,11 +2642,9 @@ h3:hover .anc,
   pointer-events: none;
   /*
    * Two fades, intersected. Downwards the light eases out (a straight ramp leaves a visible
-   * line where it ends). Sideways it only matters on a window wider than the shell, where the
-   * page stops before the window does: the light then fades over its last 160px instead of
-   * being cut along the column's edge. At the shell's width or less that fade is 0px wide.
+   * line where it ends). Sideways it only matters on a window wider than the shell: the light
+   * then fades over its last --edge (set on .main) instead of being cut along the column's edge.
    */
-  --mesh-edge: clamp(0px, (100vw - var(--shell)) * 2, 160px);
   --mesh-down: linear-gradient(
     #000 12%,
     rgb(0 0 0 / 0.86) 28%,
@@ -2614,7 +2654,7 @@ h3:hover .anc,
     rgb(0 0 0 / 0.04) 90%,
     transparent
   );
-  --mesh-side: linear-gradient(90deg, #000 calc(100% - var(--mesh-edge)), transparent);
+  --mesh-side: linear-gradient(90deg, #000 calc(100% - var(--edge)), transparent);
   -webkit-mask-image: var(--mesh-down), var(--mesh-side);
   mask-image: var(--mesh-down), var(--mesh-side);
   -webkit-mask-composite: source-in;

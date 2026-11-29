@@ -219,13 +219,19 @@ export function CommandPalette({ open, onClose, index, status, onRetry, initialQ
     } else if (e.key === "Enter" && active) {
       e.preventDefault();
       run(active);
+    } else if (e.key === "Escape") {
+      // A search field's own Escape clears the text in some browsers and closes the dialog only on a
+      // second press. The key shown beside the field says "esc" closes, so it always does.
+      e.preventDefault();
+      onClose();
     }
   };
 
   const count = flat.length;
-  // Only a search has something to report. At rest the footer shows the keys and nothing else.
+  // Only a search that found something has a count to report. At rest the footer shows the keys and
+  // nothing else, and with no match the list's own line already says so.
   const summary =
-    status === "ready" && index && query.trim() ? `${count} ${count === 1 ? "result" : "results"}` : "";
+    status === "ready" && index && query.trim() && count > 0 ? `${count} ${count === 1 ? "result" : "results"}` : "";
 
   return (
     <dialog
