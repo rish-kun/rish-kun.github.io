@@ -92,7 +92,7 @@ export function How() {
 
       <h3 id="tests">Tests</h3>
       <p>
-        CI runs all four components on every push and pull request: Go tests against Postgres 17,{" "}
+        CI runs all four components on every push to main and every pull request: Go tests against Postgres 17,{" "}
         <code>cargo test --locked</code> for the CLI, TypeScript, Vitest and a Vite build for the dashboard, and the
         plugin’s own tests.
       </p>

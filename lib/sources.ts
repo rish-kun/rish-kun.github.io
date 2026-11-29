@@ -18,7 +18,7 @@ const anchor = (heading: string) =>
     .toLowerCase()
     .replace(/[^\w\s-]/g, "")
     .trim()
-    .replace(/\s+/g, "-");
+    .replace(/ /g, "-");
 
 export function sourceLink(source: string): SourceLink | null {
   const [head, ...restParts] = source.split(" · ");
@@ -28,7 +28,8 @@ export function sourceLink(source: string): SourceLink | null {
   if (PUBLIC_REPOS.has(head) && rest) {
     const [path, ...where] = rest.split(", ");
     const quoted = where.join(", ").match(/“([^”]+)”/);
-    const hash = quoted && /\.md$/i.test(path) ? `#${anchor(quoted[1])}` : "";
+    const lines = where.join(", ").match(/lines? (\d+)(?:[–-](\d+))?/);
+    const hash = quoted && /\.md$/i.test(path) ? `#${anchor(quoted[1])}` : lines ? `#L${lines[1]}${lines[2] ? `-L${lines[2]}` : ""}` : "";
     return { href: `https://github.com/${OWNER}/${head}/blob/main/${path}${hash}`, label: "Open on GitHub" };
   }
   return null;

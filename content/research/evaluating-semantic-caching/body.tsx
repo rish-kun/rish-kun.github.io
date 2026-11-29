@@ -34,7 +34,7 @@ export const properties: EntryProperty[] = [
   { label: "Project", value: <TextLink href={projectHref("semantic-cache")}>semantic-cache</TextLink> },
   { label: "Dataset", value: "190 prompts, 25 clusters" },
   { label: "Models", value: "3 local embedding models" },
-  { label: "Raw evidence", value: <TextLink href={EVIDENCE}>In the repo</TextLink> },
+  { label: "Raw evidence", value: <TextLink href={EVIDENCE}>Model evaluation report</TextLink> },
 ];
 
 /** Fig. 1, under the title: the entry's cover drawing (the sweep in lib/kit/research.ts), which has no axes of its own. */
@@ -72,14 +72,14 @@ const sources: Source[] = [
       "“The eval harness”, “Embedding-model evidence” and “Vector search performance”: the dataset, the method, the held-out table and both benchmark tables.",
   },
   {
-    title: "reports/resume-evidence/model_evaluation_summary.json",
+    title: "Model evaluation report (model_evaluation_summary.json)",
     href: EVIDENCE,
     detail:
       "Generated 2026-07-31 at commit e822743. The cluster split, each model’s input prefix, the calibration sweep, and held-out counts by prompt role.",
   },
   {
-    title: "reports/resume-evidence/vector_scan_summary.md",
-    href: EVIDENCE,
+    title: "Scan summary (vector_scan_summary.md)",
+    href: `${REPO}/blob/main/reports/resume-evidence/vector_scan_summary.md`,
     detail: "Host, compiler and benchmark command for the scan numbers, and the note that AVX2 is not measured.",
   },
   {
@@ -510,9 +510,9 @@ $ ./build-release/bench_dot_product     # the kernel in isolation
 $ ./build-release/bench_vector_scan     # a full nearest-neighbour scan
 `}</Code>
       <p>
-        Raw calibration, held-out, split and fixture metadata are under{" "}
-        <TextLink href={EVIDENCE}>the repository’s evidence folder</TextLink>, next to Google Benchmark’s unmodified output for
-        the scan.
+        The calibration sweep, the cluster split and held-out counts are in the{" "}
+        <TextLink href={EVIDENCE}>model evaluation report</TextLink>, and the scan’s host, compiler and command are in the{" "}
+        <TextLink href={`${REPO}/blob/main/reports/resume-evidence/vector_scan_summary.md`}>scan summary</TextLink>.
       </p>
 
       <Notes items={notes} />
