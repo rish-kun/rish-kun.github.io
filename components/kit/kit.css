@@ -830,12 +830,12 @@
   .kit-pipe-exit {
     margin: 8px 0 0 35px;
   }
+  /* The trunk runs past the exit to the next stage's connector, so the line down the left never breaks. */
   .kit-pipe-exit::before {
     left: -14px;
     top: -8px;
     width: 1px;
-    height: 50%;
-    min-height: 26px;
+    height: calc(100% + 8px);
   }
   .kit-pipe-exit::after {
     left: -14px;

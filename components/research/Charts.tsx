@@ -173,7 +173,7 @@ export function SweepCharts({
           const xTicks = [lo, 0.8, 0.9, hi];
           return (
             <div className="rs-sweep" key={s.name}>
-              <h4>{s.name}</h4>
+              <h3>{s.name}</h3>
               <div
                 className="rs-plot"
                 role="img"

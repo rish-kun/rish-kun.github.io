@@ -22,7 +22,7 @@ export default function Research() {
   }));
 
   return (
-    <Page hue="violet" hue2="teal">
+    <Page wide hue="violet" hue2="teal">
       <PageHeader icon="research" eyebrow="Research" title="Studies and working notes on the systems I’m building." />
 
       <section id="entries" aria-label="Entries">
