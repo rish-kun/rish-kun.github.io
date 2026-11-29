@@ -41,6 +41,21 @@
   /* How strong the mesh and the pointer light may get. Capped so text over them stays AA. */
   --mesh-a: 14%;
   --spot-a: 8%;
+  /*
+   * The graph paper under the mesh. One cell, cells per major line, and the origin: one pixel
+   * left of the column and the bar's lowest pixel row, so a line hugs the text's edge without
+   * touching it. --grid-a is a lit line's strength at the heart of a light, --grid-rest an unlit
+   * line's (of the text colour), --grid-minor a minor line's share of both.
+   */
+  --grid: 23px;
+  --grid-major: 4;
+  --grid-x: 55px;
+  --grid-y: 51px;
+  --grid-a: 34%;
+  --grid-rest: 3.5%;
+  --grid-minor: 0.5;
+  --hair: 1px;
+  --grid-fade: linear-gradient(#000 52px, rgb(0 0 0 / 0.7) 130px, rgb(0 0 0 / 0.3) 230px, transparent 340px);
 
   --sans: var(--font-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: var(--font-mono), ui-monospace, "SF Mono", Menlo, monospace;
@@ -58,6 +73,8 @@
   --rail: 184px;
   /* Sidebar + 56 gutter + 920 of content + 48 gutter: on a wide window the bar's links, the rail, a wide page and the footer all end on one line. */
   --shell: 1288px;
+  /* The gutter right of the content. See the 1280px rule under the tokens: it gives a little so the content keeps its full 920. */
+  --gut-r: 48px;
 
   /*
    * Motion. Interface motion is 240ms or less. --spring overshoots by about
@@ -80,6 +97,27 @@
   --fast: 120ms ease-out;
 
   color-scheme: light;
+}
+/*
+ * A window 1280 to 1287 wide is a few pixels short of the shell. The right gutter gives them up
+ * (48 down to 40) so the column, the rail and the bar's links stay where they are at 1288, on the
+ * graph paper's major lines, instead of the column shrinking by that much.
+ */
+@media (min-width: 1280px) {
+  :root {
+    --gut-r: clamp(40px, calc(100vw - 1240px), 48px);
+  }
+}
+/* A minor line is one device pixel wherever a device pixel is a whole fraction of a CSS pixel; a major line stays 1px. */
+@media (min-resolution: 2dppx) {
+  :root {
+    --hair: 0.5px;
+  }
+}
+@media (min-resolution: 3dppx) {
+  :root {
+    --hair: calc(1px / 3);
+  }
 }
 @supports (transition-timing-function: linear(0, 1)) {
   :root {
@@ -116,6 +154,8 @@
     --shadow-ink: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 1px 2px rgba(0, 0, 0, 0.5);
     --mesh-a: 12%;
     --spot-a: 10%;
+    --grid-a: 38%;
+    --grid-rest: 4.5%;
     color-scheme: dark;
   }
 }
@@ -144,6 +184,8 @@
   --shadow-ink: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 1px 2px rgba(0, 0, 0, 0.5);
   --mesh-a: 12%;
   --spot-a: 10%;
+  --grid-a: 38%;
+  --grid-rest: 4.5%;
   color-scheme: dark;
 }
 
@@ -709,7 +751,7 @@ kbd,
   justify-content: space-between;
   gap: 16px;
   height: var(--bar);
-  padding: 0 48px 0 56px;
+  padding: 0 var(--gut-r) 0 56px;
   /* 90%: enough of the page's colour comes through to read as frost, not enough for letters to smear at the bar's lower edge. */
   background: color-mix(in srgb, var(--bg) 90%, transparent);
   -webkit-backdrop-filter: saturate(1.6) blur(16px);
@@ -1023,7 +1065,7 @@ html:has(dialog.drawer[open], dialog.kp[open]) {
   grid-template-columns: minmax(0, var(--col)) var(--rail);
   /* 680 + 56 + 184 is the 920 of a wide page, so both kinds of page share a right edge. */
   gap: 56px;
-  padding: 52px 48px 0 56px;
+  padding: 52px var(--gut-r) 0 56px;
 }
 /* Home: one wider column and no rail, so the cards have room. */
 .page-wide {
@@ -2077,7 +2119,7 @@ h3:hover .anc,
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 8px 20px;
-  margin: 96px 48px 0 56px;
+  margin: 96px var(--gut-r) 0 56px;
   padding: 20px 0 28px;
   border-top: 1px solid var(--line);
   font-size: 13px;
@@ -2801,10 +2843,12 @@ h3:hover .anc,
 }
 
 /* ==========================================================================
-   Atmosphere: a slow three-light mesh behind the top of every page. Each
-   light takes a hue that means something on that page (on Home, the three
-   things I'm building). Transform-only, so it costs nothing on the main
-   thread; it holds still under prefers-reduced-motion.
+   Atmosphere: a slow three-light mesh over graph paper, behind the top of
+   every page. Each light takes a hue that means something on that page (on
+   Home, the three things I'm building), and the paper's lines take the hue
+   of the light they are under. Transform-only, so it costs nothing on the
+   main thread; under prefers-reduced-motion the lights hold still and the
+   paper stays.
    ========================================================================== */
 .mesh {
   position: absolute;
@@ -2894,6 +2938,57 @@ h3:hover .anc,
   to {
     transform: translate3d(-15%, 28px, 0) scale(1.14);
   }
+}
+/*
+ * Graph paper under the light. A second copy of the three lights, stronger, seen only through a
+ * mask of grid lines: a line inside a light takes that light's hue, a line outside one is a whisper
+ * of the text colour (--grid-rest). The lights drift under a mask that never moves, so nothing
+ * shimmers and nothing is repainted.
+ *
+ * The grid is the shell's own: one cell is 23px, a major line falls every 4 cells (92px), and the
+ * origin is the column's left edge and the bar's lower edge (--grid-x, --grid-y). 920 = 10 majors
+ * and 184 (the rail) = 2, so the column's left edge, the rail's left edge and the shared right edge
+ * all sit on major lines, and the first major row is the top bar's rule.
+ */
+.mesh-grid {
+  position: absolute;
+  inset: 0;
+  --mesh-a: var(--grid-a);
+  --g: var(--grid);
+  --gm: calc(var(--grid) * var(--grid-major));
+  --gp: var(--grid-x) var(--grid-y);
+  --minor: rgb(0 0 0 / var(--grid-minor));
+  --lines:
+    linear-gradient(90deg, #000 1px, transparent 0), linear-gradient(#000 1px, transparent 0),
+    linear-gradient(90deg, var(--minor) var(--hair), transparent 0), linear-gradient(var(--minor) var(--hair), transparent 0);
+  background-color: color-mix(in srgb, var(--text) var(--grid-rest), transparent);
+  -webkit-mask-image: var(--grid-fade), var(--cells-1), var(--cells-2), var(--cells-3), var(--lines);
+  mask-image: var(--grid-fade), var(--cells-1), var(--cells-2), var(--cells-3), var(--lines);
+  -webkit-mask-size: 100% 100%, auto, auto, auto, var(--gm) var(--gm), var(--gm) var(--gm), var(--g) var(--g), var(--g) var(--g);
+  mask-size: 100% 100%, auto, auto, auto, var(--gm) var(--gm), var(--gm) var(--gm), var(--g) var(--g), var(--g) var(--g);
+  -webkit-mask-position: 0 0, var(--gp), var(--gp), var(--gp), var(--gp), var(--gp), var(--gp), var(--gp);
+  mask-position: 0 0, var(--gp), var(--gp), var(--gp), var(--gp), var(--gp), var(--gp), var(--gp);
+  -webkit-mask-repeat: no-repeat, repeat, repeat, repeat, repeat, repeat, repeat, repeat;
+  mask-repeat: no-repeat, repeat, repeat, repeat, repeat, repeat, repeat, repeat;
+  -webkit-mask-composite: source-in, source-over, source-over, source-over, source-over, source-over, source-over, source-over;
+  mask-composite: intersect, add, add, add, add, add, add, add;
+  /*
+   * A few cells hold the light: eleven squares, placed where no page puts words (between the bar
+   * and the first line, and in the gutters), in three groups, one under each light's resting place.
+   */
+  --cells-1: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1104' height='460'%3E%3Crect x='116' y='1' width='22' height='22' fill-opacity='0.36'/%3E%3Crect x='231' y='24' width='22' height='22' fill-opacity='0.2'/%3E%3C/svg%3E");
+  --cells-2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1104' height='460'%3E%3Crect x='438' y='24' width='22' height='22' fill-opacity='0.16'/%3E%3Crect x='507' y='1' width='22' height='22' fill-opacity='0.24'/%3E%3Crect x='576' y='24' width='22' height='22' fill-opacity='0.36'/%3E%3C/svg%3E");
+  --cells-3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1104' height='460'%3E%3Crect x='760' y='1' width='22' height='22' fill-opacity='0.3'/%3E%3Crect x='829' y='24' width='22' height='22' fill-opacity='0.18'/%3E%3Crect x='691' y='70' width='22' height='22' fill-opacity='0.16'/%3E%3Crect x='921' y='1' width='22' height='22' fill-opacity='0.22'/%3E%3Crect x='944' y='47' width='22' height='22' fill-opacity='0.15'/%3E%3Crect x='921' y='116' width='22' height='22' fill-opacity='0.1'/%3E%3C/svg%3E");
+}
+/* Grey is the hue of "nothing to say", so a grey light fills no cells: the 404 is plain paper. */
+.mesh[data-m1="grey"] .mesh-grid {
+  --cells-1: none;
+}
+.mesh[data-m2="grey"] .mesh-grid {
+  --cells-2: none;
+}
+.mesh[data-m3="grey"] .mesh-grid {
+  --cells-3: none;
 }
 /* A little grain, so the fades never band on a dark screen. */
 .mesh::after {
@@ -3296,6 +3391,13 @@ h3:hover .anc,
   }
   .mesh {
     height: 400px;
+    /* The column starts 16px in here, and the first line of the page is closer to the bar: the lit cells keep to the bar and the row under it. */
+    --grid-x: 15px;
+  }
+  .mesh-grid {
+    --cells-1: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1104' height='460'%3E%3Crect x='116' y='1' width='22' height='22' fill-opacity='0.36'/%3E%3Crect x='185' y='438' width='22' height='22' fill-opacity='0.18'/%3E%3C/svg%3E");
+    --cells-2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1104' height='460'%3E%3Crect x='254' y='1' width='22' height='22' fill-opacity='0.24'/%3E%3Crect x='438' y='1' width='22' height='22' fill-opacity='0.3'/%3E%3C/svg%3E");
+    --cells-3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1104' height='460'%3E%3Crect x='576' y='1' width='22' height='22' fill-opacity='0.2'/%3E%3Crect x='714' y='1' width='22' height='22' fill-opacity='0.26'/%3E%3C/svg%3E");
   }
   .btn,
   .copy {
