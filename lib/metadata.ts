@@ -4,11 +4,12 @@ import { site } from "@/content/site";
 /**
  * Site metadata lives here so the root layout never needs editing for it.
  *
- * Share images are drawn at build time by lib/og.tsx. /og.png
- * (app/og.png/route.tsx) is the default for every page; a page can pass
- * its own with `image` (see app/projects/[slug]/og.png/route.tsx). They
- * are real .png paths because a static host picks the content type from
- * the file extension. Icons are app/icon.jpg and app/apple-icon.jpg.
+ * Share images are drawn at build time by lib/og.tsx, in the site's night
+ * look with a light in the page's own hue. /og.png (app/og.png/route.tsx)
+ * is the default for every page; a page can pass its own with `image`
+ * (see app/projects/[slug]/og.png/route.tsx). They are real .png paths
+ * because a static host picks the content type from the file extension.
+ * Icons are app/icon.jpg and app/apple-icon.jpg.
  */
 const OG_DESCRIPTION = "Backend, infrastructure, and AI agents with guardrails and evals.";
 

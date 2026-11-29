@@ -45,6 +45,12 @@ export interface ProjectExtra {
   noNumbers?: string;
   /** The decision record under the title. Flagships only; every line needs a source on the page or behind a link. */
   decision?: DecisionRecord;
+  /**
+   * Sections this page leaves out. "stack": the tags in content/projects.ts
+   * aren't technologies, so there is nothing to list. "how": there is no
+   * "How it works" to link to from search.
+   */
+  without?: ("how" | "stack")[];
 }
 
 const RESUME_FESTS = "Resume · Production Backend for BITS Festivals";
@@ -203,10 +209,15 @@ export const extras: Record<string, ProjectExtra> = {
     headline: "Openlane is my eligibility-aware job and internship finder.",
     lede: "A solo project that matches candidates against live employer listings and filters on whether they are eligible for the role.",
     context: { label: "Role", value: "Solo project" },
+    // Its tags in content/projects.ts are "Solo project" and "Private repository": not a stack.
+    without: ["how", "stack"],
   },
 };
 
 export const getExtra = (slug: string): ProjectExtra | undefined => extras[slug];
+
+/** True when a project's page leaves that section out. */
+export const lacks = (slug: string, section: "how" | "stack") => !!extras[slug]?.without?.includes(section);
 
 /** Every sourced number for a project: the three from content, then the extras. */
 export const allNumbers = (p: Project): Metric[] => [...p.metrics, ...(extras[p.slug]?.numbers ?? [])];
