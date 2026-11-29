@@ -1866,17 +1866,63 @@ h3:hover .anc,
   -webkit-overflow-scrolling: touch;
 }
 /*
- * A table that scrolls sideways shows a soft edge on whichever side has more
- * columns. The two "local" layers move with the content and cover the edge
- * once that end is reached.
+ * A table that scrolls sideways shows a soft edge on the right while there
+ * are more columns that way; the "local" layer moves with the content and
+ * covers the edge once the end is reached. The left edge is the pinned
+ * first column's own (below).
  */
 .tbl[tabindex] {
   --cue: color-mix(in srgb, var(--text) 16%, transparent);
   background:
-    linear-gradient(to right, var(--bg) 40%, transparent) left center / 28px 100% no-repeat local,
     linear-gradient(to left, var(--bg) 40%, transparent) right center / 28px 100% no-repeat local,
-    linear-gradient(to right, var(--cue), transparent) left center / 10px 100% no-repeat scroll,
     linear-gradient(to left, var(--cue), transparent) right center / 10px 100% no-repeat scroll;
+}
+/*
+ * A table that scrolls sideways keeps its first column in place, so a number
+ * three columns along still has its row's name beside it. A soft edge shows
+ * on that column once the rest has moved under it.
+ */
+.tbl[tabindex] tr > :first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--bg);
+}
+.tbl[tabindex] tr > :first-child::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: -1px;
+  left: 100%;
+  width: 12px;
+  background: linear-gradient(to right, color-mix(in srgb, var(--text) 12%, transparent), transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+/* Without a scroll timeline, or with reduced motion, the edge is a still hairline at the widths where a table scrolls. */
+@media (max-width: 880px) {
+  .tbl[tabindex] tr > :first-child::after {
+    width: 1px;
+    background: var(--line);
+    opacity: 1;
+  }
+}
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .tbl[tabindex] tr > :first-child::after {
+      width: 12px;
+      background: linear-gradient(to right, color-mix(in srgb, var(--text) 12%, transparent), transparent);
+      opacity: 0;
+      animation: tbl-edge linear both;
+      animation-timeline: scroll(nearest inline);
+      animation-range: 0 20px;
+    }
+  }
+}
+@keyframes tbl-edge {
+  to {
+    opacity: 1;
+  }
 }
 .tbl[tabindex]:focus-visible {
   outline-offset: 4px;
@@ -3327,17 +3373,6 @@ h3:hover .anc,
   .tbl table {
     min-width: 520px;
   }
-  /* Under the table's own minimum width it always scrolls, so say so. */
-  .tbl[tabindex]::after {
-    content: "Scroll sideways for the other columns →";
-    position: sticky;
-    left: 0;
-    display: none;
-    padding-top: 6px;
-    font-size: 12px;
-    line-height: 16px;
-    color: var(--text-3);
-  }
   /* Tables that stack instead of scrolling: first cell is the heading. */
   .tbl-stack table {
     min-width: 0;
@@ -3365,6 +3400,14 @@ h3:hover .anc,
   .tbl-stack tr > :nth-child(3) {
     grid-column: 2;
     grid-row: 1;
+  }
+  /* The header row is not shown here, so a value that means little without its column's name carries it (data-label). */
+  .tbl-stack td[data-label]::before {
+    content: attr(data-label);
+    margin-right: 8px;
+    font: 400 12px/1 var(--sans);
+    letter-spacing: 0;
+    color: var(--text-3);
   }
   .chart {
     padding: 16px 12px 12px;
@@ -3406,15 +3449,6 @@ figure:target {
     background-color: var(--accent-soft);
     box-shadow: 0 0 0 6px var(--accent-soft);
     animation-timing-function: ease-out;
-  }
-}
-
-@media (max-width: 552px) {
-  .tbl[tabindex]::after {
-    display: block;
-  }
-  .tbl-stack[tabindex]::after {
-    display: none;
   }
 }
 

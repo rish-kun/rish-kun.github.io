@@ -85,12 +85,12 @@ export default function Body() {
             <tr>
               <th scope="row">Plugins</th>
               <td>Ordered list of small components run by the kernel.</td>
-              <td className="t">Every iteration</td>
+              <td className="t" data-label="Changes">Every iteration</td>
             </tr>
             <tr>
               <th scope="row">Kernel</th>
               <td>Fixed agent loop. Changes only after plugin search plateaus, under a higher bar.</td>
-              <td className="t">Rarely</td>
+              <td className="t" data-label="Changes">Rarely</td>
             </tr>
           </tbody>
         </Table>
@@ -124,17 +124,17 @@ export default function Body() {
             <tr>
               <th scope="row">Search</th>
               <td>Used by the proposer.</td>
-              <td className="t">Yes</td>
+              <td className="t" data-label="Proposer sees it">Yes</td>
             </tr>
             <tr>
               <th scope="row">Validation</th>
               <td>Held out from the proposer.</td>
-              <td className="t">Never</td>
+              <td className="t" data-label="Proposer sees it">Never</td>
             </tr>
             <tr>
               <th scope="row">Test</th>
               <td>Run only for the final report.</td>
-              <td className="t">Never</td>
+              <td className="t" data-label="Proposer sees it">Never</td>
             </tr>
           </tbody>
         </Table>

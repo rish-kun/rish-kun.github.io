@@ -382,59 +382,6 @@
   font-weight: 500;
 }
 /*
- * A table that scrolls sideways keeps its first column in place, so a number
- * three columns along still has its row's name beside it. A soft edge shows
- * on that column once the rest has moved under it.
- */
-/* The pinned column makes its own left edge, so only the right-hand cue of the shared table is kept. */
-.rs-fig .tbl[tabindex] {
-  background:
-    linear-gradient(to left, var(--bg) 40%, transparent) right center / 28px 100% no-repeat local,
-    linear-gradient(to left, var(--cue), transparent) right center / 10px 100% no-repeat scroll;
-}
-.rs-fig .tbl[tabindex] tr > :first-child {
-  position: sticky;
-  left: 0;
-  z-index: 1;
-  background: var(--bg);
-}
-.rs-fig .tbl[tabindex] tr > :first-child::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: -1px;
-  left: 100%;
-  width: 12px;
-  background: linear-gradient(to right, color-mix(in srgb, var(--text) 12%, transparent), transparent);
-  opacity: 0;
-  pointer-events: none;
-}
-/* Without a scroll timeline, or with reduced motion, the edge is a still hairline at the widths where a table scrolls. */
-@media (max-width: 880px) {
-  .rs-fig .tbl[tabindex] tr > :first-child::after {
-    width: 1px;
-    background: var(--line);
-    opacity: 1;
-  }
-}
-@supports (animation-timeline: scroll()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .rs-fig .tbl[tabindex] tr > :first-child::after {
-      width: 12px;
-      background: linear-gradient(to right, color-mix(in srgb, var(--text) 12%, transparent), transparent);
-      opacity: 0;
-      animation: rs-edge linear both;
-      animation-timeline: scroll(nearest inline);
-      animation-range: 0 20px;
-    }
-  }
-}
-@keyframes rs-edge {
-  to {
-    opacity: 1;
-  }
-}
-/*
  * Where a search result lands on a table, the figure is tinted and the tint
  * fades (.landed and figure:target in the shared sheet). The pinned cells have
  * their own background, so they take the same tint for the same time.

@@ -158,7 +158,7 @@ export default function Body() {
               <tr key={row.prompt}>
                 <th scope="row">{row.role}</th>
                 <td>{row.prompt}</td>
-                <td className="r">{row.expect}</td>
+                <td className="r" data-label="Expected">{row.expect}</td>
               </tr>
             ))}
           </tbody>

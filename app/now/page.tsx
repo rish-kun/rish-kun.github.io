@@ -136,7 +136,7 @@ export default async function Now() {
                     .map((g) => `${g.label} (${formatCount(g.commits)})`)
                     .join(", ") || "—"}
                 </td>
-                <td className="r">{formatCount(m.total)}</td>
+                <td className="r" data-label="Commits">{formatCount(m.total)}</td>
               </tr>
             ))}
           </tbody>
