@@ -2,7 +2,7 @@ import { IntentLink } from "@/components/ui/IntentLink";
 import { Icon } from "@/components/kit/Icon";
 import { PageIcon } from "@/components/kit/PageIcon";
 import { buildWorkMap, type MapEdge, type MapLane, type MapNode } from "@/lib/blueprint/map";
-import { MapTouch } from "./MapTouch";
+import { MapActive } from "./MapActive";
 import { MiniMap } from "./MiniMap";
 import "./blueprint.css";
 
@@ -15,8 +15,9 @@ import "./blueprint.css";
  *                                                    Roles lane
  *
  * The space above the Research lane is the readout: the node under the
- * pointer or the keyboard focus (or the one a finger tapped), in words. At
- * rest it holds the key to the two marks a box can carry.
+ * pointer or the keyboard focus (or the one a finger tapped), in words,
+ * with the box's marks (building now, private) spelled out. At rest it is
+ * empty.
  */
 const NODE = 28;
 const PITCH = 34;
@@ -103,12 +104,17 @@ function wires(edges: MapEdge[], centre: ReturnType<typeof layout>["centre"]) {
 }
 
 /**
- * One rule per state, with a selector per node, so the trace needs no script.
- * `data-on` is the same state reached by a finger: see <MapTouch>.
+ * One rule per state, with a selector per node. Once <MapActive> has run,
+ * the one active box is `data-active` on the drawing; before that (or
+ * without script) plain :hover and :focus-visible do the tracing.
  */
 function traceCss(nodes: MapNode[]) {
-  const on = (id: string) => `.bp-full:has(.bp-node[data-n="${id}"]:is(:hover,:focus-visible,[data-on]))`;
-  const each = (tail: (id: string) => string) => nodes.map((n) => `${on(n.id)} ${tail(n.id)}`).join(",");
+  const on = (id: string) => [
+    `.bp-full:not([data-js]):has(.bp-node[data-n="${id}"]:is(:hover,:focus-visible))`,
+    `.bp-full[data-active="${id}"]`,
+  ];
+  const each = (tail: (id: string) => string) =>
+    nodes.flatMap((n) => on(n.id).map((sel) => `${sel} ${tail(n.id)}`)).join(",");
   return [
     `${each((id) => `.bp-node[data-t~="${id}"]`)}{color:var(--text);--bp-ring:var(--accent);--bp-tile:1}`,
     `${each((id) => `.bp-node[data-n="${id}"]`)}{--bp-fill:var(--accent-soft)}`,
@@ -116,6 +122,14 @@ function traceCss(nodes: MapNode[]) {
     `${each((id) => `.bp-wire[data-t~="${id}"] .bp-wire-head`)}{stroke:var(--accent)}`,
     `${each((id) => `.bp-read-i[data-for="${id}"]`)}{opacity:1;visibility:visible;transition-delay:0s}`,
   ].join("");
+}
+
+/** The mark a box carries, beside the words it stands for in the readout. */
+function mark(n: MapNode, m: string, i: number) {
+  if (n.private && m === "Private") return <Icon name="lock" size={11} className="bp-read-mark" />;
+  const now = n.kind === "role" ? i === 1 : m === "Building now";
+  if (n.live && now) return <i className="bp-node-live bp-read-mark" />;
+  return null;
 }
 
 function Node({ node }: { node: MapNode }) {
@@ -132,7 +146,11 @@ function Node({ node }: { node: MapNode }) {
       <span className="bp-node-l">{node.label}</span>
       {node.private && <Icon name="lock" size={11} className="bp-node-lock" />}
       {node.live && <span className="bp-node-live" />}
-      <Icon name="arrow" size={12} className="bp-node-go" />
+      {/* Shown once a finger has selected the box: the next tap opens it. */}
+      <span className="bp-node-go" aria-hidden="true">
+        Open
+        <Icon name="arrow" size={11} />
+      </span>
     </IntentLink>
   );
 }
@@ -141,8 +159,10 @@ function Node({ node }: { node: MapNode }) {
  * The work map: every project, research entry and role as a box, with a
  * wire where the content links two of them. Pointing at a box, or tabbing
  * to it, traces its wires and reads it out in the corner; the box itself is
- * the link to its page. All of that is CSS, so it works before any script
- * loads and stands still when motion is reduced. The one script, <MapTouch>,
+ * the link to its page. The trace is CSS, so it works before any script
+ * loads and stands still when motion is reduced. The one script,
+ * <MapActive>, keeps a single box active across pointer, keyboard and touch,
+ * holds the readout while the pointer is on it, lets Escape clear it, and
  * gives a finger the same first look before the link opens.
  */
 export function WorkMap() {
@@ -198,20 +218,17 @@ export function WorkMap() {
           style={{ left: readout.x, top: readout.y, width: readout.w, height: readout.h }}
           aria-hidden="true"
         >
-          <p className="bp-key">
-            <span>
-              <i className="bp-node-live" />
-              Now
-            </span>
-            <span>
-              <Icon name="lock" size={11} />
-              Private
-            </span>
-          </p>
           {map.nodes.map((n) => (
             <div key={n.id} className="bp-read-i" data-for={n.id}>
               <b>{n.title}</b>
-              <span className="bp-read-m">{n.meta.join(" · ")}</span>
+              <span className="bp-read-m">
+                {n.meta.map((m, i) => (
+                  <span key={m}>
+                    {mark(n, m, i)}
+                    {m}
+                  </span>
+                ))}
+              </span>
               <span className="bp-read-s">{n.line}</span>
               {n.traces.map((t) => (
                 <span key={t.id} className="bp-read-t">
@@ -228,7 +245,7 @@ export function WorkMap() {
             {n.meta.join(", ")}. {n.line} {n.traces.map((t) => `${t.verb} ${t.label}.`).join(" ")}
           </p>
         ))}
-        <MapTouch />
+        <MapActive />
       </div>
 
       <MiniMap lanes={map.lanes} />

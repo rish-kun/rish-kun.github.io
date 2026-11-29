@@ -151,7 +151,7 @@ export function CommandPalette({ open, onClose, index, status, onRetry, initialQ
     status === "ready" && index
       ? query.trim()
         ? `${count} ${count === 1 ? "result" : "results"}`
-        : `${index.length} entries, indexed at build`
+        : `${index.length} entries`
       : "";
 
   return (

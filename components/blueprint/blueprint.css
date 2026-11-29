@@ -175,6 +175,8 @@
 }
 .bp-lane ul {
   display: grid;
+  /* One column no wider than the lane, whatever a row holds. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 6px;
   margin: 0;
   padding: 0;
@@ -232,21 +234,40 @@
   border-radius: 50%;
   background: var(--ok);
 }
-/* Shown once a finger has selected the box: the next tap opens it. */
+/*
+ * Shown once a finger has selected the box: the next tap opens it. It takes
+ * the place of the box's marks (the readout spells those out), at the end of
+ * the row, so the row keeps its width and the label gives way.
+ */
 .bp-node-go {
   display: none;
   flex: none;
-  color: var(--accent-text);
+  align-items: center;
+  gap: 3px;
+  height: 20px;
+  margin-right: -5px;
+  padding: 0 6px 0 7px;
+  border-radius: 5px;
+  background: var(--accent);
+  color: var(--bg);
+  font-size: 11.5px;
+  line-height: 20px;
+  font-weight: 600;
+  letter-spacing: 0;
 }
-.bp-node[data-on] .bp-node-go {
-  display: block;
+.bp-node[data-touch] .bp-node-go {
+  display: inline-flex;
+}
+.bp-node[data-touch] :is(.bp-node-lock, .bp-node-live) {
+  display: none;
 }
 .bp-node:focus-visible {
   outline-offset: 2px;
   border-radius: 7px;
 }
 /* While one box is traced, the rest step back. Still AA: --text-3 on the box. */
-.bp-full:has(.bp-node:is(:hover, :focus-visible, [data-on])) .bp-node {
+.bp-full:not([data-js]):has(.bp-node:is(:hover, :focus-visible)) .bp-node,
+.bp-full[data-active] .bp-node {
   --bp-tile: 0.45;
   color: var(--text-3);
 }
@@ -267,27 +288,6 @@
     opacity 140ms ease-out,
     visibility 0s linear 160ms;
 }
-/* At rest the corner holds the key to the two marks a box can carry; a readout takes its place. */
-.bp-key {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  height: 22px;
-  margin: 8px 0 0;
-  padding: 0 4px;
-  color: var(--text-3);
-  font-size: 11.5px;
-  line-height: 16px;
-  transition: opacity 140ms ease-out;
-}
-.bp-key span {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.bp-full:has(.bp-node:is(:hover, :focus-visible, [data-on])) .bp-key {
-  opacity: 0;
-}
 .bp-read-i b {
   color: var(--text);
   font-size: 13.5px;
@@ -296,9 +296,25 @@
   letter-spacing: -0.008em;
 }
 .bp-read-m {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   color: var(--text-3);
   font-size: 11.5px;
   line-height: 16px;
+}
+.bp-read-m > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.bp-read-m > span + span::before {
+  content: "·";
+  margin: 0 1px 0 5px;
+}
+/* A box's marks, beside the words they stand for. */
+.bp-read-m .kit-i {
+  color: var(--text-3);
 }
 .bp-read-s {
   margin-top: 2px;
@@ -362,22 +378,21 @@
 .bp-mini-lane[aria-expanded="true"] .kit-i {
   color: var(--accent-text);
 }
+/* A neutral join, not an arrow: the folded row isn't a sequence. */
 .bp-mini-join {
-  position: relative;
-  flex: 0 0 18px;
+  flex: 0 0 12px;
   height: 1px;
   background: var(--line-ui);
 }
-.bp-mini-join::after {
-  content: "";
-  position: absolute;
-  right: 1px;
-  top: -3px;
-  width: 6px;
-  height: 6px;
-  border: solid var(--line-ui);
-  border-width: 1px 1px 0 0;
-  transform: rotate(45deg);
+/* The expand cue: points down while closed, up once the lane is open. */
+.bp-mini-chev {
+  flex: none;
+  margin-left: 1px;
+  transform: rotate(90deg);
+  transition: transform var(--fast);
+}
+.bp-mini-lane[aria-expanded="true"] .bp-mini-chev {
+  transform: rotate(-90deg);
 }
 .bp-mini-panel {
   margin-top: 10px;
@@ -481,7 +496,7 @@
     padding: 0 16px;
   }
   .bp-mini-join {
-    flex-basis: 28px;
+    flex-basis: 20px;
   }
   .bp-mini-panel {
     max-width: 560px;

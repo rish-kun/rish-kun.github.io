@@ -14,7 +14,8 @@ import type { MapKind, MapLane } from "@/lib/blueprint/map";
 export function MiniMap({ lanes }: { lanes: MapLane[] }) {
   const id = useId();
   const [open, setOpen] = useState<MapKind | null>(null);
-  // Roles lead to projects and projects to research, so that is the order the boxes read in.
+  // Roles, then projects, then research: the order the full drawing's links run in. The joins between them are
+  // neutral; the actual links are written out in each opened list.
   const order: MapKind[] = ["role", "project", "research"];
   const shown = order.map((k) => lanes.find((l) => l.kind === k)!).filter(Boolean);
   const lane = shown.find((l) => l.kind === open);
@@ -37,6 +38,7 @@ export function MiniMap({ lanes }: { lanes: MapLane[] }) {
               <span className="num" aria-label={`${l.nodes.length} in total`}>
                 {l.nodes.length}
               </span>
+              <Icon name="chev" size={12} className="bp-mini-chev" />
             </button>
           </Fragment>
         ))}

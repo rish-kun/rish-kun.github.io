@@ -376,12 +376,6 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.pj-private {
-  margin: 16px 0 0;
-  font-size: 14px;
-  line-height: 22px;
-  color: var(--text-2);
-}
 
 /* ---------- related research: the entry's card, cover beside the text ---------- */
 .pj-research {

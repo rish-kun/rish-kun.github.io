@@ -305,21 +305,30 @@
   stroke-width: 1.2;
 }
 
-/* Research: the calibration sweep as small multiples. */
+/*
+ * Research: the calibration sweep as small multiples. The plots share one
+ * row track (subgrid), so a model name that wraps on a narrow cover never
+ * makes its plot shorter than its neighbours' and the y-scales stay equal.
+ * Series: recovered paraphrases solid in the hue's ink, false hits dashed in
+ * the text colour; both clear 3:1 on the fill (--k1) and the band (--k0) in
+ * every hue and theme.
+ */
 .kit-sweep {
-  display: flex;
-  gap: 24px;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  column-gap: 24px;
 }
 .kit-sweep-plot {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
   min-width: 0;
 }
 .kit-sweep-plot svg {
-  flex: 1 1 0;
   width: 100%;
-  height: 0;
+  height: 100%;
   min-height: 0;
   overflow: visible;
 }
@@ -330,16 +339,20 @@
   stroke-linecap: round;
 }
 .kit-sweep-plot .area { fill: var(--k1); }
-.kit-sweep-plot .hits { stroke: var(--k2); stroke-width: 1.5; }
-.kit-sweep-plot .false { stroke: var(--k3); stroke-width: 1.5; }
-.kit-sweep-plot .frozen { stroke: var(--k3); stroke-width: 1; stroke-dasharray: 2 3; opacity: 0.7; }
+.kit-sweep-plot .hits { stroke: var(--k3); stroke-width: 1.75; }
+.kit-sweep-plot .false { stroke: var(--text-2); stroke-width: 1.5; stroke-dasharray: 4 4; stroke-linecap: butt; }
+.kit-sweep-plot .frozen { stroke: var(--k3); stroke-width: 1; stroke-dasharray: 1 3; opacity: 0.7; }
 .kit-sweep-plot span {
   margin-top: 6px;
-  overflow: hidden;
   color: var(--k3);
   font: 500 11px/13px var(--sans);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+@container (max-width: 440px) {
+  .kit-sweep {
+    column-gap: 14px;
+  }
 }
 
 /* Research: one iteration as a row of pills, forking into the outcomes. */
@@ -948,6 +961,11 @@
 .kit-card-chips {
   margin-top: auto;
   padding-top: 16px;
+}
+/* A card with no receipts keeps its chips under its summary, not at the foot of a taller neighbour. */
+.kit-card-summary + .kit-card-chips {
+  margin-top: 0;
+  padding-top: 14px;
 }
 .kit-card[data-variant="compact"] .kit-card-body {
   padding: 12px 14px 14px;

@@ -40,7 +40,7 @@ export const properties: EntryProperty[] = [
 /** Fig. 1, under the title: the entry's cover drawing (the sweep in lib/kit/research.ts), which has no axes of its own. */
 export const lead: EntryLead = {
   caption:
-    "The calibration sweep for each model, from threshold 0.70 to 0.99: paraphrases recovered (filled), false hits (line), frozen threshold (dashed).",
+    "The calibration sweep for each model, from threshold 0.70 to 0.99: paraphrases recovered (filled, solid edge), false hits (dashed line), frozen threshold (dotted).",
 };
 
 const notes: ReactNode[] = [
