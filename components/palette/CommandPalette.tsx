@@ -211,7 +211,7 @@ export function CommandPalette({ open, onClose, index, status, onRetry, initialQ
         )}
         {status === "ready" && count === 0 && (
           <p className="kp-empty" role="status">
-            Nothing matches “{query}”. Try a project name, a tool, or a number.
+            Nothing matches “{query}”.
           </p>
         )}
         <div className="kp-list" id="kp-list" role="listbox" aria-label="Results" ref={list} hidden={count === 0}>

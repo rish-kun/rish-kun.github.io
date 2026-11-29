@@ -15,7 +15,8 @@ import {
 
 export const metadata = pageMetadata({
   title: "Now",
-  description: "What I’m building right now, a dated log of what came before, and my commit timeline.",
+  description:
+    "What I’m building right now: claude-tracker, semantic-cache and a self-evolving agent harness. Plus a dated log and my commit timeline.",
   path: "/now/",
 });
 
@@ -60,15 +61,6 @@ export default async function Now() {
       <PageHeader
         eyebrow="Now"
         title="Right now I’m building developer tooling and AI agents held to evals."
-        lede={
-          <>
-            <TextLink href="/projects/claude-tracker/">claude-tracker</TextLink> and{" "}
-            <TextLink href="/projects/semantic-cache/">semantic-cache</TextLink> are public, and the design of my
-            self-evolving agent harness is written up as{" "}
-            <TextLink href="/research/self-evolving-agent-harness/">working notes</TextLink>. Alongside them I lead
-            APOGEE ’27 as a CoSTAAn and ship internal campus portals at BITS Pilani.
-          </>
-        }
       />
 
       <section aria-labelledby="now">
@@ -81,11 +73,7 @@ export default async function Now() {
       </section>
 
       <section aria-labelledby="log">
-        <SectionHeader
-          id="log"
-          title="Log"
-          note="A row gets a month only when my resume or my commit history backs it."
-        />
+        <SectionHeader id="log" title="Log" />
         <Log label="Log">
           {log.map((row) => (
             <Entry key={row.lead} row={row} />
@@ -99,10 +87,8 @@ export default async function Now() {
           title="Commit timeline"
           note={
             <>
-              Monthly commits across my public, private, and organization repositories, from GitHub’s contributor
-              stats. This page was built from the snapshot of {snapshotDate(timeline)}: {formatCount(total)} commits
-              in the latest eight months in this snapshot. Private and org repositories are grouped by project theme
-              instead of named.
+              Monthly commits across my public, private and organization repositories, from GitHub’s contributor
+              stats: {formatCount(total)} in the latest eight months, as of {snapshotDate(timeline)}.
             </>
           }
         />
@@ -153,10 +139,6 @@ export default async function Now() {
             ))}
           </tbody>
         </Table>
-        <p className="sec-note">
-          Counts default-branch commits authored by rish-kun. GitHub’s contributor stats API excludes repositories with
-          more than 10,000 commits.
-        </p>
       </section>
     </Page>
   );

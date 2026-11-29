@@ -21,7 +21,7 @@ import {
 export const metadata = pageMetadata({
   title: "About",
   description:
-    "What I work on, how I work, where I’ve worked, the tools I use, and my resume.",
+    "I build backends, infrastructure and evaluated AI agents, lead APOGEE ’27 as a CoSTAAn, and work on BITS Pilani’s internal systems.",
   path: "/about/",
 });
 
@@ -107,15 +107,6 @@ export default function About() {
             Claude subscriptions; <TextLink href="/projects/semantic-cache/">semantic-cache</TextLink>, a C++20 cache
             in front of an LLM API; and a <TextLink href="/projects/agent-harness/">self-evolving agent harness</TextLink>.
           </p>
-          <p>
-            Since May 2026 I’ve also been one of nine CoSTAA members leading APOGEE ’27, where I head a 50-member
-            product and design team.
-          </p>
-          <p>
-            Before that, from April 2025 to May 2026, I built and ran the backends behind BITS Pilani’s cultural and
-            technical fests through the Department of Visual Media: registration, payments, QR entry, notifications
-            and food ordering.
-          </p>
         </Prose>
       </section>
 
@@ -127,10 +118,9 @@ export default function About() {
             persistence, reproducible benchmarks, and hard-negative eval sets rather than unmeasured claims.
           </p>
           <p>
-            That cuts both ways. When my own eval for semantic-cache showed that none of the three local embedding
-            models I tested reached both zero false hits and at least 20% paraphrase recall on the held-out split, I
-            wrote that down instead of quoting a hit rate. The{" "}
-            <TextLink href="/research/evaluating-semantic-caching/">study</TextLink> is in Research.
+            When <TextLink href="/research/evaluating-semantic-caching/">my own eval</TextLink> for semantic-cache
+            showed that none of the three local embedding models I tested reached both zero false hits and at least 20%
+            paraphrase recall on the held-out split, I wrote that down instead of quoting a hit rate.
           </p>
           <p>
             I constrain AI agents with deterministic rules and offline evals. In DealProof, fixed policy rules make the
@@ -160,11 +150,7 @@ export default function About() {
       </section>
 
       <section aria-labelledby="skills">
-        <SectionHeader
-          id="skills"
-          title="Skills"
-          note="Only what I’ve used in the work on this site or on my resume."
-        />
+        <SectionHeader id="skills" title="Skills" />
         <Table stack label="Skills by area">
           <thead className="sr-only">
             <tr>
@@ -215,7 +201,7 @@ export default function About() {
         <div className="download">
           <p>
             <b>Rishit Verma, resume</b>
-            One page, PDF. The same facts as this site, in the order a recruiter expects.
+            One page, PDF.
           </p>
           <ButtonLink href={site.resume}>
             Open PDF <span aria-hidden="true">↓</span>
@@ -226,14 +212,7 @@ export default function About() {
       <section aria-labelledby="background">
         <SectionHeader id="background" title="Background" />
         <Prose className="mt-s4">
-          <p>
-            I grew up in Tokyo and finished school there in 2024, at the India International School in Japan. That
-            year I moved to Pilani to start a B.E. in computer science at BITS.
-          </p>
-          <p>
-            Away from a keyboard I run and go to the gym, I cook, and I plan trips. I’m always looking for music I
-            haven’t heard yet, and I enjoy hunting down a good deal.
-          </p>
+          <p>I grew up in Tokyo and moved to Pilani in 2024 for my B.E. at BITS.</p>
         </Prose>
         <Tags items={outside} label="Outside tech" />
       </section>
