@@ -161,7 +161,7 @@ export const extras: Record<string, ProjectExtra> = {
     context: { label: "Built for", value: "BITS Pilani campus operations" },
   },
   "agent-harness": {
-    headline: "I’m building a harness that improves an agent one measured change at a time.",
+    headline: "I’m building a harness that tests one change to an agent at a time and keeps it only if it beats measured noise.",
     lede: "A fixed agent loop runs an ordered list of small plugins. A proposer model suggests one change, and the change stays only if it beats measured noise on paired tasks.",
     context: { label: "Runs as", value: "Python CLI with sandboxed workers" },
     noNumbers: "I haven’t published any results for the harness.",
