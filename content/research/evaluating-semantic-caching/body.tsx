@@ -95,7 +95,7 @@ const pct = (recall: string) => `${(Number(recall) * 100).toFixed(1)}%`;
 
 export default function Body() {
   return (
-    <Article>
+    <Article slug={meta.slug}>
       <S id="question" />
       <p>
         <TextLink href={projectHref("semantic-cache")}>semantic-cache</TextLink> sits in front of an LLM API. It tries
@@ -145,7 +145,7 @@ zero held-out false hits and at least{" "}
           </>
         }
       >
-        <Table label="One cluster from the dataset">
+        <Table stack label="One cluster from the dataset">
           <thead>
             <tr>
               <th scope="col">Role</th>

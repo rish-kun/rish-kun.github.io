@@ -1,8 +1,7 @@
-import { getProject, projectHref } from "@/content/projects";
-import { formatEntryDate, research, researchHref, statusLabel, typeLabel } from "@/content/research";
+import { research, statusLabel, typeLabel } from "@/content/research";
 import { pageMetadata } from "@/lib/metadata";
-import { Page, PageHeader, SectionHeader } from "@/components/ui";
-import { ResearchIndex, type IndexEntry } from "@/components/research/ResearchIndex";
+import { Page, PageHeader } from "@/components/ui";
+import { ResearchIndex } from "@/components/research/ResearchIndex";
 
 export const metadata = pageMetadata({
   title: "Research",
@@ -12,29 +11,15 @@ export const metadata = pageMetadata({
 });
 
 export default function Research() {
-  const entries: IndexEntry[] = research.map((e) => {
-    const project = e.project ? getProject(e.project) : undefined;
-    return {
-      slug: e.slug,
-      href: researchHref(e.slug),
-      title: e.title,
-      abstract: e.abstract,
-      type: e.type,
-      status: e.status,
-      year: e.year,
-      when: formatEntryDate(e),
-      tags: e.tags,
-      project: project ? { name: project.name, href: projectHref(project.slug) } : undefined,
-    };
-  });
-
   const types = [...new Set(research.map((e) => e.type))];
   const statuses = [...new Set(research.map((e) => e.status))];
   const tally = <T extends string>(keys: T[], pick: (k: T) => number, label: Record<T, string>) =>
     keys.map((k) => `${label[k]} ${pick(k)}`).join(", ");
 
   return (
+    // The atmosphere takes the hues of the two entries: the caching study (teal) and the harness notes (violet).
     <Page
+      mesh={["teal", "violet"]}
       facts={
         research.length
           ? {
@@ -54,20 +39,16 @@ export default function Research() {
           : undefined
       }
     >
-      <PageHeader
-        eyebrow="Research"
-        title="Studies and working notes on the systems I’m building."
-      />
+      <PageHeader icon="research" eyebrow="Research" title="Studies and working notes on the systems I’m building." />
 
-      <section aria-labelledby="entries">
-        <SectionHeader id="entries" title="Entries" />
-        {entries.length === 0 ? (
+      {/* The cards carry their own titles, so the list needs no heading of its own. */}
+      <section aria-label="Entries">
+        {research.length === 0 ? (
           <p className="empty">Nothing published yet. Studies and working notes will be listed here.</p>
         ) : (
-          <ResearchIndex entries={entries} />
+          <ResearchIndex entries={research} />
         )}
       </section>
-
     </Page>
   );
 }

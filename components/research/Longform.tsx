@@ -1,7 +1,9 @@
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import type { ResearchEntry } from "@/content/research/schema";
-import { SmartLink } from "@/components/ui";
-import { CopyButton } from "./CopyButton";
+import { CopyButton, SmartLink } from "@/components/ui";
+import { hueClass, lookOfResearch } from "@/lib/kit/looks";
+// The entry's hue comes from the kit's palettes (--k0…--k3), so the stylesheet that defines them loads with the article.
+import "@/components/kit/kit.css";
 
 /*
  * The long-form kit for research entries. A body file
@@ -9,9 +11,13 @@ import { CopyButton } from "./CopyButton";
  * else, so every entry reads like the same document. See CONTENT.md.
  */
 
-/** Wraps an entry body. Extends the shared `.prose` base. */
-export function Article({ children }: { children: ReactNode }) {
-  return <article className="prose rs">{children}</article>;
+/**
+ * Wraps an entry body. Extends the shared `.prose` base, and puts the
+ * entry's hue (lib/kit/looks.ts) on the article, so every chart, diagram and
+ * note inside draws in the same colour as the entry's cover.
+ */
+export function Article({ slug, children }: { slug: string; children: ReactNode }) {
+  return <article className={`prose rs ${hueClass(lookOfResearch(slug).hue)}`}>{children}</article>;
 }
 
 function Anchor({ id, title }: { id: string; title: string }) {
@@ -75,7 +81,7 @@ export function Figure({ kind = "Figure", n, caption, children }: FigureProps) {
   );
 }
 
-/** The bordered frame a chart or diagram sits in. Tables don't need one. */
+/** The raised frame a chart or diagram sits in. Tables don't need one. */
 export function Panel({ children }: { children: ReactNode }) {
   return <div className="rs-panel">{children}</div>;
 }
@@ -102,8 +108,13 @@ interface CodeProps {
   shell?: boolean;
 }
 
-/** A code block with a label and a Copy button. Scrolls sideways; never wraps. */
+/**
+ * A code block with a label and the site's copy button. Scrolls sideways;
+ * never wraps. If the clipboard refuses, the button selects the block so it
+ * can be copied by hand.
+ */
 export function Code({ label, children, shell }: CodeProps) {
+  const id = useId();
   const lines = children.replace(/^\n+|\s+$/g, "").split("\n");
   const commands = lines.filter((l) => l.startsWith("$ ")).map((l) => l.slice(2));
   const copy = shell && commands.length ? commands.join("\n") : lines.join("\n");
@@ -111,9 +122,9 @@ export function Code({ label, children, shell }: CodeProps) {
     <div className="rs-code">
       <div className="rs-code-h">
         <span>{label}</span>
-        <CopyButton text={copy} />
+        <CopyButton text={copy} label={shell && commands.length ? "Copy the commands" : `Copy the ${label} code`} selects={id} />
       </div>
-      <pre tabIndex={0} aria-label={`${label} code`}>
+      <pre id={id} tabIndex={0} aria-label={`${label} code`}>
         <code>
           {lines.map((line, i) => {
             const nl = i < lines.length - 1 ? "\n" : "";

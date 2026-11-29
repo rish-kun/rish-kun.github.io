@@ -1,8 +1,10 @@
 import type { ReactNode } from "react";
+import { StepNo } from "@/components/kit";
 
 /*
- * Diagrams drawn as plain boxes in HTML and CSS: a row of steps, and nested
- * boundaries. They read in order without CSS and need no script.
+ * Diagrams drawn as plain boxes in HTML and CSS, in the kit's diagram
+ * language: numbered steps on the entry's hue, hairline boxes, thin
+ * connectors. They read in order without CSS and need no script.
  */
 
 export interface FlowStep {
@@ -10,37 +12,47 @@ export interface FlowStep {
   text: ReactNode;
 }
 
-/** Numbered steps left to right (top to bottom on a phone), with what can happen at the end. */
-export function Flow({
-  steps,
-  outcomes,
-  label,
-}: {
-  steps: FlowStep[];
-  outcomes?: { title: string; text: ReactNode }[];
-  label: string;
-}) {
+export interface FlowOutcome {
+  title: string;
+  text: ReactNode;
+  /** The outcome that changes nothing: drawn dashed, like the dropped pill on the entry's cover. */
+  dropped?: boolean;
+}
+
+/**
+ * Numbered steps left to right (top to bottom on a phone). The last step is
+ * the decision: when `outcomes` are given, a fork runs from it to each one.
+ */
+export function Flow({ steps, outcomes, label }: { steps: FlowStep[]; outcomes?: FlowOutcome[]; label: string }) {
   return (
-    <>
+    <div className="rs-flow-wrap">
       <ol className="rs-flow" aria-label={label}>
-        {steps.map((s) => (
-          <li key={s.title}>
+        {steps.map((s, i) => (
+          <li key={s.title} className={outcomes && i === steps.length - 1 ? "gate" : undefined}>
+            <StepNo n={i + 1} />
             <b>{s.title}</b>
             {s.text}
           </li>
         ))}
       </ol>
       {outcomes && (
-        <div className="rs-outcomes">
-          {outcomes.map((o) => (
-            <p key={o.title} style={{ margin: 0 }}>
-              <b>{o.title}</b>
-              {o.text}
-            </p>
-          ))}
-        </div>
+        <>
+          <div className="rs-fork" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </div>
+          <ul className="rs-outcomes" aria-label={`How ${steps[steps.length - 1].title.toLowerCase()} ends`}>
+            {outcomes.map((o) => (
+              <li key={o.title} className={o.dropped ? "dropped" : undefined}>
+                <b>{o.title}</b>
+                {o.text}
+              </li>
+            ))}
+          </ul>
+        </>
       )}
-    </>
+    </div>
   );
 }
 

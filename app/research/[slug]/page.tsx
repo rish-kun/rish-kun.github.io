@@ -4,7 +4,8 @@ import { getProject, projectHref } from "@/content/projects";
 import { formatEntryDate, getResearch, research, researchHref, statusLabel, typeLabel } from "@/content/research";
 import { bodies } from "@/content/research/bodies";
 import { pageMetadata } from "@/lib/metadata";
-import { Kind, Page, PageHeader, Pager, Properties, StatusBadge, Tags, TextLink, type TocItem } from "@/components/ui";
+import { Page, PageHeader, Pager, Properties, StatusBadge, Tags, TextLink, type TocItem } from "@/components/ui";
+import { ResearchCover, lookOfResearch } from "@/components/kit";
 import { statusTone } from "@/components/research";
 
 /*
@@ -36,6 +37,7 @@ export default async function ResearchEntryPage({ params }: Props) {
   const body = bodies[entry.slug];
   if (!body) throw new Error(`research/${entry.slug}: no body registered in content/research/bodies.tsx`);
   const { Body, properties } = body;
+  const look = lookOfResearch(entry.slug);
 
   const project = entry.project ? getProject(entry.project) : undefined;
   const at = research.findIndex((e) => e.slug === entry.slug);
@@ -53,7 +55,9 @@ export default async function ResearchEntryPage({ params }: Props) {
   ];
 
   return (
+    // The atmosphere is in the entry's own hue, the same one its cover, its figures and its sidebar tile use.
     <Page
+      mesh={[look.hue, "grey"]}
       toc={toc}
       facts={{
         title: "Entry",
@@ -85,10 +89,13 @@ export default async function ResearchEntryPage({ params }: Props) {
     >
       <div className="rs-head">
         <PageHeader
+          icon={look.icon}
           eyebrow={
             <>
-              <Kind>{typeLabel[entry.type]}</Kind>
+              {typeLabel[entry.type]}
+              <i aria-hidden="true" />
               <span className="when">{formatEntryDate(entry)}</span>
+              <i aria-hidden="true" />
               <StatusBadge tone={statusTone[entry.status]}>{statusLabel[entry.status]}</StatusBadge>
             </>
           }
@@ -118,6 +125,9 @@ export default async function ResearchEntryPage({ params }: Props) {
           )}
         </PageHeader>
       </div>
+
+      {/* The entry's drawing, once, as the page arrives. */}
+      <ResearchCover slug={entry.slug} title={entry.title} play="load" className="rs-cover" />
 
       <Body />
 

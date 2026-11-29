@@ -35,7 +35,7 @@ const S = sectionHeadings(meta);
 
 export default function Body() {
   return (
-    <Article>
+    <Article slug={meta.slug}>
       <S id="building" />
       <p>
         I’m building a harness in Python that changes an agent a little at a time and measures each change before
@@ -65,7 +65,7 @@ export default function Body() {
             ]}
             outcomes={[
               { title: "Yes: keep it", text: "The change stays." },
-              { title: "No: drop it", text: "The agent stays as it was." },
+              { title: "No: drop it", text: "The agent stays as it was.", dropped: true },
             ]}
           />
         </Panel>

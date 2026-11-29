@@ -14,5 +14,5 @@ export {
 } from "./Longform";
 export { NoteRef } from "./NoteRef";
 export { StackBar, GateBars, SweepCharts, type StackPart, type GateRow, type SweepSeries } from "./Charts";
-export { Flow, Box, type FlowStep } from "./Diagrams";
+export { Flow, Box, type FlowStep, type FlowOutcome } from "./Diagrams";
 export { statusTone } from "./status";
