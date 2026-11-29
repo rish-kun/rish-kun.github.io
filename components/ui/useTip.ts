@@ -77,6 +77,12 @@ export function useTip<T extends HTMLElement>({ within, maxWidth }: Options) {
     if (!armed && !open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
+      // Focus on the source link inside the note would vanish with it: hand it back to the trigger.
+      const el = ref.current;
+      const active = document.activeElement;
+      if (el && active instanceof HTMLElement && el.contains(active) && active.tagName === "A") {
+        el.querySelector<HTMLElement>("button")?.focus();
+      }
       setOpen(false);
       setDismissed(true);
     };

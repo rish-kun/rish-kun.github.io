@@ -82,7 +82,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
     ...(showHow ? [SECTION.how] : []),
     ...(showNumbers ? [SECTION.numbers] : []),
     ...(showStack ? [SECTION.stack] : []),
-    SECTION.links,
+    ...(p.links.length ? [SECTION.links] : []),
     ...(related.length ? [SECTION.research] : []),
   ];
 
@@ -219,9 +219,9 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         </section>
       )}
 
-      <section aria-labelledby={SECTION.links.id}>
-        <SectionHeader {...SECTION.links} />
-        {p.links.length > 0 ? (
+      {p.links.length > 0 && (
+        <section aria-labelledby={SECTION.links.id}>
+          <SectionHeader {...SECTION.links} />
           <ul className="pj-links">
             {p.links.map((l) => (
               <li key={l.href}>
@@ -231,16 +231,8 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
               </li>
             ))}
           </ul>
-        ) : (
-          <p className="pj-private">
-            Private, so there’s nothing to link. I’m happy to walk through it:{" "}
-            <SmartLink className="lnk" href={mailto}>
-              email me
-            </SmartLink>
-            .
-          </p>
-        )}
-      </section>
+        </section>
+      )}
 
       {related.length > 0 && (
         <section aria-labelledby={SECTION.research.id}>
