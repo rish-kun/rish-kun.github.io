@@ -528,6 +528,13 @@
   }
 }
 
+/* ---------- related research: the entry's chips, as on the research index ---------- */
+.pj-rel-chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
 /* ---------- links: each row is the link ---------- */
 .pj-links {
   margin: 0;
@@ -565,6 +572,9 @@
 .pj-link:hover::before {
   opacity: 1;
   transition-duration: 0ms;
+}
+.pj-link:active::before {
+  background: color-mix(in srgb, var(--text) 7%, transparent);
 }
 .pj-link:focus-visible {
   outline: 2px solid var(--accent);
