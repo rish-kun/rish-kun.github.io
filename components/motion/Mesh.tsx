@@ -14,6 +14,12 @@ const glow = (hue: MeshHue) => (hue === "accent" ? "var(--accent)" : `var(--kit-
  * fade out before the content starts. Each light takes a hue that means
  * something on the page; one or two hues are spread over the three lights.
  *
+ * Under the lights lies a sparse field of small "+" registration marks. The
+ * marks are a mask cut into a second, stronger copy of the same three
+ * lights, so each mark is exactly the colour of the light passing over it and
+ * a whisper of ink where no light reaches. The field holds still; the light
+ * moves through it.
+ *
  * Pure CSS (app/globals.css, "Atmosphere"): no canvas, no script, absolutely
  * positioned inside `.main`, so it moves no layout. Always aria-hidden.
  */
@@ -28,6 +34,11 @@ export function Mesh({ hues = ["grey"] }: { hues?: MeshHue[] }) {
       <i />
       <i />
       <i />
+      <b className="mesh-marks">
+        <i />
+        <i />
+        <i />
+      </b>
     </div>
   );
 }

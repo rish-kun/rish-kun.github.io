@@ -161,7 +161,9 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         </PageHeader>
 
         {/* What the project does, drawn. It plays once when the page arrives. */}
-        <ProjectCover slug={p.slug} play="load" label className="pj-cover" />
+        <div className={`reg ${hue}`}>
+          <ProjectCover slug={p.slug} play="load" label className="pj-cover" />
+        </div>
 
         {extra?.decision && <Decision record={extra.decision} />}
 

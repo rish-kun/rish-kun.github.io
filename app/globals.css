@@ -41,6 +41,14 @@
   /* How strong the mesh and the pointer light may get. Capped so text over them stays AA. */
   --mesh-a: 14%;
   --spot-a: 8%;
+  /*
+   * Registration marks (see "Atmosphere"). --mark-a: how much of a light's hue a mark takes at the
+   * heart of that light. --mark-rest: the ink a mark keeps where no light reaches. --mark-ghost:
+   * how much of that is left of a mark that lies under the text column.
+   */
+  --mark-a: 50%;
+  --mark-rest: 7%;
+  --mark-ghost: 0.36;
 
   --sans: var(--font-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: var(--font-mono), ui-monospace, "SF Mono", Menlo, monospace;
@@ -116,6 +124,9 @@
     --shadow-ink: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 1px 2px rgba(0, 0, 0, 0.5);
     --mesh-a: 12%;
     --spot-a: 10%;
+    --mark-a: 46%;
+    --mark-rest: 9%;
+    --mark-ghost: 0.22;
     color-scheme: dark;
   }
 }
@@ -144,6 +155,9 @@
   --shadow-ink: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 1px 2px rgba(0, 0, 0, 0.5);
   --mesh-a: 12%;
   --spot-a: 10%;
+  --mark-a: 46%;
+  --mark-rest: 9%;
+  --mark-ghost: 0.22;
   color-scheme: dark;
 }
 
@@ -2895,6 +2909,99 @@ h3:hover .anc,
     transform: translate3d(-15%, 28px, 0) scale(1.14);
   }
 }
+/*
+ * Registration marks. A field of small "+" marks, 56px apart, each 9px across with 1px arms, lies
+ * under the lights. It is not drawn in a colour: the marks are a mask cut into a second copy of
+ * the same three lights (same places, same drift, --mark-a instead of --mesh-a), so a mark is
+ * always the colour of the light that is passing over it, and a whisper of ink (--mark-rest)
+ * where there is none. The field itself never moves.
+ *
+ * A "+" is the size of a letter, so a lit one behind small text reads as a stray character. The
+ * marks are therefore at full strength only where the layout itself guarantees there is no text:
+ * the band between the bar and the page's first line, and the page's two gutters. Under the text
+ * column they drop to a ghost (--mark-ghost of their strength): still a field, never a glyph.
+ *
+ * Everything is in whole pixels (the tile, its offset, the arms), so the marks are sharp at 1x
+ * and at 2x. The field is registered to the shell: its first row lies midway between the bar's
+ * edge and the first line (y = 76) and, beside the sidebar, its first column runs down the middle
+ * of the page's gutter (x = 28). Without the sidebar it is centred on the window instead.
+ */
+.mesh-marks {
+  position: absolute;
+  inset: 0;
+  --mesh-a: var(--mark-a);
+  --mark-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cpath d='M28 24h1v9h-1zM24 28h9v1h-9z'/%3E%3C/svg%3E");
+  /* Where the first column and the first row are, where the clear band ends, and how wide the gutters are. */
+  --mark-x: 0px;
+  --mark-y: 76px;
+  --mark-band: 92px;
+  --mark-gl: 56px;
+  --mark-gr: 48px;
+  background: color-mix(in srgb, var(--text) var(--mark-rest), transparent);
+  /* Nothing above the first row, then the field thins out faster than the light does. */
+  --mark-down: linear-gradient(
+    transparent calc(var(--mark-y) - 28px),
+    #000 calc(var(--mark-y) - 28px),
+    #000 34%,
+    rgb(0 0 0 / 0.5) 58%,
+    transparent 86%
+  );
+  /* No mark is ever cut by the window's side: the field fades over its last few pixels. */
+  --mark-side: linear-gradient(90deg, transparent 4px, #000 20px, #000 calc(100% - 20px), transparent calc(100% - 4px));
+  --mark-ghosted: rgb(0 0 0 / var(--mark-ghost));
+  /*
+   * Seven layers, read from the last: the ghost everywhere, plus the right gutter, the left
+   * gutter and the clear band at full strength; that sum is then cut by the downward fade, the
+   * side fade and, last, the tile of marks.
+   */
+  --mark-mask:
+    var(--mark-tile), var(--mark-side), var(--mark-down),
+    linear-gradient(#000 var(--mark-band), transparent calc(var(--mark-band) + 8px)),
+    linear-gradient(90deg, #000 var(--mark-gl), transparent var(--mark-gl)),
+    linear-gradient(270deg, #000 var(--mark-gr), transparent var(--mark-gr)),
+    linear-gradient(var(--mark-ghosted), var(--mark-ghosted));
+  -webkit-mask-image: var(--mark-mask);
+  mask-image: var(--mark-mask);
+  -webkit-mask-size: 56px 56px, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+  mask-size: 56px 56px, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+  -webkit-mask-position: var(--mark-x) calc(var(--mark-y) - 28px), 0 0, 0 0, 0 0, 0 0, 0 0, 0 0;
+  mask-position: var(--mark-x) calc(var(--mark-y) - 28px), 0 0, 0 0, 0 0, 0 0, 0 0, 0 0;
+  -webkit-mask-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+  mask-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+  -webkit-mask-composite: source-in, source-in, source-in, source-over, source-over, source-over;
+  mask-composite: intersect, intersect, intersect, add, add, add;
+}
+/*
+ * The same mark, once more per page: the one drawing on a project's or an entry's page is
+ * registered by a "+" at each corner of its box (in the notch its rounded corner leaves), in the
+ * page's hue at the strength of a lit mark. Put .reg and a kit hue class on a wrapper.
+ */
+.reg {
+  position: relative;
+  margin-top: 32px;
+}
+.reg > .kit-cover {
+  margin-top: 0;
+}
+.reg::before {
+  content: "";
+  position: absolute;
+  /* The arms are centred on the drawing's hairline, which is the pixel just outside its box. */
+  inset: -5px;
+  pointer-events: none;
+  --c: color-mix(in srgb, var(--kg, var(--text)) var(--mark-a), transparent);
+  --v: linear-gradient(var(--c), var(--c));
+  background:
+    var(--v) left 4px top 0 / 1px 9px,
+    var(--v) left 0 top 4px / 9px 1px,
+    var(--v) right 4px top 0 / 1px 9px,
+    var(--v) right 0 top 4px / 9px 1px,
+    var(--v) left 4px bottom 0 / 1px 9px,
+    var(--v) left 0 bottom 4px / 9px 1px,
+    var(--v) right 4px bottom 0 / 1px 9px,
+    var(--v) right 0 bottom 4px / 9px 1px;
+  background-repeat: no-repeat;
+}
 /* A little grain, so the fades never band on a dark screen. */
 .mesh::after {
   content: "";
@@ -3212,6 +3319,11 @@ h3:hover .anc,
   .page-wide .page-body > section:first-of-type {
     margin-top: 40px;
   }
+  /* The row of marks moves up with the page, to stay midway between the bar and its first line. */
+  .mesh:has(+ .page-wide) .mesh-marks {
+    --mark-y: 72px;
+    --mark-band: 84px;
+  }
 }
 @media (max-width: 880px) {
   .shell {
@@ -3222,6 +3334,19 @@ h3:hover .anc,
   }
   .main {
     max-width: none;
+  }
+  /*
+   * No sidebar: the marks are centred on the window, one column on its centre line (whole pixels at any
+   * width), and the gutters are too narrow to hold a column, so only the band is clear.
+   */
+  .mesh-marks {
+    --mark-gl: 0px;
+    --mark-gr: 0px;
+  }
+  @supports (width: round(down, 1px, 1px)) {
+    .mesh-marks {
+      --mark-x: round(down, 50%, 1px);
+    }
   }
   .bar {
     padding: 0 4px 0 16px;
@@ -3296,6 +3421,11 @@ h3:hover .anc,
   }
   .mesh {
     height: 400px;
+  }
+  /* The page starts 28px under the bar here, so the row of marks sits closer to it. */
+  .mesh-marks {
+    --mark-y: 64px;
+    --mark-band: 70px;
   }
   .btn,
   .copy {

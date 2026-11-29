@@ -8,8 +8,8 @@ import type { Hue } from "@/lib/kit/looks";
 /**
  * Open Graph images, drawn at build time in the site's own look: a white
  * page, ink type, hairlines, and the page's atmosphere as soft lights in
- * its hues (the same hues its <Page mesh> uses). A project's or a research
- * entry's image carries its glyph tile. No cover drawings and nothing the
+ * its hues (the same hues its <Page mesh> uses) with the site's registration
+ * marks lit by them. A project's or a research entry's image carries its glyph tile. No cover drawings and nothing the
  * pages don't say.
  *
  * Type is the site's own face, Instrument Sans, read from lib/og-fonts/
@@ -166,6 +166,66 @@ function Light({ hue, x, y, r, k = 1 }: { hue: Hue; x: number; y: number; r: num
   );
 }
 
+/* The image's padding. The renderer places an absolutely positioned child from the padding's inner corner, not the image's. */
+const PAD = { x: 64, y: 56 };
+
+/* The three lights of an image: where each is (from that corner), how far it reaches, how strong it is. */
+const LIGHTS = [
+  { x: 250, y: 30, r: 540, k: 1 },
+  { x: 730, y: -40, r: 560, k: 1 },
+  { x: 1050, y: 40, r: 400, k: 0.85 },
+];
+
+/** A light's strength at a distance, as a share of its peak: the falloff of `.mesh i` (1, 0.56 at 40%, 0.16 at 72%, 0 at the rim). */
+const falloff = (t: number) =>
+  t >= 1 ? 0 : t >= 0.72 ? (0.16 * (1 - t)) / 0.28 : t >= 0.4 ? 0.56 - (0.4 * (t - 0.4)) / 0.32 : 1 - (0.44 * t) / 0.4;
+
+/**
+ * The site's registration marks (`.mesh-marks` in globals.css), at an image's
+ * scale: a row of "+" marks in the clear band above the name and a column down
+ * each gutter, never under the type. As on the pages, a mark is the colour of
+ * the light it lies in (half the light's hue at its heart) over a whisper of ink.
+ */
+function Marks({ hues }: { hues: Hue[] }) {
+  const ARM = 6;
+  const W = 2;
+  const PITCH = (OG_SIZE.width - 64) / 12;
+  const at: { x: number; y: number }[] = [];
+  for (let i = 0; i <= 12; i++) at.push({ x: Math.round(32 + i * PITCH), y: 28 });
+  for (let j = 1; j <= 3; j++) {
+    const y = Math.round(28 + j * PITCH);
+    at.push({ x: 32, y }, { x: OG_SIZE.width - 32, y });
+  }
+  const ink = parseInt(INK.slice(1), 16);
+  return (
+    <>
+      {at.map(({ x, y }) => {
+        // Source-over, bottom to top: the ink, then each light.
+        let a = 0.07;
+        let rgb = [ink >> 16, (ink >> 8) & 255, ink & 255];
+        LIGHTS.forEach((light, i) => {
+          const n = parseInt(PALETTE[hues[i]].glow.slice(1), 16);
+          const la = 0.5 * light.k * falloff(Math.hypot(x - PAD.x - light.x, y - PAD.y - light.y) / light.r);
+          const out = la + a * (1 - la);
+          rgb = [n >> 16, (n >> 8) & 255, n & 255].map((c, ch) => (c * la + rgb[ch] * a * (1 - la)) / out);
+          a = out;
+        });
+        // The columns thin out down the image, as the field does down a page.
+        const fade = y <= 28 ? 1 : Math.max(0, 1 - (y - 28) / 330);
+        const background = `rgba(${rgb.map(Math.round).join(", ")}, ${(a * fade).toFixed(3)})`;
+        // Three bars, so the centre is not painted twice: the upright, then the two arms beside it.
+        const left = x - PAD.x - W / 2;
+        const top = y - PAD.y - W / 2;
+        return [
+          <div key={`v${x}-${y}`} style={{ position: "absolute", left, top: top - ARM, width: W, height: 2 * ARM + W, background }} />,
+          <div key={`l${x}-${y}`} style={{ position: "absolute", left: left - ARM, top, width: ARM, height: W, background }} />,
+          <div key={`r${x}-${y}`} style={{ position: "absolute", left: left + W, top, width: ARM, height: W, background }} />,
+        ];
+      })}
+    </>
+  );
+}
+
 export async function ogImage({ section, title, lede, path = "/", cells = [], mesh = ["grey"], glyph }: OgOptions) {
   const [avatar, [regular, bold, fallback]] = await Promise.all([asset("public/img/rishit-avatar.jpg"), loadFonts()]);
   const src = `data:image/jpeg;base64,${avatar.toString("base64")}`;
@@ -185,12 +245,13 @@ export async function ogImage({ section, title, lede, path = "/", cells = [], me
           background: BG,
           color: INK,
           fontFamily: "Instrument Sans",
-          padding: "56px 64px 48px",
+          padding: `${PAD.y}px ${PAD.x}px 48px`,
         }}
       >
-        <Light hue={a} x={250} y={30} r={540} />
-        <Light hue={b} x={730} y={-40} r={560} />
-        <Light hue={c} x={1050} y={40} r={400} k={0.85} />
+        {LIGHTS.map((light, i) => (
+          <Light key={i} hue={[a, b, c][i]} {...light} />
+        ))}
+        <Marks hues={[a, b, c]} />
 
         <div style={{ display: "flex", alignItems: "center" }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}

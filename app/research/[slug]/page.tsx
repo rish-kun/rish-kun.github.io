@@ -13,7 +13,7 @@ import {
   TocMobile,
   type TocItem,
 } from "@/components/ui";
-import { PageIcon, ResearchCover, Unbroken, lookOfResearch } from "@/components/kit";
+import { PageIcon, ResearchCover, Unbroken, hueClass, lookOfResearch } from "@/components/kit";
 import { EntryChips } from "@/components/research/EntryChips";
 
 /*
@@ -122,7 +122,9 @@ export default async function ResearchEntryPage({ params }: Props) {
         </PageHeader>
 
         {/* The entry's drawing, once, as the page arrives. The same order as a project page: title, cover, then the text. */}
-        <ResearchCover slug={entry.slug} title={entry.title} play="load" className="rs-cover" />
+        <div className={`reg ${hueClass(look.hue)}`}>
+          <ResearchCover slug={entry.slug} title={entry.title} play="load" className="rs-cover" />
+        </div>
         <TocMobile items={toc} />
       </div>
 
