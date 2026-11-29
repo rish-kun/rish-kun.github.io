@@ -37,7 +37,12 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const entry = getResearch((await params).slug);
   if (!entry) return {};
-  return pageMetadata({ title: entry.title, description: entry.abstract, path: researchHref(entry.slug) });
+  return pageMetadata({
+    title: entry.title,
+    description: entry.abstract,
+    path: researchHref(entry.slug),
+    image: `${researchHref(entry.slug)}og.png`,
+  });
 }
 
 export default async function ResearchEntryPage({ params }: Props) {

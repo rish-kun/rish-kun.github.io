@@ -165,7 +165,8 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
 
         {extra?.decision && <Decision record={extra.decision} />}
 
-        <TocMobile items={toc} />
+        {/* A page of three or four sections is short enough to scroll; the list is for the long ones. */}
+        {toc.length >= 5 && <TocMobile items={toc} />}
       </div>
 
       {showOverview && (

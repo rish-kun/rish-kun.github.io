@@ -8,6 +8,7 @@ export const metadata = pageMetadata({
   description:
     "Studies and working notes on the systems I’m building: how I evaluate them, and the numbers.",
   path: "/research/",
+  image: "/research/og.png",
 });
 
 export default function Research() {

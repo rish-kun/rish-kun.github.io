@@ -8,10 +8,12 @@ import type { Hue } from "@/lib/kit/looks";
 /**
  * Open Graph images, drawn at build time in the site's own look: a white
  * page, ink type, hairlines, and the page's atmosphere as soft lights in
- * its hues (the same hues its <Page mesh> uses). A project's image carries
- * its glyph tile. No cover drawings and nothing the pages don't say.
+ * its hues (the same hues its <Page mesh> uses). A project's or a research
+ * entry's image carries its glyph tile. No cover drawings and nothing the
+ * pages don't say.
  *
- * Used by app/og.png, app/projects/og.png and app/projects/[slug]/og.png.
+ * Used by app/og.png, app/projects/og.png, app/projects/[slug]/og.png,
+ * app/research/og.png and app/research/[slug]/og.png.
  */
 export const OG_SIZE = { width: 1200, height: 630 };
 
@@ -47,6 +49,14 @@ const GLYPHS: Record<string, ReactNode> = {
       <rect x="8.9" y="2.5" width="4.6" height="4.6" rx="1" />
       <rect x="2.5" y="8.9" width="4.6" height="4.6" rx="1" />
       <rect x="8.9" y="8.9" width="4.6" height="4.6" rx="1" />
+    </>
+  ),
+  research: <path d="M6.3 2.5h3.4M7 2.5v3.6L3.4 12a1 1 0 0 0 .9 1.5h7.4a1 1 0 0 0 .9-1.5L9 6.1V2.5M5.2 9.5h5.6" />,
+  flask: <path d="M6.3 2.5h3.4M7 2.5v3.6L3.4 12a1 1 0 0 0 .9 1.5h7.4a1 1 0 0 0 .9-1.5L9 6.1V2.5M5.2 9.5h5.6" />,
+  note: (
+    <>
+      <path d="M4 2.5h5.5l3 3V13a.5.5 0 0 1-.5.5H4a.5.5 0 0 1-.5-.5V3a.5.5 0 0 1 .5-.5z" />
+      <path d="M9.3 2.7v3h3M5.8 8.5h4.4M5.8 10.8h3" />
     </>
   ),
   "p-bars": <path d="M3 12.5V9M6.3 12.5V5.5M9.7 12.5V7.5M13 12.5V3.5" />,

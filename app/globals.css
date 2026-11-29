@@ -1000,6 +1000,9 @@ kbd,
 .toc-m li {
   padding: 3px 0;
 }
+.about-top + .toc-m {
+  margin-top: 24px;
+}
 @media (min-width: 1181px) {
   .toc-m {
     display: none;
@@ -2440,6 +2443,12 @@ h3:hover .anc,
 .kp-status:empty {
   display: none;
 }
+/* Touch: no key hints, so with nothing to report the footer has nothing in it and goes too. */
+@media (hover: none) and (pointer: coarse) {
+  .kp-f:has(.kp-status:empty) {
+    display: none;
+  }
+}
 /* Shown when the clipboard refuses: one tap or click selects the whole address. */
 .kp-copy {
   margin-left: 6px;
@@ -2958,6 +2967,10 @@ h3:hover .anc,
   }
   .foot {
     margin: 72px 16px 0;
+  }
+  /* The address takes its own line, so the three short links sit together under it. */
+  .foot nav a:first-child {
+    flex-basis: 100%;
   }
   .props {
     grid-template-columns: 1fr 1fr;

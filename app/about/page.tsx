@@ -46,9 +46,9 @@ export default function About() {
           icon="about"
           eyebrow={
             <>
-              About me
+              <span>About me</span>
               <i aria-hidden="true" />
-              {site.school}
+              <span>{site.school}</span>
             </>
           }
           title="I work on backend services, the infrastructure around them, and AI agents held to rules and evals."

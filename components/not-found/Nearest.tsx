@@ -115,7 +115,8 @@ export function Nearest() {
                 </span>
               </div>
               <p>
-                <span className="nf-url">{m.href}</span>
+                {/* The address is worth showing beside the one that was mistyped; on the default list it is noise. */}
+                {matches.length > 0 && <span className="nf-url">{m.href}</span>}
                 {m.subtitle}
               </p>
             </article>

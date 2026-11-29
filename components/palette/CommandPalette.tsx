@@ -201,12 +201,9 @@ export function CommandPalette({ open, onClose, index, status, onRetry, initialQ
   };
 
   const count = flat.length;
+  // Only a search has something to report. At rest the footer shows the keys and nothing else.
   const summary =
-    status === "ready" && index
-      ? query.trim()
-        ? `${count} ${count === 1 ? "result" : "results"}`
-        : `${index.length} entries, indexed at build`
-      : "";
+    status === "ready" && index && query.trim() ? `${count} ${count === 1 ? "result" : "results"}` : "";
 
   return (
     <dialog
