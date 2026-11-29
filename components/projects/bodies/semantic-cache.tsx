@@ -40,7 +40,7 @@ const stages: Stage[] = [
     n: 3,
     via: "embedding",
     title: "Scan every stored vector",
-    detail: "FlatVectorStore with a NEON or AVX2 dot product: ~10.9 ms for 100,000 × 768",
+    detail: "FlatVectorStore with NEON and AVX2 dot products: ~10.9 ms for 100,000 × 768 on Apple Silicon (NEON)",
   },
   {
     n: 4,
@@ -59,7 +59,7 @@ const stages: Stage[] = [
     n: 6,
     via: "response",
     title: "Store, account, evict",
-    detail: "Index the entry, charge it to the memory budget, evict by Greedy-Dual-Size, checkpoint a snapshot",
+    detail: "Index the entry, charge it to the memory budget, evict by Greedy-Dual-Size, checkpoint a snapshot every 100 retained writes (configurable)",
   },
 ];
 
