@@ -2,7 +2,7 @@ import { experience, formatRange } from "@/content/experience";
 import { featuredProjects, projects } from "@/content/projects";
 import { formatEntryDate, research, researchHref } from "@/content/research";
 import { site, mailto } from "@/content/site";
-import { PageIcon, ProjectCard, lookOfResearch } from "@/components/kit";
+import { PageIcon, ProjectCard, Unbroken, lookOfResearch } from "@/components/kit";
 import { EntryChips } from "@/components/research/EntryChips";
 import { ButtonLink, ContactPanel, Page, Row, Rows, SectionHeader, Table, TextLink } from "@/components/ui";
 
@@ -78,7 +78,7 @@ export default function Home() {
                   key={e.slug}
                   href={researchHref(e.slug)}
                   title={e.title}
-                  summary={e.abstract}
+                  summary={<Unbroken>{e.abstract}</Unbroken>}
                   icon={<PageIcon icon={look.icon} hue={look.hue} size="md" />}
                   // The same chips, in the same order, as the entry's card on the research index.
                   meta={

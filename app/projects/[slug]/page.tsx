@@ -245,7 +245,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                   key={e.slug}
                   href={researchHref(e.slug)}
                   title={e.title}
-                  summary={e.abstract}
+                  summary={<Unbroken>{e.abstract}</Unbroken>}
                   icon={<PageIcon icon={entry.icon} hue={entry.hue} size="md" />}
                   // The same chips, in the same order, as the entry's card on the research index.
                   meta={

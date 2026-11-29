@@ -1,4 +1,4 @@
-import { PageIcon, ResearchCover } from "@/components/kit";
+import { PageIcon, ResearchCover, Unbroken } from "@/components/kit";
 import { IntentLink } from "@/components/ui/IntentLink";
 import { getProject, projectHref } from "@/content/projects";
 import { formatEntryDate, researchHref, type ResearchEntry } from "@/content/research";
@@ -25,7 +25,9 @@ export function EntryCard({ entry: e, as: H = "h2" }: { entry: ResearchEntry; as
             {e.title}
           </IntentLink>
         </H>
-        <p className="kit-card-summary">{e.abstract}</p>
+        <p className="kit-card-summary">
+          <Unbroken>{e.abstract}</Unbroken>
+        </p>
         <div className="rs-entry-foot">
           <div className="rs-entry-meta">
             <EntryChips entry={e} />

@@ -1221,8 +1221,9 @@ html:has(dialog.drawer[open], dialog.kp[open]) {
   margin-right: -2px;
   color: var(--text-3);
 }
-/* A project's or an entry's tile is 22px on a 20px line: it hangs a pixel over each edge, so the title under it starts where it does on every other page. */
-.eyebrow > .kit-ic {
+/* A project's or an entry's tile, and a chip, are 22px on a 20px line: they hang a pixel over each edge, so the title under them starts where it does on every other page. */
+.eyebrow > .kit-ic,
+.eyebrow-end {
   margin-block: -1px;
 }
 .page-head .eyebrow > .kit-ic ~ b {
@@ -2056,7 +2057,7 @@ h3:hover .anc,
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 4px;
+  gap: 6px 8px;
   min-width: 0;
 }
 .contact-mail .btn {
