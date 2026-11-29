@@ -54,7 +54,8 @@
   --col: 680px;
   --col-wide: 920px;
   --rail: 184px;
-  --shell: 1360px;
+  /* Sidebar + 56 gutter + 920 of content + 48 gutter: on a wide window the bar's links, the rail, a wide page and the footer all end on one line. */
+  --shell: 1288px;
 
   /*
    * Motion. Interface motion is 240ms or less. --spring overshoots by about
@@ -875,7 +876,8 @@ kbd,
 .page {
   display: grid;
   grid-template-columns: minmax(0, var(--col)) var(--rail);
-  gap: 64px;
+  /* 680 + 56 + 184 is the 920 of a wide page, so both kinds of page share a right edge. */
+  gap: 56px;
   padding: 52px 48px 0 56px;
 }
 /* Home: one wider column and no rail, so the cards have room. */
