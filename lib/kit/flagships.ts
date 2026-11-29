@@ -1,9 +1,9 @@
 /**
- * The words inside the two flagship diagrams, as data. Copied verbatim from
- * the diagrams on the project pages (components/projects/bodies/
- * claude-tracker.tsx and semantic-cache.tsx), which take them from the
- * public READMEs. If those pages change, change this file to match: a
- * diagram never says something the page doesn't.
+ * The words inside the two flagship diagrams, as data, taken from the
+ * public READMEs. The project pages draw them with the kit's <TrackerFlow>
+ * and <CachePipeline> (components/projects/bodies/), so this file is the
+ * one place those words live. The numbered steps under each diagram are in
+ * the bodies; if a step changes there, change the matching box here.
  */
 
 export interface FlowNode {
