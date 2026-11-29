@@ -176,29 +176,29 @@ const CELL = 33.5;
 const ORIGIN = { x: 64, y: 56 };
 const gx = (col: number) => ORIGIN.x + Math.round(col * CELL);
 const gy = (row: number) => ORIGIN.y + Math.round(row * CELL);
-/** Cells that hold the light, as [column, row, strength], in three groups: one under each light. All clear of the name block and the title. */
+/** Cells that hold the light, as [column, row, strength], in three groups: one under each light, a strong cell and a soft one. All clear of the name block and the title. */
 const LIT: [number, number, number][][] = [
   [
     [5, -1, 0.3],
-    [10, 0, 0.16],
+    [10, 0, 0.2],
   ],
   [
     [19, -1, 0.2],
     [21, 1, 0.34],
-    [23, 0, 0.2],
   ],
   [
     [28, 0, 0.3],
-    [30, 2, 0.16],
     [31, -1, 0.2],
-    [33, 1, 0.14],
   ],
 ];
+/** A lit line's strength at the heart of a light (--grid-a), and a grey light's share of it (--grid-grey). */
+const LIT_PEAK = 0.37;
+const LIT_GREY = 0.35;
 
 /**
  * The paper under the lights: a second, stronger copy of each light seen only through a mask of
  * grid lines and a few cells, over a whisper of ink, fading out above the title. A grey light
- * fills no cells, as on the pages.
+ * barely lifts a line and fills no cells, as on the pages.
  */
 function Paper({ lights }: { lights: { hue: Hue; x: number; y: number; r: number; k?: number }[] }) {
   const { width: W, height: H } = OG_SIZE;
@@ -208,14 +208,17 @@ function Paper({ lights }: { lights: { hue: Hue; x: number; y: number; r: number
   return (
     <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: "absolute", left: 0, top: 0 }}>
       <defs>
-        {lights.map((l, i) => (
-          <radialGradient key={i} id={`og-l${i}`} gradientUnits="userSpaceOnUse" cx={l.x} cy={l.y} r={l.r}>
-            <stop offset="0" stopColor={PALETTE[l.hue].glow} stopOpacity={0.42 * (l.k ?? 1)} />
-            <stop offset="0.4" stopColor={PALETTE[l.hue].glow} stopOpacity={0.235 * (l.k ?? 1)} />
-            <stop offset="0.72" stopColor={PALETTE[l.hue].glow} stopOpacity={0.067 * (l.k ?? 1)} />
-            <stop offset="1" stopColor={PALETTE[l.hue].glow} stopOpacity="0" />
-          </radialGradient>
-        ))}
+        {lights.map((l, i) => {
+          const peak = LIT_PEAK * (l.k ?? 1) * (l.hue === "grey" ? LIT_GREY : 1);
+          return (
+            <radialGradient key={i} id={`og-l${i}`} gradientUnits="userSpaceOnUse" cx={l.x} cy={l.y} r={l.r}>
+              <stop offset="0" stopColor={PALETTE[l.hue].glow} stopOpacity={peak} />
+              <stop offset="0.4" stopColor={PALETTE[l.hue].glow} stopOpacity={peak * 0.56} />
+              <stop offset="0.72" stopColor={PALETTE[l.hue].glow} stopOpacity={peak * 0.16} />
+              <stop offset="1" stopColor={PALETTE[l.hue].glow} stopOpacity="0" />
+            </radialGradient>
+          );
+        })}
         <linearGradient id="og-fade" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="310">
           <stop offset="0.16" stopColor="#fff" />
           <stop offset="0.4" stopColor="#fff" stopOpacity="0.7" />
@@ -248,7 +251,7 @@ function Paper({ lights }: { lights: { hue: Hue; x: number; y: number; r: number
         </mask>
       </defs>
       <g mask="url(#og-paper)">
-        <rect width={W} height={H} fill={INK} fillOpacity="0.035" />
+        <rect width={W} height={H} fill={INK} fillOpacity="0.03" />
         {lights.map((_, i) => (
           <rect key={i} width={W} height={H} fill={`url(#og-l${i})`} />
         ))}

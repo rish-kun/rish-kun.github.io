@@ -26,9 +26,18 @@ export default function Home() {
 
         <p className="lede">
           <strong>I’m building</strong>{" "}
-          <TextLink href="/projects/claude-tracker/">claude-tracker</TextLink>,{" "}
-          <TextLink href="/projects/semantic-cache/">semantic-cache</TextLink>, and a{" "}
-          <TextLink href="/projects/agent-harness/">self-evolving agent harness</TextLink>, exploring agentic
+          <TextLink href="/projects/claude-tracker/">
+            <Unbroken>claude-tracker</Unbroken>
+          </TextLink>
+          ,{" "}
+          <TextLink href="/projects/semantic-cache/">
+            <Unbroken>semantic-cache</Unbroken>
+          </TextLink>
+          , and a{" "}
+          <TextLink href="/projects/agent-harness/">
+            <Unbroken>self-evolving agent harness</Unbroken>
+          </TextLink>
+          , exploring agentic
           engineering and MLOps, and leading APOGEE&nbsp;’27 as a CoSTAAn.
         </p>
         <div className="cta">

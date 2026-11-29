@@ -91,10 +91,11 @@
 }
 
 /* ---------- project page: header ---------- */
+/* --text-2: the alias sits on the page's graph paper, and keeps 4.5:1 where a lit line crosses it. */
 .pj-head .cmd {
   font: 400 12.5px/20px var(--mono);
   letter-spacing: -0.02em;
-  color: var(--text-3);
+  color: var(--text-2);
 }
 .pj-head .btn .kit-i:first-child {
   margin-left: -2px;

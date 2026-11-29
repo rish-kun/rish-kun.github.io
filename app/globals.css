@@ -45,17 +45,32 @@
    * The graph paper under the mesh. One cell, cells per major line, and the origin: one pixel
    * left of the column and the bar's lowest pixel row, so a line hugs the text's edge without
    * touching it. --grid-a is a lit line's strength at the heart of a light, --grid-rest an unlit
-   * line's (of the text colour), --grid-minor a minor line's share of both.
+   * line's (of the text colour), --grid-minor a minor line's share of both, --grid-grey a grey
+   * light's share of --grid-a: grey is the hue of "nothing to say", so it barely lifts a line.
+   *
+   * --grid-fade: the paper is at full strength only on the bar's lower edge and in the empty band
+   * under it, where no page puts words. Behind the bar's words and a page's eyebrow it is under half,
+   * so a lit line crossing a letter stays a hairline (--text-2 keeps 4.5:1 against the line itself
+   * in every hue), and it is gone by the second line of a headline, before any body text.
    */
   --grid: 23px;
   --grid-major: 4;
   --grid-x: 55px;
   --grid-y: 51px;
-  --grid-a: 34%;
-  --grid-rest: 3.5%;
+  --grid-a: 30%;
+  --grid-rest: 3%;
   --grid-minor: 0.5;
+  --grid-grey: 0.35;
   --hair: 1px;
-  --grid-fade: linear-gradient(#000 52px, rgb(0 0 0 / 0.7) 130px, rgb(0 0 0 / 0.3) 230px, transparent 340px);
+  --grid-fade: linear-gradient(
+    rgb(0 0 0 / 0.5) 38px,
+    #000 51px,
+    #000 75px,
+    rgb(0 0 0 / 0.42) 104px,
+    rgb(0 0 0 / 0.22) 150px,
+    rgb(0 0 0 / 0.08) 210px,
+    transparent 280px
+  );
 
   --sans: var(--font-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: var(--font-mono), ui-monospace, "SF Mono", Menlo, monospace;
@@ -73,8 +88,15 @@
   --rail: 184px;
   /* Sidebar + 56 gutter + 920 of content + 48 gutter: on a wide window the bar's links, the rail, a wide page and the footer all end on one line. */
   --shell: 1288px;
-  /* The gutter right of the content. See the 1280px rule under the tokens: it gives a little so the content keeps its full 920. */
-  --gut-r: 48px;
+  /*
+   * The gutter right of the content: 48px, except where the page is a few pixels short of the
+   * shell. There it gives up to 8px (40px when the page is 1016 wide, a 1280 window) so the
+   * column, the rail and the bar's links stay on the graph paper's major lines instead of the
+   * column shrinking by that much. Written in percent of the page (.main) rather than vw, so a
+   * classic scrollbar does not throw it off; used only in the padding and margin of .main's
+   * own children (.bar, .page, .foot), where a percentage is .main's width.
+   */
+  --gut-r: calc(48px - max(0px, 8px - max(100% - 1016px, 1016px - 100%)));
 
   /*
    * Motion. Interface motion is 240ms or less. --spring overshoots by about
@@ -97,16 +119,6 @@
   --fast: 120ms ease-out;
 
   color-scheme: light;
-}
-/*
- * A window 1280 to 1287 wide is a few pixels short of the shell. The right gutter gives them up
- * (48 down to 40) so the column, the rail and the bar's links stay where they are at 1288, on the
- * graph paper's major lines, instead of the column shrinking by that much.
- */
-@media (min-width: 1280px) {
-  :root {
-    --gut-r: clamp(40px, calc(100vw - 1240px), 48px);
-  }
 }
 /* A minor line is one device pixel wherever a device pixel is a whole fraction of a CSS pixel; a major line stays 1px. */
 @media (min-resolution: 2dppx) {
@@ -154,8 +166,8 @@
     --shadow-ink: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 1px 2px rgba(0, 0, 0, 0.5);
     --mesh-a: 12%;
     --spot-a: 10%;
-    --grid-a: 38%;
-    --grid-rest: 4.5%;
+    --grid-a: 30%;
+    --grid-rest: 3.5%;
     color-scheme: dark;
   }
 }
@@ -184,8 +196,8 @@
   --shadow-ink: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 1px 2px rgba(0, 0, 0, 0.5);
   --mesh-a: 12%;
   --spot-a: 10%;
-  --grid-a: 38%;
-  --grid-rest: 4.5%;
+  --grid-a: 30%;
+  --grid-rest: 3.5%;
   color-scheme: dark;
 }
 
@@ -808,7 +820,11 @@ kbd,
   margin-right: -1px;
   color: var(--text-3);
 }
-/* A parent in the trail answers the way the links on the right do: the same fill, arriving at once and fading out. */
+/*
+ * A parent in the trail answers the way the links on the right do: the same fill, arriving at once
+ * and fading out. It takes their colour too: at the top of a page the paper's lines run behind the
+ * bar, and --text-2 keeps 4.5:1 against a lit line where --text-3 does not.
+ */
 .crumbs a {
   display: inline-flex;
   align-items: center;
@@ -816,6 +832,7 @@ kbd,
   margin: 0 -6px;
   padding: 0 6px;
   border-radius: var(--r-m);
+  color: var(--text-2);
   white-space: nowrap;
   transition:
     background 160ms ease-out,
@@ -2973,14 +2990,23 @@ h3:hover .anc,
   -webkit-mask-composite: source-in, source-over, source-over, source-over, source-over, source-over, source-over, source-over;
   mask-composite: intersect, add, add, add, add, add, add, add;
   /*
-   * A few cells hold the light: eleven squares, placed where no page puts words (between the bar
-   * and the first line, and in the gutters), in three groups, one under each light's resting place.
+   * A few cells hold the light: seven squares in the two empty rows between the bar and a page's
+   * first line, in three groups, one under each light's resting place, each a strong cell and a
+   * soft one. A cell too faint to read as a cell is left out.
    */
   --cells-1: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1104' height='460'%3E%3Crect x='116' y='1' width='22' height='22' fill-opacity='0.36'/%3E%3Crect x='231' y='24' width='22' height='22' fill-opacity='0.2'/%3E%3C/svg%3E");
-  --cells-2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1104' height='460'%3E%3Crect x='438' y='24' width='22' height='22' fill-opacity='0.16'/%3E%3Crect x='507' y='1' width='22' height='22' fill-opacity='0.24'/%3E%3Crect x='576' y='24' width='22' height='22' fill-opacity='0.36'/%3E%3C/svg%3E");
-  --cells-3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1104' height='460'%3E%3Crect x='760' y='1' width='22' height='22' fill-opacity='0.3'/%3E%3Crect x='829' y='24' width='22' height='22' fill-opacity='0.18'/%3E%3Crect x='691' y='70' width='22' height='22' fill-opacity='0.16'/%3E%3Crect x='921' y='1' width='22' height='22' fill-opacity='0.22'/%3E%3Crect x='944' y='47' width='22' height='22' fill-opacity='0.15'/%3E%3Crect x='921' y='116' width='22' height='22' fill-opacity='0.1'/%3E%3C/svg%3E");
+  --cells-2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1104' height='460'%3E%3Crect x='507' y='1' width='22' height='22' fill-opacity='0.24'/%3E%3Crect x='576' y='24' width='22' height='22' fill-opacity='0.36'/%3E%3C/svg%3E");
+  --cells-3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1104' height='460'%3E%3Crect x='760' y='1' width='22' height='22' fill-opacity='0.3'/%3E%3Crect x='829' y='24' width='22' height='22' fill-opacity='0.2'/%3E%3Crect x='921' y='1' width='22' height='22' fill-opacity='0.22'/%3E%3C/svg%3E");
 }
-/* Grey is the hue of "nothing to say", so a grey light fills no cells: the 404 is plain paper. */
+/*
+ * Grey is the hue of "nothing to say". A grey light lifts the lines under it only a little and
+ * fills no cells, so the 404 is plain paper and a project page is lit at its sides, in its hue.
+ */
+.mesh[data-m1="grey"] .mesh-grid i:nth-child(1),
+.mesh[data-m2="grey"] .mesh-grid i:nth-child(2),
+.mesh[data-m3="grey"] .mesh-grid i:nth-child(3) {
+  --mesh-a: calc(var(--grid-a) * var(--grid-grey));
+}
 .mesh[data-m1="grey"] .mesh-grid {
   --cells-1: none;
 }
@@ -3391,11 +3417,20 @@ h3:hover .anc,
   }
   .mesh {
     height: 400px;
-    /* The column starts 16px in here, and the first line of the page is closer to the bar: the lit cells keep to the bar and the row under it. */
+    /* The column starts 16px in here, and the first line of the page is closer to the bar: the lit cells keep to the one row under it, and the paper is at half by that line. */
     --grid-x: 15px;
+    --grid-fade: linear-gradient(
+      rgb(0 0 0 / 0.5) 38px,
+      #000 51px,
+      #000 66px,
+      rgb(0 0 0 / 0.42) 79px,
+      rgb(0 0 0 / 0.24) 130px,
+      rgb(0 0 0 / 0.08) 200px,
+      transparent 270px
+    );
   }
   .mesh-grid {
-    --cells-1: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1104' height='460'%3E%3Crect x='116' y='1' width='22' height='22' fill-opacity='0.36'/%3E%3Crect x='185' y='438' width='22' height='22' fill-opacity='0.18'/%3E%3C/svg%3E");
+    --cells-1: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1104' height='460'%3E%3Crect x='116' y='1' width='22' height='22' fill-opacity='0.36'/%3E%3C/svg%3E");
     --cells-2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1104' height='460'%3E%3Crect x='254' y='1' width='22' height='22' fill-opacity='0.24'/%3E%3Crect x='438' y='1' width='22' height='22' fill-opacity='0.3'/%3E%3C/svg%3E");
     --cells-3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1104' height='460'%3E%3Crect x='576' y='1' width='22' height='22' fill-opacity='0.2'/%3E%3Crect x='714' y='1' width='22' height='22' fill-opacity='0.26'/%3E%3C/svg%3E");
   }
