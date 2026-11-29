@@ -1,5 +1,5 @@
 import { Note, Table } from "@/components/ui";
-import { Figure, Join, Node, Step, Steps } from "../parts";
+import { Step, Steps } from "../parts";
 
 export function Overview() {
   return (
@@ -14,62 +14,11 @@ export function Overview() {
   );
 }
 
-function Diagram() {
-  return (
-    <Figure
-      label="How usage gets from a developer’s machine to the dashboard"
-    >
-      <div className="pj-ct">
-        <div className="pj-lane">
-          <p className="pj-lane-h">On each developer’s machine</p>
-          <Node n={1} title="Claude Code + plugin">
-            Hooks gate the session on login and run the CLI after every turn
-          </Node>
-          <Join>writes</Join>
-          <Node title="Session transcripts">Local files</Node>
-          <Join>parsed by</Join>
-          <Node n={2} title="cctrack">
-            Rust CLI, one self-contained binary
-          </Node>
-          <div className="pj-keep">
-            <b>Never leaves</b>
-            Raw prompts, responses, file contents
-          </div>
-        </div>
-
-        <div className="pj-wire">
-          <span className="pj-wire-l">3 · HTTPS upload</span>
-          <span className="pj-wire-line" aria-hidden="true" />
-          <ul>
-            <li>Token counts</li>
-            <li>Model and speed</li>
-            <li>Session metadata</li>
-            <li>Optional 1–2 line summary</li>
-          </ul>
-        </div>
-
-        <div className="pj-lane">
-          <p className="pj-lane-h">Deployed once</p>
-          <Node n={4} title="Go API">
-            <span className="m">/api/*</span>, Google sign-in from allowed domains only
-          </Node>
-          <Join>stores</Join>
-          <Node title="Neon Postgres">Usage per response and per session</Node>
-          <Join>read by</Join>
-          <Node n={5} title="React dashboard">
-            Your usage; admins see everyone’s and can revoke a token
-          </Node>
-        </div>
-      </div>
-    </Figure>
-  );
-}
-
 export function How() {
   return (
     <>
-      <Diagram />
-      <Steps label="How claude-tracker works, step by step">
+      {/* The numbers are the ones in Fig. 1 at the top of the page. */}
+      <Steps hue="clay" label="How claude-tracker works, step by step">
         <Step title="The plugin gates the session">
           The Claude Code plugin is a set of hooks and a skill. At the start of a session it checks that this machine
           is signed in, and it runs the CLI again after every turn.

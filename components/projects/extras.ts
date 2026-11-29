@@ -35,12 +35,14 @@ export interface ProjectExtra {
   context?: { label: string; value: string };
   /** Month range, only when the resume backs it. Falls back to the year. */
   when?: string;
-  /** The path through the system in a few words, shown on the index. */
+  /** The path through the system in a few words. ⌘K shows it under "How … works". */
   flow?: string[];
   /** Sourced numbers beyond the three in content/projects.ts. */
   numbers?: Metric[];
   /** Replaces the flat tag list under "Stack". */
   stack?: StackLayer[];
+  /** The page has no "How it works": too little of the project is public to describe it. ⌘K then offers no such result. */
+  noHow?: true;
   /** Shown under "Numbers" when there are none to show. */
   noNumbers?: string;
   /** The decision record under the title. Flagships only; every line needs a source on the page or behind a link. */
@@ -203,6 +205,7 @@ export const extras: Record<string, ProjectExtra> = {
     headline: "Openlane is my eligibility-aware job and internship finder.",
     lede: "A solo project that matches candidates against live employer listings and filters on whether they are eligible for the role.",
     context: { label: "Role", value: "Solo project" },
+    noHow: true,
   },
 };
 
@@ -211,10 +214,23 @@ export const getExtra = (slug: string): ProjectExtra | undefined => extras[slug]
 /** Every sourced number for a project: the three from content, then the extras. */
 export const allNumbers = (p: Project): Metric[] => [...p.metrics, ...(extras[p.slug]?.numbers ?? [])];
 
+/**
+ * content/projects.ts lists these two under Openlane's `stack`. They say who
+ * built it and where the code lives, not what it is built with, so the page
+ * shows them in the properties strip (Role, Source) and never as a stack.
+ */
+const NOT_STACK = new Set(["Solo project", "Private repository"]);
+
+/** The technologies a project lists. Empty when it names none, and the page then has no Stack section. */
+export const stackOf = (p: Project): string[] => p.stack.filter((s) => !NOT_STACK.has(s));
+
 /** The anchor of the nth row in a project page's Numbers table. Search results for a number land here. */
 export const numberId = (i: number) => `number-${i + 1}`;
 
 /** Section anchors on a project page. Shared by the page, its "On this page" list and ⌘K. */
+/** The anchor of the drawing a project page leads with. */
+export const FIGURE_ID = "figure";
+
 export const SECTION = {
   overview: { id: "overview", title: "What it is" },
   how: { id: "how-it-works", title: "How it works" },

@@ -1,30 +1,33 @@
+import { Fragment } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getProject, projectHref, projects } from "@/content/projects";
-import { getResearch, researchHref, statusLabel, typeLabel, formatEntryDate } from "@/content/research";
+import { getResearch } from "@/content/research";
 import { mailto } from "@/content/site";
 import { pageMetadata } from "@/lib/metadata";
+import { lookOfProject } from "@/lib/kit/looks";
+import { isBuildingNow } from "@/lib/kit/status";
+import { sourceLink } from "@/lib/sources";
+import { ResearchCard } from "@/components/blueprint";
+import { Chip } from "@/components/kit";
 import { bodies } from "@/components/projects/bodies";
-import { SECTION, allNumbers, getExtra, numberId } from "@/components/projects/extras";
+import { SECTION, allNumbers, getExtra, numberId, stackOf } from "@/components/projects/extras";
+import { LeadFigure } from "@/components/projects/figures";
 import { Decision, Parts } from "@/components/projects/parts";
 import {
   ButtonLink,
-  Kind,
   Note,
   Page,
   PageHeader,
   Pager,
   Properties,
   Prose,
-  Row,
-  Rows,
   SectionHeader,
   SmartLink,
-  StatusBadge,
   Table,
   Tags,
   TextLink,
-  type BadgeTone,
+  TocMobile,
   type TocItem,
 } from "@/components/ui";
 import "@/components/projects/projects.css";
@@ -39,19 +42,39 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const p = getProject(slug);
   if (!p) return {};
-  return pageMetadata({ title: p.name, description: p.summary, path: projectHref(p.slug),
+  return pageMetadata({
+    title: p.name,
+    description: p.summary,
+    path: projectHref(p.slug),
     image: `${projectHref(p.slug)}og.png`,
   });
 }
 
-const statusTone: Record<string, BadgeTone> = {
-  "in-progress": "progress",
-  "working-notes": "ring",
-  published: "ok",
-  archived: "neutral",
-};
+/** Keeps a hyphenated name ("claude-tracker", "eligibility-aware") on one line of a balanced headline. */
+function Headline({ text }: { text: string }) {
+  return text.split(" ").map((word, n) => (
+    <Fragment key={n}>
+      {n > 0 && " "}
+      {word.includes("-") ? <span className="pj-nb">{word}</span> : word}
+    </Fragment>
+  ));
+}
 
 const bare = (href: string) => href.replace(/^https?:\/\//, "").replace(/\/$/, "");
+
+/** Where a number comes from: a link when the source is public, plain text when it isn't. */
+function Source({ source }: { source: string }) {
+  const link = sourceLink(source);
+  if (!link) return <small>{source}</small>;
+  return (
+    <small>
+      <SmartLink className="pj-src" href={link.href} aria-label={`${source}: ${link.label}`}>
+        {source}
+        <span aria-hidden="true"> {link.href.startsWith("http") || link.href.endsWith(".pdf") ? "↗" : "→"}</span>
+      </SmartLink>
+    </small>
+  );
+}
 
 export default async function ProjectPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -60,21 +83,24 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
 
   const extra = getExtra(p.slug);
   const body = bodies[p.slug];
+  const look = lookOfProject(p.slug);
   const numbers = allNumbers(p);
+  const stack = stackOf(p);
   const related = (p.research ?? []).map(getResearch).filter((e) => !!e);
   const isPrivate = p.visibility === "private";
   const when = extra?.when ?? p.year;
 
-  // A project with a write-up but no "What it is" (the header already says it) or no "How" (too little is public) skips the section.
+  // A section with nothing of its own to say is left out, heading and all.
   const showOverview = body ? !!body.Overview : true;
-  const showHow = body ? !!body.How : p.details.length > 0;
+  const showHow = !extra?.noHow && (body ? !!body.How : p.details.length > 0);
   const showNumbers = numbers.length > 0 || !!extra?.noNumbers;
+  const showStack = !!extra?.stack || stack.length > 0;
 
   const toc: TocItem[] = [
     ...(showOverview ? [SECTION.overview] : []),
     ...(showHow ? [SECTION.how] : []),
     ...(showNumbers ? [SECTION.numbers] : []),
-    SECTION.stack,
+    ...(showStack ? [SECTION.stack] : []),
     SECTION.links,
     ...(related.length ? [SECTION.research] : []),
   ];
@@ -84,47 +110,35 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   const next = projects[i + 1];
 
   return (
-    <Page
-      toc={toc}
-      facts={{
-        title: "Project",
-        items: [
-          { label: "When", value: when },
-          { label: "Areas", value: p.areas.join(", ") },
-          ...(extra?.context ? [extra.context] : []),
-          { label: "Source", value: isPrivate ? "Private" : "Public" },
-          ...(p.links.length
-            ? [
-                {
-                  label: "Links",
-                  value: (
-                    <span className="pj-rail-links">
-                      {p.links.map((l) => (
-                        <TextLink key={l.href} href={l.href}>
-                          {l.label}
-                        </TextLink>
-                      ))}
-                    </span>
-                  ),
-                },
-              ]
-            : []),
-        ],
-      }}
-    >
+    <Page toc={toc}>
       <div className="pj-head">
         <PageHeader
+          icon={look.icon}
+          hue={look.hue}
           eyebrow={
             <>
               <TextLink href="/projects/">Projects</TextLink>
               <i aria-hidden="true" />
               <b>{p.name}</b>
-              {p.command && <span className="cmd">{p.command}</span>}
+              {p.command && <code className="cmd">{p.command}</code>}
+              {(isBuildingNow(p) || isPrivate) && (
+                <span className="pj-flags">
+                  {isBuildingNow(p) && (
+                    <Chip hue="green" mark="dot">
+                      Building now
+                    </Chip>
+                  )}
+                  {isPrivate && (
+                    <Chip outline icon="lock">
+                      Private
+                    </Chip>
+                  )}
+                </span>
+              )}
             </>
           }
-          title={extra?.headline ?? p.name}
+          title={<Headline text={extra?.headline ?? p.name} />}
           lede={extra?.lede ?? p.summary}
-          toc={toc}
         >
           {p.links.length > 0 && (
             <div className="cta">
@@ -135,26 +149,24 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
               ))}
             </div>
           )}
-          {extra?.decision && <Decision record={extra.decision} />}
-          {/* Date, areas and source sit below the opening. The rail shows the same facts on wide screens, so this strip is for narrow ones. */}
-          <div className="pj-props">
-            <Properties
-              items={[
-                { label: "When", value: <span className="num">{when}</span> },
-                { label: "Areas", value: p.areas.join(", ") },
-                extra?.context ?? { label: "Kind", value: p.short },
-                {
-                  label: "Source",
-                  value: isPrivate ? (
-                    <StatusBadge tone="ring">Private</StatusBadge>
-                  ) : (
-                    <StatusBadge tone="ok">Public</StatusBadge>
-                  ),
-                },
-              ]}
-            />
-          </div>
         </PageHeader>
+      </div>
+
+      {/* The drawing, then the facts about it: one block under the headline. */}
+      <div className="pj-top">
+        <LeadFigure project={p} />
+        <div className="pj-props">
+          <Properties
+            items={[
+              { label: "When", value: <span className="num">{when}</span> },
+              { label: "Areas", value: p.areas.join(", ") },
+              extra?.context ?? { label: "Kind", value: p.short },
+              { label: "Source", value: isPrivate ? "Private repository" : "Public repository" },
+            ]}
+          />
+        </div>
+        {extra?.decision && <Decision record={extra.decision} />}
+        <TocMobile items={toc} />
       </div>
 
       {showOverview && (
@@ -167,13 +179,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
       {showHow && (
         <section aria-labelledby={SECTION.how.id}>
           <SectionHeader {...SECTION.how} />
-          <Prose className="mt-s4">
-            {body?.How ? (
-              <body.How />
-            ) : (
-              p.details.map((d) => <p key={d}>{d}</p>)
-            )}
-          </Prose>
+          <Prose className="mt-s4">{body?.How ? <body.How /> : p.details.map((d) => <p key={d}>{d}</p>)}</Prose>
         </section>
       )}
 
@@ -181,52 +187,56 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         <section aria-labelledby={SECTION.numbers.id}>
           <SectionHeader {...SECTION.numbers} />
           {numbers.length > 0 ? (
-            <Table stack label={`Numbers for ${p.name}`}>
-              <thead>
-                <tr>
-                  <th scope="col">Number</th>
-                  <th scope="col">What it measures</th>
-                </tr>
-              </thead>
-              <tbody>
-                {numbers.map((m, n) => (
-                  <tr key={m.value + m.label} id={numberId(n)}>
-                    <th scope="row" className="num" style={{ whiteSpace: "nowrap", width: "24%" }}>
-                      {m.value}
-                    </th>
-                    <td>
-                      <span className="text-ink">{m.label}</span>
-                      <small>{m.source}</small>
-                    </td>
+            <div className="pj-nums">
+              <Table stack label={`Numbers for ${p.name}`}>
+                <thead>
+                  <tr>
+                    <th scope="col">Number</th>
+                    <th scope="col">What it measures</th>
                   </tr>
-                ))}
-              </tbody>
-            </Table>
+                </thead>
+                <tbody>
+                  {numbers.map((m, n) => (
+                    <tr key={m.value + m.label} id={numberId(n)}>
+                      <th scope="row" className="num">
+                        {m.value}
+                      </th>
+                      <td>
+                        <span className="text-ink">{m.label}</span>
+                        <Source source={m.source} />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </Table>
+            </div>
           ) : (
             <Note>{extra?.noNumbers}</Note>
           )}
         </section>
       )}
 
-      <section aria-labelledby={SECTION.stack.id}>
-        <SectionHeader {...SECTION.stack} />
-        {extra?.stack ? (
-          <Parts
-            label={`Stack for ${p.name}`}
-            rows={extra.stack.map((s) => ({
-              part: s.layer,
-              does: (
-                <>
-                  {s.tools}
-                  {s.path && <small className="mono">{s.path}</small>}
-                </>
-              ),
-            }))}
-          />
-        ) : (
-          <Tags items={p.stack} label="Stack" />
-        )}
-      </section>
+      {showStack && (
+        <section aria-labelledby={SECTION.stack.id}>
+          <SectionHeader {...SECTION.stack} />
+          {extra?.stack ? (
+            <Parts
+              label={`Stack for ${p.name}`}
+              rows={extra.stack.map((s) => ({
+                part: s.layer,
+                does: (
+                  <>
+                    {s.tools}
+                    {s.path && <small className="mono">{s.path}</small>}
+                  </>
+                ),
+              }))}
+            />
+          ) : (
+            <Tags items={stack} label="Stack" />
+          )}
+        </section>
+      )}
 
       <section aria-labelledby={SECTION.links.id}>
         <SectionHeader {...SECTION.links} />
@@ -253,23 +263,13 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
       {related.length > 0 && (
         <section aria-labelledby={SECTION.research.id}>
           <SectionHeader {...SECTION.research} />
-          <Rows label="Related research">
+          <ul className="pj-research" aria-label="Related research">
             {related.map((e) => (
-              <Row
-                key={e.slug}
-                href={researchHref(e.slug)}
-                title={e.title}
-                summary={e.abstract}
-                meta={
-                  <>
-                    <Kind>{typeLabel[e.type]}</Kind>
-                    <span className="when">{formatEntryDate(e)}</span>
-                    <StatusBadge tone={statusTone[e.status]}>{statusLabel[e.status]}</StatusBadge>
-                  </>
-                }
-              />
+              <li key={e.slug}>
+                <ResearchCard entry={e} />
+              </li>
             ))}
-          </Rows>
+          </ul>
         </section>
       )}
 
