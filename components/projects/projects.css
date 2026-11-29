@@ -411,6 +411,9 @@
   line-height: 18px;
   color: var(--text-3);
 }
+.pj-num-all {
+  margin: 12px 0 0;
+}
 .pj-num-src a {
   text-decoration: underline;
   text-decoration-color: var(--line-strong);

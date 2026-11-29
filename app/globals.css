@@ -2026,6 +2026,12 @@ h3:hover .anc,
     padding-top: 12px;
   }
 }
+/* A full-width card on a large phone or small tablet: the shallower band, so the drawing doesn't fill the screen. */
+@container (min-width: 440px) and (max-width: 599.98px) {
+  .kit-card-wide > .kit-card-cover {
+    --kit-cover-ratio: 4 / 1;
+  }
+}
 .hello b {
   display: block;
   font-size: 16px;

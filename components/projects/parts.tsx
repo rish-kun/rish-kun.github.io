@@ -67,48 +67,58 @@ export function Parts({ label, rows }: { label: string; rows: { part: string; do
   );
 }
 
+/** Where a number comes from: a link when the source is public, text when it is private. */
+function Source({ source }: { source: string }) {
+  const link = sourceLink(source);
+  if (!link) return <>{source}</>;
+  return (
+    <SmartLink href={link.href}>
+      {source}
+      {/* A word joiner, so the glyph never wraps onto a line of its own. */}
+      {"\u2060"}
+      <Icon name={link.href.startsWith("/now") ? "arrow" : "ext"} size={11} />
+    </SmartLink>
+  );
+}
+
 /**
  * Every sourced number for a project: the value, what it measures, and where
- * it comes from. A public source is a link; a private one is text. Row ids
- * are the anchors ⌘K lands on.
+ * it comes from. Row ids are the anchors ⌘K lands on. When every row has the
+ * same source it is named once, under the table, instead of on each row.
  */
 export function Numbers({ label, rows }: { label: string; rows: Metric[] }) {
+  const shared = rows.length > 1 && rows.every((m) => m.source === rows[0].source) ? rows[0].source : null;
   return (
     <div className="pj-nums">
       <Table stack label={label}>
         <thead className="sr-only">
           <tr>
             <th scope="col">Number</th>
-            <th scope="col">What it measures, and the source</th>
+            <th scope="col">{shared ? "What it measures" : "What it measures, and the source"}</th>
           </tr>
         </thead>
         <tbody>
-          {rows.map((m, n) => {
-            const link = sourceLink(m.source);
-            return (
-              <tr key={m.value + m.label} id={numberId(n)}>
-                <th scope="row">{m.value}</th>
-                <td>
-                  <span className="pj-num-l">{m.label}</span>
+          {rows.map((m, n) => (
+            <tr key={m.value + m.label} id={numberId(n)}>
+              <th scope="row">{m.value}</th>
+              <td>
+                <span className="pj-num-l">{m.label}</span>
+                {!shared && (
                   <span className="pj-num-src">
                     <span className="sr-only">Source: </span>
-                    {link ? (
-                      <SmartLink href={link.href}>
-                        {m.source}
-                        {/* A word joiner, so the glyph never wraps onto a line of its own. */}
-                        {"\u2060"}
-                        <Icon name={link.href.startsWith("/now") ? "arrow" : "ext"} size={11} />
-                      </SmartLink>
-                    ) : (
-                      m.source
-                    )}
+                    <Source source={m.source} />
                   </span>
-                </td>
-              </tr>
-            );
-          })}
+                )}
+              </td>
+            </tr>
+          ))}
         </tbody>
       </Table>
+      {shared && (
+        <p className="pj-num-src pj-num-all">
+          Source: <Source source={shared} />
+        </p>
+      )}
     </div>
   );
 }
