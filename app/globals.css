@@ -3154,11 +3154,12 @@ h3:hover .anc,
 }
 
 /*
- * Selected work (components/home/SelectedWork.tsx). Each project is words on
- * the page, name first: its name, one sentence, one receipt. Where there is
- * room the two flagships stand side by side with their covers under the
- * words, and the other projects follow as rows. On a phone every project is
- * a row and no cover is drawn (the last block here).
+ * Selected work (components/home/SelectedWork.tsx): a list set in type, with
+ * nothing drawn. Every project is the same row: its name, one sentence, one
+ * receipt. The flagships come first and share a block with only space
+ * between them; a project that is not a flagship follows under the list's
+ * one hairline, its name a weight lighter. The whole row is the link and
+ * answers as one; the link to every project is in the heading above.
  */
 .sw-wrap {
   container-type: inline-size;
@@ -3168,202 +3169,128 @@ h3:hover .anc,
   padding: 0;
   list-style: none;
 }
-.sw > li {
-  display: flex;
-  min-width: 0;
+.sw-more {
+  border-top: 1px solid var(--line);
 }
-/* The kit's card surface is taken off: an entry has no panel, edge or lift of its own. */
-.sw .sw-entry,
-.sw .sw-entry:hover {
+/* The row reaches 12px past the column on both sides, so its fill has room round the words and the words stay on the column's edge. */
+.sw-row {
   position: relative;
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
+  margin: 0 -12px;
+  padding: 13px 12px;
   border-radius: var(--r-l);
-  background: none;
-  box-shadow: none;
-  transform: none;
-}
-.sw-text {
-  flex: 1;
+  transition: background 200ms ease-out;
 }
 .sw-name {
-  display: flex;
-  align-items: center;
-  gap: 8px;
   margin: 0;
-  font: 600 19px/26px var(--sans);
-  letter-spacing: -0.016em;
+  font: 600 16px/22px var(--sans);
+  letter-spacing: -0.01em;
   color: var(--text);
 }
-/* The whole entry is the link, and it says so the way a row does: its arrow steps forward and the name is underlined. */
-.sw-go {
-  font-size: 15px;
-  font-weight: 400;
-  letter-spacing: 0;
-  color: var(--text-3);
-  transition:
-    color var(--fast),
-    transform var(--t-enter) var(--spring);
+.sw-more .sw-name {
+  font-weight: 500;
 }
-.sw-entry:hover .sw-go {
-  color: var(--text);
-  transform: translateX(3px);
-}
-.sw-entry .kit-card-link {
+/* The name is the link and covers the row. It carries no arrow: the row's fill and the name's underline say it is one. */
+.sw-link {
   text-decoration: underline transparent;
   text-decoration-thickness: 1px;
   text-underline-offset: 4px;
   transition: text-decoration-color var(--fast);
   -webkit-tap-highlight-color: transparent;
 }
-.sw-entry:hover .kit-card-link {
-  text-decoration-color: var(--line-strong);
+.sw-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
 }
-.sw-entry:has(.kit-card-link:active) .sw-name {
-  color: var(--text-2);
+.sw-link:focus-visible {
+  outline: none;
+}
+/* The fill arrives at once and fades when the pointer leaves, like a row's anywhere on the site. */
+@media (hover: hover) {
+  .sw-row:hover {
+    background: color-mix(in srgb, var(--text) 4%, transparent);
+    transition-duration: 0ms;
+  }
+  .sw-row:hover .sw-link {
+    text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  }
+}
+.sw-row:has(.sw-link:active) {
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  transition-duration: 0ms;
+}
+/* Keyboard focus is the same shape as the hover: the fill, with the ring on its edge. */
+.sw-row:has(.sw-link:focus-visible) {
+  background: color-mix(in srgb, var(--text) 4%, transparent);
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  transition-duration: 0ms;
 }
 .sw-hook {
   max-width: 62ch;
-  margin: 6px 0 0;
-  font-size: 14.5px;
-  line-height: 22px;
+  margin: 2px 0 0;
+  font-size: 14px;
+  line-height: 20px;
   color: var(--text-2);
   text-wrap: pretty;
 }
 .sw-proof {
-  margin: 8px 0 0;
+  margin: 2px 0 0;
   font-size: 13px;
   line-height: 20px;
   color: var(--text-3);
   text-wrap: pretty;
 }
-/* A receipt is its own button above the entry's link. */
+/* A receipt is its own button above the row's link. */
 .sw-proof .fact {
   z-index: 2;
 }
 .sw-proof .fact:is(:hover, :focus-within, [data-open]) {
   z-index: 5;
 }
+/*
+ * The number is in ink and its dotted line is drawn in the grey of a control's
+ * edge (3:1 or better on the page and on the row's fill), a step under the
+ * text, so the sentence above it leads. Its own hover, focus or open state is
+ * the site's: accent line, soft tint, the receipt.
+ */
 .sw-proof .fact-v {
-  font-weight: 600;
+  font-weight: 550;
   font-variant-numeric: tabular-nums;
   color: var(--text);
+  text-decoration-color: var(--line-ui);
 }
-/* The cover comes after the words, the whole drawing at one size for both flagships. Its edge darkens with the entry's hover. */
-.sw-cover {
-  --kit-cover-ratio: 4 / 1;
-  flex: none;
-  margin-top: 14px;
-  border-radius: var(--r-l);
+.sw-proof .fact:is(:hover, :focus-within, [data-open]) .fact-v {
+  text-decoration-color: var(--accent);
 }
-.sw-cover::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 8%, transparent);
-  transition: box-shadow var(--t-hover) ease-out;
-  pointer-events: none;
+/* On touch the site draws a heavier dashed line under a number. Here it stays dotted, in text grey, and the number takes a finger: its target reaches 12px past it. */
+@media (hover: none) {
+  .sw-proof .fact-v {
+    position: relative;
+    text-decoration: underline dotted var(--text-3);
+    text-decoration-thickness: 1px;
+  }
+  .sw-proof .fact-v::after {
+    content: "";
+    position: absolute;
+    inset: -12px -14px;
+  }
 }
-.sw-entry:hover .sw-cover::after {
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 24%, transparent);
-}
-.sw-all {
-  margin: 0;
-  padding-top: 14px;
-}
-.sw-all .more {
-  font-size: 13.5px;
-}
+/* Where there is room the name stands beside its sentence, on one baseline, and every name starts the same column of text. */
 @container (min-width: 620px) {
-  .sw {
+  .sw-row {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 24px 16px;
-  }
-  /* The cover is the flagship's picture here, so its tile is not drawn as well. */
-  .sw-flag .sw-tile {
-    display: none;
-  }
-  /* A project that is not a flagship: one row across the column, its name beside its sentence. */
-  .sw-more {
-    grid-column: 1 / -1;
-    border-top: 1px solid var(--line);
-  }
-  .sw-more + .sw-more {
-    margin-top: -24px;
-  }
-  .sw-more:last-child {
-    border-bottom: 1px solid var(--line);
-  }
-  .sw .sw-more .sw-entry {
-    padding: 14px 0;
-    border-radius: var(--r-m);
-  }
-  .sw-more .sw-text {
-    display: grid;
-    grid-template-columns: 216px minmax(0, 1fr);
+    grid-template-columns: 200px minmax(0, 1fr);
     column-gap: 24px;
-    align-items: start;
-  }
-  .sw-more .sw-name {
-    grid-row: 1 / span 2;
-    font-size: 15.5px;
-    line-height: 22px;
-    letter-spacing: -0.008em;
-  }
-  .sw-more .sw-hook {
-    grid-column: 2;
-    margin-top: 0;
-  }
-  .sw-more .sw-proof {
-    grid-column: 2;
-    margin-top: 4px;
-  }
-}
-/*
- * Phones. Every project is a row at the full measure: its name behind a
- * small tile, its sentence and its receipt, with one hairline between rows.
- * No cover, so both flagships are on the first screen under the buttons.
- */
-@container (max-width: 619px) {
-  .sw {
-    border-top: 1px solid var(--line);
-  }
-  .sw > li {
-    border-bottom: 1px solid var(--line);
-  }
-  .sw .sw-entry {
-    padding: 12px 0;
-    border-radius: var(--r-m);
-  }
-  .sw-cover {
-    display: none;
-  }
-  .sw-name {
-    font-size: 16px;
-    line-height: 22px;
-    letter-spacing: -0.01em;
+    align-items: baseline;
+    padding-block: 16px;
   }
   .sw-hook {
-    margin-top: 3px;
-    font-size: 14px;
-    line-height: 20px;
-  }
-  .sw-proof {
-    margin-top: 4px;
-  }
-  .sw-all {
-    padding-top: 4px;
-  }
-  /* A 44px target for the one link under the list. */
-  .sw-all .more {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    min-height: 44px;
+    margin-top: 0;
+    font-size: 14.5px;
+    line-height: 22px;
   }
 }
 
@@ -3574,6 +3501,11 @@ h3:hover .anc,
   }
   .page-wide .sec-h-bare {
     padding-bottom: 8px;
+  }
+  /* "All projects" is the one way from Home's list to the rest, so it takes a finger: a 44px target that moves nothing. */
+  .sw-sec .sec-h .more {
+    margin-block: -12px;
+    padding-block: 12px;
   }
   .h1 {
     font-size: 28px;

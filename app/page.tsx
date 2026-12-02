@@ -8,11 +8,11 @@ import { ButtonLink, Page, Row, Rows, SectionHeader, Table } from "@/components/
 export default function Home() {
   const latest = research.slice(0, 3);
   const snapshot = experience.filter((r) => r.snapshot);
-  // Selected work in reading order: the lead project, then the rest as listed. The flagships stand side by side; the others follow as rows.
+  // Selected work in reading order: the lead project, then the rest as listed. The flagships come first; the others follow under a hairline.
   const selected = leadProject ? [leadProject, ...briefProjects] : briefProjects;
 
   return (
-    // Home is ink on paper: the lamp has no hue here, so the colour on the page is the work's own (the covers).
+    // Home is ink on paper: the lamp has no hue here, and the work is set in type alone. Its colour is on the pages it links to.
     <Page wide light="ink">
       <header className="hero">
         <div className="hello">
@@ -39,8 +39,8 @@ export default function Home() {
         </div>
       </header>
 
-      <section aria-labelledby="work">
-        <SectionHeader id="work" title="Selected work" bare />
+      <section aria-labelledby="work" className="sw-sec">
+        <SectionHeader id="work" title="Selected work" more={{ label: "All projects", href: "/projects/" }} />
         <SelectedWork flagships={selected.filter((p) => p.flagship)} more={selected.filter((p) => !p.flagship)} />
       </section>
 
