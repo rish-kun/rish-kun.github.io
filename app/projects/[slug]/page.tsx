@@ -7,7 +7,6 @@ import { bodies } from "@/components/projects/bodies";
 import { SECTION, allNumbers, getExtra, stackOf } from "@/components/projects/extras";
 import { Decision, Numbers, Parts } from "@/components/projects/parts";
 import {
-  Chip,
   Icon,
   PageIcon,
   ProjectCover,
@@ -23,14 +22,11 @@ import {
   Page,
   PageHeader,
   Pager,
-  Properties,
   Prose,
   Row,
   Rows,
   SectionHeader,
-  SmartLink,
   Tags,
-  TextLink,
   TocMobile,
   type TocItem,
 } from "@/components/ui";
@@ -51,7 +47,6 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   });
 }
 
-const bare = (href: string) => href.replace(/^https?:\/\//, "").replace(/\/$/, "");
 const onGitHub = (href: string) => href.startsWith("https://github.com/");
 
 export default async function ProjectPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -82,7 +77,6 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
     ...(showHow ? [SECTION.how] : []),
     ...(showNumbers ? [SECTION.numbers] : []),
     ...(showStack ? [SECTION.stack] : []),
-    ...(p.links.length ? [SECTION.links] : []),
     ...(related.length ? [SECTION.research] : []),
   ];
 
@@ -94,54 +88,23 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   const next = projects[i + 1];
 
   return (
-    // The atmosphere is the project's own hue.
-    <Page
-      light={look.hue}
-      toc={railToc}
-      facts={{
-        title: "Project",
-        items: [
-          { label: "When", value: when },
-          { label: "Areas", value: p.areas.join(", ") },
-          ...(extra?.context ? [extra.context] : []),
-          { label: "Source", value: isPrivate ? "Private" : "Public" },
-          ...(p.links.length
-            ? [
-                {
-                  label: "Links",
-                  value: (
-                    <span className="pj-rail-links">
-                      {p.links.map((l) => (
-                        <TextLink key={l.href} href={l.href}>
-                          {l.label}
-                        </TextLink>
-                      ))}
-                    </span>
-                  ),
-                },
-              ]
-            : []),
-        ],
-      }}
-    >
+    // The atmosphere is the project's own hue. The rail is the page's contents and nothing else.
+    <Page light={look.hue} toc={railToc}>
       <div className="pj-head">
         <PageHeader
+          // The project's tile and name, and one quiet word on its state. The headline under it is the strong placement.
           eyebrow={
             <>
               <PageIcon icon={look.icon} hue={look.hue} size="md" />
               <b>{p.name}</b>
-              {p.command && <span className="cmd">{p.command}</span>}
               {(isBuildingNow(p) || isPrivate) && (
-                <span className="eyebrow-end">
-                  {isBuildingNow(p) && (
-                    <Chip hue="green" mark="dot">
-                      Building now
-                    </Chip>
-                  )}
+                <span className="eyebrow-end pj-state">
+                  {isBuildingNow(p) && <span className="pj-live">Building now</span>}
                   {isPrivate && (
-                    <Chip outline icon="lock">
+                    <span>
+                      <Icon name="lock" size={11} />
                       Private
-                    </Chip>
+                    </span>
                   )}
                 </span>
               )}
@@ -150,10 +113,11 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           title={<Unbroken>{extra?.headline ?? p.name}</Unbroken>}
           lede={<Unbroken>{extra?.lede ?? p.summary}</Unbroken>}
         >
+          {/* The project's actions, once. The same weight for each: the page is read first, and these are the way out. */}
           {p.links.length > 0 && (
             <div className="cta">
-              {p.links.map((l, n) => (
-                <ButtonLink key={l.href} href={l.href} variant={n === 0 ? "primary" : "secondary"}>
+              {p.links.map((l) => (
+                <ButtonLink key={l.href} href={l.href}>
                   {onGitHub(l.href) && <Icon name="github" size={15} />}
                   {l.label}
                   {!onGitHub(l.href) && <Icon name="ext" size={14} />}
@@ -163,10 +127,11 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           )}
         </PageHeader>
 
+        {/* The decision comes straight after the headline; the drawing follows it. */}
+        {extra?.decision && <Decision record={extra.decision} numbers={numbers} />}
+
         {/* What the project does, drawn. It plays once when the page arrives. */}
         <ProjectCover slug={p.slug} play="load" label className="pj-cover" />
-
-        {extra?.decision && <Decision record={extra.decision} numbers={numbers} />}
 
         {/* A page of three or four sections is short enough to scroll; the list is for the long ones. */}
         {toc.length >= 5 && <TocMobile items={toc} />}
@@ -218,25 +183,6 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         </section>
       )}
 
-      {p.links.length > 0 && (
-        <section aria-labelledby={SECTION.links.id}>
-          <SectionHeader {...SECTION.links} />
-          <ul className="pj-links">
-            {p.links.map((l) => (
-              <li key={l.href}>
-                {/* The whole row is the link, like a row in a list of pages. */}
-                <SmartLink href={l.href} className="pj-link">
-                  <Icon name={onGitHub(l.href) ? "github" : "link"} size={15} />
-                  <b>{l.label}</b>
-                  <span className="pj-link-url">{bare(l.href)}</span>
-                  <Icon name="ext" size={13} className="pj-link-go" />
-                </SmartLink>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
       {related.length > 0 && (
         <section aria-labelledby={SECTION.research.id}>
           <SectionHeader {...SECTION.research} />
@@ -265,18 +211,24 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
       )}
 
       {/*
-        The rail shows these facts on wide screens. Where there is no rail they close the page,
-        so a phone reaches the first section without a strip of metadata in the way.
+        When, areas, source and the command close the page at every width: a reader meets the
+        work first and the filing details last.
       */}
-      <section className="pj-props" aria-label="Project details">
-        <Properties
-          items={[
+      <section aria-label="Project details">
+        <dl className="pj-facts">
+          {[
             { label: "When", value: <span className="num">{when}</span> },
             { label: "Areas", value: p.areas.join(", ") },
             extra?.context ?? { label: "Kind", value: p.short },
             { label: "Source", value: isPrivate ? "Private" : "Public" },
-          ]}
-        />
+            ...(p.command ? [{ label: "Command", value: <code>{p.command}</code> }] : []),
+          ].map((f) => (
+            <div key={f.label}>
+              <dt>{f.label}</dt>
+              <dd>{f.value}</dd>
+            </div>
+          ))}
+        </dl>
       </section>
 
       <Pager

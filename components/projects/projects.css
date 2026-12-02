@@ -22,102 +22,157 @@
 
 /*
  * ---------- index ----------
- * Three tiers, and each looks like its weight: the two flagships as large
- * cards that lead with their tension, the campus systems as plain cards,
- * the rest as a list of cards with the cover at the side.
+ * One reading path down the page: a name, its line, a quiet word on its
+ * state, and the drawing after the words. The two flagships take a full
+ * line each, with more room and a larger name; every other project is a
+ * smaller card, two to a line. Where there is no room for that (a phone),
+ * the flagships keep their drawing as a short band under the words and the
+ * rest are rows (.kit-as-rows, in kit.css).
  */
-.pj-flag-wrap,
-.pj-more-wrap {
+.pj-wrap {
   container-type: inline-size;
 }
 .pj-flag,
-.pj-campus,
-.pj-more {
+.pj-list {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
+.pj-flag {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.pj-list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
 .pj-flag > li,
-.pj-campus > li,
-.pj-more > li {
+.pj-list > li {
   display: flex;
   min-width: 0;
 }
-/* One quiet line under a group's name: what the group is. */
-.sec-h-bare + .sec-note {
-  margin: -10px 0 16px;
-  color: var(--text-2);
+
+/* The two I point people at first. The name is the largest thing on the card; its line reads under it at text size. */
+.pj-flag .kit-card {
+  --pj-art: 264px;
 }
-/* The two I point people at first: more room, and the tension line reads as the card's headline. */
 .pj-flag .kit-card-body {
-  padding: 16px 18px 18px;
+  padding: 18px 20px;
 }
 .pj-flag .kit-card-title {
-  font-size: 17px;
-  line-height: 22px;
-  letter-spacing: -0.014em;
+  font-size: 18px;
+  line-height: 24px;
+  letter-spacing: -0.016em;
 }
 .pj-flag .kit-card-summary {
-  margin-top: 10px;
+  max-width: 600px;
+  margin-top: 6px;
   font-size: 15.5px;
   line-height: 23px;
   letter-spacing: -0.006em;
-  color: var(--text);
 }
-.pj-flag .kit-card-receipts {
-  gap: 7px;
-  font-size: 13.5px;
-  line-height: 20px;
+/*
+ * The drawing is a picture beside the words, not a panel: a fixed 5:2, so
+ * it shows the same 450 of the drawing's 720 units however many lines the
+ * words take (claude-tracker's five stages span 350), and it never sets the
+ * card's height. (The selectors name [data-layout] to outrank the kit's
+ * own rule for a cover at the end of a card.)
+ */
+.pj-flag .kit-card[data-layout] .kit-card-cover {
+  flex: none;
+  align-self: center;
+  width: var(--pj-art);
+  aspect-ratio: 5 / 2;
+  margin: 14px 14px 14px 0;
+  border-radius: 8px;
 }
-.pj-campus .kit-card-cover {
-  --kit-cover-ratio: 7 / 2;
+.pj-flag .kit-card[data-layout] .kit-card-cover::after {
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 7%, transparent);
 }
-.pj-more .kit-card {
+
+.pj-list .kit-card {
   --kit-card-side: 136px;
 }
-.pj-more .kit-card-body {
-  padding: 13px 16px 14px;
-}
-.pj-more .kit-card-chips {
-  --kit-chips-top: 12px;
+@container (min-width: 620px) {
+  /* Only as a card: as a row (below) the words keep the kit's row spacing and start on the section heading's edge. */
+  .pj-list .kit-card-body {
+    padding: 13px 16px 14px;
+  }
+  /* Beside its drawing a name needs no tile; as a row on a phone the tile is the row's one picture. */
+  .pj-list .kit-card-title > .kit-ic {
+    display: none;
+  }
 }
 @container (max-width: 800px) {
-  .pj-more .kit-card {
+  .pj-flag .kit-card {
+    --pj-art: 216px;
+  }
+  .pj-list .kit-card {
     --kit-card-side: 96px;
   }
 }
 @container (max-width: 619px) {
-  /* The list of side cards becomes rows (.kit-as-rows, in kit.css). */
-  .pj-more {
+  /* The list of cards becomes rows (.kit-as-rows, in kit.css). */
+  .pj-list {
     display: block;
   }
-  .pj-flag,
-  .pj-campus {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-  }
-  .pj-flag .kit-card-cover,
-  .pj-campus .kit-card-cover {
-    --kit-cover-ratio: 3 / 1;
+  /* A flagship keeps its drawing, as a short band under the words. */
+  .pj-flag .kit-card[data-layout] {
+    flex-direction: column;
   }
   .pj-flag .kit-card-body {
-    padding: 14px 16px 16px;
+    padding: 14px 16px 14px;
+  }
+  .pj-flag .kit-card-title {
+    font-size: 17px;
+    line-height: 22px;
   }
   .pj-flag .kit-card-summary {
     font-size: 15px;
     line-height: 22px;
   }
+  .pj-flag .kit-card[data-layout] .kit-card-cover {
+    align-self: auto;
+    width: 100%;
+    aspect-ratio: 9 / 2;
+    margin: 0;
+    border-radius: 0 0 var(--kit-card-radius) var(--kit-card-radius);
+  }
+  .pj-flag .kit-card[data-layout] .kit-card-cover::after {
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text) 7%, transparent);
+  }
 }
 
 /* ---------- project page: header ---------- */
-/* --text-2: the alias sits on the page's graph paper, and keeps 4.5:1 where a lit line crosses it. */
-.pj-head .cmd {
-  font: 400 12.5px/20px var(--mono);
-  letter-spacing: -0.02em;
+/*
+ * The project's state at the end of the eyebrow, as text: "Building now", "Private".
+ * --text-2: it sits on the page's graph paper, and keeps 4.5:1 where a lit line crosses it.
+ */
+.pj-head .pj-state {
+  gap: 14px;
+  font-size: 12.5px;
+  line-height: 20px;
   color: var(--text-2);
+}
+.pj-head .pj-state > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.pj-head .pj-state .kit-i {
+  stroke-width: 1.6;
+}
+.pj-live::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin-right: 1px;
+  border-radius: 50%;
+  background: var(--ok);
 }
 .pj-head .btn .kit-i:first-child {
   margin-left: -2px;
@@ -127,12 +182,19 @@
   opacity: 0.7;
 }
 
-/* The cover: what the project does, drawn in its hue. */
+/*
+ * The cover: what the project does, drawn in its hue. It closes the header:
+ * where the page has a decision record the record comes first, straight
+ * under the title, and the drawing follows it.
+ */
 .pj-cover {
-  --kit-cover-h: 176px;
+  --kit-cover-h: 144px;
   margin-top: 32px;
   border-radius: var(--r-l);
   box-shadow: 0 0 0 1px var(--line);
+}
+.pj-dec + .pj-cover {
+  margin-top: 16px;
 }
 
 /*
@@ -141,7 +203,7 @@
  * check them. The same block on every project that has one.
  */
 .pj-dec {
-  margin: 16px 0 0;
+  margin: 28px 0 0;
 }
 .pj-dec h2 {
   margin: 0;
@@ -164,19 +226,38 @@
   font-weight: 550;
 }
 
-/* Date, areas and source. The rail carries these on wide screens; without a rail they close the page. */
-.pj-props .props {
-  margin-top: 0;
-}
-@media (min-width: 1181px) {
-  .pj-props {
-    display: none;
-  }
-}
-.pj-rail-links {
+/*
+ * Date, areas, source and command: the last thing on the page, at every
+ * width. Plain pairs on one hairline, no box: they are filing details.
+ */
+.pj-facts {
   display: flex;
   flex-wrap: wrap;
-  gap: 2px 12px;
+  gap: 14px 32px;
+  margin: 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+/* Each pair is as wide as its words, so four or five sit on one line of the column and wrap in whole pairs on a phone. */
+.pj-facts > div {
+  min-width: 0;
+  max-width: 100%;
+}
+.pj-facts dt {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-3);
+}
+.pj-facts dd {
+  margin: 2px 0 0;
+  font-size: 13.5px;
+  line-height: 20px;
+  color: var(--text);
+  text-wrap: pretty;
+}
+.pj-facts code {
+  font: 400 12.5px/20px var(--mono);
+  letter-spacing: -0.02em;
 }
 
 /* ---------- project page: how it works ---------- */
@@ -525,94 +606,19 @@
   }
 }
 
-/* ---------- related research: the entry's chips, as on the research index ---------- */
-
-/* ---------- links: each row is the link ---------- */
-.pj-links {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-bottom: 1px solid var(--line);
-}
-.pj-links li {
-  border-top: 1px solid var(--line);
-}
-.pj-links li:first-child {
-  border-top: 0;
-}
-.pj-link {
-  position: relative;
-  display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0 10px;
-  padding: 13px 0;
-  color: var(--text);
-}
-/* The same answer as a row in a list of pages: a soft fill that arrives at once and fades. */
-.pj-link::before {
-  content: "";
-  position: absolute;
-  inset: 0 -12px;
-  z-index: -1;
-  border-radius: var(--r-l);
-  background: color-mix(in srgb, var(--text) 4%, transparent);
-  opacity: 0;
-  transition: opacity 200ms ease-out;
-  pointer-events: none;
-}
-.pj-link:hover::before {
-  opacity: 1;
-  transition-duration: 0ms;
-}
-.pj-link:active::before {
-  background: color-mix(in srgb, var(--text) 7%, transparent);
-}
-.pj-link:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 4px;
-  border-radius: var(--r-s);
-}
-.pj-link > .kit-i:first-child {
-  color: var(--text-3);
-}
-.pj-link b {
-  font-size: 15px;
-  line-height: 24px;
-  font-weight: 550;
-  letter-spacing: -0.006em;
-}
-.pj-link-url {
-  min-width: 0;
-  justify-self: end;
-  max-width: 100%;
-  font: 400 12.5px/20px var(--mono);
-  letter-spacing: -0.02em;
-  color: var(--text-3);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.pj-link-go {
-  color: var(--text-3);
-  transition:
-    color var(--fast),
-    transform var(--t-enter) var(--spring);
-}
-.pj-link:hover .pj-link-go {
-  color: var(--text);
-  transform: translate(2px, -2px);
-}
-
 @media (max-width: 880px) {
-  .pj-flag,
-  .pj-campus,
-  .pj-more {
+  .pj-list {
     gap: 12px;
   }
   .pj-cover {
-    --kit-cover-h: 120px;
+    --kit-cover-h: 104px;
     margin-top: 24px;
+  }
+  .pj-dec {
+    margin-top: 24px;
+  }
+  .pj-dec + .pj-cover {
+    margin-top: 12px;
   }
   .pj-dec .rec {
     --rec-pad: 14px;
@@ -641,18 +647,6 @@
   .pj-scan-l,
   .prose .pj-fig .pj-scan-l {
     margin-left: 0;
-  }
-  /* The address drops under the label; the arrow stays on the label's line. */
-  .pj-link {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    padding: 11px 0 12px;
-  }
-  .pj-link-url {
-    grid-area: 2 / 2 / auto / span 2;
-    justify-self: start;
-  }
-  .pj-link-go {
-    grid-area: 1 / 3;
   }
 }
 
