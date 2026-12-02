@@ -14,7 +14,7 @@ import {
 } from "@/components/ui";
 
 export const metadata = pageMetadata({
-  title: "Now",
+  title: "Activity & commits",
   description:
     "What I’m building now: claude-tracker, semantic-cache, and a self-evolving agent harness, plus a dated log and commit timeline.",
   path: "/now/",
@@ -61,7 +61,7 @@ export default async function Now() {
     <Page toc={toc}>
       <PageHeader
         icon="now"
-        eyebrow="Now"
+        eyebrow="Activity & commits"
         title="I’m building developer tools, evaluated AI agents, and campus portals."
       />
 

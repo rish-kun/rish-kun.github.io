@@ -1,18 +1,19 @@
 import { experience, formatRange } from "@/content/experience";
-import { briefProjects, leadProject, projects } from "@/content/projects";
-import { formatEntryDate, research, researchHref } from "@/content/research";
+import { briefProjects, leadProject } from "@/content/projects";
+import { formatEntryDate, research, researchHref, statusLabel } from "@/content/research";
 import { site, mailto } from "@/content/site";
-import { PageIcon, Unbroken, lookOfResearch } from "@/components/kit";
 import { SelectedWork } from "@/components/home/SelectedWork";
-import { EntryChips } from "@/components/research/EntryChips";
-import { ButtonLink, Page, Row, Rows, SectionHeader, Table, TextLink } from "@/components/ui";
+import { ButtonLink, Page, Row, Rows, SectionHeader, Table } from "@/components/ui";
 
 export default function Home() {
   const latest = research.slice(0, 3);
   const snapshot = experience.filter((r) => r.snapshot);
+  // Selected work in reading order: the lead project, then the rest as listed, flagships ahead of the others.
+  const listed = leadProject ? [leadProject, ...briefProjects] : briefProjects;
+  const selected = [...listed.filter((p) => p.flagship), ...listed.filter((p) => !p.flagship)];
 
   return (
-    // Home is ink on paper: the lamp has no hue here, so the colour on the page is the work's own (cards, covers, icons).
+    // Home is ink on paper: the lamp has no hue here, so the colour on the page is the work's own (the covers).
     <Page wide light="ink">
       <header className="hero">
         <div className="hello">
@@ -25,22 +26,6 @@ export default function Home() {
 
         <h1 className="h1 h1-home">{site.positioning}</h1>
 
-        <p className="lede">
-          <strong>I’m building</strong>{" "}
-          <TextLink href="/projects/claude-tracker/">
-            <Unbroken>claude-tracker</Unbroken>
-          </TextLink>
-          ,{" "}
-          <TextLink href="/projects/semantic-cache/">
-            <Unbroken>semantic-cache</Unbroken>
-          </TextLink>
-          , and a{" "}
-          <TextLink href="/projects/agent-harness/">
-            <Unbroken>self-evolving agent harness</Unbroken>
-          </TextLink>
-          , exploring agentic
-          engineering and MLOps, and leading APOGEE&nbsp;’27 as a CoSTAAn.
-        </p>
         <div className="cta">
           <ButtonLink href={site.resume} variant="primary">
             Resume (PDF)
@@ -55,42 +40,10 @@ export default function Home() {
         </div>
       </header>
 
-      <section aria-labelledby="work">
-        <SectionHeader
-          id="work"
-          title="Selected work"
-          more={{ label: `All ${projects.length} projects`, href: "/projects/" }}
-          bare
-        />
-        <SelectedWork lead={leadProject} briefs={briefProjects} />
+      <section aria-labelledby="work" className="hm-work">
+        <SectionHeader id="work" title="Selected work" more={{ label: "All projects", href: "/projects/" }} bare />
+        <SelectedWork projects={selected} />
       </section>
-
-      {latest.length > 0 && (
-        <section aria-labelledby="research">
-          <SectionHeader id="research" title="Latest research" more={{ label: "All research", href: "/research/" }} />
-          <Rows label="Latest research">
-            {latest.map((e) => {
-              const look = lookOfResearch(e.slug);
-              return (
-                <Row
-                  key={e.slug}
-                  href={researchHref(e.slug)}
-                  title={e.title}
-                  summary={<Unbroken>{e.abstract}</Unbroken>}
-                  icon={<PageIcon icon={look.icon} hue={look.hue} size="md" />}
-                  // The same chips, in the same order, as the entry's card on the research index.
-                  meta={
-                    <>
-                      <EntryChips entry={e} />
-                      <span className="when">{formatEntryDate(e)}</span>
-                    </>
-                  }
-                />
-              );
-            })}
-          </Rows>
-        </section>
-      )}
 
       <section aria-labelledby="experience">
         <SectionHeader id="experience" title="Experience" more={{ label: "Full history", href: "/about/#experience" }} />
@@ -119,6 +72,25 @@ export default function Home() {
         </Table>
       </section>
 
+      {latest.length > 0 && (
+        <section aria-labelledby="research" className="hm-research">
+          <SectionHeader id="research" title="Latest research" more={{ label: "All research", href: "/research/" }} />
+          <Rows label="Latest research">
+            {latest.map((e) => (
+              <Row
+                key={e.slug}
+                href={researchHref(e.slug)}
+                title={e.title}
+                aside={
+                  <span className="hm-meta">
+                    {statusLabel[e.status]} · {formatEntryDate(e)}
+                  </span>
+                }
+              />
+            ))}
+          </Rows>
+        </section>
+      )}
     </Page>
   );
 }

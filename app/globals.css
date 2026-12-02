@@ -103,12 +103,12 @@
   /* Running text: ledes, paragraphs and lists hold about 78 characters on every page. Panels, figures and tables take the column. */
   --measure: 640px;
   --rail: 184px;
-  /* Sidebar + 56 gutter + 920 of content + 48 gutter: on a wide window the bar's links, the rail, a wide page and the footer all end on one line. */
+  /* Sidebar + 56 gutter + 920 of content + 48 gutter: on a wide window the bar's link, the rail, a wide page and the footer all end on one line. */
   --shell: 1288px;
   /*
    * The gutter right of the content: 48px, except where the page is a few pixels short of the
    * shell. There it gives up to 8px (40px when the page is 1016 wide, a 1280 window) so the
-   * column, the rail and the bar's links stay on the graph paper's major lines instead of the
+   * column, the rail and the bar's link stay on the graph paper's major lines instead of the
    * column shrinking by that much. Written in percent of the page (.main) rather than vw, so a
    * classic scrollbar does not throw it off; used only in the padding and margin of .main's
    * own children (.bar, .page, .foot), where a percentage is .main's width.
@@ -305,12 +305,14 @@ kbd,
 }
 
 /* ==========================================================================
-   Shell: sidebar + main. The sidebar column grows on wide screens so its
-   background always reaches the left edge of the window.
+   Shell: sidebar + main. The sidebar keeps its width against the window's left
+   edge; the page fills the rest, so the graph paper and the bar's rule run to the
+   right edge. On a window wider than the shell the content is centred on the
+   window as before, by --inset (set on .main).
    ========================================================================== */
 .shell {
   display: grid;
-  grid-template-columns: calc(max(0px, (100vw - var(--shell)) / 2) + var(--side)) minmax(0, 1fr);
+  grid-template-columns: var(--side) minmax(0, 1fr);
 }
 .side {
   position: relative;
@@ -377,24 +379,24 @@ kbd,
   min-width: 0;
   min-height: 100vh;
   min-height: 100dvh;
-  max-width: calc(var(--shell) - var(--side));
   /*
-   * On a window wider than the shell the page stops before the window does. Whatever would be cut
-   * along that edge (the atmosphere, the bar's rule) fades over this distance instead: 0px at the
-   * shell's width or less, 160px once there are 80px to spare.
+   * The extra room either side of the content on a window wider than the shell: 0 up to the
+   * shell's width. Added to the padding of .main's children (.bar, .page, .foot) and to the
+   * graph paper's origin and light, so the column, the rail, the bar and the grid stay together.
    */
-  --edge: clamp(0px, (100vw - var(--shell)) * 2, 160px);
+  --inset: max(0px, (100vw - var(--shell)) / 2);
 }
 .main > main {
   flex: 1 0 auto;
   min-width: 0;
 }
 
+/* The name is one line at every width: what I do is the page's to say, not the chrome's. */
 .ident {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 8px;
+  gap: 9px;
+  min-height: 40px;
   padding: 6px 8px;
   border-radius: var(--r-m);
   transition: background 160ms ease-out;
@@ -416,68 +418,17 @@ kbd,
   background: var(--bg-inset);
   box-shadow: 0 0 0 1px var(--line);
 }
+/* In the sidebar the photo is a mark beside the name, the size of a row's icon tile; the page has the portrait. */
+.side .ident img {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+}
 .ident b {
-  display: block;
   font-weight: 600;
   font-size: 13.5px;
   line-height: 17px;
   letter-spacing: -0.012em;
-}
-.ident span span {
-  display: block;
-  color: var(--text-3);
-  font-size: 12px;
-  line-height: 16px;
-}
-
-.search {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  height: 32px;
-  padding: 0 6px 0 9px;
-  border: 1px solid var(--line-ui);
-  border-radius: var(--r-m);
-  background: var(--bg);
-  box-shadow: var(--shadow-btn);
-  color: var(--text-2);
-  font-size: 13.5px;
-  text-align: left;
-  transition:
-    border-color var(--fast),
-    color var(--fast),
-    transform var(--t-move) var(--spring);
-}
-.search:hover {
-  border-color: var(--text-2);
-  color: var(--text);
-}
-.search:active {
-  transform: scale(0.985);
-  transition-duration: var(--fast), var(--fast), var(--t-press);
-}
-/* ⌘K on Apple devices, Ctrl K elsewhere (data-os is set before paint); no key hints where there is no keyboard. */
-.k-other,
-:root[data-os="other"] .k-mac {
-  display: none;
-}
-:root[data-os="other"] .k-other {
-  display: inline;
-}
-@media (hover: none) and (pointer: coarse) {
-  .search kbd,
-  .kp-keys,
-  .kp-x-key {
-    display: none !important;
-  }
-}
-.search svg {
-  flex: none;
-  color: var(--text-3);
-}
-.search > span {
-  flex: 1;
 }
 
 /*
@@ -514,6 +465,7 @@ kbd,
     --nav-fade: 20px;
   }
 }
+/* The places to go, then the two side doors (Now, the PDF). */
 .nav > ul + ul {
   margin-top: 12px;
 }
@@ -574,10 +526,49 @@ kbd,
   color: var(--text);
   font-weight: 550;
 }
+/*
+ * A destination with pages under it. At rest its list is closed, so the sidebar is the top-level
+ * destinations only; the list shows for the section the reader is in, and the chevron opens any
+ * other. The chevron sits inside the row's right end, over the link's padding, so the row and its
+ * current-page fill are as wide as every other row's.
+ */
+.nav-row {
+  position: relative;
+}
+.nav-row > a {
+  padding-right: 32px;
+}
+.nav-tog {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 5px;
+  color: var(--text-3);
+  transition:
+    background 160ms ease-out,
+    color var(--fast);
+}
+.nav-tog:hover {
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+  color: var(--text);
+}
+.nav-tog svg {
+  transition: transform var(--t-move) var(--spring);
+}
+.nav-tog[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
 .nav .sub {
   margin: 2px 0 4px 15px;
   padding-left: 6px;
   border-left: 1px solid var(--line);
+}
+.nav .sub[hidden] {
+  display: none;
 }
 /* Tighter side padding than a top-level row: the current row is heavier, and the longest title has to fit in it. */
 .nav .sub a {
@@ -597,134 +588,109 @@ kbd,
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.nav .count,
 .nav .ext {
   flex: none;
   font: 400 11px/1 var(--mono);
   color: var(--text-3);
 }
 /* On a tinted row the small grey would dip under AA, so it steps up one tone. */
-.nav a:hover .count,
-.nav a:hover .ext,
-.nav a[aria-current="page"] .count {
+.nav a:hover .ext {
   color: var(--text-2);
 }
 
+/* Utilities, after the places to go: search and theme on one line. No rule above them; the space is the divider. */
 .side-foot {
-  border-top: 1px solid var(--line);
-  padding: 12px 8px 4px;
-}
-.act {
-  display: block;
-  border-radius: var(--r-m);
-}
-.act-h {
   display: flex;
-  justify-content: space-between;
-  margin-bottom: 8px;
-  font: 500 12px/16px var(--sans);
-  color: var(--text-2);
-}
-.act-h .arr {
-  color: var(--text-3);
-  transition:
-    transform var(--t-enter) var(--spring),
-    color var(--fast);
-}
-.act:hover .act-h .arr {
-  color: var(--text);
-  transform: translateX(3px);
+  align-items: center;
+  gap: 8px;
 }
 /*
- * Heights are linear. The baseline is drawn separately, so a small month reads as "almost nothing", not as a bar.
- * Each month is a full-height column, so even an empty one can be pointed at: the column under the pointer
- * turns to ink and the line below the chart reads that month's count (Sidebar.tsx).
+ * Search is a row at the weight of a nav row, not a field: the reader who wants it finds the word,
+ * and nobody else is asked to look. Its shortcut shows when the pointer or the keyboard reaches
+ * the row (the space is always kept, so nothing moves); the palette's own footer teaches it too.
  */
-.act-bars {
+.search {
   display: flex;
-  align-items: stretch;
+  flex: 1;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
   height: 30px;
-  margin: 0 -1.5px;
-  border-bottom: 1px solid var(--line-strong);
+  padding: 0 6px 0 8px;
+  border-radius: var(--r-m);
+  color: var(--text-2);
+  font-size: 13.5px;
+  text-align: left;
+  transition:
+    background 160ms ease-out,
+    color 160ms ease-out;
 }
-.act-col {
-  flex: 1;
-  display: flex;
-  align-items: flex-end;
-  padding: 0 1.5px;
-  border-radius: 3px 3px 0 0;
-  transition: background var(--fast);
-}
-.act-col i {
-  width: 100%;
-  border-radius: 2px 2px 0 0;
-  background: var(--line-strong);
-  transition: background var(--fast);
-}
-.act-col[data-cur] i {
-  background: var(--accent);
-}
-.act:hover .act-col:not([data-cur]) i {
-  background: var(--text-3);
-}
-.act-col[data-hot] {
-  background: color-mix(in srgb, var(--text) 6%, transparent);
-}
-.act .act-col[data-hot]:not([data-cur]) i {
-  background: var(--text);
-}
-.act-ax {
-  display: flex;
-  gap: 3px;
-  margin-top: 4px;
-}
-.act-ax span {
-  flex: 1;
-  text-align: center;
-  font: 400 9.5px/1 var(--mono);
-  color: var(--text-3);
-  transition: color var(--fast);
-}
-.act-ax span[data-hot] {
+.search:hover {
+  background: color-mix(in srgb, var(--text) 5%, transparent);
   color: var(--text);
+  transition-duration: 0ms;
 }
-.act p {
-  margin: 8px 0 0;
-  font-size: 12px;
-  line-height: 16px;
+.search:active {
+  background: color-mix(in srgb, var(--text) 9%, transparent);
+}
+.search svg {
+  flex: none;
   color: var(--text-3);
+  transition: color 160ms ease-out;
+}
+.search:hover svg {
+  color: var(--text);
+  transition-duration: 0ms;
+}
+.search > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
   white-space: nowrap;
+  text-overflow: ellipsis;
 }
-.act p b {
-  color: var(--text);
-  font: 500 11.5px/16px var(--mono);
-  letter-spacing: -0.02em;
+.search kbd {
+  flex: none;
+  opacity: 0;
+  transition: opacity var(--fast);
+}
+.search:hover kbd,
+.search:focus-visible kbd {
+  opacity: 1;
+}
+/* ⌘K on Apple devices, Ctrl K elsewhere (data-os is set before paint); no key hints where there is no keyboard. */
+.k-other,
+:root[data-os="other"] .k-mac {
+  display: none;
+}
+:root[data-os="other"] .k-other {
+  display: inline;
+}
+@media (hover: none) and (pointer: coarse) {
+  .search kbd,
+  .kp-keys,
+  .kp-x-key {
+    display: none !important;
+  }
 }
 
 /*
- * A short window (a 13-inch laptop with the browser's bars showing): the list of pages comes first,
- * so the commit chart steps aside before the list has to scroll. It is still on Now, one row up.
- * 720px is where the list (446px today) stops fitting; the mobile drawer keeps the chart.
+ * Theme: one small control. Three buttons and a thumb that slides to the chosen one; in the
+ * sidebar they are icons (each keeps its word as its name and its tooltip), in the drawer they
+ * carry their words. The thumb's edge is --line-ui, so which one is chosen never rests on a
+ * tint alone.
  */
-@media (max-height: 720px) {
-  .side .act {
-    display: none;
-  }
-  .side .theme {
-    margin-top: 0;
-  }
-}
-
-/* Theme: three segments and a thumb that slides to the chosen one. */
 .theme {
   position: relative;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-top: 12px;
+  flex: none;
   padding: 2px;
-  border: 1px solid var(--line-ui);
   border-radius: var(--r-m);
   background: var(--bg-inset);
+}
+.theme[data-compact] {
+  grid-template-columns: repeat(3, 26px);
 }
 .theme::before {
   content: "";
@@ -735,9 +701,7 @@ kbd,
   width: calc((100% - 4px) / 3);
   border-radius: 5px;
   background: var(--bg-thumb);
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--text) 9%, transparent),
-    var(--shadow-btn);
+  box-shadow: inset 0 0 0 1px var(--line-ui);
   /* No overshoot: a spring carried the thumb past the end of its own track for a few frames. */
   transition: transform var(--t-move) var(--ease-out);
 }
@@ -753,7 +717,7 @@ kbd,
   align-items: center;
   justify-content: center;
   gap: 5px;
-  height: 24px;
+  height: 26px;
   border-radius: 5px;
   font-size: 12px;
   color: var(--text-3);
@@ -790,20 +754,20 @@ kbd,
   justify-content: space-between;
   gap: 16px;
   height: var(--bar);
-  padding: 0 var(--gut-r) 0 56px;
+  padding: 0 calc(var(--gut-r) + var(--inset)) 0 calc(56px + var(--inset));
   /* 90%: enough of the page's colour comes through to read as frost, not enough for letters to smear at the bar's lower edge. */
   background: color-mix(in srgb, var(--bg) 90%, transparent);
   -webkit-backdrop-filter: saturate(1.6) blur(16px);
   backdrop-filter: saturate(1.6) blur(16px);
   border-bottom: 1px solid transparent;
 }
-/* The bar's rule, drawn in its border's place so that it can fade out before the page's edge on a wide window (--edge). */
+/* The bar's rule, drawn in its border's place (it runs to the window's right edge). */
 .bar::after {
   content: "";
   position: absolute;
   inset: auto 0 -1px;
   height: 1px;
-  background: linear-gradient(90deg, var(--line) calc(100% - var(--edge)), transparent);
+  background: var(--line);
   pointer-events: none;
 }
 /* At the top of a page the bar is clear, so the mesh runs under it unbroken; its frost and its rule arrive with the first scroll. */
@@ -848,8 +812,8 @@ kbd,
   color: var(--text-3);
 }
 /*
- * A parent in the trail answers the way the links on the right do: the same fill, arriving at once
- * and fading out. It takes their colour too: at the top of a page the paper's lines run behind the
+ * A parent in the trail answers the way the link on the right does: the same fill, arriving at once
+ * and fading out. It takes its colour too: at the top of a page the paper's lines run behind the
  * bar, and --text-2 keeps 4.5:1 against a lit line where --text-3 does not.
  */
 .crumbs a {
@@ -881,33 +845,35 @@ kbd,
   font-style: normal;
   color: var(--line-strong);
 }
-.bar-links {
-  display: flex;
-  flex: none;
-  gap: 4px;
-  margin-right: -8px;
-  font-size: 13px;
-  color: var(--text-2);
-}
-.bar-links a {
+/* The one contact link in the chrome. It keeps the right edge whether or not a trail is on the left. */
+.bar-mail {
   display: inline-flex;
+  flex: none;
   align-items: center;
   height: 28px;
+  margin: 0 -8px 0 auto;
   padding: 0 8px;
   border-radius: var(--r-m);
+  font-size: 13px;
+  color: var(--text-2);
   transition:
     background 160ms ease-out,
     color 160ms ease-out;
 }
-.bar-links a:hover {
+.bar-mail:hover {
   background: color-mix(in srgb, var(--text) 5%, transparent);
   color: var(--text);
   transition-duration: 0ms;
 }
-.bar-links a span {
-  margin-left: 3px;
-  font-size: 11px;
-  color: var(--text-3);
+/*
+ * Home on a wide window: the bar has nothing to show (no trail, and the hero has the email
+ * button), so neither its frost nor its rule is drawn over the page. Its 52px stay, so Home
+ * starts where every page starts. On a phone it is the bar it always is.
+ */
+@media (min-width: 881px) {
+  .bar[data-bare] {
+    visibility: hidden;
+  }
 }
 .mob {
   display: none;
@@ -1029,22 +995,9 @@ html:has(dialog.drawer[open], dialog.kp[open]) {
   width: 44px;
   height: 44px;
 }
-/* Resume and email first: the two things a recruiter opens the menu for. */
-.drawer-pri {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-bottom: 10px;
-}
-.drawer-pri .btn,
-.drawer .search {
-  height: 44px;
-}
-.drawer .search {
-  font-size: 15px;
-}
+/* The same list, at touch size. Every row keeps its word. */
 .nav-drawer > ul + ul {
-  margin-top: 0;
+  margin-top: 8px;
 }
 .nav-drawer a {
   gap: 11px;
@@ -1057,42 +1010,33 @@ html:has(dialog.drawer[open], dialog.kp[open]) {
   padding: 0 8px;
   font-size: 14.5px;
 }
-.nav-row {
-  display: flex;
-  align-items: center;
-  gap: 4px;
+.nav-drawer .nav-row > a {
+  padding-right: 48px;
 }
-.nav-row > a {
-  flex: 1;
-  min-width: 0;
-}
-.nav-tog {
-  display: grid;
-  place-items: center;
-  flex: none;
+.nav-drawer .nav-tog {
+  top: 0;
+  right: 0;
   width: 44px;
   height: 44px;
   border-radius: var(--r-m);
   color: var(--text-2);
-  transition:
-    background 160ms ease-out,
-    color var(--fast);
 }
-.nav-tog:hover {
-  background: color-mix(in srgb, var(--text) 6%, transparent);
-  color: var(--text);
+/* Search, then theme, each on its own line with its word. */
+.drawer .side-foot {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
 }
-.nav-tog svg {
-  transition: transform var(--t-move) var(--spring);
-}
-.nav-tog[aria-expanded="true"] svg {
-  transform: rotate(180deg);
-}
-.nav .sub[hidden] {
-  display: none;
+.drawer .search {
+  flex: none;
+  gap: 11px;
+  height: 44px;
+  font-size: 15px;
 }
 .drawer .theme button {
-  height: 36px;
+  height: 40px;
   font-size: 13px;
 }
 @keyframes fade {
@@ -1109,7 +1053,7 @@ html:has(dialog.drawer[open], dialog.kp[open]) {
   grid-template-columns: minmax(0, var(--col)) var(--rail);
   /* 680 + 56 + 184 is the 920 of a wide page, so both kinds of page share a right edge. */
   gap: 56px;
-  padding: 52px var(--gut-r) 0 56px;
+  padding: 52px calc(var(--gut-r) + var(--inset)) 0 calc(56px + var(--inset));
 }
 /* Home: one wider column and no rail, so the cards have room. */
 .page-wide {
@@ -1269,12 +1213,12 @@ html:has(dialog.drawer[open], dialog.kp[open]) {
   letter-spacing: -0.03em;
   text-wrap: balance;
 }
-/* Home's title: two lines on a wide column, breaking after the comma. */
+/* Home's title is a role line, not a splash: two lines at this measure, breaking after "agents". The work under it gets the room. */
 .h1-home {
-  max-width: 860px;
-  font-size: 40px;
-  line-height: 1.1;
-  letter-spacing: -0.034em;
+  max-width: 640px;
+  font-size: 30px;
+  line-height: 1.16;
+  letter-spacing: -0.03em;
   text-wrap: pretty;
 }
 .h1 .soft {
@@ -1332,13 +1276,6 @@ html:has(dialog.drawer[open], dialog.kp[open]) {
   align-items: center;
   gap: 10px 12px;
   margin-top: 24px;
-}
-.cta .txt {
-  display: flex;
-  gap: 16px;
-  margin-left: 0;
-  font-size: 14px;
-  color: var(--text-2);
 }
 /* A press sinks at once (80ms) and the release springs back (240ms): quick to answer, short to settle. */
 .btn {
@@ -1448,8 +1385,7 @@ html:has(dialog.drawer[open], dialog.kp[open]) {
   padding-bottom: 16px;
   border-bottom: 0;
 }
-.sec-h-bare + .contact,
-.sec-h-bare + .download {
+.sec-h-bare + .contact {
   margin-top: 0;
 }
 .anc {
@@ -2197,7 +2133,7 @@ h3:hover .anc,
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 8px 20px;
-  margin: 96px var(--gut-r) 0 56px;
+  margin: 96px calc(var(--gut-r) + var(--inset)) 0 calc(56px + var(--inset));
   padding: 20px 0 28px;
   border-top: 1px solid var(--line);
   font-size: 13px;
@@ -2367,14 +2303,7 @@ h3:hover .anc,
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-bottom: 24px;
-}
-/* Home's lede runs nearly as wide as the title above it and is balanced, so its last line is never two stray words. */
-@media (min-width: 881px) {
-  .hero .lede {
-    max-width: 730px;
-    text-wrap: balance;
-  }
+  margin-bottom: 20px;
 }
 .hello img {
   width: 40px;
@@ -2398,11 +2327,12 @@ h3:hover .anc,
 /*
  * About's header. The eyebrow and the title take the full measure; the
  * portrait sits beside the lede and the buttons, its top on the lede's first
- * line. The header's own box is dissolved so its children join this grid.
+ * line, at a size that leaves the words and the two buttons the lead. The
+ * header's own box is dissolved so its children join this grid.
  */
 .about-top {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 192px;
+  grid-template-columns: minmax(0, 1fr) 160px;
   column-gap: 40px;
   align-items: start;
 }
@@ -2427,7 +2357,7 @@ h3:hover .anc,
 /* A narrower column gets a smaller portrait; only a phone stacks it under the buttons. */
 @media (max-width: 1040px) {
   .about-top {
-    grid-template-columns: minmax(0, 1fr) 160px;
+    grid-template-columns: minmax(0, 1fr) 136px;
     column-gap: 28px;
   }
 }
@@ -2438,7 +2368,7 @@ h3:hover .anc,
   .about-top .portrait {
     grid-column: 1;
     grid-row: auto;
-    max-width: 200px;
+    max-width: 120px;
     margin-top: 24px;
   }
 }
@@ -2459,25 +2389,31 @@ h3:hover .anc,
   line-height: 18px;
   color: var(--text-3);
 }
-.download {
+/*
+ * About's decision records: one plain link a line, with the project it belongs
+ * to at the end. No tiles, arrows or rules, so the list reads as part of
+ * "How I work" and not as a menu ahead of the sections under it.
+ */
+.about-recs {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.about-recs > li {
   display: flex;
-  align-items: center;
+  flex-wrap: wrap;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 16px;
-  margin-top: 20px;
-  padding: 12px 12px 12px 18px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-l);
-  background: var(--bg-raise);
-}
-.download p {
-  margin: 0;
-  color: var(--text-2);
-}
-.download p b {
-  display: block;
-  font-weight: 550;
+  gap: 0 16px;
+  font-size: 15px;
+  line-height: 24px;
   color: var(--text);
+}
+.about-recs > li > span {
+  font-size: 13px;
+  color: var(--text-3);
 }
 
 /* ---------- activity chart (/now/) ---------- */
@@ -2887,10 +2823,16 @@ h3:hover .anc,
   color: var(--text-3);
 }
 .kp-keys,
-.kp-keys span {
+.kp-keys > span {
   display: flex;
   align-items: center;
   gap: 6px;
+}
+/* The shortcut that opens search, for next time. It gives way first where the footer is narrow. */
+@media (max-width: 520px) {
+  .kp-keys > .kp-k-any {
+    display: none;
+  }
 }
 .kp-keys {
   gap: 16px;
@@ -2940,19 +2882,14 @@ h3:hover .anc,
   /*
    * Where the light is: its centre and its reach. The centre is tied to the shell, not the
    * window: 196px in from the page's right edge until the shell is at full width, then fixed, so
-   * on a wide window the light stays over the content's top right instead of following the glass.
-   * There the page fades out over its last --edge, and the light steps in by part of that, so
-   * its heart is never under the fade.
+   * on a wide window the light stays over the content's top right (moved by --inset with the
+   * column) instead of following the glass.
    */
-  --light-x: calc(min(100% - 196px, 820px) - var(--edge) * 0.6);
+  --light-x: calc(min(100% - 196px, 820px) + var(--inset));
   --light-y: 34px;
   --light-w: max(118%, 900px);
   --light-h: 720px;
-  /*
-   * Two fades, intersected. Downwards the light eases out (a straight ramp leaves a visible
-   * line where it ends). Sideways it only matters on a window wider than the shell: the light
-   * then fades over its last --edge (set on .main) instead of being cut along the column's edge.
-   */
+  /* Downwards the light eases out (a straight ramp leaves a visible line where it ends). */
   --mesh-down: linear-gradient(
     #000 12%,
     rgb(0 0 0 / 0.86) 28%,
@@ -2962,11 +2899,8 @@ h3:hover .anc,
     rgb(0 0 0 / 0.04) 90%,
     transparent
   );
-  --mesh-side: linear-gradient(90deg, #000 calc(100% - var(--edge)), transparent);
-  -webkit-mask-image: var(--mesh-down), var(--mesh-side);
-  mask-image: var(--mesh-down), var(--mesh-side);
-  -webkit-mask-composite: source-in;
-  mask-composite: intersect;
+  -webkit-mask-image: var(--mesh-down);
+  mask-image: var(--mesh-down);
 }
 /*
  * The plain light barely washes the paper and lifts its lines a little less than a hue does. It
@@ -3043,7 +2977,7 @@ h3:hover .anc,
   inset: 0;
   --g: var(--grid);
   --gm: calc(var(--grid) * var(--grid-major));
-  --gp: var(--grid-x) var(--grid-y);
+  --gp: calc(var(--grid-x) + var(--inset)) var(--grid-y);
   --minor: rgb(0 0 0 / var(--grid-minor));
   --lines:
     linear-gradient(90deg, #000 1px, transparent 0), linear-gradient(#000 1px, transparent 0),
@@ -3168,190 +3102,285 @@ h3:hover .anc,
 /* ==========================================================================
    Home
    ========================================================================== */
+/*
+ * Home is one quiet column: who I am, how to reach me, then the work. Its
+ * sections sit closer than a document page's and their headings are labels,
+ * so the two project names are the strongest words under the title.
+ */
+.page-wide .page-body > section {
+  margin-top: 64px;
+}
+.page-wide .page-body > section:first-of-type {
+  margin-top: 48px;
+}
+.page-wide .sec-h {
+  padding-bottom: 10px;
+}
+.page-wide .sec-h h2 {
+  font: 600 15px/24px var(--sans);
+  letter-spacing: -0.01em;
+}
+/* Selected work's rows bring their own space above the first name. */
+.page-wide .sec-h-bare {
+  padding-bottom: 4px;
+}
+/* Availability stays with the two buttons: beside them where there is room, under them on a phone. */
 .avail {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin: 0 0 0 auto;
+  margin: 0 0 0 4px;
   font-size: 13.5px;
   line-height: 20px;
   color: var(--text-2);
   white-space: nowrap;
 }
 .avail i {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: var(--ok);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 20%, transparent);
 }
 
 /*
- * Selected work (components/home/SelectedWork.tsx): one project told as a
- * story, the others in brief. Where there is room the story leads and the
- * briefs stand beside it, their covers taking up whatever height is left so
- * the two columns end level. On a phone every project is a row first and
- * the story follows as a note (the last block here).
+ * Selected work (components/home/SelectedWork.tsx). Three rows of one shape:
+ * a project's name, one line on what it does, one receipt, and a small crop
+ * of its drawn cover at the right edge. The words keep the page's left edge,
+ * so the names are read first. A cover is toned down until its row is hovered
+ * or focused. One hairline sets the flagships apart from the rest.
  */
 .sw-wrap {
   container-type: inline-size;
 }
-.sw .sw-note,
-.sw-list > .sw-row-lead {
-  display: none;
-}
-.sw-list {
-  min-width: 0;
+.sw {
   margin: 0;
   padding: 0;
   list-style: none;
 }
-@container (min-width: 620px) {
-  .sw {
-    display: grid;
-    grid-template-columns: minmax(0, 1.72fr) minmax(0, 1fr);
-    gap: 16px;
+.sw > li {
+  position: relative;
+}
+/*
+ * The whole row is the link, but it has no surface of its own: pointing at the row underlines the
+ * name (and lifts the drawing's colour, below). Keyboard focus rings the name.
+ */
+.sw-name .kit-card-link {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  text-decoration-color: transparent;
+  transition: text-decoration-color var(--fast);
+}
+.sw > li:hover .sw-name .kit-card-link,
+.sw-name .kit-card-link:focus-visible {
+  text-decoration-color: currentColor;
+}
+.sw-name .kit-card-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+/* No hover on a touch screen: the names keep a quiet underline, so they read as links before a tap. */
+@media (hover: none) {
+  .sw-name .kit-card-link {
+    text-decoration-color: var(--line-strong);
   }
-  /*
-   * The briefs share one grid of rows, cover then words for each (--briefs
-   * is how many), so every cover gets the same share of the spare height
-   * however many lines the words under it run to.
-   */
-  .sw-list {
-    display: grid;
-    grid-template-rows: repeat(var(--briefs, 2), minmax(64px, 1fr) auto);
+}
+/* The flagships are the first two rows; the rest start under one hairline. */
+.sw-flag + .sw-rest {
+  margin-top: 13px;
+}
+.sw-flag + .sw-rest::after {
+  content: "";
+  position: absolute;
+  inset: -7px 0 auto;
+  height: 1px;
+  background: var(--line);
+  pointer-events: none;
+}
+/* The kit's card surface is taken off: a row has no panel, edge or lift of its own, and its focus ring is the fill's. */
+.sw .sw-entry,
+.sw .sw-entry:hover {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 24px;
+  padding: 14px 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  transform: none;
+}
+.sw .sw-entry:has(.kit-card-link:focus-visible) {
+  outline: none;
+}
+/* Three lines of words are as tall as the cover beside them, so every row is the same height where the line fits. */
+.sw-text {
+  min-width: 0;
+  max-width: var(--measure);
+}
+.sw-name {
+  margin: 0;
+  font: 600 17px/24px var(--sans);
+  letter-spacing: -0.012em;
+  color: var(--text);
+}
+.sw-entry .kit-card-link {
+  -webkit-tap-highlight-color: transparent;
+}
+.sw-entry:has(.kit-card-link:active) .sw-name {
+  color: var(--text-2);
+}
+.sw-hook {
+  margin: 2px 0 0;
+  font-size: 14.5px;
+  line-height: 22px;
+  color: var(--text-2);
+  text-wrap: pretty;
+}
+.sw-proof {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--text-3);
+  text-wrap: pretty;
+}
+/* A receipt is its own button above the row's link. */
+.sw-proof .fact {
+  z-index: 2;
+}
+.sw-proof .fact:is(:hover, :focus-within, [data-open]) {
+  z-index: 5;
+}
+.sw-proof .fact-v {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+/* The number's underline is faint at rest, firms up when its row is pointed at, and takes the accent when the number itself is. */
+@media (hover: hover) {
+  .sw-proof .fact-v {
+    text-decoration-color: var(--line-strong);
   }
-  .sw-list > li,
-  .sw-list .sw-brief {
-    display: grid;
-    grid-template-rows: subgrid;
-    grid-row: span 2;
-    min-width: 0;
+  .sw > li:hover .fact-v {
+    text-decoration-color: var(--text-3);
   }
-  .sw-list > li:not(:last-child) {
-    margin-bottom: 16px;
+}
+/* Where there is no hover it stays dashed, so it reads as something to tap, at the weight of the line it is in. */
+@media (hover: none) {
+  .sw-proof .fact-v {
+    text-decoration-thickness: 1px;
+    text-decoration-color: var(--text-3);
   }
-  /* A brief's cover takes the height of its row, not a ratio. */
-  .sw-brief .kit-card-cover {
-    height: auto;
-    aspect-ratio: auto;
+  /* A short number ("0") is a small target: its tap area reaches past it, more downwards than up so it stays off the line above. */
+  .sw-proof .fact-v {
+    position: relative;
+  }
+  .sw-proof .fact-v::after {
+    content: "";
+    position: absolute;
+    inset: -4px -12px -12px;
+  }
+}
+.sw-proof .fact:is(:hover, :focus-within, [data-open]) .fact-v {
+  text-decoration-color: var(--accent);
+}
+/*
+ * The cover, small: the middle third of the drawing (4:3 of a 4:1 canvas),
+ * which holds the part that says what the project is: the scan head, three
+ * stages of the pipeline, the entry code. Most of its colour is held back
+ * until the row is hovered or focused.
+ */
+.sw .sw-thumb {
+  --kit-cover-ratio: 4 / 3;
+  width: 96px;
+  border-radius: var(--r-m);
+  filter: saturate(0.4);
+  transition: filter 200ms ease-out;
+}
+.sw-thumb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 8%, transparent);
+  pointer-events: none;
+}
+.sw > li:is(:hover, :focus-within) .sw-thumb {
+  filter: saturate(1);
+}
+/* No hover to lift it on a touch screen, so it rests with a little more of its colour. */
+@media (hover: none) {
+  .sw .sw-thumb {
+    filter: saturate(0.6);
+  }
+}
+/* The entry code is the busiest drawing at this size: it rests quieter than the other two. */
+.sw [data-slug="bits-fest-backend"] .sw-thumb {
+  filter: saturate(0.3) opacity(0.75);
+}
+.sw > li[data-slug="bits-fest-backend"]:is(:hover, :focus-within) .sw-thumb {
+  filter: none;
+}
+/* In dark the pipeline's warm strokes sink into its ground: they rest brighter there. */
+:root[data-theme="dark"] .sw [data-slug="claude-tracker"] .sw-thumb {
+  filter: saturate(0.6) brightness(1.25);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .sw [data-slug="claude-tracker"] .sw-thumb {
+    filter: saturate(0.6) brightness(1.25);
+  }
+}
+:root[data-theme="dark"] .sw > li[data-slug="claude-tracker"]:is(:hover, :focus-within) .sw-thumb {
+  filter: brightness(1.15);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .sw > li[data-slug="claude-tracker"]:is(:hover, :focus-within) .sw-thumb {
+    filter: brightness(1.15);
+  }
+}
+/* Phones: the same row, with a smaller cover level with the name. */
+@container (max-width: 619px) {
+  .sw .sw-entry {
+    align-items: start;
+    column-gap: 12px;
+    padding: 12px 0;
+  }
+  .sw .sw-thumb {
+    width: 64px;
+    margin-top: 3px;
+  }
+  .sw-name {
+    font-size: 16px;
+    line-height: 22px;
+    letter-spacing: -0.01em;
+  }
+  .sw-hook {
+    margin-top: 3px;
+    font-size: 14px;
+    line-height: 20px;
   }
 }
 
-/* The story: cover, name, the tension as its headline, then the record. */
-.sw-story .kit-card-cover {
-  --kit-cover-ratio: 4 / 1;
+/* Latest research on Home: plain link rows, the title and where the work stands. */
+.hm-research .row {
+  padding: 12px 0;
 }
-.sw-story .kit-card-body {
-  padding: 16px 18px;
+.hm-research .row h3 {
+  font: 550 14.5px/22px var(--sans);
+  letter-spacing: -0.006em;
 }
-.sw-story-h {
-  max-width: 33em;
-  margin: 10px 0 0;
-  font: 600 19px/26px var(--sans);
-  letter-spacing: -0.018em;
-  color: var(--text);
-  text-wrap: pretty;
+.hm-research .row .go {
+  margin-left: 0;
+  line-height: 22px;
 }
-.sw-story-k {
-  display: block;
-  margin-bottom: 1px;
-  font: 500 12px/18px var(--sans);
-  letter-spacing: 0;
+.hm-meta {
+  margin-left: auto;
+  font-size: 13px;
+  line-height: 22px;
   color: var(--text-3);
-}
-.sw-story .rec {
-  --rec-pad: 0px;
-  margin-top: 14px;
-  border-top: 1px solid var(--line);
-}
-.sw-story .rec > div {
-  padding-top: 10px;
-  padding-bottom: 11px;
-}
-.sw-story .rec dd {
-  font-size: 14px;
-  line-height: 21px;
-  color: var(--text-2);
-}
-.sw-story .fact-v {
-  font-weight: 550;
-  color: var(--text);
-}
-.sw-story-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px 16px;
-  margin-top: auto;
-  padding-top: 12px;
-}
-/* The record's links sit above the card's own link, like a receipt. */
-.sw-story .rec-links {
-  position: relative;
-  z-index: 2;
-  padding: 0;
-}
-.sw-story .kit-card-chips {
-  max-height: 22px;
-  margin-top: 0;
-  padding-top: 0;
-}
-@container (min-width: 620px) and (max-width: 800px) {
-  .sw {
-    grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr);
-  }
-  .sw-story .kit-card-body {
-    padding: 14px 16px 16px;
-  }
-  .sw-story-h {
-    font-size: 17.5px;
-    line-height: 24px;
-  }
-  .sw-story .rec > div {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-  }
-  .sw-story .rec dt {
-    line-height: 18px;
-  }
-}
-/*
- * Phones. Each project is a row at the full measure (.kit-as-rows, in
- * kit.css): its name, its state at the end of that line, and its tension
- * line. No cover, so the two flagships' names and lines are on the first
- * screen under the buttons. The story follows as a note: its cover and its
- * decision record.
- */
-@container (max-width: 619px) {
-  .sw .sw-lead {
-    display: none;
-  }
-  .sw-list > .sw-row-lead {
-    display: block;
-  }
-  .sw .sw-note {
-    display: flex;
-    margin-top: 20px;
-  }
-  .sw-note .kit-card-body {
-    padding: 14px 16px 16px;
-  }
-  .sw-note .sw-story-h {
-    font-size: 16.5px;
-    line-height: 23px;
-  }
-  .sw-note .rec {
-    margin-top: 12px;
-  }
-  .sw-note .rec > div {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-  }
-  .sw-note .rec dt {
-    line-height: 18px;
-  }
+  white-space: nowrap;
 }
 
 /* A row can lead with its page icon: the icon takes a narrow first column and the row's lines sit beside it. */
@@ -3481,7 +3510,7 @@ h3:hover .anc,
     display: none;
   }
 }
-/* A shorter window comes with this width (1024 by 768): the cards of a wide page start a little sooner, so Home shows both flagships' lines on the first screen. */
+/* A shorter window comes with this width (1024 by 768): Home starts a little sooner, so all of "Selected work" is on the first screen. */
 @media (min-width: 881px) and (max-width: 1180px) {
   .page-wide {
     padding-top: 40px;
@@ -3513,15 +3542,8 @@ h3:hover .anc,
     width: 44px;
     height: 44px;
   }
-  .bar .ident img {
-    width: 28px;
-    height: 28px;
-  }
-  .bar .ident span span {
-    display: none;
-  }
   .crumbs,
-  .bar-links {
+  .bar-mail {
     display: none;
   }
   .mob {
@@ -3539,25 +3561,47 @@ h3:hover .anc,
   .page-body > section:first-of-type {
     margin-top: 36px;
   }
-  /* Home: the work starts a little sooner, so both flagships' names and lines are on the first screen of a 360 by 740 phone. */
-  .page-wide .page-body > section:first-of-type {
-    margin-top: 22px;
+  /* Home: the work starts soon after the buttons, so both flagships are whole on the first screen of a 360 by 740 phone. */
+  .page-wide .page-body > section {
+    margin-top: 44px;
   }
-  .page-wide .page-body > section:first-of-type > .sec-h-bare {
-    padding-bottom: 8px;
+  .page-wide .page-body > section:first-of-type {
+    margin-top: 28px;
+  }
+  .page-wide .sec-h-bare {
+    padding-bottom: 2px;
+  }
+  /* A 44px target for the one link in Selected work's header. The margins take the padding back, so the header keeps its height. */
+  .hm-work .sec-h .more {
+    position: relative;
+    z-index: 2;
+    margin: -12px 0 -12px -16px;
+    padding: 12px 0 12px 16px;
   }
   .h1 {
     font-size: 28px;
     line-height: 1.16;
     letter-spacing: -0.024em;
   }
+  /* Three lines on a phone, balanced so each ends on a phrase. */
   .h1-home {
-    font-size: 29px;
-    line-height: 1.14;
-    letter-spacing: -0.028em;
+    font-size: 24px;
+    line-height: 28px;
+    letter-spacing: -0.026em;
+    text-wrap: balance;
   }
   .hello {
-    margin-bottom: 16px;
+    margin-bottom: 14px;
+  }
+  .hero .cta {
+    margin-top: 18px;
+  }
+  /* Under the buttons the availability line starts on their left edge. */
+  .avail {
+    margin-left: 0;
+  }
+  .hm-meta {
+    margin-left: 0;
   }
   /* The bar above already carries the photo and the name here, so the greeting is text only. */
   .hello img {
@@ -3573,10 +3617,6 @@ h3:hover .anc,
   /* The state follows the name, and wraps under it when the name is long. */
   .eyebrow-end {
     margin-left: 0;
-  }
-  /* Buttons on one line; the profile links and the availability line share the next. */
-  .cta .txt {
-    margin-top: 2px;
   }
   .mesh {
     height: 400px;
@@ -3678,9 +3718,6 @@ h3:hover .anc,
   }
   .contact-links {
     padding-left: 4px;
-  }
-  .download {
-    padding: 12px 12px 12px 14px;
   }
   .foot {
     margin: 72px 16px 0;

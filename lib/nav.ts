@@ -11,11 +11,11 @@ export interface NavItem {
   icon?: KitIconName;
   /** Set for a project or a research entry: the glyph sits on a tile in its hue. */
   hue?: Hue;
-  /** Mono count on the right. */
-  count?: number;
   /** Mono note on the right ("PDF ↗"). */
   ext?: string;
   children?: NavItem[];
+  /** Show the list under this row by default, wherever the reader is. */
+  open?: boolean;
 }
 
 export interface NavGroup {
@@ -27,44 +27,33 @@ const RESEARCH_IN_NAV = 5;
 
 /**
  * The sidebar, built from the content files. Every top-level row is a real
- * destination (Projects, Research and About are links, not headings); pinned
- * projects and the newest research entries are listed under their section.
- * Groups only add a little space between them.
+ * destination (Projects, Research and About are links, not headings). The
+ * pinned projects and the newest research entries are listed under their
+ * section. Projects and Research show their lists by default; About shows
+ * its list only while the reader is in it. The first group is the work and the person; the second is
+ * the two side doors (what I'm doing this month, and the PDF).
  */
 export function buildNav(): NavGroup[] {
   return [
     {
       items: [
         { label: "Home", href: "/", icon: pageIcon.home },
-        { label: "Now", href: "/now/", icon: pageIcon.now },
-      ],
-    },
-    {
-      items: [
         {
           label: "Projects",
+          open: true,
           href: "/projects/",
           icon: pageIcon.projects,
-          count: projects.length,
           children: pinnedProjects.map((p) => ({ label: p.name, href: projectHref(p.slug), ...lookOfProject(p.slug) })),
         },
-      ],
-    },
-    {
-      items: [
         {
           label: "Research",
+          open: true,
           href: "/research/",
           icon: pageIcon.research,
-          count: research.length || undefined,
           children: research
             .slice(0, RESEARCH_IN_NAV)
             .map((e) => ({ label: e.navTitle ?? e.title, href: researchHref(e.slug), ...lookOfResearch(e.slug) })),
         },
-      ],
-    },
-    {
-      items: [
         {
           label: "About",
           href: "/about/",
@@ -74,6 +63,11 @@ export function buildNav(): NavGroup[] {
             { label: "Contact", href: "/about/#contact", icon: pageIcon.email },
           ],
         },
+      ],
+    },
+    {
+      items: [
+        { label: "Activity & commits", href: "/now/", icon: pageIcon.now },
         { label: "Resume", href: site.resume, icon: pageIcon.resume, ext: "PDF ↗" },
       ],
     },
@@ -84,7 +78,7 @@ export function buildNav(): NavGroup[] {
 export function routeTitles(): Record<string, string> {
   const titles: Record<string, string> = {
     "/": "Home",
-    "/now/": "Now",
+    "/now/": "Activity & commits",
     "/projects/": "Projects",
     "/research/": "Research",
     "/about/": "About",

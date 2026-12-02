@@ -1020,6 +1020,48 @@
 .kit-card[data-variant="compact"] .kit-card-body {
   padding: 12px 14px 14px;
 }
+/*
+ * The same status as text (<ProjectMeta>): one quiet line at the foot of the
+ * card, no fills and no outlines, so a list of cards is read by its names.
+ * --text-3 on the card's surface is 5.6:1 by day and 5.3:1 by night. The dot
+ * of "Building now" is the one mark, and it is not the only cue: the words
+ * say it.
+ */
+.kit-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 14px;
+  margin: auto 0 0;
+  padding: 12px 0 0;
+  list-style: none;
+  color: var(--text-3);
+  font: 400 12.5px/20px var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+.kit-card-meta > li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  white-space: nowrap;
+}
+.kit-card-meta .kit-i {
+  stroke-width: 1.6;
+}
+.kit-meta-live::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin-right: 1px;
+  border-radius: 50%;
+  background: var(--ok, currentColor);
+}
+.kit-card-foot .kit-card-meta {
+  margin-top: 0;
+  padding-top: 0;
+}
 /* A link on the chips' line (a card's `foot`): the chips keep the left, the link the right. */
 .kit-card-foot {
   display: flex;
@@ -1068,11 +1110,31 @@
 .kit-card[data-layout="side"] .kit-card-cover::after {
   box-shadow: inset -1px 0 0 color-mix(in srgb, var(--text) 7%, transparent);
 }
+/*
+ * layout="end": the mirror of "side". The words come first, in the markup
+ * too, and the cover is a panel down the right edge, so the names of a list
+ * share one left edge and the drawings never stand between a reader and a name.
+ */
+.kit-card[data-layout="end"] {
+  flex-direction: row;
+}
+.kit-card[data-layout="end"] .kit-card-body {
+  min-width: 0;
+}
+.kit-card[data-layout="end"] .kit-card-cover {
+  width: var(--kit-card-side, 148px);
+  height: auto;
+  aspect-ratio: auto;
+  border-radius: 0 var(--kit-card-radius) var(--kit-card-radius) 0;
+}
+.kit-card[data-layout="end"] .kit-card-cover::after {
+  box-shadow: inset 1px 0 0 color-mix(in srgb, var(--text) 7%, transparent);
+}
 
 /*
  * .kit-as-rows on a list of cards: under 620px of room each card is a row
- * at the full measure instead: its name, its state at the end of that line,
- * and its line. No cover and no surface, a hairline between rows. The
+ * at the full measure instead: its name, its state at the end of that line
+ * (chips or text, never a year), and its line. No cover and no surface, a hairline between rows. The
  * project's own page has the drawing. (The query reads the nearest
  * container, so wrap the list in one.)
  */
@@ -1101,7 +1163,8 @@
   .kit-as-rows .kit-card-cover,
   .kit-as-rows .kit-card-alias,
   .kit-as-rows .kit-card-chips > li:has(> .kit-chip-area),
-  .kit-as-rows .kit-card-chips > li:has(> .kit-mk-ring) {
+  .kit-as-rows .kit-card-chips > li:has(> .kit-mk-ring),
+  .kit-as-rows .kit-card-meta > .kit-meta-when {
     display: none;
   }
   .kit-as-rows .kit-card:has(.kit-card-link:focus-visible) {
@@ -1122,6 +1185,14 @@
     max-height: 22px;
     margin: 0;
     padding: 0;
+  }
+  /* The status as text keeps the same place: the end of the name's line. */
+  .kit-as-rows .kit-card-meta {
+    grid-area: 1 / 2;
+    justify-content: flex-end;
+    gap: 0 10px;
+    margin: 0;
+    padding: 1px 0;
   }
   .kit-as-rows .kit-card-summary {
     grid-area: 2 / 1 / auto / -1;
