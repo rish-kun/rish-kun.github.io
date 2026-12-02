@@ -1945,6 +1945,40 @@ h3:hover .anc,
   }
 }
 
+/* ---------- decision record: constraint, choice, evidence (components/projects/parts.tsx) ---------- */
+.rec {
+  --rec-pad: 16px;
+  margin: 0;
+}
+.rec > div {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: 12px;
+  padding: 11px var(--rec-pad) 12px;
+  border-bottom: 1px solid var(--line);
+}
+.rec dt {
+  font: 500 12.5px/22px var(--sans);
+  color: var(--text-3);
+}
+.rec dd {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 22px;
+  color: var(--text);
+  text-wrap: pretty;
+}
+.rec-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 0;
+  padding: 10px var(--rec-pad, 16px) 11px;
+  font-size: 13.5px;
+  line-height: 20px;
+  color: var(--text-2);
+}
+
 /* ---------- properties strip ---------- */
 .props {
   display: grid;
@@ -3152,100 +3186,171 @@ h3:hover .anc,
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 20%, transparent);
 }
 
-/* Selected work: three cards across, two with the third below at mid widths, one on a phone. Never an orphan. */
-.work-wrap {
+/*
+ * Selected work (components/home/SelectedWork.tsx): one project told as a
+ * story, the others in brief. Where there is room the story leads and the
+ * briefs stand beside it, their covers taking up whatever height is left so
+ * the two columns end level. On a phone every project is a row first and
+ * the story follows as a note (the last block here).
+ */
+.sw-wrap {
   container-type: inline-size;
 }
-.work {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
+.sw .sw-note,
+.sw-list > .sw-row-lead {
+  display: none;
+}
+.sw-list {
+  min-width: 0;
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.work > li {
-  display: flex;
-  min-width: 0;
+@container (min-width: 620px) {
+  .sw {
+    display: grid;
+    grid-template-columns: minmax(0, 1.72fr) minmax(0, 1fr);
+    gap: 16px;
+  }
+  /*
+   * The briefs share one grid of rows, cover then words for each (--briefs
+   * is how many), so every cover gets the same share of the spare height
+   * however many lines the words under it run to.
+   */
+  .sw-list {
+    display: grid;
+    grid-template-rows: repeat(var(--briefs, 2), minmax(64px, 1fr) auto);
+  }
+  .sw-list > li,
+  .sw-list .sw-brief {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 2;
+    min-width: 0;
+  }
+  .sw-list > li:not(:last-child) {
+    margin-bottom: 16px;
+  }
+  /* A brief's cover takes the height of its row, not a ratio. */
+  .sw-brief .kit-card-cover {
+    height: auto;
+    aspect-ratio: auto;
+  }
 }
-@container (max-width: 800px) {
-  .work {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+/* The story: cover, name, the tension as its headline, then the record. */
+.sw-story .kit-card-cover {
+  --kit-cover-ratio: 4 / 1;
+}
+.sw-story .kit-card-body {
+  padding: 16px 18px;
+}
+.sw-story-h {
+  max-width: 33em;
+  margin: 10px 0 0;
+  font: 600 19px/26px var(--sans);
+  letter-spacing: -0.018em;
+  color: var(--text);
+  text-wrap: pretty;
+}
+.sw-story-k {
+  display: block;
+  margin-bottom: 1px;
+  font: 500 12px/18px var(--sans);
+  letter-spacing: 0;
+  color: var(--text-3);
+}
+.sw-story .rec {
+  --rec-pad: 0px;
+  margin-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.sw-story .rec > div {
+  padding-top: 10px;
+  padding-bottom: 11px;
+}
+.sw-story .rec dd {
+  font-size: 14px;
+  line-height: 21px;
+  color: var(--text-2);
+}
+.sw-story .fact-v {
+  font-weight: 550;
+  color: var(--text);
+}
+.sw-story-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-top: auto;
+  padding-top: 12px;
+}
+/* The record's links sit above the card's own link, like a receipt. */
+.sw-story .rec-links {
+  position: relative;
+  z-index: 2;
+  padding: 0;
+}
+.sw-story .kit-card-chips {
+  max-height: 22px;
+  margin-top: 0;
+  padding-top: 0;
+}
+@container (min-width: 620px) and (max-width: 800px) {
+  .sw {
+    grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr);
   }
-  .work > li:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
+  .sw-story .kit-card-body {
+    padding: 14px 16px 16px;
   }
-  .work > li:last-child:nth-child(odd) .kit-card-cover {
-    --kit-cover-ratio: 9 / 2;
+  .sw-story-h {
+    font-size: 17.5px;
+    line-height: 24px;
+  }
+  .sw-story .rec > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .sw-story .rec dt {
+    line-height: 18px;
   }
 }
 /*
- * Phones: the two flagships stay side by side, so both are on the first
- * screen. A card this narrow carries its cover, its name, its line and one
- * number; the alias, the second number and the area chips are on the
- * project's own page.
+ * Phones. Each project is a row at the full measure (.kit-as-rows, in
+ * kit.css): its name, its state at the end of that line, and its tension
+ * line. No cover, so the two flagships' names and lines are on the first
+ * screen under the buttons. The story follows as a note: its cover and its
+ * decision record.
  */
-@container (max-width: 540px) {
-  .work {
-    gap: 10px;
-  }
-  .work .kit-card-cover {
-    --kit-cover-ratio: 9 / 4;
-  }
-  .work > li:last-child:nth-child(odd) .kit-card-cover {
-    --kit-cover-ratio: 4 / 1;
-  }
-  .work .kit-card-body {
-    padding: 11px 12px 12px;
-  }
-  .work .kit-card-title {
-    gap: 7px;
-    font-size: 15px;
-    line-height: 20px;
-  }
-  .work .kit-card-title > .kit-ic {
-    margin-top: -1px;
-  }
-  .work .kit-card-alias,
-  .work .kit-card-receipts > li:nth-child(n + 2),
-  .work .kit-card-chips > li:has(> .kit-chip-area) {
+@container (max-width: 619px) {
+  .sw .sw-lead {
     display: none;
   }
-  .work .kit-card-summary {
-    margin-top: 6px;
-    font-size: 13px;
-    line-height: 19px;
-  }
-  .work .kit-card-receipts {
-    margin-top: 10px;
-    padding-top: 9px;
-    font-size: 12.5px;
-    line-height: 18px;
-  }
-  /* The number takes its own line, so the label under it wraps cleanly in a narrow card. */
-  .work .kit-card-receipts .fact {
+  .sw-list > .sw-row-lead {
     display: block;
-    width: fit-content;
-    margin-bottom: 1px;
   }
-  .work .kit-card-chips {
-    --kit-chips-top: 12px;
+  .sw .sw-note {
+    display: flex;
+    margin-top: 20px;
   }
-}
-/* The narrowest phones (360px): a name as long as "semantic-cache" stays on one line, so both flagships' lines are on the first screen. */
-@container (max-width: 340px) {
-  .work .kit-card-cover {
-    --kit-cover-ratio: 5 / 2;
+  .sw-note .kit-card-body {
+    padding: 14px 16px 16px;
   }
-  .work .kit-card-title {
-    gap: 6px;
-    font-size: 14px;
-    letter-spacing: -0.014em;
+  .sw-note .sw-story-h {
+    font-size: 16.5px;
+    line-height: 23px;
   }
-  .work .kit-card-title > .kit-ic {
-    width: 20px;
-    height: 20px;
-    margin-top: 0;
+  .sw-note .rec {
+    margin-top: 12px;
+  }
+  .sw-note .rec > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .sw-note .rec dt {
+    line-height: 18px;
   }
 }
 
@@ -3433,6 +3538,13 @@ h3:hover .anc,
   }
   .page-body > section:first-of-type {
     margin-top: 36px;
+  }
+  /* Home: the work starts a little sooner, so both flagships' names and lines are on the first screen of a 360 by 740 phone. */
+  .page-wide .page-body > section:first-of-type {
+    margin-top: 22px;
+  }
+  .page-wide .page-body > section:first-of-type > .sec-h-bare {
+    padding-bottom: 8px;
   }
   .h1 {
     font-size: 28px;

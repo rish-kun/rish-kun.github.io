@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { IntentLink as Link } from "@/components/ui/IntentLink";
 import { projectHref, type Project } from "@/content/projects";
 import { areaHue, hueClass, lookOfProject } from "@/lib/kit/looks";
@@ -61,6 +62,15 @@ export interface ProjectCardProps {
    * a gap above its chips.
    */
   summary?: "short" | "benefit" | "full" | "auto" | false;
+  /**
+   * The line itself, in place of `summary`: for a line that carries its own
+   * receipts (a project's tension line, see <Sourced> in components/projects/parts.tsx).
+   */
+  line?: ReactNode;
+  /** A link at the foot of the card, on the chips' line. It sits above the card's own link, like a receipt. */
+  foot?: ReactNode;
+  /** "side": the cover is a panel down the card's left edge, not a band on top, for a card that is one of a list. */
+  layout?: "stack" | "side";
   /** Heading level of the name. Default h3. */
   as?: "h2" | "h3" | "h4";
   /** compact: smaller cover band, no receipts, no tags (each still overridable). */
@@ -89,6 +99,9 @@ export function ProjectCard({
   areas = true,
   cover = true,
   summary = "short",
+  line: ownLine,
+  foot,
+  layout = "stack",
   as: H = "h3",
   className = "",
 }: ProjectCardProps) {
@@ -98,7 +111,12 @@ export function ProjectCard({
   const line =
     kind === "benefit" ? (p.benefit ?? p.short) : kind === "full" ? p.summary : kind === "short" ? p.short : null;
   return (
-    <article className={`kit-card ${hueClass(look.hue)} ${className}`.trim()} data-variant={variant} data-spot>
+    <article
+      className={`kit-card ${hueClass(look.hue)} ${className}`.trim()}
+      data-variant={variant}
+      data-layout={layout === "side" ? "side" : undefined}
+      data-spot
+    >
       {cover && <ProjectCover slug={p.slug} className="kit-card-cover" />}
       <div className="kit-card-body">
         <H className="kit-card-title">
@@ -108,10 +126,14 @@ export function ProjectCard({
           </Link>
           {p.command && <code className="kit-card-alias">{p.command}</code>}
         </H>
-        {line && (
-          <p className="kit-card-summary">
-            <Unbroken>{line}</Unbroken>
-          </p>
+        {ownLine ? (
+          <p className="kit-card-summary">{ownLine}</p>
+        ) : (
+          line && (
+            <p className="kit-card-summary">
+              <Unbroken>{line}</Unbroken>
+            </p>
+          )
         )}
         {shown.length > 0 && (
           <ul className="kit-card-receipts" aria-label={`${p.name} in numbers`}>
@@ -122,7 +144,14 @@ export function ProjectCard({
             ))}
           </ul>
         )}
-        {tags && <ProjectChips project={p} areas={areas} />}
+        {foot ? (
+          <div className="kit-card-foot">
+            {tags && <ProjectChips project={p} areas={areas} />}
+            <span className="kit-card-more">{foot}</span>
+          </div>
+        ) : (
+          tags && <ProjectChips project={p} areas={areas} />
+        )}
       </div>
     </article>
   );

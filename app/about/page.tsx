@@ -1,8 +1,10 @@
 import { education, outside, skills } from "@/content/about";
 import { experience, formatRange } from "@/content/experience";
+import { projectHref, projects } from "@/content/projects";
 import { site, mailto } from "@/content/site";
 import { pageMetadata } from "@/lib/metadata";
-import { Icon } from "@/components/kit";
+import { Icon, PageIcon, lookOfProject } from "@/components/kit";
+import { getExtra } from "@/components/projects/extras";
 import {
   ButtonLink,
   ContactPanel,
@@ -11,6 +13,8 @@ import {
   Page,
   PageHeader,
   Prose,
+  Row,
+  Rows,
   SectionHeader,
   Table,
   Tags,
@@ -36,6 +40,12 @@ const toc: TocItem[] = [
   { id: "background", title: "Background" },
   { id: "contact", title: "Contact" },
 ];
+
+/** Every project with a decision record, in the order of the projects list. */
+const records = projects.flatMap((project) => {
+  const record = getExtra(project.slug)?.decision;
+  return record ? [{ project, record }] : [];
+});
 
 export default function About() {
   return (
@@ -119,6 +129,22 @@ export default function About() {
             beats measured noise.
           </p>
         </Prose>
+        {/* The same habit, project by project: each record is the constraint, the choice and the evidence. */}
+        <p className="sub-h">Decision records</p>
+        <Rows label="Decision records">
+          {records.map(({ project: p, record }) => {
+            const look = lookOfProject(p.slug);
+            return (
+              <Row
+                key={p.slug}
+                href={`${projectHref(p.slug)}#decision`}
+                title={record.title}
+                aside={<span className="cmd">{p.name}</span>}
+                icon={<PageIcon icon={look.icon} hue={look.hue} size="md" />}
+              />
+            );
+          })}
+        </Rows>
       </section>
 
       <section aria-labelledby="experience">

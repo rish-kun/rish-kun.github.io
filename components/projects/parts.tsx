@@ -88,34 +88,103 @@ export function Numbers({ label, items }: { label: string; items: Metric[] }) {
   );
 }
 
-/** Constraint, choice, evidence: the one trade-off a flagship page leads with. */
-export function Decision({ record }: { record: DecisionRecord }) {
+/** Punctuation that belongs to the number beside it: "(" before one, ")" or "," after one. */
+const OPENS = /[([“‘]+$/;
+const CLOSES = /^[)\].,;:!?”’]+/;
+
+/**
+ * A line of copy whose numbers carry their sources. A number in braces
+ * ("takes {~10.9 ms}") becomes a receipt, and it has to be the `value` of
+ * one of the project's sourced numbers: an unknown one stops the build, so
+ * a line can never show a number the site has no source for.
+ *
+ * A receipt is a box, and a browser will break a line on either side of
+ * one, so a bracket or a full stop next to it is kept on its line.
+ */
+export function Sourced({ text, numbers }: { text: string; numbers: Metric[] }) {
+  const parts = text.split(/\{([^}]+)\}/);
+  // Words between receipts, less the punctuation that the receipts on either side keep.
+  const words = (i: number) => {
+    let part = parts[i];
+    if (i > 0) part = part.replace(CLOSES, "");
+    if (i < parts.length - 1) part = part.replace(OPENS, "");
+    return part;
+  };
+  return parts.map((part, i) => {
+    if (i % 2 === 0) {
+      const plain = words(i);
+      return plain ? <Unbroken key={i}>{plain}</Unbroken> : null;
+    }
+    const metric = numbers.find((m) => m.value === part);
+    if (!metric) throw new Error(`No sourced number "${part}" behind the line: ${text}`);
+    const open = parts[i - 1].match(OPENS)?.[0];
+    const close = parts[i + 1].match(CLOSES)?.[0];
+    const fact = (
+      <Fact key={i} source={metric.source}>
+        {part}
+      </Fact>
+    );
+    return open || close ? (
+      <span key={i} className="kit-nb">
+        {open}
+        {fact}
+        {close}
+      </span>
+    ) : (
+      fact
+    );
+  });
+}
+
+/** Constraint, choice, evidence: the three lines of a decision record, the same wherever one is shown. */
+export function RecordRows({ record, numbers }: { record: DecisionRecord; numbers: Metric[] }) {
   const lines: [string, string][] = [
     ["Constraint", record.constraint],
     ["Choice", record.choice],
     ["Evidence", record.evidence],
   ];
   return (
-    <section className="pj-panel pj-dec" aria-labelledby="decision">
-      <h2 id="decision">Decision record</h2>
-      <dl>
-        {lines.map(([label, text]) => (
-          <div key={label}>
-            <dt>{label}</dt>
-            <dd>
-              <Unbroken>{text}</Unbroken>
-            </dd>
-          </div>
-        ))}
-      </dl>
-      <p className="pj-dec-links">
-        {record.links.map((l) => (
-          <TextLink key={l.href} href={l.href}>
+    <dl className="rec">
+      {lines.map(([label, text]) => (
+        <div key={label}>
+          <dt>{label}</dt>
+          <dd>
+            <Sourced text={text} numbers={numbers} />
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/** Where a record's evidence can be checked. `base` turns a page's own anchors into links to that page. */
+export function RecordLinks({ record, base = "" }: { record: DecisionRecord; base?: string }) {
+  return (
+    <p className="rec-links">
+      {record.links.map((l) => {
+        const href = l.href.startsWith("#") ? base + l.href : l.href;
+        return (
+          <TextLink key={l.href} href={href}>
             {l.label}
-            {l.href.startsWith("/") ? " →" : ""}
+            {href.startsWith("/") ? " →" : ""}
           </TextLink>
-        ))}
-      </p>
+        );
+      })}
+    </p>
+  );
+}
+
+/** A project page's decision record: the choice as its title, then constraint, choice, evidence and where to check them. */
+export function Decision({ record, numbers }: { record: DecisionRecord; numbers: Metric[] }) {
+  return (
+    <section className="pj-panel pj-dec" aria-labelledby="decision">
+      <h2 id="decision">
+        <span className="pj-dec-k">Decision record</span>
+        <span className="sr-only">: </span>
+        {record.title}
+      </h2>
+      <RecordRows record={record} numbers={numbers} />
+      <RecordLinks record={record} />
     </section>
   );
 }

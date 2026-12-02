@@ -86,6 +86,9 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
     ...(related.length ? [SECTION.research] : []),
   ];
 
+  // The rail lists the decision record first; the collapsible list on narrow screens starts under it, so it does not.
+  const railToc: TocItem[] = extra?.decision ? [SECTION.decision, ...toc] : toc;
+
   const i = projects.findIndex((x) => x.slug === p.slug);
   const prev = projects[i - 1];
   const next = projects[i + 1];
@@ -94,7 +97,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
     // The atmosphere is the project's own hue.
     <Page
       light={look.hue}
-      toc={toc}
+      toc={railToc}
       facts={{
         title: "Project",
         items: [
@@ -163,7 +166,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         {/* What the project does, drawn. It plays once when the page arrives. */}
         <ProjectCover slug={p.slug} play="load" label className="pj-cover" />
 
-        {extra?.decision && <Decision record={extra.decision} />}
+        {extra?.decision && <Decision record={extra.decision} numbers={numbers} />}
 
         {/* A page of three or four sections is short enough to scroll; the list is for the long ones. */}
         {toc.length >= 5 && <TocMobile items={toc} />}
