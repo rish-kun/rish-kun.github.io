@@ -1,7 +1,7 @@
 /**
  * Page-level detail for each project, keyed by slug. `content/projects.ts`
- * stays the list of projects; this file adds the headline, the properties
- * strip, extra sourced numbers, a stack table, and the two things a listing
+ * stays the list of projects; this file adds the headline, a project
+ * detail, extra sourced numbers, a stack table, and the two things a listing
  * leads with: the project's `tension` line and its `decision` record. A
  * project with no entry here still gets a complete page built from
  * `content/projects.ts` alone.
@@ -43,7 +43,7 @@ export interface ProjectExtra {
   headline: string;
   /** First-person lede. Falls back to the project's summary. */
   lede?: string;
-  /** Third cell of the properties strip, e.g. { label: "Built for", value: "…" }. */
+  /** One of the project details at the foot of its page, e.g. { label: "Built for", value: "…" }. */
   context?: { label: string; value: string };
   /** Month range, only when the resume backs it. Falls back to the year. */
   when?: string;
@@ -306,6 +306,5 @@ export const SECTION = {
   how: { id: "how-it-works", title: "How it works" },
   numbers: { id: "numbers", title: "Numbers" },
   stack: { id: "stack", title: "Stack" },
-  links: { id: "links", title: "Links" },
   research: { id: "research", title: "Research" },
 } as const;
