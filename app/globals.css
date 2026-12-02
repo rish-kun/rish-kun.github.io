@@ -3414,6 +3414,26 @@ h3:hover .anc,
   }
 }
 
+/* Latest research on Home: plain link rows, the title and where the work stands. */
+.hm-research .row {
+  padding: 12px 0;
+}
+.hm-research .row h3 {
+  font: 550 14.5px/22px var(--sans);
+  letter-spacing: -0.006em;
+}
+.hm-research .row .go {
+  margin-left: 0;
+  line-height: 22px;
+}
+.hm-meta {
+  margin-left: auto;
+  font-size: 13px;
+  line-height: 22px;
+  color: var(--text-3);
+  white-space: nowrap;
+}
+
 /* A row can lead with its page icon: the icon takes a narrow first column and the row's lines sit beside it. */
 .row-icon {
   display: grid;
@@ -3629,6 +3649,9 @@ h3:hover .anc,
   }
   /* Under the buttons the availability line starts on their left edge. */
   .avail {
+    margin-left: 0;
+  }
+  .hm-meta {
     margin-left: 0;
   }
   /* The bar above already carries the photo and the name here, so the greeting is text only. */

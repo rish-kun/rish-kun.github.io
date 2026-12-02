@@ -1,10 +1,8 @@
 import { experience, formatRange } from "@/content/experience";
 import { briefProjects, leadProject } from "@/content/projects";
-import { formatEntryDate, research, researchHref } from "@/content/research";
+import { formatEntryDate, research, researchHref, statusLabel } from "@/content/research";
 import { site, mailto } from "@/content/site";
-import { PageIcon, Unbroken, lookOfResearch } from "@/components/kit";
 import { SelectedWork } from "@/components/home/SelectedWork";
-import { EntryChips } from "@/components/research/EntryChips";
 import { ButtonLink, Page, Row, Rows, SectionHeader, Table } from "@/components/ui";
 
 export default function Home() {
@@ -46,33 +44,6 @@ export default function Home() {
         <SelectedWork flagships={selected.filter((p) => p.flagship)} more={selected.filter((p) => !p.flagship)} />
       </section>
 
-      {latest.length > 0 && (
-        <section aria-labelledby="research">
-          <SectionHeader id="research" title="Latest research" more={{ label: "All research", href: "/research/" }} />
-          <Rows label="Latest research">
-            {latest.map((e) => {
-              const look = lookOfResearch(e.slug);
-              return (
-                <Row
-                  key={e.slug}
-                  href={researchHref(e.slug)}
-                  title={e.title}
-                  summary={<Unbroken>{e.abstract}</Unbroken>}
-                  icon={<PageIcon icon={look.icon} hue={look.hue} size="md" />}
-                  // The same chips, in the same order, as the entry's card on the research index.
-                  meta={
-                    <>
-                      <EntryChips entry={e} />
-                      <span className="when">{formatEntryDate(e)}</span>
-                    </>
-                  }
-                />
-              );
-            })}
-          </Rows>
-        </section>
-      )}
-
       <section aria-labelledby="experience">
         <SectionHeader id="experience" title="Experience" more={{ label: "Full history", href: "/about/#experience" }} />
         <Table stack label="Experience">
@@ -99,6 +70,26 @@ export default function Home() {
           </tbody>
         </Table>
       </section>
+
+      {latest.length > 0 && (
+        <section aria-labelledby="research" className="hm-research">
+          <SectionHeader id="research" title="Latest research" more={{ label: "All research", href: "/research/" }} />
+          <Rows label="Latest research">
+            {latest.map((e) => (
+              <Row
+                key={e.slug}
+                href={researchHref(e.slug)}
+                title={e.title}
+                aside={
+                  <span className="hm-meta">
+                    {statusLabel[e.status]} · {formatEntryDate(e)}
+                  </span>
+                }
+              />
+            ))}
+          </Rows>
+        </section>
+      )}
     </Page>
   );
 }
