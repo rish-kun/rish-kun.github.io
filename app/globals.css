@@ -309,12 +309,14 @@ kbd,
 }
 
 /* ==========================================================================
-   Shell: sidebar + main. The sidebar column grows on wide screens so its
-   background always reaches the left edge of the window.
+   Shell: sidebar + main. The sidebar keeps its width against the window's left
+   edge; the page fills the rest, so the graph paper and the bar's rule run to the
+   right edge. On a window wider than the shell the content is centred on the
+   window as before, by --inset (set on .main).
    ========================================================================== */
 .shell {
   display: grid;
-  grid-template-columns: calc(max(0px, (100vw - var(--shell)) / 2) + var(--side)) minmax(0, 1fr);
+  grid-template-columns: var(--side) minmax(0, 1fr);
 }
 .side {
   position: relative;
@@ -381,13 +383,12 @@ kbd,
   min-width: 0;
   min-height: 100vh;
   min-height: 100dvh;
-  max-width: calc(var(--shell) - var(--side));
   /*
-   * On a window wider than the shell the page stops before the window does. Whatever would be cut
-   * along that edge (the atmosphere, the bar's rule) fades over this distance instead: 0px at the
-   * shell's width or less, 160px once there are 80px to spare.
+   * The extra room either side of the content on a window wider than the shell: 0 up to the
+   * shell's width. Added to the padding of .main's children (.bar, .page, .foot) and to the
+   * graph paper's origin and light, so the column, the rail, the bar and the grid stay together.
    */
-  --edge: clamp(0px, (100vw - var(--shell)) * 2, 160px);
+  --inset: max(0px, (100vw - var(--shell)) / 2);
 }
 .main > main {
   flex: 1 0 auto;
@@ -757,20 +758,20 @@ kbd,
   justify-content: space-between;
   gap: 16px;
   height: var(--bar);
-  padding: 0 var(--gut-r) 0 56px;
+  padding: 0 calc(var(--gut-r) + var(--inset)) 0 calc(56px + var(--inset));
   /* 90%: enough of the page's colour comes through to read as frost, not enough for letters to smear at the bar's lower edge. */
   background: color-mix(in srgb, var(--bg) 90%, transparent);
   -webkit-backdrop-filter: saturate(1.6) blur(16px);
   backdrop-filter: saturate(1.6) blur(16px);
   border-bottom: 1px solid transparent;
 }
-/* The bar's rule, drawn in its border's place so that it can fade out before the page's edge on a wide window (--edge). */
+/* The bar's rule, drawn in its border's place (it runs to the window's right edge). */
 .bar::after {
   content: "";
   position: absolute;
   inset: auto 0 -1px;
   height: 1px;
-  background: linear-gradient(90deg, var(--line) calc(100% - var(--edge)), transparent);
+  background: var(--line);
   pointer-events: none;
 }
 /* At the top of a page the bar is clear, so the mesh runs under it unbroken; its frost and its rule arrive with the first scroll. */
@@ -1056,7 +1057,7 @@ html:has(dialog.drawer[open], dialog.kp[open]) {
   grid-template-columns: minmax(0, var(--col)) var(--rail);
   /* 680 + 56 + 184 is the 920 of a wide page, so both kinds of page share a right edge. */
   gap: 56px;
-  padding: 52px var(--gut-r) 0 56px;
+  padding: 52px calc(var(--gut-r) + var(--inset)) 0 calc(56px + var(--inset));
 }
 /* Home: one wider column and no rail, so the cards have room. */
 .page-wide {
@@ -2136,7 +2137,7 @@ h3:hover .anc,
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 8px 20px;
-  margin: 96px var(--gut-r) 0 56px;
+  margin: 96px calc(var(--gut-r) + var(--inset)) 0 calc(56px + var(--inset));
   padding: 20px 0 28px;
   border-top: 1px solid var(--line);
   font-size: 13px;
@@ -2885,19 +2886,14 @@ h3:hover .anc,
   /*
    * Where the light is: its centre and its reach. The centre is tied to the shell, not the
    * window: 196px in from the page's right edge until the shell is at full width, then fixed, so
-   * on a wide window the light stays over the content's top right instead of following the glass.
-   * There the page fades out over its last --edge, and the light steps in by part of that, so
-   * its heart is never under the fade.
+   * on a wide window the light stays over the content's top right (moved by --inset with the
+   * column) instead of following the glass.
    */
-  --light-x: calc(min(100% - 196px, 820px) - var(--edge) * 0.6);
+  --light-x: calc(min(100% - 196px, 820px) + var(--inset));
   --light-y: 34px;
   --light-w: max(118%, 900px);
   --light-h: 720px;
-  /*
-   * Two fades, intersected. Downwards the light eases out (a straight ramp leaves a visible
-   * line where it ends). Sideways it only matters on a window wider than the shell: the light
-   * then fades over its last --edge (set on .main) instead of being cut along the column's edge.
-   */
+  /* Downwards the light eases out (a straight ramp leaves a visible line where it ends). */
   --mesh-down: linear-gradient(
     #000 12%,
     rgb(0 0 0 / 0.86) 28%,
@@ -2907,11 +2903,8 @@ h3:hover .anc,
     rgb(0 0 0 / 0.04) 90%,
     transparent
   );
-  --mesh-side: linear-gradient(90deg, #000 calc(100% - var(--edge)), transparent);
-  -webkit-mask-image: var(--mesh-down), var(--mesh-side);
-  mask-image: var(--mesh-down), var(--mesh-side);
-  -webkit-mask-composite: source-in;
-  mask-composite: intersect;
+  -webkit-mask-image: var(--mesh-down);
+  mask-image: var(--mesh-down);
 }
 /*
  * The plain light barely washes the paper and lifts its lines a little less than a hue does. It
@@ -2988,7 +2981,7 @@ h3:hover .anc,
   inset: 0;
   --g: var(--grid);
   --gm: calc(var(--grid) * var(--grid-major));
-  --gp: var(--grid-x) var(--grid-y);
+  --gp: calc(var(--grid-x) + var(--inset)) var(--grid-y);
   --minor: rgb(0 0 0 / var(--grid-minor));
   --lines:
     linear-gradient(90deg, #000 1px, transparent 0), linear-gradient(#000 1px, transparent 0),
