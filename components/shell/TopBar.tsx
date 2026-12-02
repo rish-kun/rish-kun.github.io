@@ -10,37 +10,41 @@ import { Ident, Sidebar, type SidebarData } from "./Sidebar";
 
 interface Props {
   titles: Record<string, string>;
-  links: { label: string; href: string; external?: boolean }[];
   /** What the mobile drawer shows. It is rendered the first time the menu opens, not in the page HTML. */
   sidebar: SidebarData;
 }
 
 /** The glyph of the section a path is in, shown before the breadcrumb. */
 const SECTION_ICON: Record<string, KitIconName> = {
-  "": "home",
   now: "now",
   projects: "projects",
   research: "research",
   about: "about",
 };
 
+/**
+ * The trail to a page inside a section (Projects / claude-tracker). Home and the section pages
+ * have none: the sidebar's selected row and the page's own title already say where the reader is.
+ * Nor does an address with no page behind it; the 404 says so itself.
+ */
 function crumbsFor(pathname: string, titles: Record<string, string>) {
-  if (pathname === "/") return [{ href: "/", title: titles["/"] ?? "Home" }];
   const parts = pathname.split("/").filter(Boolean);
   const out: { href: string; title: string }[] = [];
   let href = "/";
   for (const part of parts) {
     href += `${part}/`;
-    out.push({ href, title: titles[href] ?? part });
+    if (!titles[href]) return [];
+    out.push({ href, title: titles[href] });
   }
-  // An address with no page behind it. The exported 404 is rendered once for every such address,
-  // so the breadcrumb says the same thing there and in the browser instead of echoing the path.
-  if (!titles[href]) return [{ href, title: "Page not found" }];
-  return out;
+  return out.length > 1 ? out : [];
 }
 
-/** Sticky bar: breadcrumb and profile links on desktop; name, search and menu on phones. */
-export function TopBar({ titles, links, sidebar }: Props) {
+/**
+ * Sticky bar. On a wide window: the trail on a page inside a section, and Email. Home's has
+ * nothing in it, so it is not drawn there (its 52px stay, and the page does not move). On
+ * phones: name, search and menu.
+ */
+export function TopBar({ titles, sidebar }: Props) {
   const raw = usePathname() || "/";
   const pathname = raw.endsWith("/") ? raw : `${raw}/`;
   const palette = usePalette();
@@ -48,6 +52,7 @@ export function TopBar({ titles, links, sidebar }: Props) {
   const closeBtn = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const [used, setUsed] = useState(false);
+  const home = pathname === "/";
   const crumbs = crumbsFor(pathname, titles);
   const sectionIcon = SECTION_ICON[pathname.split("/")[1] ?? ""];
 
@@ -70,35 +75,35 @@ export function TopBar({ titles, links, sidebar }: Props) {
     <>
     {/*
       * The bar holds still while a page changes. It is named only for the length of a navigation (its
-      * breadcrumb updates, so React includes it): a permanent view-transition-name would make the bar
+      * contents update, so React includes it): a permanent view-transition-name would make the bar
       * its own backdrop root and its frost would have nothing behind it to blur.
       */}
     <ViewTransition name="bar" update="bar-hold" default="none">
-    <header className="bar">
-      <Ident name={sidebar.name} place={sidebar.place} />
-      <nav className="crumbs" aria-label="Breadcrumb">
-        {sectionIcon && <Icon name={sectionIcon} size={15} />}
-        {crumbs.map((c, i) =>
-          i === crumbs.length - 1 ? (
-            <span key={c.href} className="here" aria-current="page">
-              {c.title}
-            </span>
-          ) : (
-            <span key={c.href} style={{ display: "contents" }}>
-              <Link href={c.href}>{c.title}</Link>
-              <i aria-hidden="true">/</i>
-            </span>
-          ),
-        )}
-      </nav>
-      <nav className="bar-links" aria-label="Profiles">
-        {links.map((l) => (
-          <a key={l.href} href={l.href} {...(l.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
-            {l.label}
-            {l.external && <span aria-hidden="true">↗</span>}
-          </a>
-        ))}
-      </nav>
+    <header className="bar" data-bare={home ? "" : undefined}>
+      <Ident name={sidebar.name} />
+      {crumbs.length > 0 && (
+        <nav className="crumbs" aria-label="Breadcrumb">
+          {sectionIcon && <Icon name={sectionIcon} size={15} />}
+          {crumbs.map((c, i) =>
+            i === crumbs.length - 1 ? (
+              <span key={c.href} className="here" aria-current="page">
+                {c.title}
+              </span>
+            ) : (
+              <span key={c.href} style={{ display: "contents" }}>
+                <Link href={c.href}>{c.title}</Link>
+                <i aria-hidden="true">/</i>
+              </span>
+            ),
+          )}
+        </nav>
+      )}
+      {/* Home's hero has the email button; everywhere else this is the one contact link in the chrome. */}
+      {!home && (
+        <a className="bar-mail" href={sidebar.mailto}>
+          Email
+        </a>
+      )}
       <div className="mob">
         <button
           type="button"
@@ -142,7 +147,7 @@ export function TopBar({ titles, links, sidebar }: Props) {
       >
         <div className="side-inner">
           <div className="drawer-head">
-            <Ident name={sidebar.name} place={sidebar.place} />
+            <Ident name={sidebar.name} />
             <button ref={closeBtn} type="button" className="icon-btn" aria-label="Close menu" onClick={() => setOpen(false)}>
               <CloseIcon />
             </button>

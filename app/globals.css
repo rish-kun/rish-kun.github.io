@@ -103,12 +103,12 @@
   /* Running text: ledes, paragraphs and lists hold about 78 characters on every page. Panels, figures and tables take the column. */
   --measure: 640px;
   --rail: 184px;
-  /* Sidebar + 56 gutter + 920 of content + 48 gutter: on a wide window the bar's links, the rail, a wide page and the footer all end on one line. */
+  /* Sidebar + 56 gutter + 920 of content + 48 gutter: on a wide window the bar's link, the rail, a wide page and the footer all end on one line. */
   --shell: 1288px;
   /*
    * The gutter right of the content: 48px, except where the page is a few pixels short of the
    * shell. There it gives up to 8px (40px when the page is 1016 wide, a 1280 window) so the
-   * column, the rail and the bar's links stay on the graph paper's major lines instead of the
+   * column, the rail and the bar's link stay on the graph paper's major lines instead of the
    * column shrinking by that much. Written in percent of the page (.main) rather than vw, so a
    * classic scrollbar does not throw it off; used only in the padding and margin of .main's
    * own children (.bar, .page, .foot), where a percentage is .main's width.
@@ -390,11 +390,12 @@ kbd,
   min-width: 0;
 }
 
+/* The name is one line at every width: what I do is the page's to say, not the chrome's. */
 .ident {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 8px;
+  gap: 9px;
+  min-height: 40px;
   padding: 6px 8px;
   border-radius: var(--r-m);
   transition: background 160ms ease-out;
@@ -416,68 +417,17 @@ kbd,
   background: var(--bg-inset);
   box-shadow: 0 0 0 1px var(--line);
 }
+/* In the sidebar the photo is a mark beside the name, the size of a row's icon tile; the page has the portrait. */
+.side .ident img {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+}
 .ident b {
-  display: block;
   font-weight: 600;
   font-size: 13.5px;
   line-height: 17px;
   letter-spacing: -0.012em;
-}
-.ident span span {
-  display: block;
-  color: var(--text-3);
-  font-size: 12px;
-  line-height: 16px;
-}
-
-.search {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  height: 32px;
-  padding: 0 6px 0 9px;
-  border: 1px solid var(--line-ui);
-  border-radius: var(--r-m);
-  background: var(--bg);
-  box-shadow: var(--shadow-btn);
-  color: var(--text-2);
-  font-size: 13.5px;
-  text-align: left;
-  transition:
-    border-color var(--fast),
-    color var(--fast),
-    transform var(--t-move) var(--spring);
-}
-.search:hover {
-  border-color: var(--text-2);
-  color: var(--text);
-}
-.search:active {
-  transform: scale(0.985);
-  transition-duration: var(--fast), var(--fast), var(--t-press);
-}
-/* ⌘K on Apple devices, Ctrl K elsewhere (data-os is set before paint); no key hints where there is no keyboard. */
-.k-other,
-:root[data-os="other"] .k-mac {
-  display: none;
-}
-:root[data-os="other"] .k-other {
-  display: inline;
-}
-@media (hover: none) and (pointer: coarse) {
-  .search kbd,
-  .kp-keys,
-  .kp-x-key {
-    display: none !important;
-  }
-}
-.search svg {
-  flex: none;
-  color: var(--text-3);
-}
-.search > span {
-  flex: 1;
 }
 
 /*
@@ -514,6 +464,7 @@ kbd,
     --nav-fade: 20px;
   }
 }
+/* The places to go, then the two side doors (Now, the PDF). */
 .nav > ul + ul {
   margin-top: 12px;
 }
@@ -574,10 +525,49 @@ kbd,
   color: var(--text);
   font-weight: 550;
 }
+/*
+ * A destination with pages under it. At rest its list is closed, so the sidebar is the top-level
+ * destinations only; the list shows for the section the reader is in, and the chevron opens any
+ * other. The chevron sits inside the row's right end, over the link's padding, so the row and its
+ * current-page fill are as wide as every other row's.
+ */
+.nav-row {
+  position: relative;
+}
+.nav-row > a {
+  padding-right: 32px;
+}
+.nav-tog {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 5px;
+  color: var(--text-3);
+  transition:
+    background 160ms ease-out,
+    color var(--fast);
+}
+.nav-tog:hover {
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+  color: var(--text);
+}
+.nav-tog svg {
+  transition: transform var(--t-move) var(--spring);
+}
+.nav-tog[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
 .nav .sub {
   margin: 2px 0 4px 15px;
   padding-left: 6px;
   border-left: 1px solid var(--line);
+}
+.nav .sub[hidden] {
+  display: none;
 }
 /* Tighter side padding than a top-level row: the current row is heavier, and the longest title has to fit in it. */
 .nav .sub a {
@@ -597,134 +587,109 @@ kbd,
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.nav .count,
 .nav .ext {
   flex: none;
   font: 400 11px/1 var(--mono);
   color: var(--text-3);
 }
 /* On a tinted row the small grey would dip under AA, so it steps up one tone. */
-.nav a:hover .count,
-.nav a:hover .ext,
-.nav a[aria-current="page"] .count {
+.nav a:hover .ext {
   color: var(--text-2);
 }
 
+/* Utilities, after the places to go: search and theme on one line. No rule above them; the space is the divider. */
 .side-foot {
-  border-top: 1px solid var(--line);
-  padding: 12px 8px 4px;
-}
-.act {
-  display: block;
-  border-radius: var(--r-m);
-}
-.act-h {
   display: flex;
-  justify-content: space-between;
-  margin-bottom: 8px;
-  font: 500 12px/16px var(--sans);
-  color: var(--text-2);
-}
-.act-h .arr {
-  color: var(--text-3);
-  transition:
-    transform var(--t-enter) var(--spring),
-    color var(--fast);
-}
-.act:hover .act-h .arr {
-  color: var(--text);
-  transform: translateX(3px);
+  align-items: center;
+  gap: 8px;
 }
 /*
- * Heights are linear. The baseline is drawn separately, so a small month reads as "almost nothing", not as a bar.
- * Each month is a full-height column, so even an empty one can be pointed at: the column under the pointer
- * turns to ink and the line below the chart reads that month's count (Sidebar.tsx).
+ * Search is a row at the weight of a nav row, not a field: the reader who wants it finds the word,
+ * and nobody else is asked to look. Its shortcut shows when the pointer or the keyboard reaches
+ * the row (the space is always kept, so nothing moves); the palette's own footer teaches it too.
  */
-.act-bars {
+.search {
   display: flex;
-  align-items: stretch;
+  flex: 1;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
   height: 30px;
-  margin: 0 -1.5px;
-  border-bottom: 1px solid var(--line-strong);
+  padding: 0 6px 0 8px;
+  border-radius: var(--r-m);
+  color: var(--text-2);
+  font-size: 13.5px;
+  text-align: left;
+  transition:
+    background 160ms ease-out,
+    color 160ms ease-out;
 }
-.act-col {
-  flex: 1;
-  display: flex;
-  align-items: flex-end;
-  padding: 0 1.5px;
-  border-radius: 3px 3px 0 0;
-  transition: background var(--fast);
-}
-.act-col i {
-  width: 100%;
-  border-radius: 2px 2px 0 0;
-  background: var(--line-strong);
-  transition: background var(--fast);
-}
-.act-col[data-cur] i {
-  background: var(--accent);
-}
-.act:hover .act-col:not([data-cur]) i {
-  background: var(--text-3);
-}
-.act-col[data-hot] {
-  background: color-mix(in srgb, var(--text) 6%, transparent);
-}
-.act .act-col[data-hot]:not([data-cur]) i {
-  background: var(--text);
-}
-.act-ax {
-  display: flex;
-  gap: 3px;
-  margin-top: 4px;
-}
-.act-ax span {
-  flex: 1;
-  text-align: center;
-  font: 400 9.5px/1 var(--mono);
-  color: var(--text-3);
-  transition: color var(--fast);
-}
-.act-ax span[data-hot] {
+.search:hover {
+  background: color-mix(in srgb, var(--text) 5%, transparent);
   color: var(--text);
+  transition-duration: 0ms;
 }
-.act p {
-  margin: 8px 0 0;
-  font-size: 12px;
-  line-height: 16px;
+.search:active {
+  background: color-mix(in srgb, var(--text) 9%, transparent);
+}
+.search svg {
+  flex: none;
   color: var(--text-3);
+  transition: color 160ms ease-out;
+}
+.search:hover svg {
+  color: var(--text);
+  transition-duration: 0ms;
+}
+.search > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
   white-space: nowrap;
+  text-overflow: ellipsis;
 }
-.act p b {
-  color: var(--text);
-  font: 500 11.5px/16px var(--mono);
-  letter-spacing: -0.02em;
+.search kbd {
+  flex: none;
+  opacity: 0;
+  transition: opacity var(--fast);
+}
+.search:hover kbd,
+.search:focus-visible kbd {
+  opacity: 1;
+}
+/* ⌘K on Apple devices, Ctrl K elsewhere (data-os is set before paint); no key hints where there is no keyboard. */
+.k-other,
+:root[data-os="other"] .k-mac {
+  display: none;
+}
+:root[data-os="other"] .k-other {
+  display: inline;
+}
+@media (hover: none) and (pointer: coarse) {
+  .search kbd,
+  .kp-keys,
+  .kp-x-key {
+    display: none !important;
+  }
 }
 
 /*
- * A short window (a 13-inch laptop with the browser's bars showing): the list of pages comes first,
- * so the commit chart steps aside before the list has to scroll. It is still on Now, one row up.
- * 720px is where the list (446px today) stops fitting; the mobile drawer keeps the chart.
+ * Theme: one small control. Three buttons and a thumb that slides to the chosen one; in the
+ * sidebar they are icons (each keeps its word as its name and its tooltip), in the drawer they
+ * carry their words. The thumb's edge is --line-ui, so which one is chosen never rests on a
+ * tint alone.
  */
-@media (max-height: 720px) {
-  .side .act {
-    display: none;
-  }
-  .side .theme {
-    margin-top: 0;
-  }
-}
-
-/* Theme: three segments and a thumb that slides to the chosen one. */
 .theme {
   position: relative;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-top: 12px;
+  flex: none;
   padding: 2px;
-  border: 1px solid var(--line-ui);
   border-radius: var(--r-m);
   background: var(--bg-inset);
+}
+.theme[data-compact] {
+  grid-template-columns: repeat(3, 26px);
 }
 .theme::before {
   content: "";
@@ -735,9 +700,7 @@ kbd,
   width: calc((100% - 4px) / 3);
   border-radius: 5px;
   background: var(--bg-thumb);
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--text) 9%, transparent),
-    var(--shadow-btn);
+  box-shadow: inset 0 0 0 1px var(--line-ui);
   /* No overshoot: a spring carried the thumb past the end of its own track for a few frames. */
   transition: transform var(--t-move) var(--ease-out);
 }
@@ -753,7 +716,7 @@ kbd,
   align-items: center;
   justify-content: center;
   gap: 5px;
-  height: 24px;
+  height: 26px;
   border-radius: 5px;
   font-size: 12px;
   color: var(--text-3);
@@ -848,8 +811,8 @@ kbd,
   color: var(--text-3);
 }
 /*
- * A parent in the trail answers the way the links on the right do: the same fill, arriving at once
- * and fading out. It takes their colour too: at the top of a page the paper's lines run behind the
+ * A parent in the trail answers the way the link on the right does: the same fill, arriving at once
+ * and fading out. It takes its colour too: at the top of a page the paper's lines run behind the
  * bar, and --text-2 keeps 4.5:1 against a lit line where --text-3 does not.
  */
 .crumbs a {
@@ -881,33 +844,35 @@ kbd,
   font-style: normal;
   color: var(--line-strong);
 }
-.bar-links {
-  display: flex;
-  flex: none;
-  gap: 4px;
-  margin-right: -8px;
-  font-size: 13px;
-  color: var(--text-2);
-}
-.bar-links a {
+/* The one contact link in the chrome. It keeps the right edge whether or not a trail is on the left. */
+.bar-mail {
   display: inline-flex;
+  flex: none;
   align-items: center;
   height: 28px;
+  margin: 0 -8px 0 auto;
   padding: 0 8px;
   border-radius: var(--r-m);
+  font-size: 13px;
+  color: var(--text-2);
   transition:
     background 160ms ease-out,
     color 160ms ease-out;
 }
-.bar-links a:hover {
+.bar-mail:hover {
   background: color-mix(in srgb, var(--text) 5%, transparent);
   color: var(--text);
   transition-duration: 0ms;
 }
-.bar-links a span {
-  margin-left: 3px;
-  font-size: 11px;
-  color: var(--text-3);
+/*
+ * Home on a wide window: the bar has nothing to show (no trail, and the hero has the email
+ * button), so neither its frost nor its rule is drawn over the page. Its 52px stay, so Home
+ * starts where every page starts. On a phone it is the bar it always is.
+ */
+@media (min-width: 881px) {
+  .bar[data-bare] {
+    visibility: hidden;
+  }
 }
 .mob {
   display: none;
@@ -1029,22 +994,9 @@ html:has(dialog.drawer[open], dialog.kp[open]) {
   width: 44px;
   height: 44px;
 }
-/* Resume and email first: the two things a recruiter opens the menu for. */
-.drawer-pri {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-bottom: 10px;
-}
-.drawer-pri .btn,
-.drawer .search {
-  height: 44px;
-}
-.drawer .search {
-  font-size: 15px;
-}
+/* The same list, at touch size. Every row keeps its word. */
 .nav-drawer > ul + ul {
-  margin-top: 0;
+  margin-top: 8px;
 }
 .nav-drawer a {
   gap: 11px;
@@ -1057,42 +1009,33 @@ html:has(dialog.drawer[open], dialog.kp[open]) {
   padding: 0 8px;
   font-size: 14.5px;
 }
-.nav-row {
-  display: flex;
-  align-items: center;
-  gap: 4px;
+.nav-drawer .nav-row > a {
+  padding-right: 48px;
 }
-.nav-row > a {
-  flex: 1;
-  min-width: 0;
-}
-.nav-tog {
-  display: grid;
-  place-items: center;
-  flex: none;
+.nav-drawer .nav-tog {
+  top: 0;
+  right: 0;
   width: 44px;
   height: 44px;
   border-radius: var(--r-m);
   color: var(--text-2);
-  transition:
-    background 160ms ease-out,
-    color var(--fast);
 }
-.nav-tog:hover {
-  background: color-mix(in srgb, var(--text) 6%, transparent);
-  color: var(--text);
+/* Search, then theme, each on its own line with its word. */
+.drawer .side-foot {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
 }
-.nav-tog svg {
-  transition: transform var(--t-move) var(--spring);
-}
-.nav-tog[aria-expanded="true"] svg {
-  transform: rotate(180deg);
-}
-.nav .sub[hidden] {
-  display: none;
+.drawer .search {
+  flex: none;
+  gap: 11px;
+  height: 44px;
+  font-size: 15px;
 }
 .drawer .theme button {
-  height: 36px;
+  height: 40px;
   font-size: 13px;
 }
 @keyframes fade {
@@ -2887,10 +2830,16 @@ h3:hover .anc,
   color: var(--text-3);
 }
 .kp-keys,
-.kp-keys span {
+.kp-keys > span {
   display: flex;
   align-items: center;
   gap: 6px;
+}
+/* The shortcut that opens search, for next time. It gives way first where the footer is narrow. */
+@media (max-width: 520px) {
+  .kp-keys > .kp-k-any {
+    display: none;
+  }
 }
 .kp-keys {
   gap: 16px;
@@ -3513,15 +3462,8 @@ h3:hover .anc,
     width: 44px;
     height: 44px;
   }
-  .bar .ident img {
-    width: 28px;
-    height: 28px;
-  }
-  .bar .ident span span {
-    display: none;
-  }
   .crumbs,
-  .bar-links {
+  .bar-mail {
     display: none;
   }
   .mob {
