@@ -1333,13 +1333,6 @@ html:has(dialog.drawer[open], dialog.kp[open]) {
   gap: 10px 12px;
   margin-top: 24px;
 }
-.cta .txt {
-  display: flex;
-  gap: 16px;
-  margin-left: 0;
-  font-size: 14px;
-  color: var(--text-2);
-}
 /* A press sinks at once (80ms) and the release springs back (240ms): quick to answer, short to settle. */
 .btn {
   display: inline-flex;
@@ -1448,8 +1441,7 @@ html:has(dialog.drawer[open], dialog.kp[open]) {
   padding-bottom: 16px;
   border-bottom: 0;
 }
-.sec-h-bare + .contact,
-.sec-h-bare + .download {
+.sec-h-bare + .contact {
   margin-top: 0;
 }
 .anc {
@@ -2398,11 +2390,12 @@ h3:hover .anc,
 /*
  * About's header. The eyebrow and the title take the full measure; the
  * portrait sits beside the lede and the buttons, its top on the lede's first
- * line. The header's own box is dissolved so its children join this grid.
+ * line, at a size that leaves the words and the two buttons the lead. The
+ * header's own box is dissolved so its children join this grid.
  */
 .about-top {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 192px;
+  grid-template-columns: minmax(0, 1fr) 160px;
   column-gap: 40px;
   align-items: start;
 }
@@ -2427,7 +2420,7 @@ h3:hover .anc,
 /* A narrower column gets a smaller portrait; only a phone stacks it under the buttons. */
 @media (max-width: 1040px) {
   .about-top {
-    grid-template-columns: minmax(0, 1fr) 160px;
+    grid-template-columns: minmax(0, 1fr) 136px;
     column-gap: 28px;
   }
 }
@@ -2438,7 +2431,7 @@ h3:hover .anc,
   .about-top .portrait {
     grid-column: 1;
     grid-row: auto;
-    max-width: 200px;
+    max-width: 120px;
     margin-top: 24px;
   }
 }
@@ -2459,25 +2452,31 @@ h3:hover .anc,
   line-height: 18px;
   color: var(--text-3);
 }
-.download {
+/*
+ * About's decision records: one plain link a line, with the project it belongs
+ * to at the end. No tiles, arrows or rules, so the list reads as part of
+ * "How I work" and not as a menu ahead of the sections under it.
+ */
+.about-recs {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.about-recs > li {
   display: flex;
-  align-items: center;
+  flex-wrap: wrap;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 16px;
-  margin-top: 20px;
-  padding: 12px 12px 12px 18px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-l);
-  background: var(--bg-raise);
-}
-.download p {
-  margin: 0;
-  color: var(--text-2);
-}
-.download p b {
-  display: block;
-  font-weight: 550;
+  gap: 0 16px;
+  font-size: 15px;
+  line-height: 24px;
   color: var(--text);
+}
+.about-recs > li > span {
+  font-size: 13px;
+  color: var(--text-3);
 }
 
 /* ---------- activity chart (/now/) ---------- */
@@ -3574,10 +3573,6 @@ h3:hover .anc,
   .eyebrow-end {
     margin-left: 0;
   }
-  /* Buttons on one line; the profile links and the availability line share the next. */
-  .cta .txt {
-    margin-top: 2px;
-  }
   .mesh {
     height: 400px;
     /* The light stays in the top right corner, over the bar's buttons and the band under them. */
@@ -3678,9 +3673,6 @@ h3:hover .anc,
   }
   .contact-links {
     padding-left: 4px;
-  }
-  .download {
-    padding: 12px 12px 12px 14px;
   }
   .foot {
     margin: 72px 16px 0;

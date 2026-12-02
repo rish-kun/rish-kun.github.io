@@ -1,9 +1,8 @@
 import { education, outside, skills } from "@/content/about";
 import { experience, formatRange } from "@/content/experience";
 import { projectHref, projects } from "@/content/projects";
-import { site, mailto } from "@/content/site";
+import { site } from "@/content/site";
 import { pageMetadata } from "@/lib/metadata";
-import { Icon, PageIcon, lookOfProject } from "@/components/kit";
 import { getExtra } from "@/components/projects/extras";
 import {
   ButtonLink,
@@ -13,8 +12,6 @@ import {
   Page,
   PageHeader,
   Prose,
-  Row,
-  Rows,
   SectionHeader,
   Table,
   Tags,
@@ -30,13 +27,13 @@ export const metadata = pageMetadata({
   path: "/about/",
 });
 
+/** Roles first: the history a reader came for, then what I'm on now and how I go about it. */
 const toc: TocItem[] = [
+  { id: "experience", title: "Experience" },
   { id: "working-on", title: "What I’m working on" },
   { id: "how-i-work", title: "How I work" },
-  { id: "experience", title: "Experience" },
   { id: "skills", title: "Skills" },
   { id: "education", title: "Education" },
-  { id: "resume", title: "Resume" },
   { id: "background", title: "Background" },
   { id: "contact", title: "Contact" },
 ];
@@ -53,14 +50,8 @@ export default function About() {
     <Page toc={toc} light="accent">
       <div className="about-top">
         <PageHeader
-          icon="about"
-          eyebrow={
-            <>
-              <span>About me</span>
-              <i aria-hidden="true" />
-              <span>{site.school}</span>
-            </>
-          }
+          // The bar and the sidebar already say "About"; the line above the title is the one thing they don't: where I study.
+          eyebrow={site.school}
           title="I build backend services, infrastructure, and AI agents held to rules and evals."
           lede={
             <>
@@ -77,11 +68,6 @@ export default function About() {
             <ButtonLink href="#experience">
               Experience <span aria-hidden="true">↓</span>
             </ButtonLink>
-            <span className="txt">
-              <TextLink href={mailto}>Email</TextLink>
-              <TextLink href={site.github.href}>GitHub</TextLink>
-              <TextLink href={site.linkedin.href}>LinkedIn</TextLink>
-            </span>
           </div>
         </PageHeader>
         <figure className="portrait">
@@ -94,6 +80,25 @@ export default function About() {
         </figure>
       </div>
       <TocMobile items={toc} />
+
+      <section aria-labelledby="experience">
+        <SectionHeader id="experience" title="Experience" />
+        <Log wide label="Experience">
+          {experience.map((r) => (
+            <LogRow key={r.id} id={`exp-${r.id}`} when={formatRange(r.start, r.end)}>
+              <h3>
+                <b>{r.title}</b> <span>{r.org}</span>
+              </h3>
+              <p className="ctx">{r.context}</p>
+              <ul className="bullets">
+                {r.bullets.map((b) => (
+                  <li key={b}>{b}</li>
+                ))}
+              </ul>
+            </LogRow>
+          ))}
+        </Log>
+      </section>
 
       <section aria-labelledby="working-on">
         <SectionHeader id="working-on" title="What I’m working on" />
@@ -129,41 +134,16 @@ export default function About() {
             beats measured noise.
           </p>
         </Prose>
-        {/* The same habit, project by project: each record is the constraint, the choice and the evidence. */}
+        {/* The same habit, project by project: each record is the constraint, the choice and the evidence. Plain links, so the list reads as part of this section and not as a second menu. */}
         <p className="sub-h">Decision records</p>
-        <Rows label="Decision records">
-          {records.map(({ project: p, record }) => {
-            const look = lookOfProject(p.slug);
-            return (
-              <Row
-                key={p.slug}
-                href={`${projectHref(p.slug)}#decision`}
-                title={record.title}
-                aside={<span className="cmd">{p.name}</span>}
-                icon={<PageIcon icon={look.icon} hue={look.hue} size="md" />}
-              />
-            );
-          })}
-        </Rows>
-      </section>
-
-      <section aria-labelledby="experience">
-        <SectionHeader id="experience" title="Experience" />
-        <Log wide label="Experience">
-          {experience.map((r) => (
-            <LogRow key={r.id} id={`exp-${r.id}`} when={formatRange(r.start, r.end)}>
-              <h3>
-                <b>{r.title}</b> <span>{r.org}</span>
-              </h3>
-              <p className="ctx">{r.context}</p>
-              <ul className="bullets">
-                {r.bullets.map((b) => (
-                  <li key={b}>{b}</li>
-                ))}
-              </ul>
-            </LogRow>
+        <ul className="about-recs" aria-label="Decision records">
+          {records.map(({ project: p, record }) => (
+            <li key={p.slug}>
+              <TextLink href={`${projectHref(p.slug)}#decision`}>{record.title}</TextLink>
+              <span>{p.name}</span>
+            </li>
           ))}
-        </Log>
+        </ul>
       </section>
 
       <section aria-labelledby="skills">
@@ -213,20 +193,6 @@ export default function About() {
         </Table>
       </section>
 
-      <section aria-labelledby="resume">
-        <SectionHeader id="resume" title="Resume" bare />
-        <div className="download">
-          <p>
-            <b>Rishit Verma, resume</b>
-            One page, PDF.
-          </p>
-          <ButtonLink href={site.resume}>
-            <Icon name="download" size={15} />
-            Open PDF
-          </ButtonLink>
-        </div>
-      </section>
-
       <section aria-labelledby="background">
         <SectionHeader id="background" title="Background" />
         <Prose className="mt-s4">
@@ -235,6 +201,7 @@ export default function About() {
         <Tags items={outside} label="Outside tech" plain />
       </section>
 
+      {/* The one place on this page for my address and profiles. The resume is the first button at the top. */}
       <section aria-labelledby="contact">
         <SectionHeader id="contact" title="Contact" bare />
         <ContactPanel />
