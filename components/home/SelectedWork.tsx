@@ -1,31 +1,27 @@
 import { IntentLink as Link } from "@/components/ui/IntentLink";
 import { Fact } from "@/components/ui/Fact";
 import { projectHref, proofOf, type Project } from "@/content/projects";
-import { PageIcon, ProjectCover, Unbroken, lookOfProject } from "@/components/kit";
+import { ProjectCover, Unbroken } from "@/components/kit";
 
 /**
- * One project, name first: its name (the link to its case study, stretched
- * over the whole entry), one plain sentence on what it does, and at most one
- * receipt. A flagship also has its cover, after the words.
+ * One project as a row: its name (the link to its case study, stretched over
+ * the whole row), one line on what it does, one receipt, and a small crop of
+ * its drawn cover. The words come first in the markup and on the page; the
+ * drawing sits at the row's right edge.
  *
- * `kit-card` is here for what the kit hangs on it, not for its surface
- * (app/globals.css takes that off): the cover's drawing plays once when the
- * entry is hovered or focused, and the focus ring goes round the entry.
+ * `kit-card` is here for one thing the kit hangs on it, not for its surface
+ * (app/globals.css takes that off): the drawing plays once when the row is
+ * hovered or its link is focused.
  */
-function Entry({ project: p, cover }: { project: Project; cover?: boolean }) {
-  const look = lookOfProject(p.slug);
+function Entry({ project: p }: { project: Project }) {
   const proof = proofOf(p);
   return (
     <article className="kit-card sw-entry">
       <div className="sw-text">
         <h3 className="sw-name">
-          <PageIcon icon={look.icon} hue={look.hue} size="sm" className="sw-tile" />
           <Link href={projectHref(p.slug)} className="kit-card-link">
             {p.name}
           </Link>
-          <span className="sw-go" aria-hidden="true">
-            →
-          </span>
         </h3>
         <p className="sw-hook">
           <Unbroken>{p.benefit ?? p.short}</Unbroken>
@@ -36,41 +32,26 @@ function Entry({ project: p, cover }: { project: Project; cover?: boolean }) {
           </p>
         )}
       </div>
-      {cover && <ProjectCover slug={p.slug} className="sw-cover" />}
+      <ProjectCover slug={p.slug} className="sw-thumb" />
     </article>
   );
 }
 
 /**
- * Home's "Selected work": the flagships side by side at equal weight, then
- * the rest of the featured projects as plain rows, then one link to the
- * index. On a phone every project is a row and no cover is drawn, so both
- * flagships are on the first screen; a small tile stands in for the cover.
- * One list in one order at every width.
+ * Home's "Selected work": every project is the same row, in one list and one
+ * order at every width. The flagships come first; one hairline sets the rest
+ * apart from them. The link to all projects is in the section's header.
  */
-export function SelectedWork({ flagships, more }: { flagships: Project[]; more: Project[] }) {
+export function SelectedWork({ projects }: { projects: Project[] }) {
   return (
     <div className="sw-wrap">
       <ul className="sw" aria-label="Selected work">
-        {flagships.map((p) => (
-          <li key={p.slug} className="sw-flag">
-            <Entry project={p} cover />
-          </li>
-        ))}
-        {more.map((p) => (
-          <li key={p.slug} className="sw-more">
+        {projects.map((p) => (
+          <li key={p.slug} className={p.flagship ? "sw-flag" : "sw-rest"}>
             <Entry project={p} />
           </li>
         ))}
       </ul>
-      <p className="sw-all">
-        <Link href="/projects/" className="more">
-          All projects{" "}
-          <span className="arr" aria-hidden="true">
-            →
-          </span>
-        </Link>
-      </p>
     </div>
   );
 }

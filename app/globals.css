@@ -3132,8 +3132,9 @@ h3:hover .anc,
   font: 600 15px/24px var(--sans);
   letter-spacing: -0.01em;
 }
+/* Selected work's rows bring their own space above the first name. */
 .page-wide .sec-h-bare {
-  padding-bottom: 14px;
+  padding-bottom: 4px;
 }
 /* Availability stays with the two buttons: beside them where there is room, under them on a phone. */
 .avail {
@@ -3154,11 +3155,11 @@ h3:hover .anc,
 }
 
 /*
- * Selected work (components/home/SelectedWork.tsx). Each project is words on
- * the page, name first: its name, one sentence, one receipt. Where there is
- * room the two flagships stand side by side with their covers under the
- * words, and the other projects follow as rows. On a phone every project is
- * a row and no cover is drawn (the last block here).
+ * Selected work (components/home/SelectedWork.tsx). Three rows of one shape:
+ * a project's name, one line on what it does, one receipt, and a small crop
+ * of its drawn cover at the right edge. The words keep the page's left edge,
+ * so the names are read first. A cover is toned down until its row is hovered
+ * or focused. One hairline sets the flagships apart from the rest.
  */
 .sw-wrap {
   container-type: inline-size;
@@ -3169,77 +3170,92 @@ h3:hover .anc,
   list-style: none;
 }
 .sw > li {
-  display: flex;
-  min-width: 0;
+  position: relative;
 }
-/* The kit's card surface is taken off: an entry has no panel, edge or lift of its own. */
+/* The whole row is the link, so the whole row answers: the same soft fill as a research row, drawn behind the words. */
+.sw > li::before {
+  content: "";
+  position: absolute;
+  inset: 0 -12px;
+  border-radius: var(--r-l);
+  background: color-mix(in srgb, var(--text) 4%, transparent);
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+  pointer-events: none;
+}
+.sw > li:hover::before,
+.sw > li:has(.kit-card-link:active)::before {
+  opacity: 1;
+  transition-duration: 0ms;
+}
+/* Keyboard focus is the same shape as the hover, with the ring drawn on its edge. */
+.sw > li:has(.kit-card-link:focus-visible)::before {
+  opacity: 1;
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  transition-duration: 0ms;
+}
+/* The flagships are the first two rows; the rest start under one hairline. */
+.sw-flag + .sw-rest {
+  margin-top: 13px;
+}
+.sw-flag + .sw-rest::after {
+  content: "";
+  position: absolute;
+  inset: -7px 0 auto;
+  height: 1px;
+  background: var(--line);
+  pointer-events: none;
+}
+/* The kit's card surface is taken off: a row has no panel, edge or lift of its own, and its focus ring is the fill's. */
 .sw .sw-entry,
 .sw .sw-entry:hover {
   position: relative;
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
-  border-radius: var(--r-l);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 24px;
+  padding: 14px 0;
+  border-radius: 0;
   background: none;
   box-shadow: none;
   transform: none;
 }
+.sw .sw-entry:has(.kit-card-link:focus-visible) {
+  outline: none;
+}
+/* Three lines of words are as tall as the cover beside them, so every row is the same height where the line fits. */
 .sw-text {
-  flex: 1;
+  min-width: 0;
+  max-width: var(--measure);
 }
 .sw-name {
-  display: flex;
-  align-items: center;
-  gap: 8px;
   margin: 0;
-  font: 600 19px/26px var(--sans);
-  letter-spacing: -0.016em;
+  font: 600 17px/24px var(--sans);
+  letter-spacing: -0.012em;
   color: var(--text);
-}
-/* The whole entry is the link, and it says so the way a row does: its arrow steps forward and the name is underlined. */
-.sw-go {
-  font-size: 15px;
-  font-weight: 400;
-  letter-spacing: 0;
-  color: var(--text-3);
-  transition:
-    color var(--fast),
-    transform var(--t-enter) var(--spring);
-}
-.sw-entry:hover .sw-go {
-  color: var(--text);
-  transform: translateX(3px);
 }
 .sw-entry .kit-card-link {
-  text-decoration: underline transparent;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 4px;
-  transition: text-decoration-color var(--fast);
   -webkit-tap-highlight-color: transparent;
-}
-.sw-entry:hover .kit-card-link {
-  text-decoration-color: var(--line-strong);
 }
 .sw-entry:has(.kit-card-link:active) .sw-name {
   color: var(--text-2);
 }
 .sw-hook {
-  max-width: 62ch;
-  margin: 6px 0 0;
+  margin: 2px 0 0;
   font-size: 14.5px;
   line-height: 22px;
   color: var(--text-2);
   text-wrap: pretty;
 }
 .sw-proof {
-  margin: 8px 0 0;
+  margin: 4px 0 0;
   font-size: 13px;
   line-height: 20px;
   color: var(--text-3);
   text-wrap: pretty;
 }
-/* A receipt is its own button above the entry's link. */
+/* A receipt is its own button above the row's link. */
 .sw-proof .fact {
   z-index: 2;
 }
@@ -3251,96 +3267,65 @@ h3:hover .anc,
   font-variant-numeric: tabular-nums;
   color: var(--text);
 }
-/* The cover comes after the words, the whole drawing at one size for both flagships. Its edge darkens with the entry's hover. */
-.sw-cover {
-  --kit-cover-ratio: 4 / 1;
-  flex: none;
-  margin-top: 14px;
-  border-radius: var(--r-l);
+/* The number's underline is faint at rest, firms up when its row is pointed at, and takes the accent when the number itself is. */
+@media (hover: hover) {
+  .sw-proof .fact-v {
+    text-decoration-color: var(--line-strong);
+  }
+  .sw > li:hover .fact-v {
+    text-decoration-color: var(--text-3);
+  }
 }
-.sw-cover::after {
+/* Where there is no hover it stays dashed, so it reads as something to tap, at the weight of the line it is in. */
+@media (hover: none) {
+  .sw-proof .fact-v {
+    text-decoration-thickness: 1px;
+    text-decoration-color: var(--text-3);
+  }
+}
+.sw-proof .fact:is(:hover, :focus-within, [data-open]) .fact-v {
+  text-decoration-color: var(--accent);
+}
+/*
+ * The cover, small: the middle third of the drawing (4:3 of a 4:1 canvas),
+ * which holds the part that says what the project is: the scan head, three
+ * stages of the pipeline, the entry code. Most of its colour is held back
+ * until the row is hovered or focused.
+ */
+.sw .sw-thumb {
+  --kit-cover-ratio: 4 / 3;
+  width: 96px;
+  border-radius: var(--r-m);
+  filter: saturate(0.4);
+  transition: filter 200ms ease-out;
+}
+.sw-thumb::after {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 8%, transparent);
-  transition: box-shadow var(--t-hover) ease-out;
   pointer-events: none;
 }
-.sw-entry:hover .sw-cover::after {
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 24%, transparent);
+.sw > li:is(:hover, :focus-within) .sw-thumb {
+  filter: saturate(1);
 }
-.sw-all {
-  margin: 0;
-  padding-top: 14px;
-}
-.sw-all .more {
-  font-size: 13.5px;
-}
-@container (min-width: 620px) {
-  .sw {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 24px 16px;
-  }
-  /* The cover is the flagship's picture here, so its tile is not drawn as well. */
-  .sw-flag .sw-tile {
-    display: none;
-  }
-  /* A project that is not a flagship: one row across the column, its name beside its sentence. */
-  .sw-more {
-    grid-column: 1 / -1;
-    border-top: 1px solid var(--line);
-  }
-  .sw-more + .sw-more {
-    margin-top: -24px;
-  }
-  .sw-more:last-child {
-    border-bottom: 1px solid var(--line);
-  }
-  .sw .sw-more .sw-entry {
-    padding: 14px 0;
-    border-radius: var(--r-m);
-  }
-  .sw-more .sw-text {
-    display: grid;
-    grid-template-columns: 216px minmax(0, 1fr);
-    column-gap: 24px;
-    align-items: start;
-  }
-  .sw-more .sw-name {
-    grid-row: 1 / span 2;
-    font-size: 15.5px;
-    line-height: 22px;
-    letter-spacing: -0.008em;
-  }
-  .sw-more .sw-hook {
-    grid-column: 2;
-    margin-top: 0;
-  }
-  .sw-more .sw-proof {
-    grid-column: 2;
-    margin-top: 4px;
+/* No hover to lift it on a touch screen, so it rests with a little more of its colour. */
+@media (hover: none) {
+  .sw .sw-thumb {
+    filter: saturate(0.6);
   }
 }
-/*
- * Phones. Every project is a row at the full measure: its name behind a
- * small tile, its sentence and its receipt, with one hairline between rows.
- * No cover, so both flagships are on the first screen under the buttons.
- */
+/* Phones: the same row, with a smaller cover level with the name. */
 @container (max-width: 619px) {
-  .sw {
-    border-top: 1px solid var(--line);
-  }
-  .sw > li {
-    border-bottom: 1px solid var(--line);
-  }
   .sw .sw-entry {
+    align-items: start;
+    column-gap: 12px;
     padding: 12px 0;
-    border-radius: var(--r-m);
   }
-  .sw-cover {
-    display: none;
+  .sw .sw-thumb {
+    width: 64px;
+    margin-top: 3px;
   }
   .sw-name {
     font-size: 16px;
@@ -3351,19 +3336,6 @@ h3:hover .anc,
     margin-top: 3px;
     font-size: 14px;
     line-height: 20px;
-  }
-  .sw-proof {
-    margin-top: 4px;
-  }
-  .sw-all {
-    padding-top: 4px;
-  }
-  /* A 44px target for the one link under the list. */
-  .sw-all .more {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    min-height: 44px;
   }
 }
 
@@ -3573,7 +3545,14 @@ h3:hover .anc,
     margin-top: 28px;
   }
   .page-wide .sec-h-bare {
-    padding-bottom: 8px;
+    padding-bottom: 2px;
+  }
+  /* A 44px target for the one link in Selected work's header. The margins take the padding back, so the header keeps its height. */
+  .hm-work .sec-h .more {
+    position: relative;
+    z-index: 2;
+    margin: -12px 0 -12px -16px;
+    padding: 12px 0 12px 16px;
   }
   .h1 {
     font-size: 28px;
