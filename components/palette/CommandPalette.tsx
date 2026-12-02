@@ -10,6 +10,7 @@ import { SearchIcon } from "@/components/ui/Icons";
 import { Icon, type KitIconName } from "@/components/kit/Icon";
 import { PageIcon } from "@/components/kit/PageIcon";
 import { lookOfProject, lookOfResearch } from "@/lib/kit/looks";
+import { ModK } from "./ModK";
 import type { IndexStatus } from "./PaletteProvider";
 
 interface Props {
@@ -354,6 +355,10 @@ export function CommandPalette({ open, onClose, index, status, onRetry, initialQ
           </span>
           <span>
             <kbd>↵</kbd> open
+          </span>
+          {/* The shortcut is taught here, where the reader has just used search, not on every page. */}
+          <span className="kp-k-any">
+            <ModK /> from any page
           </span>
         </span>
         <span className="kp-status" role="status">
