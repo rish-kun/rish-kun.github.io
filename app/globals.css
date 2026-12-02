@@ -1269,12 +1269,12 @@ html:has(dialog.drawer[open], dialog.kp[open]) {
   letter-spacing: -0.03em;
   text-wrap: balance;
 }
-/* Home's title: two lines on a wide column, breaking after the comma. */
+/* Home's title is a role line, not a splash: two lines at this measure, breaking after "agents". The work under it gets the room. */
 .h1-home {
-  max-width: 860px;
-  font-size: 40px;
-  line-height: 1.1;
-  letter-spacing: -0.034em;
+  max-width: 640px;
+  font-size: 30px;
+  line-height: 1.16;
+  letter-spacing: -0.03em;
   text-wrap: pretty;
 }
 .h1 .soft {
@@ -2367,14 +2367,7 @@ h3:hover .anc,
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-bottom: 24px;
-}
-/* Home's lede runs nearly as wide as the title above it and is balanced, so its last line is never two stray words. */
-@media (min-width: 881px) {
-  .hero .lede {
-    max-width: 730px;
-    text-wrap: balance;
-  }
+  margin-bottom: 20px;
 }
 .hello img {
   width: 40px;
@@ -3168,189 +3161,256 @@ h3:hover .anc,
 /* ==========================================================================
    Home
    ========================================================================== */
+/*
+ * Home is one quiet column: who I am, how to reach me, then the work. Its
+ * sections sit closer than a document page's and their headings are labels,
+ * so the two project names are the strongest words under the title.
+ */
+.page-wide .page-body > section {
+  margin-top: 64px;
+}
+.page-wide .page-body > section:first-of-type {
+  margin-top: 48px;
+}
+.page-wide .sec-h {
+  padding-bottom: 10px;
+}
+.page-wide .sec-h h2 {
+  font: 600 15px/24px var(--sans);
+  letter-spacing: -0.01em;
+}
+.page-wide .sec-h-bare {
+  padding-bottom: 14px;
+}
+/* Availability stays with the two buttons: beside them where there is room, under them on a phone. */
 .avail {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin: 0 0 0 auto;
+  margin: 0 0 0 4px;
   font-size: 13.5px;
   line-height: 20px;
   color: var(--text-2);
   white-space: nowrap;
 }
 .avail i {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: var(--ok);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 20%, transparent);
 }
 
 /*
- * Selected work (components/home/SelectedWork.tsx): one project told as a
- * story, the others in brief. Where there is room the story leads and the
- * briefs stand beside it, their covers taking up whatever height is left so
- * the two columns end level. On a phone every project is a row first and
- * the story follows as a note (the last block here).
+ * Selected work (components/home/SelectedWork.tsx). Each project is words on
+ * the page, name first: its name, one sentence, one receipt. Where there is
+ * room the two flagships stand side by side with their covers under the
+ * words, and the other projects follow as rows. On a phone every project is
+ * a row and no cover is drawn (the last block here).
  */
 .sw-wrap {
   container-type: inline-size;
 }
-.sw .sw-note,
-.sw-list > .sw-row-lead {
-  display: none;
-}
-.sw-list {
-  min-width: 0;
+.sw {
   margin: 0;
   padding: 0;
   list-style: none;
 }
+.sw > li {
+  display: flex;
+  min-width: 0;
+}
+/* The kit's card surface is taken off: an entry has no panel, edge or lift of its own. */
+.sw .sw-entry,
+.sw .sw-entry:hover {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  border-radius: var(--r-l);
+  background: none;
+  box-shadow: none;
+  transform: none;
+}
+.sw-text {
+  flex: 1;
+}
+.sw-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font: 600 19px/26px var(--sans);
+  letter-spacing: -0.016em;
+  color: var(--text);
+}
+/* The whole entry is the link, and it says so the way a row does: its arrow steps forward and the name is underlined. */
+.sw-go {
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--text-3);
+  transition:
+    color var(--fast),
+    transform var(--t-enter) var(--spring);
+}
+.sw-entry:hover .sw-go {
+  color: var(--text);
+  transform: translateX(3px);
+}
+.sw-entry .kit-card-link {
+  text-decoration: underline transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition: text-decoration-color var(--fast);
+  -webkit-tap-highlight-color: transparent;
+}
+.sw-entry:hover .kit-card-link {
+  text-decoration-color: var(--line-strong);
+}
+.sw-entry:has(.kit-card-link:active) .sw-name {
+  color: var(--text-2);
+}
+.sw-hook {
+  max-width: 62ch;
+  margin: 6px 0 0;
+  font-size: 14.5px;
+  line-height: 22px;
+  color: var(--text-2);
+  text-wrap: pretty;
+}
+.sw-proof {
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--text-3);
+  text-wrap: pretty;
+}
+/* A receipt is its own button above the entry's link. */
+.sw-proof .fact {
+  z-index: 2;
+}
+.sw-proof .fact:is(:hover, :focus-within, [data-open]) {
+  z-index: 5;
+}
+.sw-proof .fact-v {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+/* The cover comes after the words, the whole drawing at one size for both flagships. Its edge darkens with the entry's hover. */
+.sw-cover {
+  --kit-cover-ratio: 4 / 1;
+  flex: none;
+  margin-top: 14px;
+  border-radius: var(--r-l);
+}
+.sw-cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 8%, transparent);
+  transition: box-shadow var(--t-hover) ease-out;
+  pointer-events: none;
+}
+.sw-entry:hover .sw-cover::after {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 24%, transparent);
+}
+.sw-all {
+  margin: 0;
+  padding-top: 14px;
+}
+.sw-all .more {
+  font-size: 13.5px;
+}
 @container (min-width: 620px) {
   .sw {
     display: grid;
-    grid-template-columns: minmax(0, 1.72fr) minmax(0, 1fr);
-    gap: 16px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 16px;
   }
-  /*
-   * The briefs share one grid of rows, cover then words for each (--briefs
-   * is how many), so every cover gets the same share of the spare height
-   * however many lines the words under it run to.
-   */
-  .sw-list {
+  /* The cover is the flagship's picture here, so its tile is not drawn as well. */
+  .sw-flag .sw-tile {
+    display: none;
+  }
+  /* A project that is not a flagship: one row across the column, its name beside its sentence. */
+  .sw-more {
+    grid-column: 1 / -1;
+    border-top: 1px solid var(--line);
+  }
+  .sw-more + .sw-more {
+    margin-top: -24px;
+  }
+  .sw-more:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+  .sw .sw-more .sw-entry {
+    padding: 14px 0;
+    border-radius: var(--r-m);
+  }
+  .sw-more .sw-text {
     display: grid;
-    grid-template-rows: repeat(var(--briefs, 2), minmax(64px, 1fr) auto);
+    grid-template-columns: 216px minmax(0, 1fr);
+    column-gap: 24px;
+    align-items: start;
   }
-  .sw-list > li,
-  .sw-list .sw-brief {
-    display: grid;
-    grid-template-rows: subgrid;
-    grid-row: span 2;
-    min-width: 0;
+  .sw-more .sw-name {
+    grid-row: 1 / span 2;
+    font-size: 15.5px;
+    line-height: 22px;
+    letter-spacing: -0.008em;
   }
-  .sw-list > li:not(:last-child) {
-    margin-bottom: 16px;
+  .sw-more .sw-hook {
+    grid-column: 2;
+    margin-top: 0;
   }
-  /* A brief's cover takes the height of its row, not a ratio. */
-  .sw-brief .kit-card-cover {
-    height: auto;
-    aspect-ratio: auto;
-  }
-}
-
-/* The story: cover, name, the tension as its headline, then the record. */
-.sw-story .kit-card-cover {
-  --kit-cover-ratio: 4 / 1;
-}
-.sw-story .kit-card-body {
-  padding: 16px 18px;
-}
-.sw-story-h {
-  max-width: 33em;
-  margin: 10px 0 0;
-  font: 600 19px/26px var(--sans);
-  letter-spacing: -0.018em;
-  color: var(--text);
-  text-wrap: pretty;
-}
-.sw-story-k {
-  display: block;
-  margin-bottom: 1px;
-  font: 500 12px/18px var(--sans);
-  letter-spacing: 0;
-  color: var(--text-3);
-}
-.sw-story .rec {
-  --rec-pad: 0px;
-  margin-top: 14px;
-  border-top: 1px solid var(--line);
-}
-.sw-story .rec > div {
-  padding-top: 10px;
-  padding-bottom: 11px;
-}
-.sw-story .rec dd {
-  font-size: 14px;
-  line-height: 21px;
-  color: var(--text-2);
-}
-.sw-story .fact-v {
-  font-weight: 550;
-  color: var(--text);
-}
-.sw-story-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px 16px;
-  margin-top: auto;
-  padding-top: 12px;
-}
-/* The record's links sit above the card's own link, like a receipt. */
-.sw-story .rec-links {
-  position: relative;
-  z-index: 2;
-  padding: 0;
-}
-.sw-story .kit-card-chips {
-  max-height: 22px;
-  margin-top: 0;
-  padding-top: 0;
-}
-@container (min-width: 620px) and (max-width: 800px) {
-  .sw {
-    grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr);
-  }
-  .sw-story .kit-card-body {
-    padding: 14px 16px 16px;
-  }
-  .sw-story-h {
-    font-size: 17.5px;
-    line-height: 24px;
-  }
-  .sw-story .rec > div {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-  }
-  .sw-story .rec dt {
-    line-height: 18px;
+  .sw-more .sw-proof {
+    grid-column: 2;
+    margin-top: 4px;
   }
 }
 /*
- * Phones. Each project is a row at the full measure (.kit-as-rows, in
- * kit.css): its name, its state at the end of that line, and its tension
- * line. No cover, so the two flagships' names and lines are on the first
- * screen under the buttons. The story follows as a note: its cover and its
- * decision record.
+ * Phones. Every project is a row at the full measure: its name behind a
+ * small tile, its sentence and its receipt, with one hairline between rows.
+ * No cover, so both flagships are on the first screen under the buttons.
  */
 @container (max-width: 619px) {
-  .sw .sw-lead {
+  .sw {
+    border-top: 1px solid var(--line);
+  }
+  .sw > li {
+    border-bottom: 1px solid var(--line);
+  }
+  .sw .sw-entry {
+    padding: 12px 0;
+    border-radius: var(--r-m);
+  }
+  .sw-cover {
     display: none;
   }
-  .sw-list > .sw-row-lead {
-    display: block;
+  .sw-name {
+    font-size: 16px;
+    line-height: 22px;
+    letter-spacing: -0.01em;
   }
-  .sw .sw-note {
-    display: flex;
-    margin-top: 20px;
+  .sw-hook {
+    margin-top: 3px;
+    font-size: 14px;
+    line-height: 20px;
   }
-  .sw-note .kit-card-body {
-    padding: 14px 16px 16px;
+  .sw-proof {
+    margin-top: 4px;
   }
-  .sw-note .sw-story-h {
-    font-size: 16.5px;
-    line-height: 23px;
+  .sw-all {
+    padding-top: 4px;
   }
-  .sw-note .rec {
-    margin-top: 12px;
-  }
-  .sw-note .rec > div {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-  }
-  .sw-note .rec dt {
-    line-height: 18px;
+  /* A 44px target for the one link under the list. */
+  .sw-all .more {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 44px;
   }
 }
 
@@ -3481,7 +3541,7 @@ h3:hover .anc,
     display: none;
   }
 }
-/* A shorter window comes with this width (1024 by 768): the cards of a wide page start a little sooner, so Home shows both flagships' lines on the first screen. */
+/* A shorter window comes with this width (1024 by 768): Home starts a little sooner, so all of "Selected work" is on the first screen. */
 @media (min-width: 881px) and (max-width: 1180px) {
   .page-wide {
     padding-top: 40px;
@@ -3539,11 +3599,14 @@ h3:hover .anc,
   .page-body > section:first-of-type {
     margin-top: 36px;
   }
-  /* Home: the work starts a little sooner, so both flagships' names and lines are on the first screen of a 360 by 740 phone. */
-  .page-wide .page-body > section:first-of-type {
-    margin-top: 22px;
+  /* Home: the work starts soon after the buttons, so both flagships are whole on the first screen of a 360 by 740 phone. */
+  .page-wide .page-body > section {
+    margin-top: 44px;
   }
-  .page-wide .page-body > section:first-of-type > .sec-h-bare {
+  .page-wide .page-body > section:first-of-type {
+    margin-top: 28px;
+  }
+  .page-wide .sec-h-bare {
     padding-bottom: 8px;
   }
   .h1 {
@@ -3551,13 +3614,22 @@ h3:hover .anc,
     line-height: 1.16;
     letter-spacing: -0.024em;
   }
+  /* Three lines on a phone, balanced so each ends on a phrase. */
   .h1-home {
-    font-size: 29px;
-    line-height: 1.14;
-    letter-spacing: -0.028em;
+    font-size: 24px;
+    line-height: 28px;
+    letter-spacing: -0.026em;
+    text-wrap: balance;
   }
   .hello {
-    margin-bottom: 16px;
+    margin-bottom: 14px;
+  }
+  .hero .cta {
+    margin-top: 18px;
+  }
+  /* Under the buttons the availability line starts on their left edge. */
+  .avail {
+    margin-left: 0;
   }
   /* The bar above already carries the photo and the name here, so the greeting is text only. */
   .hello img {
