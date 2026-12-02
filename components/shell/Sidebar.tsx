@@ -59,18 +59,18 @@ function NavLink({ item, pathname }: { item: NavItem; pathname: string }) {
 
 /**
  * A destination with pages under it: the link, and a button that shows or
- * hides the list. At rest the list shows only for the section the reader is
- * in, so the sidebar is the top-level destinations and nothing else; every
- * navigation puts it back in that state, whatever was opened by hand.
+ * hides the list. At rest the list shows for rows marked `open` (Projects,
+ * Research) and for the section the reader is in; every navigation puts it
+ * back in that state, whatever was opened or closed by hand.
  */
 function Section({ item, pathname }: { item: NavItem; pathname: string }) {
   const id = useId();
-  const here = stateOf(item, pathname) !== undefined;
-  const [open, setOpen] = useState(here);
+  const shown = item.open === true || stateOf(item, pathname) !== undefined;
+  const [open, setOpen] = useState(shown);
   const [at, setAt] = useState(pathname);
   if (at !== pathname) {
     setAt(pathname);
-    setOpen(here);
+    setOpen(shown);
   }
   return (
     <li>

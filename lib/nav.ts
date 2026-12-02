@@ -14,6 +14,8 @@ export interface NavItem {
   /** Mono note on the right ("PDF ↗"). */
   ext?: string;
   children?: NavItem[];
+  /** Show the list under this row by default, wherever the reader is. */
+  open?: boolean;
 }
 
 export interface NavGroup {
@@ -27,8 +29,8 @@ const RESEARCH_IN_NAV = 5;
  * The sidebar, built from the content files. Every top-level row is a real
  * destination (Projects, Research and About are links, not headings). The
  * pinned projects and the newest research entries are listed under their
- * section, and the shell shows a section's list only while the reader is in
- * that section. The first group is the work and the person; the second is
+ * section. Projects and Research show their lists by default; About shows
+ * its list only while the reader is in it. The first group is the work and the person; the second is
  * the two side doors (what I'm doing this month, and the PDF).
  */
 export function buildNav(): NavGroup[] {
@@ -38,12 +40,14 @@ export function buildNav(): NavGroup[] {
         { label: "Home", href: "/", icon: pageIcon.home },
         {
           label: "Projects",
+          open: true,
           href: "/projects/",
           icon: pageIcon.projects,
           children: pinnedProjects.map((p) => ({ label: p.name, href: projectHref(p.slug), ...lookOfProject(p.slug) })),
         },
         {
           label: "Research",
+          open: true,
           href: "/research/",
           icon: pageIcon.research,
           children: research
