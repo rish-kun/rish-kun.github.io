@@ -38,11 +38,8 @@
   --shadow-tip: 0 0 0 1px rgba(17, 18, 22, 0.08), 0 2px 4px rgba(17, 18, 22, 0.04), 0 10px 24px -8px rgba(17, 18, 22, 0.2);
   --shadow-btn: 0 1px 1.5px rgba(17, 18, 22, 0.06);
   --shadow-ink: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 1px 2px rgba(17, 18, 22, 0.24);
-  /*
-   * How strong the page's light and the pointer light may get. Capped so text over them stays AA,
-   * and held under the covers and diagrams: the work carries the strongest hue on a page.
-   */
-  --mesh-a: 11%;
+  /* How strong the page's light and the pointer light may get. Capped so text over them stays AA. */
+  --mesh-a: 14%;
   --spot-a: 8%;
   /*
    * The plain light, for a page with no hue of its own (the 404, a grey project): graphite by
@@ -67,30 +64,29 @@
    * line's (of the text colour), --grid-minor a minor line's share of both, --grid-plain the plain
    * light's share of --grid-a.
    *
-   * --grid-fade: the paper is never at full strength. It is strongest (0.7) on the bar's lower
-   * edge and in the empty band under it, where no page puts words, so the line along the bar is a
-   * faint seam and not a second rule. Behind the bar's words, where the light's heart is, it is
-   * under a third; behind a page's eyebrow it is about a third, so a lit line crossing a letter
-   * stays a hairline (--text-2 keeps 4.5:1 against the line itself in every hue), and it is gone
-   * by the second line of a headline, before any body text.
+   * --grid-fade: the paper is at full strength only on the bar's lower edge and in the empty band
+   * under it, where no page puts words. Behind the bar's words, where the light's heart is, it is
+   * a third; behind a page's eyebrow it is under half,
+   * so a lit line crossing a letter stays a hairline (--text-2 keeps 4.5:1 against the line itself
+   * in every hue), and it is gone by the second line of a headline, before any body text.
    */
   --grid: 23px;
   --grid-major: 4;
   --grid-x: 55px;
   --grid-y: 51px;
-  --grid-a: 24%;
+  --grid-a: 34%;
   --grid-rest: 3%;
   --grid-minor: 0.5;
   --grid-plain: 0.7;
   --hair: 1px;
   --grid-fade: linear-gradient(
-    rgb(0 0 0 / 0.28) 38px,
-    rgb(0 0 0 / 0.7) 51px,
-    rgb(0 0 0 / 0.7) 75px,
-    rgb(0 0 0 / 0.36) 104px,
-    rgb(0 0 0 / 0.18) 150px,
-    rgb(0 0 0 / 0.06) 210px,
-    transparent 270px
+    rgb(0 0 0 / 0.34) 38px,
+    #000 51px,
+    #000 75px,
+    rgb(0 0 0 / 0.42) 104px,
+    rgb(0 0 0 / 0.22) 150px,
+    rgb(0 0 0 / 0.08) 210px,
+    transparent 280px
   );
 
   --sans: var(--font-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -185,14 +181,14 @@
     --shadow-tip: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 10px 24px -8px rgba(0, 0, 0, 0.7);
     --shadow-btn: 0 1px 1.5px rgba(0, 0, 0, 0.4);
     --shadow-ink: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 1px 2px rgba(0, 0, 0, 0.5);
-    --mesh-a: 10%;
+    --mesh-a: 12%;
     --spot-a: 10%;
     --light-plain: #b4c0d6;
     --plain-wash: 0.5;
     --light-ink: #d3ddf0;
     --ink-wash: 0.75;
     --ink-lines: 0.97;
-    --grid-a: 23%;
+    --grid-a: 32%;
     --grid-rest: 3.5%;
     color-scheme: dark;
   }
@@ -220,14 +216,14 @@
   --shadow-tip: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 10px 24px -8px rgba(0, 0, 0, 0.7);
   --shadow-btn: 0 1px 1.5px rgba(0, 0, 0, 0.4);
   --shadow-ink: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 1px 2px rgba(0, 0, 0, 0.5);
-  --mesh-a: 10%;
+  --mesh-a: 12%;
   --spot-a: 10%;
   --light-plain: #b4c0d6;
   --plain-wash: 0.5;
   --light-ink: #d3ddf0;
   --ink-wash: 0.75;
   --ink-lines: 0.97;
-  --grid-a: 23%;
+  --grid-a: 32%;
   --grid-rest: 3.5%;
   color-scheme: dark;
 }
@@ -2920,8 +2916,8 @@ h3:hover .anc,
 /*
  * The ink light (Home): the same lamp in the same place, with no hue. Its wash is faint, as a
  * grey wash at a hue's strength is a smudge, and its cells are hatched the way a cell is shaded
- * in pencil: diagonal strokes 4px apart, firm in one and lighter in the others. A flat grey square
- * would read as a loading placeholder. The cells are the same five squares a hue fills, seen
+ * in pencil: diagonal strokes 4px apart, firm in some and lighter in others. A flat grey square
+ * would read as a loading placeholder. The cells are the same nine squares a hue fills, seen
  * through the same window, so a cell still shows only beside the lamp.
  */
 .mesh[data-light="ink"] {
@@ -2929,7 +2925,7 @@ h3:hover .anc,
   --grid-a-k: var(--ink-lines);
 }
 .mesh[data-light="ink"] .mesh-grid {
-  --cells: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1104' height='460'%3E%3Cdefs%3E%3Cpattern id='h' width='4' height='4' patternUnits='userSpaceOnUse' patternTransform='rotate(-45)'%3E%3Crect width='4' height='1'/%3E%3C/pattern%3E%3C/defs%3E%3Cg fill='url(%23h)'%3E%3Crect x='231' y='24' width='22' height='22' fill-opacity='0.5'/%3E%3Crect x='507' y='1' width='22' height='22' fill-opacity='0.45'/%3E%3Crect x='691' y='1' width='22' height='22' fill-opacity='0.45'/%3E%3Crect x='760' y='24' width='22' height='22' fill-opacity='0.6'/%3E%3Crect x='921' y='1' width='22' height='22' fill-opacity='0.4'/%3E%3C/g%3E%3C/svg%3E");
+  --cells: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1104' height='460'%3E%3Cdefs%3E%3Cpattern id='h' width='4' height='4' patternUnits='userSpaceOnUse' patternTransform='rotate(-45)'%3E%3Crect width='4' height='1'/%3E%3C/pattern%3E%3C/defs%3E%3Cg fill='url(%23h)'%3E%3Crect x='116' y='1' width='22' height='22' fill-opacity='0.6'/%3E%3Crect x='231' y='24' width='22' height='22' fill-opacity='0.9'/%3E%3Crect x='392' y='24' width='22' height='22' fill-opacity='0.6'/%3E%3Crect x='507' y='1' width='22' height='22' fill-opacity='0.9'/%3E%3Crect x='576' y='24' width='22' height='22' fill-opacity='0.6'/%3E%3Crect x='691' y='1' width='22' height='22' fill-opacity='0.8'/%3E%3Crect x='760' y='24' width='22' height='22' fill-opacity='0.9'/%3E%3Crect x='829' y='1' width='22' height='22' fill-opacity='0.6'/%3E%3Crect x='921' y='1' width='22' height='22' fill-opacity='0.8'/%3E%3C/g%3E%3C/svg%3E");
 }
 /*
  * The light: one ellipse, brightest at its centre, gone at its edge. A tight heart inside a long
@@ -3005,12 +3001,11 @@ h3:hover .anc,
   mask-composite: intersect, add, add, add, add, intersect, add;
   /*
    * A few cells hold the light: squares in the two empty rows between the bar and a page's first
-   * line. Five are laid along the band, but a cell is only as bright as the light over it, so on
-   * a wide window the three beside the lamp show (one under it, one to each side, none touching)
-   * and the rest are not seen. On a narrower window the light sits further left and picks out
-   * one or two of the others. They are accents, and the fewest that still read as a lit sheet.
+   * line. They are laid along the whole band, but a cell is only as bright as the light over it,
+   * so the ones beside the lamp show, the next ones out are fainter, and the rest are not seen.
+   * On a narrower window the light sits further left and picks out a different few.
    */
-  --cells: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1104' height='460'%3E%3Cg fill-opacity='0.2'%3E%3Crect x='231' y='24' width='22' height='22'/%3E%3Crect x='507' y='1' width='22' height='22'/%3E%3Crect x='691' y='1' width='22' height='22' fill-opacity='0.18'/%3E%3Crect x='760' y='24' width='22' height='22' fill-opacity='0.28'/%3E%3Crect x='921' y='1' width='22' height='22' fill-opacity='0.16'/%3E%3C/g%3E%3C/svg%3E");
+  --cells: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1104' height='460'%3E%3Cg fill-opacity='0.3'%3E%3Crect x='116' y='1' width='22' height='22'/%3E%3Crect x='231' y='24' width='22' height='22'/%3E%3Crect x='392' y='24' width='22' height='22'/%3E%3Crect x='507' y='1' width='22' height='22'/%3E%3Crect x='576' y='24' width='22' height='22' fill-opacity='0.36'/%3E%3Crect x='691' y='1' width='22' height='22' fill-opacity='0.22'/%3E%3Crect x='760' y='24' width='22' height='22' fill-opacity='0.4'/%3E%3Crect x='829' y='1' width='22' height='22' fill-opacity='0.3'/%3E%3Crect x='921' y='1' width='22' height='22' fill-opacity='0.24'/%3E%3C/g%3E%3C/svg%3E");
 }
 /*
  * A line catches the light further out than the paper shows a wash: the same heart, on a wider
@@ -3629,23 +3624,23 @@ h3:hover .anc,
     --light-x: calc(100% - 86px);
     --light-w: max(150%, 640px);
     --light-h: 620px;
-    /* The column starts 16px in here, and the first line of the page is closer to the bar: the lit cells keep to the one row under it (one shows on a phone, under the bar's buttons), and the paper is at a third by that line. */
+    /* The column starts 16px in here, and the first line of the page is closer to the bar: the lit cells keep to the one row under it, and the paper is at half by that line. */
     --grid-x: 15px;
     --grid-fade: linear-gradient(
-      rgb(0 0 0 / 0.28) 38px,
-      rgb(0 0 0 / 0.7) 51px,
-      rgb(0 0 0 / 0.7) 66px,
-      rgb(0 0 0 / 0.36) 79px,
-      rgb(0 0 0 / 0.2) 130px,
-      rgb(0 0 0 / 0.06) 200px,
-      transparent 260px
+      rgb(0 0 0 / 0.34) 38px,
+      #000 51px,
+      #000 66px,
+      rgb(0 0 0 / 0.42) 79px,
+      rgb(0 0 0 / 0.24) 130px,
+      rgb(0 0 0 / 0.08) 200px,
+      transparent 270px
     );
   }
   .mesh-grid {
-    --cells: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1104' height='460'%3E%3Cg fill-opacity='0.2'%3E%3Crect x='254' y='1' width='22' height='22' fill-opacity='0.26'/%3E%3Crect x='438' y='1' width='22' height='22'/%3E%3Crect x='714' y='1' width='22' height='22' fill-opacity='0.26'/%3E%3C/g%3E%3C/svg%3E");
+    --cells: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1104' height='460'%3E%3Cg fill-opacity='0.3'%3E%3Crect x='116' y='1' width='22' height='22'/%3E%3Crect x='254' y='1' width='22' height='22' fill-opacity='0.36'/%3E%3Crect x='438' y='1' width='22' height='22'/%3E%3Crect x='576' y='1' width='22' height='22'/%3E%3Crect x='714' y='1' width='22' height='22' fill-opacity='0.36'/%3E%3C/g%3E%3C/svg%3E");
   }
   .mesh[data-light="ink"] .mesh-grid {
-    --cells: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1104' height='460'%3E%3Cdefs%3E%3Cpattern id='h' width='4' height='4' patternUnits='userSpaceOnUse' patternTransform='rotate(-45)'%3E%3Crect width='4' height='1'/%3E%3C/pattern%3E%3C/defs%3E%3Cg fill='url(%23h)'%3E%3Crect x='254' y='1' width='22' height='22' fill-opacity='0.55'/%3E%3Crect x='438' y='1' width='22' height='22' fill-opacity='0.45'/%3E%3Crect x='714' y='1' width='22' height='22' fill-opacity='0.55'/%3E%3C/g%3E%3C/svg%3E");
+    --cells: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1104' height='460'%3E%3Cdefs%3E%3Cpattern id='h' width='4' height='4' patternUnits='userSpaceOnUse' patternTransform='rotate(-45)'%3E%3Crect width='4' height='1'/%3E%3C/pattern%3E%3C/defs%3E%3Cg fill='url(%23h)'%3E%3Crect x='116' y='1' width='22' height='22' fill-opacity='0.9'/%3E%3Crect x='254' y='1' width='22' height='22' fill-opacity='0.7'/%3E%3Crect x='438' y='1' width='22' height='22' fill-opacity='0.8'/%3E%3Crect x='576' y='1' width='22' height='22' fill-opacity='0.6'/%3E%3Crect x='714' y='1' width='22' height='22' fill-opacity='0.9'/%3E%3C/g%3E%3C/svg%3E");
   }
   .btn,
   .copy {
