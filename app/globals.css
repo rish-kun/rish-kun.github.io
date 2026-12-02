@@ -3165,28 +3165,31 @@ h3:hover .anc,
 .sw > li {
   position: relative;
 }
-/* The whole row is the link, so the whole row answers: the same soft fill as a research row, drawn behind the words. */
-.sw > li::before {
-  content: "";
-  position: absolute;
-  inset: 0 -12px;
-  border-radius: var(--r-l);
-  background: color-mix(in srgb, var(--text) 4%, transparent);
-  opacity: 0;
-  transition: opacity 200ms ease-out;
-  pointer-events: none;
+/*
+ * The whole row is the link, but it has no surface of its own: pointing at the row underlines the
+ * name (and lifts the drawing's colour, below). Keyboard focus rings the name.
+ */
+.sw-name .kit-card-link {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  text-decoration-color: transparent;
+  transition: text-decoration-color var(--fast);
 }
-.sw > li:hover::before,
-.sw > li:has(.kit-card-link:active)::before {
-  opacity: 1;
-  transition-duration: 0ms;
+.sw > li:hover .sw-name .kit-card-link,
+.sw-name .kit-card-link:focus-visible {
+  text-decoration-color: currentColor;
 }
-/* Keyboard focus is the same shape as the hover, with the ring drawn on its edge. */
-.sw > li:has(.kit-card-link:focus-visible)::before {
-  opacity: 1;
+.sw-name .kit-card-link:focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: -2px;
-  transition-duration: 0ms;
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+/* No hover on a touch screen: the names keep a quiet underline, so they read as links before a tap. */
+@media (hover: none) {
+  .sw-name .kit-card-link {
+    text-decoration-color: var(--line-strong);
+  }
 }
 /* The flagships are the first two rows; the rest start under one hairline. */
 .sw-flag + .sw-rest {
@@ -3275,6 +3278,15 @@ h3:hover .anc,
     text-decoration-thickness: 1px;
     text-decoration-color: var(--text-3);
   }
+  /* A short number ("0") is a small target: its tap area reaches past it, more downwards than up so it stays off the line above. */
+  .sw-proof .fact-v {
+    position: relative;
+  }
+  .sw-proof .fact-v::after {
+    content: "";
+    position: absolute;
+    inset: -4px -12px -12px;
+  }
 }
 .sw-proof .fact:is(:hover, :focus-within, [data-open]) .fact-v {
   text-decoration-color: var(--accent);
@@ -3307,6 +3319,30 @@ h3:hover .anc,
 @media (hover: none) {
   .sw .sw-thumb {
     filter: saturate(0.6);
+  }
+}
+/* The entry code is the busiest drawing at this size: it rests quieter than the other two. */
+.sw [data-slug="bits-fest-backend"] .sw-thumb {
+  filter: saturate(0.3) opacity(0.75);
+}
+.sw > li[data-slug="bits-fest-backend"]:is(:hover, :focus-within) .sw-thumb {
+  filter: none;
+}
+/* In dark the pipeline's warm strokes sink into its ground: they rest brighter there. */
+:root[data-theme="dark"] .sw [data-slug="claude-tracker"] .sw-thumb {
+  filter: saturate(0.6) brightness(1.25);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .sw [data-slug="claude-tracker"] .sw-thumb {
+    filter: saturate(0.6) brightness(1.25);
+  }
+}
+:root[data-theme="dark"] .sw > li[data-slug="claude-tracker"]:is(:hover, :focus-within) .sw-thumb {
+  filter: brightness(1.15);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .sw > li[data-slug="claude-tracker"]:is(:hover, :focus-within) .sw-thumb {
+    filter: brightness(1.15);
   }
 }
 /* Phones: the same row, with a smaller cover level with the name. */

@@ -47,7 +47,7 @@ export function SelectedWork({ projects }: { projects: Project[] }) {
     <div className="sw-wrap">
       <ul className="sw" aria-label="Selected work">
         {projects.map((p) => (
-          <li key={p.slug} className={p.flagship ? "sw-flag" : "sw-rest"}>
+          <li key={p.slug} data-slug={p.slug} className={p.flagship ? "sw-flag" : "sw-rest"}>
             <Entry project={p} />
           </li>
         ))}
