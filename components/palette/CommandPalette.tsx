@@ -134,6 +134,19 @@ export function CommandPalette({ open, onClose, index, status, onRetry, initialQ
     }
   }, [open, initialQuery]);
 
+  // Escape closes in one press wherever focus is while the dialog is open (the field, the list, or
+  // nowhere after a blur), not only from the field's own handler below.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key !== "Escape" || e.isComposing || e.defaultPrevented) return;
+      e.preventDefault();
+      onClose();
+    };
+    window.addEventListener("keydown", onKey, { capture: true });
+    return () => window.removeEventListener("keydown", onKey, { capture: true });
+  }, [open, onClose]);
+
   // A phone keyboard can shrink only the visual viewport, which 100dvh does not follow. While the
   // dialog is open its height and top come from visualViewport instead (app/globals.css reads them).
   useEffect(() => {
@@ -222,12 +235,9 @@ export function CommandPalette({ open, onClose, index, status, onRetry, initialQ
     } else if (e.key === "Enter" && active) {
       e.preventDefault();
       run(active);
-    } else if (e.key === "Escape") {
-      // A search field's own Escape clears the text in some browsers and closes the dialog only on a
-      // second press. The key shown beside the field says "esc" closes, so it always does.
-      e.preventDefault();
-      onClose();
     }
+    // Escape is handled for the whole dialog above: a search field's own Escape would clear the
+    // text in some browsers and close only on a second press, and the key shown says "esc" closes.
   };
 
   const count = flat.length;
@@ -242,6 +252,11 @@ export function CommandPalette({ open, onClose, index, status, onRetry, initialQ
       className="kp"
       aria-label="Search"
       onClose={onClose}
+      onCancel={(e) => {
+        // The browser's own Esc: close through the same state as every other way out.
+        e.preventDefault();
+        onClose();
+      }}
       onClick={(e) => {
         if (e.target === dialog.current) onClose();
       }}

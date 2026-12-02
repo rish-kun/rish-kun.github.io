@@ -121,7 +121,7 @@ export const projects: Project[] = [
     metrics: [
       {
         value: "~10.9 ms",
-        label: "to scan 100,000 768-d vectors on NEON",
+        label: "to scan 100,000 768-d vectors on Apple Silicon (NEON)",
         source: "semantic-cache · README.md, “Vector search performance”",
       },
       {
