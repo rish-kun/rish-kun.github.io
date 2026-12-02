@@ -67,7 +67,7 @@ export function buildNav(): NavGroup[] {
     },
     {
       items: [
-        { label: "Now", href: "/now/", icon: pageIcon.now },
+        { label: "Activity & commits", href: "/now/", icon: pageIcon.now },
         { label: "Resume", href: site.resume, icon: pageIcon.resume, ext: "PDF ↗" },
       ],
     },
@@ -78,7 +78,7 @@ export function buildNav(): NavGroup[] {
 export function routeTitles(): Record<string, string> {
   const titles: Record<string, string> = {
     "/": "Home",
-    "/now/": "Now",
+    "/now/": "Activity & commits",
     "/projects/": "Projects",
     "/research/": "Research",
     "/about/": "About",

@@ -9,7 +9,7 @@ export function siteItems(): SearchItem[] {
 
   const pages: SearchItem[] = [
     { id: "page-home", group: "Pages", title: "Home", href: "/", suggested: true },
-    { id: "page-now", group: "Pages", title: "Now", subtitle: "Current work and commit timeline", href: "/now/", keywords: "changelog log activity commits timeline", suggested: true },
+    { id: "page-now", group: "Pages", title: "Activity & commits", subtitle: "Current work and commit timeline", href: "/now/", keywords: "now changelog log activity commits timeline github", suggested: true },
     { id: "page-projects", group: "Pages", title: "Projects", subtitle: "Developer tools, backends, and AI agents", href: "/projects/", keywords: "work", suggested: true },
     { id: "page-research", group: "Pages", title: "Research", subtitle: "Evaluation studies and design notes", href: "/research/", keywords: "writing papers notes", suggested: true },
     { id: "page-about", group: "Pages", title: "About", subtitle: "Background, experience, skills, and resume", href: "/about/", keywords: "about me bio story tokyo pilani", suggested: true },
