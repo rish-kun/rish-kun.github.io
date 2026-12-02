@@ -30,9 +30,9 @@ export interface Project {
   summary: string;
   /** One short line for tables, the sidebar and search. */
   short: string;
-  /** What it does for the people using it, in plain words. A listing shows it when the project has no tension line (components/projects/extras.ts). */
+  /** What it does for the people using it, in plain words. Home shows it under the project's name; another listing shows it when the project has no tension line (components/projects/extras.ts). */
   benefit?: string;
-  /** Index into `metrics` of the one number shown beside the benefit. Defaults to the first. */
+  /** Index into `metrics` of the one number shown beside the benefit (Home's one receipt). Defaults to the first. */
   proof?: number;
   areas: ProjectArea[];
   visibility: "public" | "private";
@@ -42,11 +42,7 @@ export interface Project {
   pinned?: boolean;
   /** Shown in "Selected work" on Home. */
   featured?: boolean;
-  /**
-   * The one featured project Home tells as a story: its cover, its tension
-   * line and its decision record. Set it on one project that is `featured`
-   * and has a decision record (components/projects/extras.ts).
-   */
+  /** The featured project Home lists first. Set it on one project that is `featured`. */
   lead?: boolean;
   /** How it works, one paragraph per item. */
   details: string[];
@@ -289,7 +285,7 @@ export const getProject = (slug: string) => projects.find((p) => p.slug === slug
 export const flagshipProjects = projects.filter((p) => p.flagship);
 export const pinnedProjects = projects.filter((p) => p.pinned);
 export const featuredProjects = projects.filter((p) => p.featured);
-/** Home's featured story, and the rest of "Selected work" in their listed order. */
+/** The project Home lists first, and the rest of "Selected work" in their listed order. */
 export const leadProject = featuredProjects.find((p) => p.lead);
 export const briefProjects = featuredProjects.filter((p) => p !== leadProject);
 export const projectHref = (slug: string) => `/projects/${slug}/`;
