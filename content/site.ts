@@ -8,7 +8,7 @@ export const site = {
     "Computer science student at BITS Pilani (2024–2028). I build backends, infrastructure, and AI agents with guardrails and evals.",
   positioning:
     "I build backends, infrastructure, and AI agents with guardrails and evals.",
-  /** Short role line under my name in the sidebar. */
+  /** Short role line under my name on the share cards (lib/og.tsx). */
   focus: "Backend, infra, AI agents",
   school: "Computer science at BITS Pilani, class of 2028",
   /*
