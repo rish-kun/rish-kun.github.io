@@ -22,93 +22,126 @@
 
 /*
  * ---------- index ----------
- * Three tiers, and each looks like its weight: the two flagships as large
- * cards that lead with their tension, the campus systems as plain cards,
- * the rest as a list of cards with the cover at the side.
+ * One reading path down the page: a name, its line, a quiet word on its
+ * state, and the drawing after the words. The two flagships take a full
+ * line each, with more room and a larger name; every other project is a
+ * smaller card, two to a line. Where there is no room for that (a phone),
+ * the flagships keep their drawing as a short band under the words and the
+ * rest are rows (.kit-as-rows, in kit.css).
  */
-.pj-flag-wrap,
-.pj-more-wrap {
+.pj-wrap {
   container-type: inline-size;
 }
 .pj-flag,
-.pj-campus,
-.pj-more {
+.pj-list {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
+.pj-flag {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.pj-list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
 .pj-flag > li,
-.pj-campus > li,
-.pj-more > li {
+.pj-list > li {
   display: flex;
   min-width: 0;
 }
-/* One quiet line under a group's name: what the group is. */
-.sec-h-bare + .sec-note {
-  margin: -10px 0 16px;
-  color: var(--text-2);
+
+/* The two I point people at first. The name is the largest thing on the card; its line reads under it at text size. */
+.pj-flag .kit-card {
+  --pj-art: 264px;
 }
-/* The two I point people at first: more room, and the tension line reads as the card's headline. */
 .pj-flag .kit-card-body {
-  padding: 16px 18px 18px;
+  padding: 18px 20px;
 }
 .pj-flag .kit-card-title {
-  font-size: 17px;
-  line-height: 22px;
-  letter-spacing: -0.014em;
+  font-size: 18px;
+  line-height: 24px;
+  letter-spacing: -0.016em;
 }
 .pj-flag .kit-card-summary {
-  margin-top: 10px;
+  max-width: 600px;
+  margin-top: 6px;
   font-size: 15.5px;
   line-height: 23px;
   letter-spacing: -0.006em;
-  color: var(--text);
 }
-.pj-flag .kit-card-receipts {
-  gap: 7px;
-  font-size: 13.5px;
-  line-height: 20px;
+/*
+ * The drawing is a picture beside the words, not a panel: a fixed 5:2, so
+ * it shows the same 450 of the drawing's 720 units however many lines the
+ * words take (claude-tracker's five stages span 350), and it never sets the
+ * card's height. (The selectors name [data-layout] to outrank the kit's
+ * own rule for a cover at the end of a card.)
+ */
+.pj-flag .kit-card[data-layout] .kit-card-cover {
+  flex: none;
+  align-self: center;
+  width: var(--pj-art);
+  aspect-ratio: 5 / 2;
+  margin: 14px 14px 14px 0;
+  border-radius: 8px;
 }
-.pj-campus .kit-card-cover {
-  --kit-cover-ratio: 7 / 2;
+.pj-flag .kit-card[data-layout] .kit-card-cover::after {
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 7%, transparent);
 }
-.pj-more .kit-card {
+
+.pj-list .kit-card {
   --kit-card-side: 136px;
 }
-.pj-more .kit-card-body {
-  padding: 13px 16px 14px;
-}
-.pj-more .kit-card-chips {
-  --kit-chips-top: 12px;
+@container (min-width: 620px) {
+  /* Only as a card: as a row (below) the words keep the kit's row spacing and start on the section heading's edge. */
+  .pj-list .kit-card-body {
+    padding: 13px 16px 14px;
+  }
+  /* Beside its drawing a name needs no tile; as a row on a phone the tile is the row's one picture. */
+  .pj-list .kit-card-title > .kit-ic {
+    display: none;
+  }
 }
 @container (max-width: 800px) {
-  .pj-more .kit-card {
+  .pj-flag .kit-card {
+    --pj-art: 216px;
+  }
+  .pj-list .kit-card {
     --kit-card-side: 96px;
   }
 }
 @container (max-width: 619px) {
-  /* The list of side cards becomes rows (.kit-as-rows, in kit.css). */
-  .pj-more {
+  /* The list of cards becomes rows (.kit-as-rows, in kit.css). */
+  .pj-list {
     display: block;
   }
-  .pj-flag,
-  .pj-campus {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-  }
-  .pj-flag .kit-card-cover,
-  .pj-campus .kit-card-cover {
-    --kit-cover-ratio: 3 / 1;
+  /* A flagship keeps its drawing, as a short band under the words. */
+  .pj-flag .kit-card[data-layout] {
+    flex-direction: column;
   }
   .pj-flag .kit-card-body {
-    padding: 14px 16px 16px;
+    padding: 14px 16px 14px;
+  }
+  .pj-flag .kit-card-title {
+    font-size: 17px;
+    line-height: 22px;
   }
   .pj-flag .kit-card-summary {
     font-size: 15px;
     line-height: 22px;
+  }
+  .pj-flag .kit-card[data-layout] .kit-card-cover {
+    align-self: auto;
+    width: 100%;
+    aspect-ratio: 9 / 2;
+    margin: 0;
+    border-radius: 0 0 var(--kit-card-radius) var(--kit-card-radius);
+  }
+  .pj-flag .kit-card[data-layout] .kit-card-cover::after {
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text) 7%, transparent);
   }
 }
 
@@ -605,9 +638,7 @@
 }
 
 @media (max-width: 880px) {
-  .pj-flag,
-  .pj-campus,
-  .pj-more {
+  .pj-list {
     gap: 12px;
   }
   .pj-cover {
